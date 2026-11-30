@@ -1,0 +1,17 @@
+# Configuration DKT (K2) — S4. Figée AVANT toute évaluation sur le test.
+graine: 42
+unite_sequence: evenement            # une commande (user_id, order_id) = un pas de temps
+ordre_evenements: [user_id, order_id] # convention d'ordre : order_id croissant (pas d'horodatage mesuré)
+vocabulaire:
+  construit_sur: train
+  min_apprenants: 10                 # en dessous, ou absente du train : compétence INCONNUE (indice 0)
+entrainement:
+  longueur_fenetre: 200              # événements par fenêtre d'entraînement ; l'évaluation utilise la séquence entière
+  taille_lot: 32
+  epoques_max: 20
+  patience: 3                        # arrêt précoce sur la log-loss de VALIDATION
+  dropout: 0.2
+  clip_gradient: 5.0
+grille_validation:                   # choix par log-loss de validation, jamais sur le test
+  cache: [32, 64, 128]
+  lr: [0.001, 0.003]

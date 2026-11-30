@@ -1,0 +1,26 @@
+# Journal des décisions et des expériences
+
+| Date | Décision / expérience | Justification | Preuve |
+|---|---|---|---|
+| S1 | Matière : initiation Python, référentiel 20 compétences | Cadrage encadrant | Rapport n°1 |
+| S2 | Corpus principal : ASSISTments 2009-2010, édition **originale** (525 534 lignes), SHA-256 fixé | Expertise S1 §5.3 ; ne pas mélanger les éditions | `configs/data.yaml`, `reports/audit/provenance.json` |
+| S2 | EdNet reporté (extension éventuelle) | Expertise §5.3 : pas de fusion de corpus | — |
+| S2 | Nettoyage : skill_id manquant supprimé ; original = 1 ; dédoublonnage (order_id, skill_id) ; tri (user_id, order_id) | Doublons connus de l'édition originale ; étayage hors suivi | `reports/audit/journal_nettoyage.csv` |
+| S2 | Interactions multi-compétences conservées (une ligne par compétence) | Pratique standard BKT par compétence ; limite signalée | `audit_nettoye.json` (44 974 ordres) |
+| S2 | Partition 70/15/15 par apprenant, graine 42 | Expertise §5.4 | `data/splits/*.csv`, `tests/test_data.py` |
+| S2 | Graphe typé (obligatoire / recommandée / approfondissement) ; C07→C08 et C07→C09 passent en « recommandée » | Expertise §3.3 | `domain_model/prerequis.yaml` |
+| S2 | Règle : seul un arc obligatoire ET validé bloque | Expertise R2 | `graph.prerequis_bloquants` |
+| S2 | Noyau expérimental de 15 compétences ; C10, C14, C15, C17, C18 en extension | Expertise §5.1 et R1 | `competences.yaml` |
+| S2 | Exécution isolée par sous-processus + limites ; conteneur requis avant usage réel | Expertise R11 | `sandbox.py`, `tests/test_exercices.py` |
+| S3 | Convention BKT prior/posterior unique, exemples à la main | Expertise §3.4, §5.5, R5 | `docs/note_bkt.md`, `tests/test_bkt.py` |
+| S3 | Sélection sur validation par log-loss : K0b C = 1 ; BKT g_max = s_max = 0,5 | Hyperparamètres jamais réglés sur test | `reports/*/..._grille_validation.csv` |
+| S3 | Test évalué une seule fois ; IC95 par bootstrap sur les apprenants (B = 300) | Interactions d'un apprenant non indépendantes | `reports/bkt/bootstrap_ic95.json` |
+| À décider avant S7 | LLM local ou API | Expertise §5.9 : reproductibilité d'abord | — |
+| S4 | Expertise S2-S3 : K0b référence officielle ; K0a et BKT conservés | Avis de l'encadrant (17/11/2026) | `reports/resultats_s4.json` |
+| S4 | DKT au niveau de l'événement (commande) : prédiction de toutes les compétences d'une commande depuis l'état antérieur commun, mise à jour après | Risque « réutilisation d'une réponse » (expertise §4) | `src/pfa08/knowledge_tracing/dkt.py`, `tests/test_dkt.py` |
+| S4 | Protocole DKT figé avant le test ; grille cache {32, 64, 128} × lr {0,001 ; 0,003} sur log-loss de validation ; retenu cache 128, lr 0,003 | Recommandation 2 | `configs/dkt.yaml`, `reports/dkt/selection_dkt.json` |
+| S4 | Test S3 déjà ouvert pour K0/BKT : consigné ; DKT évalué une seule fois sur ce test, aucun réglage dessus | Recommandation 2 | ce journal |
+| S4 | Bootstrap : estimation directe retenue ; moyenne bootstrap et IC percentile publiés à part ; B = 2 000 | Expertise §3 et §5 | `src/pfa08/evaluation/bootstrap.py` |
+| S4 | Explication « absence d'oubli » sur les longues séquences retirée (écart non significatif) | Expertise §3 | Rapport n° 4, §4.7 |
+| S4 | Sensibilité multi-compétences en deux lectures (a) cibles mono, (b) exclusion totale, hyperparamètres figés | Expertise §5 | `reports/s4/sensibilite_b_mono.json` |
+| S4 | Tests du graphe séparés : état livré (aucun blocage) / mode strict (simulation) | Expertise §3 | `tests/test_graph.py` |

@@ -1,0 +1,20 @@
+{
+  "graine": 42,
+  "unite": "user_id",
+  "controle_intersections": "OK (aucun apprenant partagé)",
+  "train": {
+    "apprenants": 2914,
+    "interactions": 220996,
+    "taux_reussite": 0.6535
+  },
+  "val": {
+    "apprenants": 624,
+    "interactions": 44692,
+    "taux_reussite": 0.6431
+  },
+  "test": {
+    "apprenants": 625,
+    "interactions": 46544,
+    "taux_reussite": 0.6681
+  }
+}

@@ -1,0 +1,17 @@
+           n     auc  log_loss   brier     ece
+K0a  46544.0  0.6222    0.6140  0.2123  0.0147
+K0b  46544.0  0.7127    0.5685  0.1926  0.0118
+BKT  46544.0  0.7167    0.5653  0.1910  0.0082
+DKT  46544.0  0.7546    0.5369  0.1793  0.0080
+delta_auc_BKT-K0b {'direct': 0.00402, 'moyenne_bootstrap': 0.00412, 'ecart_type_bootstrap': 0.00187, 'ic95': [0.00031, 0.00766], 'part_tirages_favorables': 0.986}
+delta_auc_DKT-K0b {'direct': 0.0419, 'moyenne_bootstrap': 0.04192, 'ecart_type_bootstrap': 0.0026, 'ic95': [0.03668, 0.04687], 'part_tirages_favorables': 1.0}
+delta_auc_DKT-BKT {'direct': 0.03788, 'moyenne_bootstrap': 0.0378, 'ecart_type_bootstrap': 0.00263, 'ic95': [0.03257, 0.0428], 'part_tirages_favorables': 1.0}
+delta_ll_BKT-K0b {'direct': -0.00319, 'moyenne_bootstrap': -0.00319, 'ecart_type_bootstrap': 0.00124, 'ic95': [-0.00555, -0.00066], 'part_tirages_favorables': 0.9935}
+delta_ll_DKT-K0b {'direct': -0.03163, 'moyenne_bootstrap': -0.03168, 'ecart_type_bootstrap': 0.00228, 'ic95': [-0.03626, -0.02736], 'part_tirages_favorables': 1.0}
+delta_ll_DKT-BKT {'direct': -0.02844, 'moyenne_bootstrap': -0.02849, 'ecart_type_bootstrap': 0.00228, 'ic95': [-0.03325, -0.02422], 'part_tirages_favorables': 1.0}
+1 6307
+2-5 16130
+6-10 10446
+11-20 8364
+>20 5297
+ok

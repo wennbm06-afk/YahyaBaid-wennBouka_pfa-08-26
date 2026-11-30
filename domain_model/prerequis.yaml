@@ -1,0 +1,41 @@
+# Graphe de prérequis typé — version 1.1 (S2)
+# type :
+#   obligatoire      -> dépendance conceptuelle stricte : bloque l'accès tant que la source n'est pas maîtrisée
+#   recommandee      -> ordre de progression conseillé : influence le score de recommandation, ne bloque jamais
+#   approfondissement -> relation de consolidation : utile pour approfondir, sans effet bloquant
+# statut : propose (non encore relu) | valide (relu par l'encadrant) | conteste
+# Règle (R2 de l'expertise) : seul un arc "obligatoire" ET "valide" peut bloquer dans le démonstrateur.
+version: "1.1"
+arcs:
+  - {source: C01, cible: C02, type: obligatoire, statut: propose, justification: "Un type se manipule à travers une variable."}
+  - {source: C02, cible: C03, type: obligatoire, statut: propose, justification: "Le résultat d'un opérateur dépend du type des opérandes."}
+  - {source: C01, cible: C04, type: obligatoire, statut: propose, justification: "input() renvoie une valeur à stocker."}
+  - {source: C02, cible: C04, type: recommandee, statut: propose, justification: "Conversion de la saisie (int(input())) ; non indispensable pour print."}
+  - {source: C03, cible: C05, type: obligatoire, statut: propose, justification: "Une condition est une expression booléenne."}
+  - {source: C05, cible: C06, type: obligatoire, statut: propose, justification: "La condition d'arrêt du while est une condition."}
+  - {source: C03, cible: C07, type: obligatoire, statut: propose, justification: "Accumulation et bornes de range sont des expressions."}
+  - {source: C05, cible: C07, type: recommandee, statut: propose, justification: "Les boucles for utiles contiennent souvent un if ; non strictement nécessaire."}
+  - {source: C02, cible: C08, type: obligatoire, statut: propose, justification: "Le type str est introduit en C02."}
+  - {source: C07, cible: C08, type: recommandee, statut: propose, justification: "Révisé suite à l'expertise (3.3) : parcourir une chaîne est utile mais pas nécessaire pour l'indexer."}
+  - {source: C01, cible: C09, type: obligatoire, statut: propose, justification: "Une liste est stockée dans une variable."}
+  - {source: C07, cible: C09, type: recommandee, statut: propose, justification: "Révisé suite à l'expertise (3.3) : le parcours par for est conseillé, pas indispensable."}
+  - {source: C09, cible: C10, type: obligatoire, statut: propose, justification: "Le tuple se définit par contraste avec la liste."}
+  - {source: C09, cible: C11, type: obligatoire, statut: propose, justification: "Notion de collection et d'accès par indice/clé."}
+  - {source: C07, cible: C11, type: recommandee, statut: propose, justification: "Parcours des clés ; utile pour le comptage."}
+  - {source: C05, cible: C12, type: obligatoire, statut: propose, justification: "Le corps d'une fonction non triviale contient des branchements."}
+  - {source: C12, cible: C13, type: obligatoire, statut: propose, justification: "Les paramètres prolongent la définition de fonction."}
+  - {source: C12, cible: C14, type: obligatoire, statut: propose, justification: "La portée locale n'existe qu'à l'intérieur d'une fonction."}
+  - {source: C13, cible: C15, type: obligatoire, statut: propose, justification: "La récursion passe un paramètre modifié à chaque appel."}
+  - {source: C05, cible: C15, type: obligatoire, statut: propose, justification: "Le cas de base est un test conditionnel."}
+  - {source: C05, cible: C16, type: obligatoire, statut: propose, justification: "Raisonner sur un flot d'exécution alternatif."}
+  - {source: C12, cible: C16, type: recommandee, statut: propose, justification: "Les exceptions sont souvent levées dans une fonction ; non indispensable."}
+  - {source: C09, cible: C17, type: obligatoire, statut: propose, justification: "Une compréhension produit une liste."}
+  - {source: C07, cible: C17, type: obligatoire, statut: propose, justification: "La compréhension est une réécriture d'une boucle for."}
+  - {source: C08, cible: C18, type: obligatoire, statut: propose, justification: "Le contenu d'un fichier texte est manipulé en str."}
+  - {source: C07, cible: C18, type: obligatoire, statut: propose, justification: "Lecture ligne par ligne via for."}
+  - {source: C16, cible: C18, type: recommandee, statut: propose, justification: "Gestion de FileNotFoundError."}
+  - {source: C12, cible: C19, type: obligatoire, statut: propose, justification: "Décomposer = écrire plusieurs fonctions."}
+  - {source: C13, cible: C19, type: recommandee, statut: propose, justification: "Composer des fonctions paramétrées."}
+  - {source: C09, cible: C19, type: approfondissement, statut: propose, justification: "Les problèmes de synthèse manipulent souvent des listes."}
+  - {source: C12, cible: C20, type: obligatoire, statut: propose, justification: "On teste le résultat d'une fonction."}
+  - {source: C19, cible: C20, type: approfondissement, statut: propose, justification: "Tester chaque sous-fonction consolide la décomposition."}

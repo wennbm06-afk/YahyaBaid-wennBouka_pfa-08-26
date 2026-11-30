@@ -1,0 +1,50 @@
+{
+  "nb_lignes": 525534,
+  "nb_apprenants": 4217,
+  "nb_competences_id": 123,
+  "nb_competences_nom": 110,
+  "nb_problemes": 26688,
+  "taux_reussite": 0.6795,
+  "valeurs_correct": [
+    0,
+    1
+  ],
+  "lignes_original_1": 449220,
+  "lignes_etayage_original_0": 76314,
+  "manquants": {
+    "skill_id": 66326,
+    "skill_name": 78690,
+    "answer_id": 476856,
+    "answer_text": 94784,
+    "bottom_hint": 445627,
+    "opportunity_original": 76314
+  },
+  "doublons_lignes_completes": 0,
+  "doublons_order_id": 178674,
+  "doublons_order_id_skill_id": 123778,
+  "ordres_multi_competences": 47037,
+  "skill_id_avec_plusieurs_noms": 0,
+  "part_apprenants_ordre_deja_trie": 0.2751,
+  "longueur_sequence_par_apprenant": {
+    "nb": 4217,
+    "min": 1,
+    "q25": 10.0,
+    "mediane": 27.0,
+    "q75": 95.0,
+    "q90": 297.4000000000001,
+    "q99": 1258.5600000000013,
+    "max": 8214,
+    "moyenne": 124.62
+  },
+  "longueur_sequence_apprenant_competence": {
+    "nb": 41982,
+    "min": 1,
+    "q25": 2.0,
+    "mediane": 5.0,
+    "q75": 11.0,
+    "q90": 20.0,
+    "q99": 120.0,
+    "max": 3585,
+    "moyenne": 10.94
+  }
+}

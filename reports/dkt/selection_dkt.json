@@ -1,0 +1,177 @@
+{
+  "sous_ensemble": "principal",
+  "critere": "log_loss validation",
+  "retenu": {
+    "cache": 128,
+    "lr": 0.003,
+    "epoques": 11
+  },
+  "grille": [
+    {
+      "cache": 32,
+      "lr": 0.001,
+      "epoques": 20,
+      "duree_s": 157.8,
+      "n": 44692,
+      "auc": 0.7672,
+      "log_loss": 0.5386,
+      "brier": 0.1801,
+      "ece": 0.011
+    },
+    {
+      "cache": 32,
+      "lr": 0.003,
+      "epoques": 20,
+      "duree_s": 158.3,
+      "n": 44692,
+      "auc": 0.7696,
+      "log_loss": 0.5353,
+      "brier": 0.179,
+      "ece": 0.0072
+    },
+    {
+      "cache": 64,
+      "lr": 0.001,
+      "epoques": 20,
+      "duree_s": 200.6,
+      "n": 44692,
+      "auc": 0.771,
+      "log_loss": 0.5347,
+      "brier": 0.1787,
+      "ece": 0.0073
+    },
+    {
+      "cache": 64,
+      "lr": 0.003,
+      "epoques": 12,
+      "duree_s": 120.8,
+      "n": 44692,
+      "auc": 0.7711,
+      "log_loss": 0.5347,
+      "brier": 0.1787,
+      "ece": 0.0149
+    },
+    {
+      "cache": 128,
+      "lr": 0.001,
+      "epoques": 15,
+      "duree_s": 194.1,
+      "n": 44692,
+      "auc": 0.77,
+      "log_loss": 0.5353,
+      "brier": 0.1789,
+      "ece": 0.0098
+    },
+    {
+      "cache": 128,
+      "lr": 0.003,
+      "epoques": 11,
+      "duree_s": 141.2,
+      "n": 44692,
+      "auc": 0.7716,
+      "log_loss": 0.5332,
+      "brier": 0.1782,
+      "ece": 0.0066
+    }
+  ],
+  "historique_retenu": [
+    {
+      "epoque": 1,
+      "perte_train": 0.5968,
+      "val_auc": 0.7526,
+      "val_log_loss": 0.5534,
+      "val_brier": 0.1861,
+      "val_ece": 0.019
+    },
+    {
+      "epoque": 2,
+      "perte_train": 0.5567,
+      "val_auc": 0.7628,
+      "val_log_loss": 0.5446,
+      "val_brier": 0.1822,
+      "val_ece": 0.0212
+    },
+    {
+      "epoque": 3,
+      "perte_train": 0.5502,
+      "val_auc": 0.7642,
+      "val_log_loss": 0.5427,
+      "val_brier": 0.1816,
+      "val_ece": 0.0261
+    },
+    {
+      "epoque": 4,
+      "perte_train": 0.546,
+      "val_auc": 0.77,
+      "val_log_loss": 0.5364,
+      "val_brier": 0.1792,
+      "val_ece": 0.014
+    },
+    {
+      "epoque": 5,
+      "perte_train": 0.5418,
+      "val_auc": 0.7703,
+      "val_log_loss": 0.535,
+      "val_brier": 0.1788,
+      "val_ece": 0.0067
+    },
+    {
+      "epoque": 6,
+      "perte_train": 0.5387,
+      "val_auc": 0.7716,
+      "val_log_loss": 0.5356,
+      "val_brier": 0.1791,
+      "val_ece": 0.0266
+    },
+    {
+      "epoque": 7,
+      "perte_train": 0.5354,
+      "val_auc": 0.7707,
+      "val_log_loss": 0.5349,
+      "val_brier": 0.1787,
+      "val_ece": 0.0068
+    },
+    {
+      "epoque": 8,
+      "perte_train": 0.5326,
+      "val_auc": 0.7716,
+      "val_log_loss": 0.5332,
+      "val_brier": 0.1782,
+      "val_ece": 0.0066
+    },
+    {
+      "epoque": 9,
+      "perte_train": 0.5294,
+      "val_auc": 0.7723,
+      "val_log_loss": 0.5335,
+      "val_brier": 0.1783,
+      "val_ece": 0.0121
+    },
+    {
+      "epoque": 10,
+      "perte_train": 0.5262,
+      "val_auc": 0.77,
+      "val_log_loss": 0.5353,
+      "val_brier": 0.1788,
+      "val_ece": 0.0113
+    },
+    {
+      "epoque": 11,
+      "perte_train": 0.523,
+      "val_auc": 0.7705,
+      "val_log_loss": 0.5357,
+      "val_brier": 0.179,
+      "val_ece": 0.0178
+    }
+  ],
+  "vocabulaire": 111,
+  "test": {
+    "n": 46544,
+    "auc": 0.7546,
+    "log_loss": 0.5369,
+    "brier": 0.1793,
+    "ece": 0.008
+  },
+  "n_parametres": 149487,
+  "torch": "2.15.0+cu132"
+}

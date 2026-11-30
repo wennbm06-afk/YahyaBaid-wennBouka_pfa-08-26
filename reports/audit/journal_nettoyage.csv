@@ -1,0 +1,6 @@
+etape,lignes,apprenants
+brut,525534,4217
+suppression skill_id manquant,459208,4163
+conservation original == 1,433161,4163
+"dédoublonnage (order_id, skill_id)",312232,4163
+tri chronologique,312232,4163

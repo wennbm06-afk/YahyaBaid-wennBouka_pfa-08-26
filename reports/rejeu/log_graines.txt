@@ -1,0 +1,1 @@
+{'graine': 42, 'epoques_executees': 11, 'meilleure_epoque': 8, 'val_auc': 0.7716, 'val_log_loss': 0.5332, 'val_brier': 0.1782, 'val_ece': 0.0066, 'test_auc': 0.7546, 'test_log_loss': 0.5369, 'test_brier': 0.1793, 'test_ece': 0.008, 'test_delta_auc_vs_k0b': 0.0419, 'test_delta_ll_vs_k0b': -0.0316, 'duree_s': 151.9}

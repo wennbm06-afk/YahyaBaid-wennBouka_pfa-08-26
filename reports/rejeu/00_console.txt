@@ -1,0 +1,20 @@
+>>> tests unitaires
+    ok (reports/rejeu/01_pytest.txt)
+>>> graphe de prérequis
+    ok (reports/rejeu/02_check_graph.txt)
+>>> audit et partition
+    ok (reports/rejeu/03_audit_split.txt)
+>>> K0a, K0b, BKT (S3)
+    ok (reports/rejeu/04_kt_s3.txt)
+>>> DKT (S4)
+    ok (reports/rejeu/05_dkt.txt)
+>>> évaluation S4
+    ok (reports/rejeu/06_evaluation_s4.txt)
+>>> DKT sensibilité (b)
+    ok (reports/rejeu/07_dkt_mono.txt)
+>>> sensibilité (b)
+    ok (reports/rejeu/08_sensibilite_mono.txt)
+>>> empreintes des artefacts
+    ok (reports/rejeu/09_empreintes.txt)
+Rejeu terminé. Comparer reports/rejeu/empreintes.csv avec la version jointe au rapport.
+exit=0

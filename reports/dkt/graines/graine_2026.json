@@ -1,0 +1,16 @@
+{
+  "graine": 2026,
+  "epoques_executees": 10,
+  "meilleure_epoque": 7,
+  "val_auc": 0.7721,
+  "val_log_loss": 0.534,
+  "val_brier": 0.1784,
+  "val_ece": 0.0126,
+  "test_auc": 0.7554,
+  "test_log_loss": 0.5363,
+  "test_brier": 0.1791,
+  "test_ece": 0.011,
+  "test_delta_auc_vs_k0b": 0.0427,
+  "test_delta_ll_vs_k0b": -0.0322,
+  "duree_s": 124.5
+}

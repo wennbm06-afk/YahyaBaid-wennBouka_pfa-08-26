@@ -1,9 +1,0 @@
-[
-  {"equipment_id": "VEH-A-001", "family": "voiture", "model": "Jeep Compass", "year": 2022, "energy": "essence", "drivetrain": "4x2", "plate": "FICTIF-A-001", "vin": "UU1FICTIF00000001", "odometer_km": 84200, "owner_ref": "CLI-0001"},
-  {"equipment_id": "VEH-A-002", "family": "voiture", "model": "Jeep Renegade", "year": 2023, "energy": "essence", "drivetrain": "4x2", "plate": "FICTIF-A-002", "vin": "UU1FICTIF00000002", "odometer_km": 41750, "owner_ref": "CLI-0002"},
-  {"equipment_id": "VEH-A-003", "family": "voiture", "model": "Jeep Wrangler (JL)", "year": 2019, "energy": "essence", "drivetrain": "4x4 temps partiel", "plate": "FICTIF-A-003", "vin": "UU1FICTIF00000003", "odometer_km": 128300, "owner_ref": "CLI-0003"},
-  {"equipment_id": "MOT-B-001", "family": "moto", "model": "Honda PCX125", "year": 2023, "energy": "essence", "plate": "FICTIF-B-001", "vin": "MLHFICTIF00000001", "odometer_km": 12900, "owner_ref": "CLI-0004"},
-  {"equipment_id": "MOT-B-002", "family": "moto", "model": "Honda MSX125", "year": 2021, "energy": "essence", "plate": "FICTIF-B-002", "vin": "MLHFICTIF00000002", "odometer_km": 23400, "owner_ref": "CLI-0005"},
-  {"equipment_id": "MOT-B-003", "family": "moto", "model": "Honda SH300i", "year": 2019, "energy": "essence", "plate": "FICTIF-B-003", "vin": "ZDCFICTIF00000003", "odometer_km": 31050, "owner_ref": "CLI-0006"},
-  {"equipment_id": "MOT-B-004", "family": "moto", "model": "Honda SH150i", "year": 2024, "energy": "essence", "plate": "FICTIF-B-004", "vin": "ZDCFICTIF00000004", "odometer_km": 6800, "owner_ref": "CLI-0007"}
-]

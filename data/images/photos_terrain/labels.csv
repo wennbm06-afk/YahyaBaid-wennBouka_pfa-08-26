@@ -1,5 +1,0 @@
-image_file,family,model,equipment_id,lights_visible,light_state,readable,question,expected_status,expected_doc_ids,notes
-IMG_0001.jpg,voiture,Jeep Compass,VEH-A-001,moteur_orange,fixe,oui,"Que signifie ce voyant orange ?",answered,"proc_v03_voyant_moteur_obd;jeep_compass_2026_manuel_fr;guide_c01_couleurs_voyants",exemple à remplacer
-IMG_0002.jpg,moto,Honda SH300i,MOT-B-003,abs_orange,fixe_a_l_arret,oui,"Le voyant ABS est allumé, c'est grave ?",answered,"proc_m03_freinage_abs_moto;guide_c02_voyants_voiture_vs_moto;honda_sh300_2019_manuel_fr",exemple à remplacer
-IMG_0004.jpg,voiture,Jeep Wrangler (JL),VEH-A-003,4wd_low,fixe,oui,"Il y a un voyant 4WD LOW allumé, c'est une panne ?",answered,"proc_v09_transmission_4x4;jeep_wrangler_2024_manual_en;guide_c02_voyants_voiture_vs_moto",exemple à remplacer : témoin d'information, pas une anomalie
-IMG_0003.jpg,inconnu,,,inconnu,inconnu,non,"Quel est ce voyant ?",needs_clarification,"guide_c01_couleurs_voyants",photo floue volontaire

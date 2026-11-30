@@ -1,0 +1,43 @@
+# Document d'architecture — v1 (S2)
+
+## 1. Modules et responsabilités
+
+| Module (`src/pfa08/`) | Rôle | État S3 |
+|---|---|---|
+| `domain_model/graph.py` | Référentiel, graphe typé, vérifications, compétences accessibles | Réalisé, testé |
+| `domain_model/sandbox.py` | Exécution isolée des soumissions (processus, -I, timeout, limites CPU/mémoire) | Réalisé, testé |
+| `data/assistments.py` | Audit, nettoyage, partition par apprenant | Réalisé, testé |
+| `knowledge_tracing/baselines.py` | K0a statique, K0b régression logistique causale | Réalisé, testé |
+| `knowledge_tracing/bkt.py` | K1 BKT (convention prior/posterior unique) | Réalisé, testé |
+| `knowledge_tracing/dkt.py` | K2 DKT compact (PyTorch) | S4 |
+| `recommendation/` | Politiques R0–R2 | S5–S6 |
+| `tutoring/` | Assistant RAG | S7–S8 |
+| `api/contrats.py`, `api/app.py` | Contrats pydantic, squelette FastAPI | Contrats figés ; boucle réponse→BKT opérationnelle |
+
+## 2. Flux d'une interaction
+
+1. `POST /interactions` reçoit `SoumissionReponse` (apprenant, exercice, code).
+2. Le module de suivi lit L_t^- et calcule **p_t avant correction**.
+3. `sandbox.executer` corrige le code contre les tests de l'exercice → `correct`, `statut_execution`.
+4. Posterior L_t^+ puis transition L_{t+1}^- ; une ligne est **ajoutée** à `etat_maitrise` (jamais écrasée).
+5. (S5) Le moteur de recommandation lit les états de maîtrise + graphe → `Recommandation` avec justification.
+6. (S7) Sur demande, `DemandeAide` → RAG → `ReponseAide` (citations, abstention).
+
+Les chemins « suivi + recommandation » et « explication RAG » restent séparés pour être évalués indépendamment.
+
+## 3. Schéma de données
+
+Voir `sql/schema.sql` (8 tables, validé sur PostgreSQL). Les traces ASSISTments ne sont pas chargées dans la base : elles servent uniquement à l'évaluation hors ligne.
+
+## 4. Contrats d'API
+
+| Route | Entrée | Sortie | État |
+|---|---|---|---|
+| `GET /sante` | — | statut, nb d'exercices | Réalisé |
+| `POST /interactions` | `SoumissionReponse` | `ResultatInteraction` (correct, statut, `EtatMaitrise`) | Réalisé (stockage mémoire) |
+| `GET /recommandations/{apprenant}` | — | `list[Recommandation]` | Contrat figé, S5 |
+| `POST /aide` | `DemandeAide` | `ReponseAide` | Contrat figé, S7 |
+
+## 5. Sécurité des exécutions
+
+Prototype : processus séparé, `python -I`, répertoire temporaire vide, environnement minimal, timeout 5 s, RLIMIT_CPU 3 s, RLIMIT_AS 256 Mo, RLIMIT_FSIZE 1 Mo. Avant toute ouverture à de vrais apprenants : conteneur sans réseau.

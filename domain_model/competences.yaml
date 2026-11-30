@@ -1,0 +1,187 @@
+# Référentiel de compétences — Initiation à la programmation Python
+# Version : 1.1 (S2) — remplace le brouillon 1.0 du rapport S1
+# noyau: true  -> compétence utilisée par le démonstrateur (noyau expérimental)
+# noyau: false -> compétence conservée dans le référentiel documentaire, activée en seconde phase
+version: "1.1"
+date: "2026-11-17"
+statut_validation: "en attente de relecture par l'encadrant"
+competences:
+  - id: C01
+    nom: Variables et affectation
+    niveau: 1
+    noyau: true
+    description: Nommer une valeur, affecter et réaffecter une variable.
+    objectifs:
+      - Déclarer une variable par affectation simple
+      - Prédire la valeur d'une variable après une suite d'affectations
+      - Respecter les règles de nommage (PEP 8)
+    ressources: [support_cours_ch1]
+  - id: C02
+    nom: Types de base (int, float, str, bool)
+    niveau: 1
+    noyau: true
+    description: Identifier le type d'une valeur et effectuer des conversions explicites.
+    objectifs:
+      - Utiliser type() pour identifier un type
+      - Convertir avec int(), float(), str(), bool()
+      - Expliquer l'erreur produite par une conversion invalide
+    ressources: [support_cours_ch1]
+  - id: C03
+    nom: Expressions et opérateurs
+    niveau: 1
+    noyau: true
+    description: Évaluer des expressions arithmétiques, de comparaison et logiques.
+    objectifs:
+      - Appliquer la priorité des opérateurs
+      - Distinguer / et //, utiliser %
+      - Combiner and, or, not
+    ressources: [support_cours_ch2]
+  - id: C04
+    nom: Entrées / sorties (input, print)
+    niveau: 1
+    noyau: true
+    description: Lire une saisie utilisateur et afficher un résultat formaté.
+    objectifs:
+      - Lire une valeur avec input() et la convertir
+      - Afficher avec print() et les f-strings
+    ressources: [support_cours_ch2]
+  - id: C05
+    nom: Structures conditionnelles
+    niveau: 2
+    noyau: true
+    description: Exécuter un bloc selon une condition (if / elif / else).
+    objectifs:
+      - Écrire une condition simple et imbriquée
+      - Ordonner correctement des cas elif
+    ressources: [support_cours_ch3]
+  - id: C06
+    nom: Boucle while
+    niveau: 2
+    noyau: true
+    description: Répéter un bloc tant qu'une condition est vraie.
+    objectifs:
+      - Écrire une boucle avec condition d'arrêt correcte
+      - Identifier une boucle infinie
+    ressources: [support_cours_ch4]
+  - id: C07
+    nom: Boucle for et range
+    niveau: 2
+    noyau: true
+    description: Itérer sur une séquence ou un intervalle d'entiers.
+    objectifs:
+      - Utiliser range() avec un, deux et trois arguments
+      - Accumuler un résultat dans une boucle
+    ressources: [support_cours_ch4]
+  - id: C08
+    nom: Chaînes de caractères
+    niveau: 2
+    noyau: true
+    description: Indexer, découper et transformer des chaînes.
+    objectifs:
+      - Utiliser l'indexation et le slicing
+      - Employer les méthodes courantes (upper, split, replace, strip)
+    ressources: [support_cours_ch5]
+  - id: C09
+    nom: Listes
+    niveau: 2
+    noyau: true
+    description: Créer, modifier et parcourir des listes.
+    objectifs:
+      - Ajouter, retirer et modifier des éléments
+      - Parcourir une liste et calculer un agrégat
+    ressources: [support_cours_ch5]
+  - id: C10
+    nom: Tuples
+    niveau: 3
+    noyau: false
+    description: Utiliser des séquences immuables et le dépaquetage.
+    objectifs:
+      - Distinguer liste et tuple
+      - Dépaqueter un tuple
+    ressources: [support_cours_ch6]
+  - id: C11
+    nom: Dictionnaires
+    niveau: 3
+    noyau: true
+    description: Associer des clés à des valeurs et les parcourir.
+    objectifs:
+      - Créer, lire et mettre à jour un dictionnaire
+      - Compter des occurrences avec un dictionnaire
+    ressources: [support_cours_ch6]
+  - id: C12
+    nom: "Fonctions : définition, appel, return"
+    niveau: 3
+    noyau: true
+    description: Définir une fonction, l'appeler et retourner une valeur.
+    objectifs:
+      - Distinguer print et return
+      - Décomposer un calcul en fonction réutilisable
+    ressources: [support_cours_ch7]
+  - id: C13
+    nom: Paramètres et valeurs par défaut
+    niveau: 3
+    noyau: true
+    description: Utiliser paramètres positionnels, nommés et par défaut.
+    objectifs:
+      - Appeler une fonction avec arguments nommés
+      - Définir une valeur par défaut non mutable
+    ressources: [support_cours_ch7]
+  - id: C14
+    nom: Portée des variables
+    niveau: 3
+    noyau: false
+    description: Distinguer variables locales et globales.
+    objectifs:
+      - Prédire la valeur d'une variable selon sa portée
+    ressources: [support_cours_ch7]
+  - id: C15
+    nom: Récursivité élémentaire
+    niveau: 4
+    noyau: false
+    description: Écrire une fonction qui s'appelle elle-même avec un cas de base.
+    objectifs:
+      - Identifier cas de base et cas récursif
+    ressources: [support_cours_ch8]
+  - id: C16
+    nom: Traitement des erreurs (try / except)
+    niveau: 3
+    noyau: true
+    description: Intercepter et traiter une exception.
+    objectifs:
+      - Intercepter ValueError lors d'une conversion
+      - Choisir l'exception adaptée
+    ressources: [support_cours_ch8]
+  - id: C17
+    nom: Compréhensions de listes
+    niveau: 4
+    noyau: false
+    description: Construire une liste par compréhension avec filtre.
+    objectifs:
+      - Réécrire une boucle d'accumulation en compréhension
+    ressources: [support_cours_ch9]
+  - id: C18
+    nom: Fichiers texte
+    niveau: 4
+    noyau: false
+    description: Lire et écrire un fichier texte avec with open.
+    objectifs:
+      - Lire un fichier ligne par ligne
+      - Écrire un fichier en gérant les erreurs d'ouverture
+    ressources: [support_cours_ch9]
+  - id: C19
+    nom: Décomposition de problèmes
+    niveau: 4
+    noyau: true
+    description: Découper un problème en sous-fonctions testables.
+    objectifs:
+      - Identifier les sous-problèmes d'un énoncé
+      - Composer plusieurs fonctions
+    ressources: [support_cours_ch10]
+  - id: C20
+    nom: Tests simples (assert)
+    niveau: 4
+    noyau: true
+    description: Vérifier le comportement d'une fonction avec assert.
+    objectifs:
+      - Écrire des assertions pour cas nominal et cas limite
+    ressources: [support_cours_ch10]

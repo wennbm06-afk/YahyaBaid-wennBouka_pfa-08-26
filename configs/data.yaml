@@ -1,0 +1,20 @@
+# Configuration données — PFA 08
+corpus:
+  nom: ASSISTments 2009-2010 Skill Builder
+  edition: original (525 534 lignes)   # NE PAS mélanger avec l'édition "corrected" (401 756 lignes)
+  fichier: data/raw/assistments_2009_2010_skill_builder_original.csv
+  encodage: latin-1                    # le fichier contient des octets non UTF-8 (colonne answer_text)
+  sha256: f22e3fb7872c1784ce93b0f9ebabbe0cbcac4f896fd8b4a11667b9715d77dbdc
+  source_telechargement: https://raw.githubusercontent.com/CAHLR/pyBKT-examples/master/data/as.csv
+  source_officielle: https://sites.google.com/site/assistmentsdata/home/2009-2010-assistment-data
+
+nettoyage:
+  supprimer_skill_manquant: true       # lignes sans skill_id inutilisables pour un suivi par compétence
+  garder_original_seulement: true      # exclure les questions d'étayage (scaffolding, original = 0)
+  dedoublonner_sur: [order_id, skill_id]
+  tri: [user_id, order_id]             # order_id est chronologique (documentation ASSISTments)
+
+partition:
+  graine: 42
+  proportions: {train: 0.70, val: 0.15, test: 0.15}
+  unite: user_id                       # partition PAR APPRENANT

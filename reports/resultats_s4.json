@@ -1,0 +1,789 @@
+{
+  "convention": {
+    "ponderation": "chaque ligne (commande x compétence) compte pour 1",
+    "bootstrap": "apprenants rééchantillonnés avec remise, B = 2000, graine 42, IC percentile 2,5-97,5 %, contrastes appariés (mêmes tirages)",
+    "ece": "10 classes de largeur 0,1 sur la probabilité prédite ; ECE = somme_b (n_b / n) x |taux observé_b - probabilité moyenne_b|"
+  },
+  "effectifs_test": {
+    "lignes": 46544,
+    "apprenants": 625,
+    "commandes": 38484,
+    "lignes_mono": 31479,
+    "lignes_multi": 15065
+  },
+  "test": {
+    "K0a": {
+      "n": 46544,
+      "auc": 0.6222,
+      "log_loss": 0.614,
+      "brier": 0.2123,
+      "ece": 0.0147
+    },
+    "K0b": {
+      "n": 46544,
+      "auc": 0.7127,
+      "log_loss": 0.5685,
+      "brier": 0.1926,
+      "ece": 0.0118
+    },
+    "BKT": {
+      "n": 46544,
+      "auc": 0.7167,
+      "log_loss": 0.5653,
+      "brier": 0.191,
+      "ece": 0.0082
+    },
+    "DKT": {
+      "n": 46544,
+      "auc": 0.7546,
+      "log_loss": 0.5369,
+      "brier": 0.1793,
+      "ece": 0.008
+    }
+  },
+  "bootstrap": {
+    "auc_K0a": {
+      "direct": 0.62219,
+      "moyenne_bootstrap": 0.62217,
+      "ic95": [
+        0.60928,
+        0.63527
+      ]
+    },
+    "auc_K0b": {
+      "direct": 0.71269,
+      "moyenne_bootstrap": 0.71251,
+      "ic95": [
+        0.69916,
+        0.72713
+      ]
+    },
+    "auc_BKT": {
+      "direct": 0.71672,
+      "moyenne_bootstrap": 0.71663,
+      "ic95": [
+        0.70433,
+        0.73041
+      ]
+    },
+    "auc_DKT": {
+      "direct": 0.7546,
+      "moyenne_bootstrap": 0.75443,
+      "ic95": [
+        0.74162,
+        0.76771
+      ]
+    },
+    "delta_auc_BKT-K0b": {
+      "direct": 0.00402,
+      "moyenne_bootstrap": 0.00412,
+      "ecart_type_bootstrap": 0.00187,
+      "ic95": [
+        0.00031,
+        0.00766
+      ],
+      "part_tirages_favorables": 0.986
+    },
+    "delta_auc_DKT-K0b": {
+      "direct": 0.0419,
+      "moyenne_bootstrap": 0.04192,
+      "ecart_type_bootstrap": 0.0026,
+      "ic95": [
+        0.03668,
+        0.04687
+      ],
+      "part_tirages_favorables": 1.0
+    },
+    "delta_auc_DKT-BKT": {
+      "direct": 0.03788,
+      "moyenne_bootstrap": 0.0378,
+      "ecart_type_bootstrap": 0.00263,
+      "ic95": [
+        0.03257,
+        0.0428
+      ],
+      "part_tirages_favorables": 1.0
+    },
+    "ll_K0a": {
+      "direct": 0.61398,
+      "moyenne_bootstrap": 0.61409,
+      "ic95": [
+        0.60109,
+        0.62838
+      ]
+    },
+    "ll_K0b": {
+      "direct": 0.56851,
+      "moyenne_bootstrap": 0.5685,
+      "ic95": [
+        0.5559,
+        0.58223
+      ]
+    },
+    "ll_BKT": {
+      "direct": 0.56532,
+      "moyenne_bootstrap": 0.56531,
+      "ic95": [
+        0.55284,
+        0.57862
+      ]
+    },
+    "ll_DKT": {
+      "direct": 0.53688,
+      "moyenne_bootstrap": 0.53681,
+      "ic95": [
+        0.52257,
+        0.55083
+      ]
+    },
+    "delta_ll_BKT-K0b": {
+      "direct": -0.00319,
+      "moyenne_bootstrap": -0.00319,
+      "ecart_type_bootstrap": 0.00124,
+      "ic95": [
+        -0.00555,
+        -0.00066
+      ],
+      "part_tirages_favorables": 0.9935
+    },
+    "delta_ll_DKT-K0b": {
+      "direct": -0.03163,
+      "moyenne_bootstrap": -0.03168,
+      "ecart_type_bootstrap": 0.00228,
+      "ic95": [
+        -0.03626,
+        -0.02736
+      ],
+      "part_tirages_favorables": 1.0
+    },
+    "delta_ll_DKT-BKT": {
+      "direct": -0.02844,
+      "moyenne_bootstrap": -0.02849,
+      "ecart_type_bootstrap": 0.00228,
+      "ic95": [
+        -0.03325,
+        -0.02422
+      ],
+      "part_tirages_favorables": 1.0
+    },
+    "parametres": {
+      "B": 2000,
+      "graine": 42,
+      "apprenants": 625,
+      "lignes": 46544
+    }
+  },
+  "calibration_par_classe": [
+    {
+      "modele": "K0a",
+      "classe": "[0.1 ; 0.2[",
+      "n": 67,
+      "p_moy": 0.1731,
+      "y_obs": 0.1045,
+      "ecart": -0.0686
+    },
+    {
+      "modele": "K0a",
+      "classe": "[0.2 ; 0.3[",
+      "n": 33,
+      "p_moy": 0.2754,
+      "y_obs": 0.2424,
+      "ecart": -0.033
+    },
+    {
+      "modele": "K0a",
+      "classe": "[0.3 ; 0.4[",
+      "n": 585,
+      "p_moy": 0.3833,
+      "y_obs": 0.4,
+      "ecart": 0.0167
+    },
+    {
+      "modele": "K0a",
+      "classe": "[0.4 ; 0.5[",
+      "n": 1751,
+      "p_moy": 0.4543,
+      "y_obs": 0.4826,
+      "ecart": 0.0283
+    },
+    {
+      "modele": "K0a",
+      "classe": "[0.5 ; 0.6[",
+      "n": 9581,
+      "p_moy": 0.55,
+      "y_obs": 0.5714,
+      "ecart": 0.0214
+    },
+    {
+      "modele": "K0a",
+      "classe": "[0.6 ; 0.7[",
+      "n": 19684,
+      "p_moy": 0.6489,
+      "y_obs": 0.6589,
+      "ecart": 0.01
+    },
+    {
+      "modele": "K0a",
+      "classe": "[0.7 ; 0.8[",
+      "n": 13485,
+      "p_moy": 0.7546,
+      "y_obs": 0.77,
+      "ecart": 0.0153
+    },
+    {
+      "modele": "K0a",
+      "classe": "[0.8 ; 0.9[",
+      "n": 1307,
+      "p_moy": 0.861,
+      "y_obs": 0.8669,
+      "ecart": 0.0058
+    },
+    {
+      "modele": "K0a",
+      "classe": "[0.9 ; 1.0[",
+      "n": 51,
+      "p_moy": 0.9393,
+      "y_obs": 0.8431,
+      "ecart": -0.0962
+    },
+    {
+      "modele": "K0b",
+      "classe": "[0.0 ; 0.1[",
+      "n": 51,
+      "p_moy": 0.0799,
+      "y_obs": 0.098,
+      "ecart": 0.0182
+    },
+    {
+      "modele": "K0b",
+      "classe": "[0.1 ; 0.2[",
+      "n": 510,
+      "p_moy": 0.1604,
+      "y_obs": 0.1039,
+      "ecart": -0.0564
+    },
+    {
+      "modele": "K0b",
+      "classe": "[0.2 ; 0.3[",
+      "n": 1074,
+      "p_moy": 0.2572,
+      "y_obs": 0.2328,
+      "ecart": -0.0244
+    },
+    {
+      "modele": "K0b",
+      "classe": "[0.3 ; 0.4[",
+      "n": 2196,
+      "p_moy": 0.3553,
+      "y_obs": 0.3497,
+      "ecart": -0.0055
+    },
+    {
+      "modele": "K0b",
+      "classe": "[0.4 ; 0.5[",
+      "n": 4234,
+      "p_moy": 0.4555,
+      "y_obs": 0.4835,
+      "ecart": 0.028
+    },
+    {
+      "modele": "K0b",
+      "classe": "[0.5 ; 0.6[",
+      "n": 6926,
+      "p_moy": 0.5547,
+      "y_obs": 0.5606,
+      "ecart": 0.0059
+    },
+    {
+      "modele": "K0b",
+      "classe": "[0.6 ; 0.7[",
+      "n": 10347,
+      "p_moy": 0.6533,
+      "y_obs": 0.6612,
+      "ecart": 0.0078
+    },
+    {
+      "modele": "K0b",
+      "classe": "[0.7 ; 0.8[",
+      "n": 10614,
+      "p_moy": 0.7512,
+      "y_obs": 0.7703,
+      "ecart": 0.0191
+    },
+    {
+      "modele": "K0b",
+      "classe": "[0.8 ; 0.9[",
+      "n": 8529,
+      "p_moy": 0.8454,
+      "y_obs": 0.8448,
+      "ecart": -0.0006
+    },
+    {
+      "modele": "K0b",
+      "classe": "[0.9 ; 1.0[",
+      "n": 2063,
+      "p_moy": 0.9218,
+      "y_obs": 0.9064,
+      "ecart": -0.0153
+    },
+    {
+      "modele": "BKT",
+      "classe": "[0.0 ; 0.1[",
+      "n": 45,
+      "p_moy": 0.0708,
+      "y_obs": 0.0667,
+      "ecart": -0.0041
+    },
+    {
+      "modele": "BKT",
+      "classe": "[0.1 ; 0.2[",
+      "n": 747,
+      "p_moy": 0.1727,
+      "y_obs": 0.1513,
+      "ecart": -0.0214
+    },
+    {
+      "modele": "BKT",
+      "classe": "[0.2 ; 0.3[",
+      "n": 1199,
+      "p_moy": 0.2473,
+      "y_obs": 0.2527,
+      "ecart": 0.0054
+    },
+    {
+      "modele": "BKT",
+      "classe": "[0.3 ; 0.4[",
+      "n": 2374,
+      "p_moy": 0.359,
+      "y_obs": 0.3762,
+      "ecart": 0.0171
+    },
+    {
+      "modele": "BKT",
+      "classe": "[0.4 ; 0.5[",
+      "n": 4385,
+      "p_moy": 0.4535,
+      "y_obs": 0.4424,
+      "ecart": -0.0111
+    },
+    {
+      "modele": "BKT",
+      "classe": "[0.5 ; 0.6[",
+      "n": 5352,
+      "p_moy": 0.5527,
+      "y_obs": 0.56,
+      "ecart": 0.0073
+    },
+    {
+      "modele": "BKT",
+      "classe": "[0.6 ; 0.7[",
+      "n": 7864,
+      "p_moy": 0.6561,
+      "y_obs": 0.6663,
+      "ecart": 0.0102
+    },
+    {
+      "modele": "BKT",
+      "classe": "[0.7 ; 0.8[",
+      "n": 13971,
+      "p_moy": 0.7504,
+      "y_obs": 0.7543,
+      "ecart": 0.0039
+    },
+    {
+      "modele": "BKT",
+      "classe": "[0.8 ; 0.9[",
+      "n": 9214,
+      "p_moy": 0.8343,
+      "y_obs": 0.8447,
+      "ecart": 0.0104
+    },
+    {
+      "modele": "BKT",
+      "classe": "[0.9 ; 1.0[",
+      "n": 1393,
+      "p_moy": 0.9237,
+      "y_obs": 0.9246,
+      "ecart": 0.001
+    },
+    {
+      "modele": "DKT",
+      "classe": "[0.0 ; 0.1[",
+      "n": 704,
+      "p_moy": 0.0612,
+      "y_obs": 0.0582,
+      "ecart": -0.003
+    },
+    {
+      "modele": "DKT",
+      "classe": "[0.1 ; 0.2[",
+      "n": 1117,
+      "p_moy": 0.1519,
+      "y_obs": 0.1495,
+      "ecart": -0.0024
+    },
+    {
+      "modele": "DKT",
+      "classe": "[0.2 ; 0.3[",
+      "n": 1663,
+      "p_moy": 0.253,
+      "y_obs": 0.2652,
+      "ecart": 0.0122
+    },
+    {
+      "modele": "DKT",
+      "classe": "[0.3 ; 0.4[",
+      "n": 2425,
+      "p_moy": 0.3527,
+      "y_obs": 0.3703,
+      "ecart": 0.0176
+    },
+    {
+      "modele": "DKT",
+      "classe": "[0.4 ; 0.5[",
+      "n": 3429,
+      "p_moy": 0.4539,
+      "y_obs": 0.4625,
+      "ecart": 0.0086
+    },
+    {
+      "modele": "DKT",
+      "classe": "[0.5 ; 0.6[",
+      "n": 4801,
+      "p_moy": 0.5537,
+      "y_obs": 0.5476,
+      "ecart": -0.0061
+    },
+    {
+      "modele": "DKT",
+      "classe": "[0.6 ; 0.7[",
+      "n": 7027,
+      "p_moy": 0.6526,
+      "y_obs": 0.6484,
+      "ecart": -0.0042
+    },
+    {
+      "modele": "DKT",
+      "classe": "[0.7 ; 0.8[",
+      "n": 9736,
+      "p_moy": 0.7524,
+      "y_obs": 0.748,
+      "ecart": -0.0044
+    },
+    {
+      "modele": "DKT",
+      "classe": "[0.8 ; 0.9[",
+      "n": 10917,
+      "p_moy": 0.8488,
+      "y_obs": 0.838,
+      "ecart": -0.0109
+    },
+    {
+      "modele": "DKT",
+      "classe": "[0.9 ; 1.0[",
+      "n": 4725,
+      "p_moy": 0.9317,
+      "y_obs": 0.9204,
+      "ecart": -0.0113
+    }
+  ],
+  "tranches": [
+    {
+      "tranche": "1",
+      "lignes": 6307,
+      "apprenants": 625,
+      "taux_reussite": 0.5843,
+      "auc_K0a": 0.6467,
+      "ic_auc_K0a": [
+        0.6329,
+        0.6618
+      ],
+      "ll_K0a": 0.6581,
+      "auc_K0b": 0.6355,
+      "ic_auc_K0b": [
+        0.6223,
+        0.6499
+      ],
+      "ll_K0b": 0.6562,
+      "auc_BKT": 0.6681,
+      "ic_auc_BKT": [
+        0.6538,
+        0.6834
+      ],
+      "ll_BKT": 0.6368,
+      "auc_DKT": 0.7547,
+      "ic_auc_DKT": [
+        0.7391,
+        0.7699
+      ],
+      "ll_DKT": 0.58,
+      "delta_auc_DKT-K0b": 0.1192,
+      "ic_delta_auc_DKT-K0b": [
+        0.0995,
+        0.138
+      ],
+      "delta_auc_BKT-K0b": 0.0326,
+      "ic_delta_auc_BKT-K0b": [
+        0.0237,
+        0.0418
+      ]
+    },
+    {
+      "tranche": "2-5",
+      "lignes": 16130,
+      "apprenants": 599,
+      "taux_reussite": 0.6855,
+      "auc_K0a": 0.6233,
+      "ic_auc_K0a": [
+        0.6113,
+        0.6355
+      ],
+      "ll_K0a": 0.6021,
+      "auc_K0b": 0.7069,
+      "ic_auc_K0b": [
+        0.6923,
+        0.7208
+      ],
+      "ll_K0b": 0.5656,
+      "auc_BKT": 0.714,
+      "ic_auc_BKT": [
+        0.6999,
+        0.7276
+      ],
+      "ll_BKT": 0.5614,
+      "auc_DKT": 0.7473,
+      "ic_auc_DKT": [
+        0.7332,
+        0.7603
+      ],
+      "ll_DKT": 0.5328,
+      "delta_auc_DKT-K0b": 0.0403,
+      "ic_delta_auc_DKT-K0b": [
+        0.0331,
+        0.0482
+      ],
+      "delta_auc_BKT-K0b": 0.007,
+      "ic_delta_auc_BKT-K0b": [
+        0.0032,
+        0.0112
+      ]
+    },
+    {
+      "tranche": "6-10",
+      "lignes": 10446,
+      "apprenants": 463,
+      "taux_reussite": 0.6982,
+      "auc_K0a": 0.6199,
+      "ic_auc_K0a": [
+        0.6022,
+        0.6375
+      ],
+      "ll_K0a": 0.5957,
+      "auc_K0b": 0.7326,
+      "ic_auc_K0b": [
+        0.711,
+        0.7517
+      ],
+      "ll_K0b": 0.5313,
+      "auc_BKT": 0.7273,
+      "ic_auc_BKT": [
+        0.7064,
+        0.7468
+      ],
+      "ll_BKT": 0.5326,
+      "auc_DKT": 0.758,
+      "ic_auc_DKT": [
+        0.7385,
+        0.7743
+      ],
+      "ll_DKT": 0.5122,
+      "delta_auc_DKT-K0b": 0.0254,
+      "ic_delta_auc_DKT-K0b": [
+        0.0178,
+        0.0335
+      ],
+      "delta_auc_BKT-K0b": -0.0053,
+      "ic_delta_auc_BKT-K0b": [
+        -0.0114,
+        0.0003
+      ]
+    },
+    {
+      "tranche": "11-20",
+      "lignes": 8364,
+      "apprenants": 290,
+      "taux_reussite": 0.6854,
+      "auc_K0a": 0.6137,
+      "ic_auc_K0a": [
+        0.5886,
+        0.6377
+      ],
+      "ll_K0a": 0.6088,
+      "auc_K0b": 0.7196,
+      "ic_auc_K0b": [
+        0.6972,
+        0.741
+      ],
+      "ll_K0b": 0.5484,
+      "auc_BKT": 0.7187,
+      "ic_auc_BKT": [
+        0.6979,
+        0.7391
+      ],
+      "ll_BKT": 0.5459,
+      "auc_DKT": 0.7514,
+      "ic_auc_DKT": [
+        0.7296,
+        0.771
+      ],
+      "ll_DKT": 0.5262,
+      "delta_auc_DKT-K0b": 0.0318,
+      "ic_delta_auc_DKT-K0b": [
+        0.0216,
+        0.0427
+      ],
+      "delta_auc_BKT-K0b": -0.0009,
+      "ic_delta_auc_BKT-K0b": [
+        -0.0104,
+        0.0078
+      ]
+    },
+    {
+      "tranche": ">20",
+      "lignes": 5297,
+      "apprenants": 132,
+      "taux_reussite": 0.6287,
+      "auc_K0a": 0.6158,
+      "ic_auc_K0a": [
+        0.5713,
+        0.6557
+      ],
+      "ll_K0a": 0.6419,
+      "auc_K0b": 0.7318,
+      "ic_auc_K0b": [
+        0.6893,
+        0.7677
+      ],
+      "ll_K0b": 0.578,
+      "auc_BKT": 0.7222,
+      "ic_auc_BKT": [
+        0.683,
+        0.7568
+      ],
+      "ll_BKT": 0.5873,
+      "auc_DKT": 0.7459,
+      "ic_auc_DKT": [
+        0.7088,
+        0.7799
+      ],
+      "ll_DKT": 0.5636,
+      "delta_auc_DKT-K0b": 0.0141,
+      "ic_delta_auc_DKT-K0b": [
+        -0.0017,
+        0.0309
+      ],
+      "delta_auc_BKT-K0b": -0.0095,
+      "ic_delta_auc_BKT-K0b": [
+        -0.022,
+        0.0048
+      ]
+    }
+  ],
+  "sensibilite_a_mono_cibles": {
+    "description": "modèles principaux inchangés ; évaluation restreinte aux lignes dont la commande n'a qu'une compétence",
+    "lignes": 31479,
+    "apprenants": 602,
+    "test": {
+      "K0a": {
+        "n": 31479,
+        "auc": 0.6075,
+        "log_loss": 0.6151,
+        "brier": 0.2128,
+        "ece": 0.0191
+      },
+      "K0b": {
+        "n": 31479,
+        "auc": 0.7078,
+        "log_loss": 0.5693,
+        "brier": 0.193,
+        "ece": 0.0157
+      },
+      "BKT": {
+        "n": 31479,
+        "auc": 0.7114,
+        "log_loss": 0.5673,
+        "brier": 0.1918,
+        "ece": 0.0115
+      },
+      "DKT": {
+        "n": 31479,
+        "auc": 0.7477,
+        "log_loss": 0.5409,
+        "brier": 0.1806,
+        "ece": 0.0093
+      }
+    },
+    "bootstrap": {
+      "delta_auc_BKT-K0b": {
+        "direct": 0.00363,
+        "moyenne_bootstrap": 0.0037,
+        "ecart_type_bootstrap": 0.00219,
+        "ic95": [
+          -0.00065,
+          0.0081
+        ],
+        "part_tirages_favorables": 0.953
+      },
+      "delta_auc_DKT-K0b": {
+        "direct": 0.03998,
+        "moyenne_bootstrap": 0.03986,
+        "ecart_type_bootstrap": 0.00307,
+        "ic95": [
+          0.03378,
+          0.04568
+        ],
+        "part_tirages_favorables": 1.0
+      },
+      "delta_auc_DKT-BKT": {
+        "direct": 0.03635,
+        "moyenne_bootstrap": 0.03616,
+        "ecart_type_bootstrap": 0.0032,
+        "ic95": [
+          0.02959,
+          0.04222
+        ],
+        "part_tirages_favorables": 1.0
+      },
+      "delta_ll_BKT-K0b": {
+        "direct": -0.00197,
+        "moyenne_bootstrap": -0.00194,
+        "ecart_type_bootstrap": 0.00141,
+        "ic95": [
+          -0.00465,
+          0.00078
+        ],
+        "part_tirages_favorables": 0.902
+      },
+      "delta_ll_DKT-K0b": {
+        "direct": -0.02837,
+        "moyenne_bootstrap": -0.02821,
+        "ecart_type_bootstrap": 0.00251,
+        "ic95": [
+          -0.03281,
+          -0.02324
+        ],
+        "part_tirages_favorables": 1.0
+      },
+      "delta_ll_DKT-BKT": {
+        "direct": -0.0264,
+        "moyenne_bootstrap": -0.02628,
+        "ecart_type_bootstrap": 0.00254,
+        "ic95": [
+          -0.03125,
+          -0.02137
+        ],
+        "part_tirages_favorables": 1.0
+      }
+    }
+  }
+}

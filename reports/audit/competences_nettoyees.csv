@@ -1,0 +1,124 @@
+skill_id,nom,interactions,apprenants,taux_reussite
+47,Conversion of Fraction Decimals Percents,18740,1225,0.6375
+311,Equation Solving Two or Fewer Steps,17311,961,0.646
+277,Addition and Subtraction Integers,12741,1226,0.5992
+280,Addition and Subtraction Fractions,11334,1353,0.677
+70,Percent Of,9474,1115,0.5962
+79,Proportion,9049,756,0.6415
+50,Ordering Fractions,8539,882,0.792
+77,Finding Percents,7640,771,0.5404
+17,Probability of Two Distinct Events,7453,452,0.499
+49,Ordering Positive Decimals,7317,942,0.7496
+85,Absolute Value,7127,1000,0.7618
+18,Probability of a Single Event,7029,939,0.763
+279,Multiplication and Division Integers,6874,900,0.7878
+10,Table,6834,713,0.7388
+27,Pythagorean Theorem,6611,283,0.6277
+2,Circle Graph,6208,616,0.5232
+11,Venn Diagram,5809,552,0.7086
+13,Median,5783,791,0.6564
+74,Subtraction Whole Numbers,5770,903,0.7094
+75,Square Root,5670,341,0.775
+67,Multiplication Fractions,5547,783,0.6589
+46,Calculations with Similar Figures,5538,379,0.6856
+92,Pattern Finding ,5284,447,0.6629
+278,Addition and Subtraction Positive Decimals,5012,753,0.5798
+16,Counting Methods,4867,444,0.5036
+312,Equation Solving More Than Two Steps,4772,412,0.6255
+58,Addition Whole Numbers,4704,988,0.7608
+15,Range,4034,769,0.7615
+61,Division Fractions,4029,724,0.6739
+1,Box and Whisker,3957,505,0.7531
+9,Stem and Leaf Plot,3828,467,0.6787
+51,Ordering Integers,3532,490,0.7877
+37,,3455,408,0.4582
+310,Order of Operations All,3338,651,0.615
+81,Unit Rate,3315,626,0.4609
+65,Least Common Multiple,3256,367,0.6502
+76,,3050,483,0.381
+86,Exponents,2947,619,0.7581
+48,Equivalent Fractions,2942,426,0.5122
+12,Mean,2939,680,0.5264
+83,Divisibility Rules,2809,274,0.6312
+309,"Order of Operations +,-,/,* () positive reals",2339,664,0.643
+325,Write Linear Equation from Graph,1983,332,0.41
+276,Multiplication and Division Positive Decimals,1970,348,0.7751
+14,Mode,1926,572,0.8759
+5,Number Line,1895,167,0.5947
+375,Solving Inequalities,1894,166,0.595
+82,Scientific Notation,1888,270,0.7601
+8,Scatter Plot,1859,354,0.8693
+4,Histogram as Table or Graph,1804,230,0.7106
+368,Solving for a variable,1792,307,0.62
+40,Circumference ,1769,256,0.6868
+63,Estimation,1602,215,0.7903
+94,,1533,346,0.6171
+53,Ordering Real Numbers,1525,192,0.6741
+25,Complementary and Supplementary Angles,1524,458,0.6883
+301,Surface Area Rectangular Prism,1480,283,0.5595
+34,Unit Conversion Within a System,1477,361,0.5403
+101,,1332,318,0.6479
+323,Write Linear Equation from Situation,1287,223,0.864
+303,Volume Cylinder,1285,304,0.5564
+39,Area Circle,1144,264,0.6827
+35,Effect of Changing Dimensions of a Shape Prportionally,1099,214,0.5505
+21,Interior Angles Figures with More than 3 Sides,995,256,0.6
+54,Rounding,951,229,0.7077
+322,Write Linear Equation from Ordered Pairs,949,223,0.549
+307,Volume Rectangular Prism,926,345,0.8402
+297,Area Trapezoid,913,269,0.5794
+96,,843,282,0.6465
+308,Volume Sphere,774,184,0.593
+294,Area Irregular Figure,750,194,0.5413
+22,Interior Angles Triangle,744,253,0.6438
+84,Prime Number,646,155,0.7755
+91,,632,206,0.6614
+64,Fraction Of,607,288,0.8303
+42,Perimeter of a Polygon,595,264,0.6487
+24,Congruence,587,364,0.8944
+299,Surface Area Cylinder,491,135,0.3157
+296,Area Rectangle,483,215,0.8675
+293,Translations,464,194,0.5
+105,,463,264,0.7192
+290,Reflection,459,176,0.3725
+110,D.4.8-understanding-concept-of-probabilities,456,202,0.8465
+292,Rotations,427,163,0.1358
+346,Polynomial Factors,392,13,0.648
+166,Algebraic Solving,389,88,0.3676
+378,Solving Systems of Linear Equations by Graphing,353,20,0.6516
+314,"Angles - Obtuse, Acute, and Right",305,11,0.6
+80,Scale Factor,288,87,0.6528
+298,Area Triangle,286,168,0.8566
+32,Nets of 3D Figures,280,229,0.95
+26,Angles on Parallel Lines Cut by a Transversal,278,140,0.8022
+317,Greatest Common Factor,237,147,0.7468
+350,Solving Systems of Linear Equations,234,22,0.1923
+163,Absolute Value,213,75,0.5822
+99,,147,115,0.4218
+97,,147,115,0.4218
+367,,131,28,0.5344
+204,Percents,117,41,0.3333
+295,Area Parallelogram,115,95,0.9217
+69,Multiplication Whole Numbers,110,45,0.4364
+104,,109,34,0.4771
+371,Simplifying Expressions positive exponents,108,5,0.6481
+333,Finding Slope From Equation,102,6,0.7255
+217,Rate,91,39,0.3736
+165,Algebraic Simplification,90,15,0.4
+193,Linear Equations,89,41,0.8202
+221,Slope,89,41,0.8202
+173,Choose an Equation from Given Information,89,41,0.8202
+190,Intercept,89,41,0.8202
+362,"Parts of a Polyomial, Terms, Coefficient, Monomial, Exponent, Variable",77,6,0.6623
+203,Percent Discount,47,29,0.234
+324,Recognize Linear Pattern,36,8,0.6944
+365,Interpreting Coordinate Graphs ,33,33,0.5152
+356,Quadratic Formula to Solve Quadratic Equation,32,14,0.125
+343,Midpoint,32,30,0.6562
+321,Computation with Real Numbers,21,21,0.1905
+340,Distributive Property,18,5,0.8889
+331,Finding Slope From Situation,9,2,0.3333
+348,Recognize Quadratic Pattern,8,2,0.625
+43,Reading a Ruler or Scale,5,5,0.0
+334,Finding Slope from Ordered Pairs,5,2,0.4
+102,,1,1,0.0

@@ -1,0 +1,130 @@
+{
+  "sous_ensemble": "mono",
+  "critere": "log_loss validation",
+  "retenu": {
+    "cache": 128,
+    "lr": 0.003,
+    "epoques": 12
+  },
+  "grille": [
+    {
+      "cache": 128,
+      "lr": 0.003,
+      "epoques": 12,
+      "duree_s": 133.8,
+      "n": 30663,
+      "auc": 0.7801,
+      "log_loss": 0.5279,
+      "brier": 0.176,
+      "ece": 0.009
+    }
+  ],
+  "historique_retenu": [
+    {
+      "epoque": 1,
+      "perte_train": 0.5912,
+      "val_auc": 0.7601,
+      "val_log_loss": 0.5521,
+      "val_brier": 0.1854,
+      "val_ece": 0.0371
+    },
+    {
+      "epoque": 2,
+      "perte_train": 0.5517,
+      "val_auc": 0.7708,
+      "val_log_loss": 0.539,
+      "val_brier": 0.1802,
+      "val_ece": 0.0202
+    },
+    {
+      "epoque": 3,
+      "perte_train": 0.5456,
+      "val_auc": 0.7746,
+      "val_log_loss": 0.5353,
+      "val_brier": 0.1786,
+      "val_ece": 0.0218
+    },
+    {
+      "epoque": 4,
+      "perte_train": 0.5414,
+      "val_auc": 0.7762,
+      "val_log_loss": 0.5332,
+      "val_brier": 0.1778,
+      "val_ece": 0.0187
+    },
+    {
+      "epoque": 5,
+      "perte_train": 0.5381,
+      "val_auc": 0.7781,
+      "val_log_loss": 0.5298,
+      "val_brier": 0.1767,
+      "val_ece": 0.008
+    },
+    {
+      "epoque": 6,
+      "perte_train": 0.5356,
+      "val_auc": 0.7791,
+      "val_log_loss": 0.5286,
+      "val_brier": 0.1762,
+      "val_ece": 0.0109
+    },
+    {
+      "epoque": 7,
+      "perte_train": 0.5318,
+      "val_auc": 0.7792,
+      "val_log_loss": 0.5286,
+      "val_brier": 0.1762,
+      "val_ece": 0.0093
+    },
+    {
+      "epoque": 8,
+      "perte_train": 0.5295,
+      "val_auc": 0.7797,
+      "val_log_loss": 0.5284,
+      "val_brier": 0.1762,
+      "val_ece": 0.0069
+    },
+    {
+      "epoque": 9,
+      "perte_train": 0.5266,
+      "val_auc": 0.7801,
+      "val_log_loss": 0.5279,
+      "val_brier": 0.176,
+      "val_ece": 0.009
+    },
+    {
+      "epoque": 10,
+      "perte_train": 0.5236,
+      "val_auc": 0.7799,
+      "val_log_loss": 0.528,
+      "val_brier": 0.1762,
+      "val_ece": 0.0147
+    },
+    {
+      "epoque": 11,
+      "perte_train": 0.521,
+      "val_auc": 0.7767,
+      "val_log_loss": 0.5306,
+      "val_brier": 0.1772,
+      "val_ece": 0.0165
+    },
+    {
+      "epoque": 12,
+      "perte_train": 0.5178,
+      "val_auc": 0.7785,
+      "val_log_loss": 0.5288,
+      "val_brier": 0.1765,
+      "val_ece": 0.0084
+    }
+  ],
+  "vocabulaire": 89,
+  "test": {
+    "n": 31479,
+    "auc": 0.7524,
+    "log_loss": 0.5378,
+    "brier": 0.1796,
+    "ece": 0.0053
+  },
+  "n_parametres": 129753,
+  "torch": "2.15.0+cu132"
+}

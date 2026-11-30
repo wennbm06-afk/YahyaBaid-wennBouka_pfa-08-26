@@ -1,0 +1,33 @@
+source,cible,type,statut,justification
+C01,C02,obligatoire,propose,Un type se manipule à travers une variable.
+C02,C03,obligatoire,propose,Le résultat d'un opérateur dépend du type des opérandes.
+C01,C04,obligatoire,propose,input() renvoie une valeur à stocker.
+C02,C04,recommandee,propose,Conversion de la saisie (int(input())) ; non indispensable pour print.
+C03,C05,obligatoire,propose,Une condition est une expression booléenne.
+C05,C06,obligatoire,propose,La condition d'arrêt du while est une condition.
+C03,C07,obligatoire,propose,Accumulation et bornes de range sont des expressions.
+C05,C07,recommandee,propose,Les boucles for utiles contiennent souvent un if ; non strictement nécessaire.
+C02,C08,obligatoire,propose,Le type str est introduit en C02.
+C07,C08,recommandee,propose,Révisé suite à l'expertise (3.3) : parcourir une chaîne est utile mais pas nécessaire pour l'indexer.
+C01,C09,obligatoire,propose,Une liste est stockée dans une variable.
+C07,C09,recommandee,propose,"Révisé suite à l'expertise (3.3) : le parcours par for est conseillé, pas indispensable."
+C09,C10,obligatoire,propose,Le tuple se définit par contraste avec la liste.
+C09,C11,obligatoire,propose,Notion de collection et d'accès par indice/clé.
+C07,C11,recommandee,propose,Parcours des clés ; utile pour le comptage.
+C05,C12,obligatoire,propose,Le corps d'une fonction non triviale contient des branchements.
+C12,C13,obligatoire,propose,Les paramètres prolongent la définition de fonction.
+C12,C14,obligatoire,propose,La portée locale n'existe qu'à l'intérieur d'une fonction.
+C13,C15,obligatoire,propose,La récursion passe un paramètre modifié à chaque appel.
+C05,C15,obligatoire,propose,Le cas de base est un test conditionnel.
+C05,C16,obligatoire,propose,Raisonner sur un flot d'exécution alternatif.
+C12,C16,recommandee,propose,Les exceptions sont souvent levées dans une fonction ; non indispensable.
+C09,C17,obligatoire,propose,Une compréhension produit une liste.
+C07,C17,obligatoire,propose,La compréhension est une réécriture d'une boucle for.
+C08,C18,obligatoire,propose,Le contenu d'un fichier texte est manipulé en str.
+C07,C18,obligatoire,propose,Lecture ligne par ligne via for.
+C16,C18,recommandee,propose,Gestion de FileNotFoundError.
+C12,C19,obligatoire,propose,Décomposer = écrire plusieurs fonctions.
+C13,C19,recommandee,propose,Composer des fonctions paramétrées.
+C09,C19,approfondissement,propose,Les problèmes de synthèse manipulent souvent des listes.
+C12,C20,obligatoire,propose,On teste le résultat d'une fonction.
+C19,C20,approfondissement,propose,Tester chaque sous-fonction consolide la décomposition.

@@ -1,0 +1,45 @@
+{
+  "nb_lignes": 312232,
+  "nb_apprenants": 4163,
+  "nb_competences_id": 123,
+  "nb_competences_nom": 110,
+  "nb_problemes": 15925,
+  "taux_reussite": 0.6542,
+  "valeurs_correct": [
+    0,
+    1
+  ],
+  "lignes_original_1": 312232,
+  "lignes_etayage_original_0": 0,
+  "manquants": {
+    "skill_name": 11843
+  },
+  "doublons_lignes_completes": 0,
+  "doublons_order_id": 52833,
+  "doublons_order_id_skill_id": 0,
+  "ordres_multi_competences": 44974,
+  "skill_id_avec_plusieurs_noms": 0,
+  "part_apprenants_ordre_deja_trie": 1.0,
+  "longueur_sequence_par_apprenant": {
+    "nb": 4163,
+    "min": 1,
+    "q25": 9.0,
+    "mediane": 22.0,
+    "q75": 65.0,
+    "q90": 187.0,
+    "q99": 749.5200000000004,
+    "max": 1219,
+    "moyenne": 75.0
+  },
+  "longueur_sequence_apprenant_competence": {
+    "nb": 41981,
+    "min": 1,
+    "q25": 2.0,
+    "mediane": 5.0,
+    "q75": 10.0,
+    "q90": 17.0,
+    "q99": 42.0,
+    "max": 290,
+    "moyenne": 7.44
+  }
+}

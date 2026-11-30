@@ -1,0 +1,115 @@
+# Échantillon de banque d'exercices — v0 (S2). Objectif R7 : qualité avant volume.
+# Chaque exercice déclare : compétence principale, prérequis mobilisés, difficulté (1-3), type,
+# énoncé, solution de référence, tests exécutables, niveaux d'aide disponibles, statut de validation.
+version: "0"
+exercices:
+  - id: EX-C05-01
+    competence: C05
+    prerequis_mobilises: [C03]
+    difficulte: 1
+    type: fonction
+    enonce: "Écrire signe(n) qui renvoie 'positif', 'negatif' ou 'nul'."
+    solution: |
+      def signe(n):
+          if n > 0:
+              return "positif"
+          elif n < 0:
+              return "negatif"
+          return "nul"
+    tests: |
+      assert signe(5) == "positif"
+      assert signe(-3) == "negatif"
+      assert signe(0) == "nul"
+    aides: [rappel, indice, correction]
+    statut: a_valider
+  - id: EX-C07-01
+    competence: C07
+    prerequis_mobilises: [C03]
+    difficulte: 1
+    type: fonction
+    enonce: "Écrire somme_jusqua(n) qui renvoie 1 + 2 + ... + n avec une boucle for (0 si n <= 0)."
+    solution: |
+      def somme_jusqua(n):
+          total = 0
+          for i in range(1, n + 1):
+              total += i
+          return total
+    tests: |
+      assert somme_jusqua(1) == 1
+      assert somme_jusqua(10) == 55
+      assert somme_jusqua(0) == 0
+      assert somme_jusqua(-4) == 0
+    aides: [rappel, indice, correction]
+    statut: a_valider
+  - id: EX-C08-01
+    competence: C08
+    prerequis_mobilises: [C02]
+    difficulte: 2
+    type: fonction
+    enonce: "Écrire initiales(nom_complet) qui renvoie les initiales en majuscules, ex. 'ada lovelace' -> 'AL'."
+    solution: |
+      def initiales(nom_complet):
+          return "".join(mot[0].upper() for mot in nom_complet.split())
+    tests: |
+      assert initiales("ada lovelace") == "AL"
+      assert initiales("Guido van Rossum") == "GVR"
+      assert initiales("") == ""
+    aides: [rappel, indice, correction]
+    statut: a_valider
+  - id: EX-C09-01
+    competence: C09
+    prerequis_mobilises: [C01, C07]
+    difficulte: 2
+    type: fonction
+    enonce: "Écrire maximum(liste) sans utiliser max() ; renvoyer None pour une liste vide."
+    solution: |
+      def maximum(liste):
+          if not liste:
+              return None
+          m = liste[0]
+          for x in liste[1:]:
+              if x > m:
+                  m = x
+          return m
+    tests: |
+      assert maximum([3, 9, 2]) == 9
+      assert maximum([-5, -1, -7]) == -1
+      assert maximum([4]) == 4
+      assert maximum([]) is None
+    aides: [rappel, indice, correction]
+    statut: a_valider
+  - id: EX-C12-01
+    competence: C12
+    prerequis_mobilises: [C05]
+    difficulte: 2
+    type: fonction
+    enonce: "Écrire est_bissextile(annee) qui renvoie True si l'année est bissextile."
+    solution: |
+      def est_bissextile(annee):
+          return annee % 4 == 0 and (annee % 100 != 0 or annee % 400 == 0)
+    tests: |
+      assert est_bissextile(2024) is True
+      assert est_bissextile(1900) is False
+      assert est_bissextile(2000) is True
+      assert est_bissextile(2026) is False
+    aides: [rappel, indice, correction]
+    statut: a_valider
+  - id: EX-C16-01
+    competence: C16
+    prerequis_mobilises: [C02, C05]
+    difficulte: 2
+    type: fonction
+    enonce: "Écrire lire_entier(texte) qui renvoie l'entier correspondant, ou None si la conversion échoue."
+    solution: |
+      def lire_entier(texte):
+          try:
+              return int(texte)
+          except ValueError:
+              return None
+    tests: |
+      assert lire_entier("42") == 42
+      assert lire_entier(" -7 ") == -7
+      assert lire_entier("abc") is None
+      assert lire_entier("3.5") is None
+    aides: [rappel, indice, correction]
+    statut: a_valider

@@ -1,0 +1,56 @@
+{
+  "nb_competences": 20,
+  "nb_noyau": 15,
+  "hors_noyau": [
+    "C10",
+    "C14",
+    "C15",
+    "C17",
+    "C18"
+  ],
+  "nb_arcs": 32,
+  "arcs_par_type": {
+    "obligatoire": 22,
+    "recommandee": 8,
+    "approfondissement": 2
+  },
+  "arcs_par_statut": {
+    "propose": 32
+  },
+  "acyclique": true,
+  "noeuds_isoles": [],
+  "profondeur_max": 7,
+  "chemin_le_plus_long": [
+    "C01",
+    "C02",
+    "C03",
+    "C05",
+    "C12",
+    "C13",
+    "C19",
+    "C20"
+  ],
+  "ordre_topologique": [
+    "C01",
+    "C02",
+    "C03",
+    "C04",
+    "C05",
+    "C06",
+    "C07",
+    "C08",
+    "C09",
+    "C10",
+    "C11",
+    "C12",
+    "C13",
+    "C14",
+    "C15",
+    "C16",
+    "C17",
+    "C18",
+    "C19",
+    "C20"
+  ],
+  "anomalies": []
+}

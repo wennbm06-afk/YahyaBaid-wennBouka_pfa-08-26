@@ -1,13 +1,6 @@
-# Notices constructeur : téléchargeables librement mais NON sous licence libre.
-# Ne pas les pousser sur un dépôt public. Versionner sources.yaml + manifest à la place
-# (ou utiliser DVC / un stockage MinIO privé, cf. section 11 du sujet).
-data/raw/voiture/jeep_*.pdf
-data/raw/moto/honda_*.pdf
-data/obd/generic_full.json
-data/images/photos_terrain/*.jpg
-data/images/photos_terrain/*.jpeg
-data/images/photos_terrain/*.png
-*.part
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*.csv
 __pycache__/
 .venv/
-.env
+.pytest_cache/

@@ -1,7 +1,0 @@
-[
-  {"user_id": "tech_auto_1", "display_name": "Technicien Auto 1 (fictif)", "groups": ["atelier_auto"], "can_approve_tickets": false},
-  {"user_id": "tech_auto_2", "display_name": "Technicien Auto 2 (fictif)", "groups": ["atelier_auto"], "can_approve_tickets": false},
-  {"user_id": "tech_moto_1", "display_name": "Technicien Moto 1 (fictif)", "groups": ["atelier_moto"], "can_approve_tickets": false},
-  {"user_id": "tech_moto_2", "display_name": "Technicien Moto 2 (fictif)", "groups": ["atelier_moto"], "can_approve_tickets": false},
-  {"user_id": "chef_1", "display_name": "Chef d'atelier (fictif)", "groups": ["chef_atelier", "atelier_auto", "atelier_moto"], "can_approve_tickets": true}
-]

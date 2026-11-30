@@ -1,0 +1,3 @@
+[mono] vocabulaire 89 (dont INCONNUE), séquences train=2799, val=602, test=602
+{'cache': 128, 'lr': 0.003, 'epoques': 12, 'duree_s': 132.5, 'n': 30663, 'auc': 0.7801, 'log_loss': 0.5279, 'brier': 0.176, 'ece': 0.009}
+retenu {'cache': 128, 'lr': 0.003, 'epoques': 12} test {'n': 31479, 'auc': 0.7524, 'log_loss': 0.5378, 'brier': 0.1796, 'ece': 0.0053}

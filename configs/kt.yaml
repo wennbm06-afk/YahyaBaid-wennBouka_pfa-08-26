@@ -1,0 +1,12 @@
+# Configuration des modèles de suivi — S3
+graine: 42
+k0a: {lissage: 20}
+k0b: {C_grille: [0.1, 1.0, 10.0]}          # réglé sur validation
+bkt:
+  min_sequences: 10                        # en dessous : paramètres globaux
+  grille_g_s_max: [0.3, 0.5]               # borne sup. de G et S, réglée sur validation
+  inits:
+    - [0.4, 0.1, 0.15, 0.1]
+    - [0.2, 0.3, 0.2, 0.15]
+    - [0.7, 0.05, 0.1, 0.05]
+selection: log_loss                        # critère de choix sur validation (jamais sur test)
