@@ -1,0 +1,19 @@
+{
+  "longueur_fenetre": 400,
+  "epoques": 12,
+  "duree_s": 237.1,
+  "sequences_entieres": {
+    "n": 44692,
+    "auc": 0.7711,
+    "log_loss": 0.5337,
+    "brier": 0.1784,
+    "ece": 0.0063
+  },
+  "reinitialisation_tous_les_400": {
+    "n": 44692,
+    "auc": 0.7703,
+    "log_loss": 0.5344,
+    "brier": 0.1786,
+    "ece": 0.0061
+  }
+}

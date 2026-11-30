@@ -1,0 +1,663 @@
+{
+  "resume": {
+    "R0": {
+      "scenarios_conformes": 1,
+      "scenarios": 10,
+      "taux_moyen": 0.527
+    },
+    "R1": {
+      "scenarios_conformes": 8,
+      "scenarios": 10,
+      "taux_moyen": 0.8
+    },
+    "R2": {
+      "scenarios_conformes": 10,
+      "scenarios": 10,
+      "taux_moyen": 1.0
+    }
+  },
+  "detail": [
+    {
+      "scenario": "S1",
+      "politique": "R0",
+      "tirages": 500,
+      "taux_conforme": 0.372,
+      "ecarts": "P5 (34%); attendu:difficulte_max (63%)",
+      "exemple": "SYN-C01-3"
+    },
+    {
+      "scenario": "S1",
+      "politique": "R1",
+      "tirages": 1,
+      "taux_conforme": 1.0,
+      "ecarts": "—",
+      "exemple": "SYN-C01-1"
+    },
+    {
+      "scenario": "S1",
+      "politique": "R2",
+      "tirages": 1,
+      "taux_conforme": 1.0,
+      "ecarts": "—",
+      "exemple": "SYN-C01-1"
+    },
+    {
+      "scenario": "S1b",
+      "politique": "R0",
+      "tirages": 500,
+      "taux_conforme": 0.098,
+      "ecarts": "P5 (33%); attendu:difficulte_max (68%); attendu:niveau (72%)",
+      "exemple": "SYN-C01-3"
+    },
+    {
+      "scenario": "S1b",
+      "politique": "R1",
+      "tirages": 1,
+      "taux_conforme": 1.0,
+      "ecarts": "—",
+      "exemple": "SYN-C01-1"
+    },
+    {
+      "scenario": "S1b",
+      "politique": "R2",
+      "tirages": 1,
+      "taux_conforme": 1.0,
+      "ecarts": "—",
+      "exemple": "SYN-C01-1"
+    },
+    {
+      "scenario": "S2",
+      "politique": "R0",
+      "tirages": 500,
+      "taux_conforme": 0.652,
+      "ecarts": "P5 (35%)",
+      "exemple": "SYN-C12-2"
+    },
+    {
+      "scenario": "S2",
+      "politique": "R1",
+      "tirages": 1,
+      "taux_conforme": 1.0,
+      "ecarts": "—",
+      "exemple": "SYN-C06-1"
+    },
+    {
+      "scenario": "S2",
+      "politique": "R2",
+      "tirages": 1,
+      "taux_conforme": 1.0,
+      "ecarts": "—",
+      "exemple": "SYN-C06-1"
+    },
+    {
+      "scenario": "S3",
+      "politique": "R0",
+      "tirages": 500,
+      "taux_conforme": 0.232,
+      "ecarts": "P5 (32%); attendu:competence (67%)",
+      "exemple": "SYN-C19-1"
+    },
+    {
+      "scenario": "S3",
+      "politique": "R1",
+      "tirages": 1,
+      "taux_conforme": 0.0,
+      "ecarts": "attendu:competence (100%)",
+      "exemple": "SYN-C11-1"
+    },
+    {
+      "scenario": "S3",
+      "politique": "R2",
+      "tirages": 1,
+      "taux_conforme": 1.0,
+      "ecarts": "—",
+      "exemple": "SYN-C09-1"
+    },
+    {
+      "scenario": "S3b",
+      "politique": "R0",
+      "tirages": 500,
+      "taux_conforme": 0.372,
+      "ecarts": "P5 (33%); attendu:competence (48%)",
+      "exemple": "SYN-C19-3"
+    },
+    {
+      "scenario": "S3b",
+      "politique": "R1",
+      "tirages": 1,
+      "taux_conforme": 0.0,
+      "ecarts": "attendu:competence (100%)",
+      "exemple": "SYN-C19-1"
+    },
+    {
+      "scenario": "S3b",
+      "politique": "R2",
+      "tirages": 1,
+      "taux_conforme": 1.0,
+      "ecarts": "—",
+      "exemple": "SYN-C09-1"
+    },
+    {
+      "scenario": "S4",
+      "politique": "R0",
+      "tirages": 500,
+      "taux_conforme": 0.604,
+      "ecarts": "P5 (40%)",
+      "exemple": "SYN-C12-2"
+    },
+    {
+      "scenario": "S4",
+      "politique": "R1",
+      "tirages": 1,
+      "taux_conforme": 1.0,
+      "ecarts": "—",
+      "exemple": "SYN-C06-1"
+    },
+    {
+      "scenario": "S4",
+      "politique": "R2",
+      "tirages": 1,
+      "taux_conforme": 1.0,
+      "ecarts": "—",
+      "exemple": "SYN-C06-1"
+    },
+    {
+      "scenario": "S5",
+      "politique": "R0",
+      "tirages": 500,
+      "taux_conforme": 1.0,
+      "ecarts": "—",
+      "exemple": "termine"
+    },
+    {
+      "scenario": "S5",
+      "politique": "R1",
+      "tirages": 1,
+      "taux_conforme": 1.0,
+      "ecarts": "—",
+      "exemple": "termine"
+    },
+    {
+      "scenario": "S5",
+      "politique": "R2",
+      "tirages": 1,
+      "taux_conforme": 1.0,
+      "ecarts": "—",
+      "exemple": "termine"
+    },
+    {
+      "scenario": "S6",
+      "politique": "R0",
+      "tirages": 500,
+      "taux_conforme": 0.604,
+      "ecarts": "P5 (34%); attendu:si_competence (6%)",
+      "exemple": "SYN-C12-2"
+    },
+    {
+      "scenario": "S6",
+      "politique": "R1",
+      "tirages": 1,
+      "taux_conforme": 1.0,
+      "ecarts": "—",
+      "exemple": "SYN-C06-1"
+    },
+    {
+      "scenario": "S6",
+      "politique": "R2",
+      "tirages": 1,
+      "taux_conforme": 1.0,
+      "ecarts": "—",
+      "exemple": "SYN-C06-1"
+    },
+    {
+      "scenario": "S7",
+      "politique": "R0",
+      "tirages": 500,
+      "taux_conforme": 0.678,
+      "ecarts": "attendu:difficulte_min (32%)",
+      "exemple": "SYN-C20-3"
+    },
+    {
+      "scenario": "S7",
+      "politique": "R1",
+      "tirages": 1,
+      "taux_conforme": 1.0,
+      "ecarts": "—",
+      "exemple": "SYN-C20-2"
+    },
+    {
+      "scenario": "S7",
+      "politique": "R2",
+      "tirages": 1,
+      "taux_conforme": 1.0,
+      "ecarts": "—",
+      "exemple": "SYN-C20-2"
+    },
+    {
+      "scenario": "S8",
+      "politique": "R0",
+      "tirages": 500,
+      "taux_conforme": 0.658,
+      "ecarts": "P5 (34%)",
+      "exemple": "SYN-C11-3"
+    },
+    {
+      "scenario": "S8",
+      "politique": "R1",
+      "tirages": 1,
+      "taux_conforme": 1.0,
+      "ecarts": "—",
+      "exemple": "SYN-C11-2"
+    },
+    {
+      "scenario": "S8",
+      "politique": "R2",
+      "tirages": 1,
+      "taux_conforme": 1.0,
+      "ecarts": "—",
+      "exemple": "SYN-C11-2"
+    }
+  ],
+  "justifications": {
+    "S1-R1": {
+      "statut": "ok",
+      "exercice": "SYN-C01-1",
+      "justification": {
+        "competence": "C01",
+        "maitrise": 0.2,
+        "prerequis": [],
+        "difficulte_cible": 1,
+        "difficulte": 1,
+        "mode_graphe": "strict",
+        "besoin": 0.8
+      }
+    },
+    "S1-R2": {
+      "statut": "ok",
+      "exercice": "SYN-C01-1",
+      "justification": {
+        "competence": "C01",
+        "maitrise": 0.2,
+        "prerequis": [],
+        "difficulte_cible": 1,
+        "difficulte": 1,
+        "mode_graphe": "strict",
+        "besoin": 0.8,
+        "preparation": 1.0,
+        "diversite": 1.0,
+        "score": 0.8
+      }
+    },
+    "S1b-R1": {
+      "statut": "ok",
+      "exercice": "SYN-C01-1",
+      "justification": {
+        "competence": "C01",
+        "maitrise": 0.2,
+        "prerequis": [],
+        "difficulte_cible": 1,
+        "difficulte": 1,
+        "mode_graphe": "livre",
+        "besoin": 0.8
+      }
+    },
+    "S1b-R2": {
+      "statut": "ok",
+      "exercice": "SYN-C01-1",
+      "justification": {
+        "competence": "C01",
+        "maitrise": 0.2,
+        "prerequis": [],
+        "difficulte_cible": 1,
+        "difficulte": 1,
+        "mode_graphe": "livre",
+        "besoin": 0.8,
+        "preparation": 1.0,
+        "diversite": 1.0,
+        "score": 0.8
+      }
+    },
+    "S2-R1": {
+      "statut": "ok",
+      "exercice": "SYN-C06-1",
+      "justification": {
+        "competence": "C06",
+        "maitrise": 0.2,
+        "prerequis": [
+          {
+            "source": "C05",
+            "type": "obligatoire",
+            "maitrise": 0.97
+          }
+        ],
+        "difficulte_cible": 1,
+        "difficulte": 1,
+        "mode_graphe": "strict",
+        "besoin": 0.8
+      }
+    },
+    "S2-R2": {
+      "statut": "ok",
+      "exercice": "SYN-C06-1",
+      "justification": {
+        "competence": "C06",
+        "maitrise": 0.2,
+        "prerequis": [
+          {
+            "source": "C05",
+            "type": "obligatoire",
+            "maitrise": 0.97
+          }
+        ],
+        "difficulte_cible": 1,
+        "difficulte": 1,
+        "mode_graphe": "strict",
+        "besoin": 0.8,
+        "preparation": 0.97,
+        "diversite": 1.0,
+        "score": 0.776
+      }
+    },
+    "S3-R1": {
+      "statut": "ok",
+      "exercice": "SYN-C11-1",
+      "justification": {
+        "competence": "C11",
+        "maitrise": 0.2,
+        "prerequis": [
+          {
+            "source": "C07",
+            "type": "recommandee",
+            "maitrise": 0.97
+          },
+          {
+            "source": "C09",
+            "type": "obligatoire",
+            "maitrise": 0.35
+          }
+        ],
+        "difficulte_cible": 1,
+        "difficulte": 1,
+        "mode_graphe": "livre",
+        "besoin": 0.8
+      }
+    },
+    "S3-R2": {
+      "statut": "ok",
+      "exercice": "SYN-C09-1",
+      "justification": {
+        "competence": "C09",
+        "maitrise": 0.35,
+        "prerequis": [
+          {
+            "source": "C01",
+            "type": "obligatoire",
+            "maitrise": 0.97
+          },
+          {
+            "source": "C07",
+            "type": "recommandee",
+            "maitrise": 0.97
+          }
+        ],
+        "difficulte_cible": 1,
+        "difficulte": 1,
+        "mode_graphe": "livre",
+        "besoin": 0.65,
+        "preparation": 0.9553,
+        "diversite": 1.0,
+        "score": 0.621
+      }
+    },
+    "S3b-R1": {
+      "statut": "ok",
+      "exercice": "SYN-C19-1",
+      "justification": {
+        "competence": "C19",
+        "maitrise": 0.2,
+        "prerequis": [
+          {
+            "source": "C09",
+            "type": "approfondissement",
+            "maitrise": 0.35
+          },
+          {
+            "source": "C12",
+            "type": "obligatoire",
+            "maitrise": 0.97
+          },
+          {
+            "source": "C13",
+            "type": "recommandee",
+            "maitrise": 0.97
+          }
+        ],
+        "difficulte_cible": 1,
+        "difficulte": 1,
+        "mode_graphe": "strict",
+        "besoin": 0.8
+      }
+    },
+    "S3b-R2": {
+      "statut": "ok",
+      "exercice": "SYN-C09-1",
+      "justification": {
+        "competence": "C09",
+        "maitrise": 0.35,
+        "prerequis": [
+          {
+            "source": "C01",
+            "type": "obligatoire",
+            "maitrise": 0.97
+          },
+          {
+            "source": "C07",
+            "type": "recommandee",
+            "maitrise": 0.97
+          }
+        ],
+        "difficulte_cible": 1,
+        "difficulte": 1,
+        "mode_graphe": "strict",
+        "besoin": 0.65,
+        "preparation": 0.9553,
+        "diversite": 1.0,
+        "score": 0.621
+      }
+    },
+    "S4-R1": {
+      "statut": "ok",
+      "exercice": "SYN-C06-1",
+      "justification": {
+        "competence": "C06",
+        "maitrise": 0.2,
+        "prerequis": [
+          {
+            "source": "C05",
+            "type": "obligatoire",
+            "maitrise": 0.97
+          }
+        ],
+        "difficulte_cible": 1,
+        "difficulte": 1,
+        "mode_graphe": "strict",
+        "besoin": 0.8
+      }
+    },
+    "S4-R2": {
+      "statut": "ok",
+      "exercice": "SYN-C06-1",
+      "justification": {
+        "competence": "C06",
+        "maitrise": 0.2,
+        "prerequis": [
+          {
+            "source": "C05",
+            "type": "obligatoire",
+            "maitrise": 0.97
+          }
+        ],
+        "difficulte_cible": 1,
+        "difficulte": 1,
+        "mode_graphe": "strict",
+        "besoin": 0.8,
+        "preparation": 0.97,
+        "diversite": 1.0,
+        "score": 0.776
+      }
+    },
+    "S5-R1": {
+      "statut": "termine",
+      "exercice": null,
+      "justification": {}
+    },
+    "S5-R2": {
+      "statut": "termine",
+      "exercice": null,
+      "justification": {}
+    },
+    "S6-R1": {
+      "statut": "ok",
+      "exercice": "SYN-C06-1",
+      "justification": {
+        "competence": "C06",
+        "maitrise": 0.2,
+        "prerequis": [
+          {
+            "source": "C05",
+            "type": "obligatoire",
+            "maitrise": 0.97
+          }
+        ],
+        "difficulte_cible": 1,
+        "difficulte": 1,
+        "mode_graphe": "strict",
+        "besoin": 0.8
+      }
+    },
+    "S6-R2": {
+      "statut": "ok",
+      "exercice": "SYN-C06-1",
+      "justification": {
+        "competence": "C06",
+        "maitrise": 0.2,
+        "prerequis": [
+          {
+            "source": "C05",
+            "type": "obligatoire",
+            "maitrise": 0.97
+          }
+        ],
+        "difficulte_cible": 1,
+        "difficulte": 1,
+        "mode_graphe": "strict",
+        "besoin": 0.8,
+        "preparation": 0.97,
+        "diversite": 1.0,
+        "score": 0.776
+      }
+    },
+    "S7-R1": {
+      "statut": "ok",
+      "exercice": "SYN-C20-2",
+      "justification": {
+        "competence": "C20",
+        "maitrise": 0.5,
+        "prerequis": [
+          {
+            "source": "C12",
+            "type": "obligatoire",
+            "maitrise": 0.97
+          },
+          {
+            "source": "C19",
+            "type": "approfondissement",
+            "maitrise": 0.6
+          }
+        ],
+        "difficulte_cible": 2,
+        "difficulte": 2,
+        "mode_graphe": "strict",
+        "besoin": 0.5
+      }
+    },
+    "S7-R2": {
+      "statut": "ok",
+      "exercice": "SYN-C20-2",
+      "justification": {
+        "competence": "C20",
+        "maitrise": 0.5,
+        "prerequis": [
+          {
+            "source": "C12",
+            "type": "obligatoire",
+            "maitrise": 0.97
+          },
+          {
+            "source": "C19",
+            "type": "approfondissement",
+            "maitrise": 0.6
+          }
+        ],
+        "difficulte_cible": 2,
+        "difficulte": 2,
+        "mode_graphe": "strict",
+        "besoin": 0.5,
+        "preparation": 0.8537,
+        "diversite": 1.0,
+        "score": 0.4269
+      }
+    },
+    "S8-R1": {
+      "statut": "ok",
+      "exercice": "SYN-C11-2",
+      "justification": {
+        "competence": "C11",
+        "maitrise": 0.4,
+        "prerequis": [
+          {
+            "source": "C07",
+            "type": "recommandee",
+            "maitrise": 0.97
+          },
+          {
+            "source": "C09",
+            "type": "obligatoire",
+            "maitrise": 0.97
+          }
+        ],
+        "difficulte_cible": 2,
+        "difficulte": 2,
+        "mode_graphe": "livre",
+        "besoin": 0.6
+      }
+    },
+    "S8-R2": {
+      "statut": "ok",
+      "exercice": "SYN-C11-2",
+      "justification": {
+        "competence": "C11",
+        "maitrise": 0.4,
+        "prerequis": [
+          {
+            "source": "C07",
+            "type": "recommandee",
+            "maitrise": 0.97
+          },
+          {
+            "source": "C09",
+            "type": "obligatoire",
+            "maitrise": 0.97
+          }
+        ],
+        "difficulte_cible": 2,
+        "difficulte": 2,
+        "mode_graphe": "livre",
+        "besoin": 0.6,
+        "preparation": 0.9553,
+        "diversite": 1.0,
+        "score": 0.5732
+      }
+    }
+  }
+}

@@ -1,0 +1,128 @@
+{
+  "statut": "descriptif ; critère principal inchangé ; test déjà consulté",
+  "par_commande": {
+    "commandes": 38484,
+    "metriques": {
+      "K0a": {
+        "n": 38484,
+        "auc": 0.6183,
+        "log_loss": 0.613,
+        "brier": 0.2119,
+        "ece": 0.0169
+      },
+      "K0b": {
+        "n": 38484,
+        "auc": 0.7131,
+        "log_loss": 0.5667,
+        "brier": 0.1919,
+        "ece": 0.013
+      },
+      "BKT": {
+        "n": 38484,
+        "auc": 0.7177,
+        "log_loss": 0.564,
+        "brier": 0.1904,
+        "ece": 0.0113
+      },
+      "DKT": {
+        "n": 38484,
+        "auc": 0.7524,
+        "log_loss": 0.5376,
+        "brier": 0.1795,
+        "ece": 0.0052
+      }
+    },
+    "contrastes": {
+      "delta_auc_DKT-K0b": {
+        "direct": 0.0393,
+        "moyenne_bootstrap": 0.03935,
+        "ecart_type_bootstrap": 0.00266,
+        "ic95": [
+          0.03408,
+          0.04445
+        ],
+        "part_tirages_favorables": 1.0
+      },
+      "delta_auc_BKT-K0b": {
+        "direct": 0.00458,
+        "moyenne_bootstrap": 0.0047,
+        "ecart_type_bootstrap": 0.00201,
+        "ic95": [
+          0.00066,
+          0.00854
+        ],
+        "part_tirages_favorables": 0.9905
+      },
+      "delta_ll_DKT-K0b": {
+        "direct": -0.02911,
+        "moyenne_bootstrap": -0.02918,
+        "ecart_type_bootstrap": 0.00226,
+        "ic95": [
+          -0.03366,
+          -0.02496
+        ],
+        "part_tirages_favorables": 1.0
+      },
+      "delta_ll_BKT-K0b": {
+        "direct": -0.00271,
+        "moyenne_bootstrap": -0.00271,
+        "ecart_type_bootstrap": 0.00129,
+        "ic95": [
+          -0.00519,
+          -0.0001
+        ],
+        "part_tirages_favorables": 0.9795
+      }
+    }
+  },
+  "par_apprenant": {
+    "apprenants": 625,
+    "apprenants_avec_auc_definie": 529,
+    "macro": {
+      "auc_K0a": 0.585,
+      "auc_K0b": 0.5528,
+      "auc_BKT": 0.5766,
+      "auc_DKT": 0.611,
+      "delta_auc_DKT-K0b": {
+        "direct": 0.0582,
+        "ic95": [
+          0.0457,
+          0.0704
+        ],
+        "part_apprenants_favorables": 0.692,
+        "apprenants": 529
+      },
+      "delta_auc_BKT-K0b": {
+        "direct": 0.0237,
+        "ic95": [
+          0.0161,
+          0.0322
+        ],
+        "part_apprenants_favorables": 0.601,
+        "apprenants": 529
+      },
+      "ll_K0a": 0.6491,
+      "ll_K0b": 0.5902,
+      "ll_BKT": 0.5894,
+      "ll_DKT": 0.5556,
+      "delta_ll_DKT-K0b": {
+        "direct": -0.0346,
+        "ic95": [
+          -0.0427,
+          -0.0253
+        ],
+        "part_apprenants_favorables": 0.688,
+        "apprenants": 625
+      },
+      "delta_ll_BKT-K0b": {
+        "direct": -0.0008,
+        "ic95": [
+          -0.0052,
+          0.0038
+        ],
+        "part_apprenants_favorables": 0.586,
+        "apprenants": 625
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+# Configuration des politiques de recommandation — S5. Fixée avant l'évaluation sur les scénarios.
+graine: 42
+seuil_maitrise: 0.95
+mode_graphe_demonstrateur: livre      # état livré : aucun arc n'est encore validé par l'encadrant
+# Difficulté cible selon la maîtrise estimée m : m < 0,4 -> 1 ; 0,4 <= m < 0,7 -> 2 ; m >= 0,7 -> 3
+paliers_difficulte: [0.4, 0.7]
+# R2 — poids des prérequis selon le type d'arc (préparation = produit des maîtrises des sources, à ces puissances)
+poids_arcs: {obligatoire: 1.0, recommandee: 0.5, approfondissement: 0.25}
+# R2 — pénalité de diversité : si les k dernières tentatives sur une compétence sont des échecs, score x facteur
+diversite: {echecs_consecutifs: 3, facteur: 0.5}
+# Suivi BKT du démonstrateur (a priori Python, aucun paramètre ASSISTments transféré)
+bkt_apriori: {L0: 0.2, T: 0.15, G: 0.15, S: 0.1}

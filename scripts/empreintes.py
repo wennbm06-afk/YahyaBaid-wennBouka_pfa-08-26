@@ -13,7 +13,8 @@ import pandas as pd
 RACINE = Path(__file__).resolve().parents[1]
 MOTIFS = ["data/raw/*.csv", "data/processed/*.csv", "data/splits/*", "configs/*.yaml", "domain_model/*.yaml",
           "reports/bkt/predictions_test.csv", "reports/dkt/predictions_test_dkt*.csv",
-          "reports/resultats_s3.json", "reports/resultats_s4.json", "reports/s4/*", "reports/audit/*.json"]
+          "reports/resultats_s3.json", "reports/resultats_s4.json", "reports/s4/*", "reports/audit/*.json",
+          "reports/dkt/graines.csv", "reports/s5/*.json", "reports/s5/*.csv", "docs/grille_relecture_*.csv"]
 lignes = []
 for motif in MOTIFS:
     for f in sorted(RACINE.glob(motif)):

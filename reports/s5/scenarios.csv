@@ -1,0 +1,31 @@
+scenario,politique,tirages,taux_conforme,ecarts,exemple
+S1,R0,500,0.372,P5 (34%); attendu:difficulte_max (63%),SYN-C01-3
+S1,R1,1,1.0,—,SYN-C01-1
+S1,R2,1,1.0,—,SYN-C01-1
+S1b,R0,500,0.098,P5 (33%); attendu:difficulte_max (68%); attendu:niveau (72%),SYN-C01-3
+S1b,R1,1,1.0,—,SYN-C01-1
+S1b,R2,1,1.0,—,SYN-C01-1
+S2,R0,500,0.652,P5 (35%),SYN-C12-2
+S2,R1,1,1.0,—,SYN-C06-1
+S2,R2,1,1.0,—,SYN-C06-1
+S3,R0,500,0.232,P5 (32%); attendu:competence (67%),SYN-C19-1
+S3,R1,1,0.0,attendu:competence (100%),SYN-C11-1
+S3,R2,1,1.0,—,SYN-C09-1
+S3b,R0,500,0.372,P5 (33%); attendu:competence (48%),SYN-C19-3
+S3b,R1,1,0.0,attendu:competence (100%),SYN-C19-1
+S3b,R2,1,1.0,—,SYN-C09-1
+S4,R0,500,0.604,P5 (40%),SYN-C12-2
+S4,R1,1,1.0,—,SYN-C06-1
+S4,R2,1,1.0,—,SYN-C06-1
+S5,R0,500,1.0,—,termine
+S5,R1,1,1.0,—,termine
+S5,R2,1,1.0,—,termine
+S6,R0,500,0.604,P5 (34%); attendu:si_competence (6%),SYN-C12-2
+S6,R1,1,1.0,—,SYN-C06-1
+S6,R2,1,1.0,—,SYN-C06-1
+S7,R0,500,0.678,attendu:difficulte_min (32%),SYN-C20-3
+S7,R1,1,1.0,—,SYN-C20-2
+S7,R2,1,1.0,—,SYN-C20-2
+S8,R0,500,0.658,P5 (34%),SYN-C11-3
+S8,R1,1,1.0,—,SYN-C11-2
+S8,R2,1,1.0,—,SYN-C11-2

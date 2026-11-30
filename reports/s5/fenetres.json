@@ -1,0 +1,32 @@
+{
+  "tableau": [
+    {
+      "longueur_fenetre": 100,
+      "val_seq_entieres_auc": 0.7711,
+      "val_seq_entieres_ll": 0.5338,
+      "val_reinit_auc": 0.7673,
+      "val_reinit_ll": 0.537,
+      "epoques": 10
+    },
+    {
+      "longueur_fenetre": 200,
+      "val_seq_entieres_auc": 0.7716,
+      "val_seq_entieres_ll": 0.5332,
+      "val_reinit_auc": 0.7699,
+      "val_reinit_ll": 0.5347,
+      "epoques": 11
+    },
+    {
+      "longueur_fenetre": 400,
+      "val_seq_entieres_auc": 0.7711,
+      "val_seq_entieres_ll": 0.5337,
+      "val_reinit_auc": 0.7703,
+      "val_reinit_ll": 0.5344,
+      "epoques": 12
+    }
+  ],
+  "longueurs_validation": {
+    "apprenants_validation_au_dela_de_200_evenements": 42,
+    "part_evenements_validation_au_dela_du_200e": 0.2525
+  }
+}

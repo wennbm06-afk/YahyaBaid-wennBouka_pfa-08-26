@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from typing import Literal
+from uuid import UUID
 
 from pydantic import BaseModel, Field
 
@@ -12,6 +13,7 @@ class SoumissionReponse(BaseModel):
     apprenant_id: str
     exercice_id: str
     code: str = Field(max_length=20_000)
+    requete_id: UUID | None = Field(None, description="Clé d'idempotence : la même requête rejouée n'est comptée qu'une fois")
 
 
 class EtatMaitrise(BaseModel):
@@ -29,11 +31,12 @@ class ResultatInteraction(BaseModel):
     maitrise: EtatMaitrise
 
 
-class Recommandation(BaseModel):            # implémenté en S5-S6
-    exercice_id: str
+class Recommandation(BaseModel):            # implémenté en S5
+    statut: Literal["ok", "termine", "aucun_candidat"]
     politique: Literal["R0", "R1", "R2"]
-    score: float
-    justification: dict
+    exercice_id: str | None = None
+    score: float | None = None
+    justification: dict = Field(default_factory=dict)
 
 
 class DemandeAide(BaseModel):               # implémenté en S7-S8

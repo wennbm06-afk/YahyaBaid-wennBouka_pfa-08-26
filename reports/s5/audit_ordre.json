@@ -1,0 +1,12 @@
+{
+  "lignes": 312232,
+  "sequences_apprenant_competence": 41981,
+  "part_sequences_opportunity_strictement_croissante": 1.0,
+  "sequences_discordantes": 0,
+  "part_lignes_rang_egal_opportunity": 0.9912,
+  "ex_aequo_user_order": 52833,
+  "ex_aequo_user_order_lignes_multi_competences": 52833,
+  "ex_aequo_user_order_skill": 0,
+  "order_id_partages_entre_apprenants": 0,
+  "lecture": "order_id et le compteur d'ASSISTments donnent le même ordre dans chaque séquence ; le rang recalculé diffère du compteur quand des opportunités ont été retirées au nettoyage (sauts du compteur), sans changer l'ordre."
+}

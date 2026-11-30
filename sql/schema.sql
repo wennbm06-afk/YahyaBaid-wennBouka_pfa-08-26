@@ -1,14 +1,14 @@
--- Schéma PostgreSQL du démonstrateur PFA 08 — v1 (S2)
+-- Schéma PostgreSQL du démonstrateur PFA 08 — v2 (S5 : clé d'idempotence requete_id, persistance branchée)
 -- Les traces publiques ASSISTments ne sont PAS chargées dans cette base : elles restent des
 -- fichiers versionnés (data/), utilisés uniquement pour l'évaluation des modèles de suivi.
 
-CREATE TABLE apprenant (
+CREATE TABLE IF NOT EXISTS apprenant (
     apprenant_id     UUID PRIMARY KEY,
     pseudonyme       TEXT NOT NULL UNIQUE,          -- aucune donnée nominative
     cree_le          TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
-CREATE TABLE competence (
+CREATE TABLE IF NOT EXISTS competence (
     competence_id    CHAR(3) PRIMARY KEY,           -- C01..C20
     nom              TEXT NOT NULL,
     niveau           SMALLINT NOT NULL CHECK (niveau BETWEEN 1 AND 4),
@@ -16,7 +16,7 @@ CREATE TABLE competence (
     version_ref      TEXT NOT NULL
 );
 
-CREATE TABLE prerequis (
+CREATE TABLE IF NOT EXISTS prerequis (
     source           CHAR(3) REFERENCES competence,
     cible            CHAR(3) REFERENCES competence,
     type             TEXT NOT NULL CHECK (type IN ('obligatoire','recommandee','approfondissement')),
@@ -26,7 +26,7 @@ CREATE TABLE prerequis (
     CHECK (source <> cible)
 );
 
-CREATE TABLE exercice (
+CREATE TABLE IF NOT EXISTS exercice (
     exercice_id      TEXT PRIMARY KEY,              -- EX-C05-01
     competence_id    CHAR(3) NOT NULL REFERENCES competence,
     difficulte       SMALLINT NOT NULL CHECK (difficulte BETWEEN 1 AND 3),
@@ -37,8 +37,9 @@ CREATE TABLE exercice (
     version          TEXT NOT NULL
 );
 
-CREATE TABLE interaction (                          -- un événement = une réponse soumise
+CREATE TABLE IF NOT EXISTS interaction (                          -- un événement = une réponse soumise
     interaction_id   BIGSERIAL PRIMARY KEY,
+    requete_id       UUID NOT NULL UNIQUE,           -- clé d'idempotence : une requête rejouée n'est comptée qu'une fois
     apprenant_id     UUID NOT NULL REFERENCES apprenant,
     exercice_id      TEXT NOT NULL REFERENCES exercice,
     horodatage       TIMESTAMPTZ NOT NULL DEFAULT now(),
@@ -47,30 +48,30 @@ CREATE TABLE interaction (                          -- un événement = une rép
     statut_execution TEXT NOT NULL CHECK (statut_execution IN ('ok','echec_test','erreur','timeout')),
     niveau_aide_vu   TEXT CHECK (niveau_aide_vu IN ('aucune','rappel','indice','explication','correction'))
 );
-CREATE INDEX ON interaction (apprenant_id, horodatage);
+CREATE INDEX IF NOT EXISTS interaction_apprenant_idx ON interaction (apprenant_id, horodatage);
 
-CREATE TABLE etat_maitrise (                        -- historique : jamais écrasé, toujours ajouté
+CREATE TABLE IF NOT EXISTS etat_maitrise (                        -- historique : jamais écrasé, toujours ajouté
     apprenant_id     UUID REFERENCES apprenant,
     competence_id    CHAR(3) REFERENCES competence,
     interaction_id   BIGINT REFERENCES interaction,  -- interaction ayant produit la mise à jour
-    p_predite        REAL NOT NULL,                  -- p_t calculée AVANT la réponse
-    l_posterior      REAL NOT NULL,                  -- L_t^+
-    l_prior_suivant  REAL NOT NULL,                  -- L_{t+1}^-
+    p_predite        DOUBLE PRECISION NOT NULL,                  -- p_t calculée AVANT la réponse
+    l_posterior      DOUBLE PRECISION NOT NULL,                  -- L_t^+
+    l_prior_suivant  DOUBLE PRECISION NOT NULL,                  -- L_{t+1}^-
     modele           TEXT NOT NULL,                  -- 'bkt-v1', 'dkt-v1', ...
     PRIMARY KEY (apprenant_id, competence_id, interaction_id)
 );
 
-CREATE TABLE recommandation (
+CREATE TABLE IF NOT EXISTS recommandation (
     recommandation_id BIGSERIAL PRIMARY KEY,
     apprenant_id     UUID NOT NULL REFERENCES apprenant,
     exercice_id      TEXT NOT NULL REFERENCES exercice,
     politique        TEXT NOT NULL CHECK (politique IN ('R0','R1','R2')),
-    score            REAL NOT NULL,
+    score            DOUBLE PRECISION NOT NULL,
     justification    JSONB NOT NULL,                 -- maîtrise, prérequis, difficulté, diversité
     cree_le          TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
-CREATE TABLE reponse_rag (
+CREATE TABLE IF NOT EXISTS reponse_rag (
     reponse_id       BIGSERIAL PRIMARY KEY,
     apprenant_id     UUID REFERENCES apprenant,
     question         TEXT NOT NULL,

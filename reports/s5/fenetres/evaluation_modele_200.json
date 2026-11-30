@@ -1,0 +1,18 @@
+{
+  "sequences_entieres": {
+    "n": 44692,
+    "auc": 0.7716,
+    "log_loss": 0.5332,
+    "brier": 0.1782,
+    "ece": 0.0066
+  },
+  "reinitialisation_tous_les_200": {
+    "n": 44692,
+    "auc": 0.7699,
+    "log_loss": 0.5347,
+    "brier": 0.1787,
+    "ece": 0.0068
+  },
+  "apprenants_validation_au_dela_de_200_evenements": 42,
+  "part_evenements_validation_au_dela_du_200e": 0.2525
+}

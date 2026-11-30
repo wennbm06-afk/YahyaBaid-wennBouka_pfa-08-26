@@ -24,3 +24,12 @@
 | S4 | Explication « absence d'oubli » sur les longues séquences retirée (écart non significatif) | Expertise §3 | Rapport n° 4, §4.7 |
 | S4 | Sensibilité multi-compétences en deux lectures (a) cibles mono, (b) exclusion totale, hyperparamètres figés | Expertise §5 | `reports/s4/sensibilite_b_mono.json` |
 | S4 | Tests du graphe séparés : état livré (aucun blocage) / mode strict (simulation) | Expertise §3 | `tests/test_graph.py` |
+| 30/11 | Clôture S4 : DKT sur 5 graines, configuration figée, aucune graine choisie sur le test | Expertise S4, R3 | `reports/dkt/graines.csv` |
+| 30/11 | Protocole S5 scellé et scénarios S1-S8 versionnés AVANT les politiques (commit séparé) | Expertise S4, R4 et R7 | `docs/protocole_s5.md`, `domain_model/scenarios_recommandation.yaml` |
+| S5 | Politiques R0, R1, R2 ; seuil de maîtrise 0,95 ; poids des arcs 1 / 0,5 / 0,25 fixés dans la configuration | Protocole S5 | `configs/recommandation.yaml` |
+| S5 | Simulation : horizon 150 pas fixé a priori ; analyse à 400 pas ajoutée APRÈS lecture des résultats (exploratoire) | Horizon jugé trop court | `reports/s5/simulation*.json` |
+| S5 | Tuteur oracle ajouté APRÈS la première exécution, comme contrôle de validité du simulateur | Distinguer échec du tuteur et défaut du simulateur | `simulation.py` |
+| S5 | R2 non modifié malgré les résultats de simulation ; correctifs envisagés reportés en S6 sur scénarios nouveaux | Protocole scellé | Rapport n° 5 |
+| S5 | PostgreSQL branché ; clé d'idempotence requete_id ; verrou par (apprenant, compétence) ; probabilités en DOUBLE PRECISION (REAL perdait de la précision) | Expertise S4, R9 | `src/pfa08/api/stockage.py`, `tests/test_persistance.py` |
+| S5 | Ordre par order_id confirmé par le compteur opportunity_original (41 981 séquences concordantes) | Expertise S4, R5 | `reports/s5/audit_ordre.json` |
+| S5 | Fenêtres 100 / 200 / 400 : aucun effet mesurable sur la validation ; configuration de 200 conservée | Expertise S4, R5 | `reports/s5/fenetres.json` |

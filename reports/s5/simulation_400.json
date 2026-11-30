@@ -1,0 +1,504 @@
+{
+  "parametres": {
+    "apprenants_par_profil": 100,
+    "pas": 400,
+    "bootstrap": 2000,
+    "statut": "exploratoire (post hoc)"
+  },
+  "agregats": [
+    {
+      "mode": "livre",
+      "profil": "debutant",
+      "politique": "Oracle",
+      "maitrisees_fin": 15.0,
+      "noyau_atteint": 1.0,
+      "pas_median": 350.0,
+      "hors_portee": 0.0,
+      "deja_maitrise": 0.0,
+      "reussite": 0.551,
+      "arret_premature": 0.0,
+      "faux_maitrises": 0.0
+    },
+    {
+      "mode": "livre",
+      "profil": "debutant",
+      "politique": "R0",
+      "maitrisees_fin": 0.0,
+      "noyau_atteint": 0.0,
+      "pas_median": NaN,
+      "hors_portee": 0.924,
+      "deja_maitrise": 0.0,
+      "reussite": 0.261,
+      "arret_premature": 0.023,
+      "faux_maitrises": 11.57
+    },
+    {
+      "mode": "livre",
+      "profil": "debutant",
+      "politique": "R1",
+      "maitrisees_fin": 0.0,
+      "noyau_atteint": 0.0,
+      "pas_median": NaN,
+      "hors_portee": 0.935,
+      "deja_maitrise": 0.0,
+      "reussite": 0.343,
+      "arret_premature": 0.015,
+      "faux_maitrises": 9.69
+    },
+    {
+      "mode": "livre",
+      "profil": "debutant",
+      "politique": "R2",
+      "maitrisees_fin": 0.0,
+      "noyau_atteint": 0.0,
+      "pas_median": NaN,
+      "hors_portee": 0.914,
+      "deja_maitrise": 0.0,
+      "reussite": 0.35,
+      "arret_premature": 0.017,
+      "faux_maitrises": 10.66
+    },
+    {
+      "mode": "livre",
+      "profil": "intermediaire",
+      "politique": "Oracle",
+      "maitrisees_fin": 15.0,
+      "noyau_atteint": 1.0,
+      "pas_median": 284.0,
+      "hors_portee": 0.0,
+      "deja_maitrise": 0.0,
+      "reussite": 0.576,
+      "arret_premature": 0.0,
+      "faux_maitrises": 0.0
+    },
+    {
+      "mode": "livre",
+      "profil": "intermediaire",
+      "politique": "R0",
+      "maitrisees_fin": 0.7,
+      "noyau_atteint": 0.0,
+      "pas_median": NaN,
+      "hors_portee": 0.631,
+      "deja_maitrise": 0.01,
+      "reussite": 0.361,
+      "arret_premature": 0.427,
+      "faux_maitrises": 14.3
+    },
+    {
+      "mode": "livre",
+      "profil": "intermediaire",
+      "politique": "R1",
+      "maitrisees_fin": 0.74,
+      "noyau_atteint": 0.0,
+      "pas_median": NaN,
+      "hors_portee": 0.642,
+      "deja_maitrise": 0.01,
+      "reussite": 0.43,
+      "arret_premature": 0.382,
+      "faux_maitrises": 14.26
+    },
+    {
+      "mode": "livre",
+      "profil": "intermediaire",
+      "politique": "R2",
+      "maitrisees_fin": 0.76,
+      "noyau_atteint": 0.0,
+      "pas_median": NaN,
+      "hors_portee": 0.616,
+      "deja_maitrise": 0.009,
+      "reussite": 0.438,
+      "arret_premature": 0.398,
+      "faux_maitrises": 14.24
+    },
+    {
+      "mode": "livre",
+      "profil": "lacunaire",
+      "politique": "Oracle",
+      "maitrisees_fin": 15.0,
+      "noyau_atteint": 1.0,
+      "pas_median": 230.0,
+      "hors_portee": 0.0,
+      "deja_maitrise": 0.0,
+      "reussite": 0.611,
+      "arret_premature": 0.0,
+      "faux_maitrises": 0.0
+    },
+    {
+      "mode": "livre",
+      "profil": "lacunaire",
+      "politique": "R0",
+      "maitrisees_fin": 1.48,
+      "noyau_atteint": 0.0,
+      "pas_median": NaN,
+      "hors_portee": 0.373,
+      "deja_maitrise": 0.047,
+      "reussite": 0.512,
+      "arret_premature": 0.685,
+      "faux_maitrises": 13.52
+    },
+    {
+      "mode": "livre",
+      "profil": "lacunaire",
+      "politique": "R1",
+      "maitrisees_fin": 1.5,
+      "noyau_atteint": 0.0,
+      "pas_median": NaN,
+      "hors_portee": 0.329,
+      "deja_maitrise": 0.044,
+      "reussite": 0.576,
+      "arret_premature": 0.666,
+      "faux_maitrises": 13.5
+    },
+    {
+      "mode": "livre",
+      "profil": "lacunaire",
+      "politique": "R2",
+      "maitrisees_fin": 1.54,
+      "noyau_atteint": 0.0,
+      "pas_median": NaN,
+      "hors_portee": 0.328,
+      "deja_maitrise": 0.046,
+      "reussite": 0.579,
+      "arret_premature": 0.667,
+      "faux_maitrises": 13.46
+    },
+    {
+      "mode": "strict",
+      "profil": "debutant",
+      "politique": "Oracle",
+      "maitrisees_fin": 15.0,
+      "noyau_atteint": 1.0,
+      "pas_median": 350.0,
+      "hors_portee": 0.0,
+      "deja_maitrise": 0.0,
+      "reussite": 0.551,
+      "arret_premature": 0.0,
+      "faux_maitrises": 0.0
+    },
+    {
+      "mode": "strict",
+      "profil": "debutant",
+      "politique": "R0",
+      "maitrisees_fin": 0.0,
+      "noyau_atteint": 0.0,
+      "pas_median": NaN,
+      "hors_portee": 0.861,
+      "deja_maitrise": 0.0,
+      "reussite": 0.28,
+      "arret_premature": 0.058,
+      "faux_maitrises": 13.26
+    },
+    {
+      "mode": "strict",
+      "profil": "debutant",
+      "politique": "R1",
+      "maitrisees_fin": 0.0,
+      "noyau_atteint": 0.0,
+      "pas_median": NaN,
+      "hors_portee": 0.569,
+      "deja_maitrise": 0.0,
+      "reussite": 0.403,
+      "arret_premature": 0.231,
+      "faux_maitrises": 14.24
+    },
+    {
+      "mode": "strict",
+      "profil": "debutant",
+      "politique": "R2",
+      "maitrisees_fin": 0.0,
+      "noyau_atteint": 0.0,
+      "pas_median": NaN,
+      "hors_portee": 0.586,
+      "deja_maitrise": 0.0,
+      "reussite": 0.402,
+      "arret_premature": 0.223,
+      "faux_maitrises": 14.18
+    },
+    {
+      "mode": "strict",
+      "profil": "intermediaire",
+      "politique": "Oracle",
+      "maitrisees_fin": 15.0,
+      "noyau_atteint": 1.0,
+      "pas_median": 284.0,
+      "hors_portee": 0.0,
+      "deja_maitrise": 0.0,
+      "reussite": 0.576,
+      "arret_premature": 0.0,
+      "faux_maitrises": 0.0
+    },
+    {
+      "mode": "strict",
+      "profil": "intermediaire",
+      "politique": "R0",
+      "maitrisees_fin": 0.7,
+      "noyau_atteint": 0.0,
+      "pas_median": NaN,
+      "hors_portee": 0.505,
+      "deja_maitrise": 0.013,
+      "reussite": 0.383,
+      "arret_premature": 0.471,
+      "faux_maitrises": 14.3
+    },
+    {
+      "mode": "strict",
+      "profil": "intermediaire",
+      "politique": "R1",
+      "maitrisees_fin": 0.74,
+      "noyau_atteint": 0.0,
+      "pas_median": NaN,
+      "hors_portee": 0.23,
+      "deja_maitrise": 0.014,
+      "reussite": 0.5,
+      "arret_premature": 0.557,
+      "faux_maitrises": 14.26
+    },
+    {
+      "mode": "strict",
+      "profil": "intermediaire",
+      "politique": "R2",
+      "maitrisees_fin": 0.77,
+      "noyau_atteint": 0.0,
+      "pas_median": NaN,
+      "hors_portee": 0.252,
+      "deja_maitrise": 0.015,
+      "reussite": 0.498,
+      "arret_premature": 0.546,
+      "faux_maitrises": 14.23
+    },
+    {
+      "mode": "strict",
+      "profil": "lacunaire",
+      "politique": "Oracle",
+      "maitrisees_fin": 15.0,
+      "noyau_atteint": 1.0,
+      "pas_median": 230.0,
+      "hors_portee": 0.0,
+      "deja_maitrise": 0.0,
+      "reussite": 0.611,
+      "arret_premature": 0.0,
+      "faux_maitrises": 0.0
+    },
+    {
+      "mode": "strict",
+      "profil": "lacunaire",
+      "politique": "R0",
+      "maitrisees_fin": 1.51,
+      "noyau_atteint": 0.0,
+      "pas_median": NaN,
+      "hors_portee": 0.241,
+      "deja_maitrise": 0.05,
+      "reussite": 0.536,
+      "arret_premature": 0.709,
+      "faux_maitrises": 13.49
+    },
+    {
+      "mode": "strict",
+      "profil": "lacunaire",
+      "politique": "R1",
+      "maitrisees_fin": 1.52,
+      "noyau_atteint": 0.0,
+      "pas_median": NaN,
+      "hors_portee": 0.124,
+      "deja_maitrise": 0.048,
+      "reussite": 0.603,
+      "arret_premature": 0.701,
+      "faux_maitrises": 13.48
+    },
+    {
+      "mode": "strict",
+      "profil": "lacunaire",
+      "politique": "R2",
+      "maitrisees_fin": 1.51,
+      "noyau_atteint": 0.0,
+      "pas_median": NaN,
+      "hors_portee": 0.176,
+      "deja_maitrise": 0.048,
+      "reussite": 0.596,
+      "arret_premature": 0.691,
+      "faux_maitrises": 13.49
+    }
+  ],
+  "contrastes": [
+    {
+      "mode": "livre",
+      "profil": "debutant",
+      "contraste": "R2 - R1",
+      "delta_maitrisees": 0.0,
+      "ic95": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "mode": "livre",
+      "profil": "debutant",
+      "contraste": "R2 - R0",
+      "delta_maitrisees": 0.0,
+      "ic95": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "mode": "livre",
+      "profil": "debutant",
+      "contraste": "R1 - R0",
+      "delta_maitrisees": 0.0,
+      "ic95": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "mode": "livre",
+      "profil": "intermediaire",
+      "contraste": "R2 - R1",
+      "delta_maitrisees": 0.02,
+      "ic95": [
+        -0.04,
+        0.08
+      ]
+    },
+    {
+      "mode": "livre",
+      "profil": "intermediaire",
+      "contraste": "R2 - R0",
+      "delta_maitrisees": 0.06,
+      "ic95": [
+        -0.0,
+        0.13
+      ]
+    },
+    {
+      "mode": "livre",
+      "profil": "intermediaire",
+      "contraste": "R1 - R0",
+      "delta_maitrisees": 0.04,
+      "ic95": [
+        -0.03,
+        0.12
+      ]
+    },
+    {
+      "mode": "livre",
+      "profil": "lacunaire",
+      "contraste": "R2 - R1",
+      "delta_maitrisees": 0.04,
+      "ic95": [
+        -0.02,
+        0.11
+      ]
+    },
+    {
+      "mode": "livre",
+      "profil": "lacunaire",
+      "contraste": "R2 - R0",
+      "delta_maitrisees": 0.06,
+      "ic95": [
+        -0.01,
+        0.14
+      ]
+    },
+    {
+      "mode": "livre",
+      "profil": "lacunaire",
+      "contraste": "R1 - R0",
+      "delta_maitrisees": 0.02,
+      "ic95": [
+        -0.04,
+        0.09
+      ]
+    },
+    {
+      "mode": "strict",
+      "profil": "debutant",
+      "contraste": "R2 - R1",
+      "delta_maitrisees": 0.0,
+      "ic95": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "mode": "strict",
+      "profil": "debutant",
+      "contraste": "R2 - R0",
+      "delta_maitrisees": 0.0,
+      "ic95": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "mode": "strict",
+      "profil": "debutant",
+      "contraste": "R1 - R0",
+      "delta_maitrisees": 0.0,
+      "ic95": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "mode": "strict",
+      "profil": "intermediaire",
+      "contraste": "R2 - R1",
+      "delta_maitrisees": 0.03,
+      "ic95": [
+        -0.02,
+        0.08
+      ]
+    },
+    {
+      "mode": "strict",
+      "profil": "intermediaire",
+      "contraste": "R2 - R0",
+      "delta_maitrisees": 0.07,
+      "ic95": [
+        -0.01,
+        0.14
+      ]
+    },
+    {
+      "mode": "strict",
+      "profil": "intermediaire",
+      "contraste": "R1 - R0",
+      "delta_maitrisees": 0.04,
+      "ic95": [
+        -0.02,
+        0.1
+      ]
+    },
+    {
+      "mode": "strict",
+      "profil": "lacunaire",
+      "contraste": "R2 - R1",
+      "delta_maitrisees": -0.01,
+      "ic95": [
+        -0.05,
+        0.02
+      ]
+    },
+    {
+      "mode": "strict",
+      "profil": "lacunaire",
+      "contraste": "R2 - R0",
+      "delta_maitrisees": 0.0,
+      "ic95": [
+        -0.04,
+        0.04
+      ]
+    },
+    {
+      "mode": "strict",
+      "profil": "lacunaire",
+      "contraste": "R1 - R0",
+      "delta_maitrisees": 0.01,
+      "ic95": [
+        -0.03,
+        0.05
+      ]
+    }
+  ]
+}

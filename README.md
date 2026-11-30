@@ -13,7 +13,7 @@ pip install -r requirements.txt
 curl -L -o data/raw/assistments_2009_2010_skill_builder_original.csv \
   https://raw.githubusercontent.com/CAHLR/pyBKT-examples/master/data/as.csv
 
-python -m pytest -q                     # 40 tests : graphe, données, BKT, DKT, causalité, exercices, API
+python -m pytest -q                     # 58 tests (dont 6 PostgreSQL, ignorés sans serveur) : graphe, données, BKT, DKT, causalité, recommandation, API
 python scripts/check_graph.py           # S2 : vérification du graphe + figure
 python scripts/run_audit_and_split.py   # S2 : audit, nettoyage, manifestes de partition
 python scripts/run_kt_experiments.py    # S3 : K0a, K0b, BKT (≈ 5 min)
@@ -22,7 +22,12 @@ python scripts/plot_tranches.py         # S3 : figure par longueur d historique
 python -u scripts/run_dkt.py            # S4 : DKT, grille sur validation puis test (≈ 17 min)
 python scripts/evaluate_s4.py           # S4 : comparaison, bootstrap 2 000, calibration, tranches
 python -u scripts/run_dkt.py --sous-ensemble mono && python scripts/run_sensibilite_mono.py   # S4 : sensibilité (b)
-# ou toute la chaîne dans un environnement neuf : bash scripts/rejeu.sh   (voir docs/rejeu.md)
+python scripts/run_recommandation.py    # S5 : R0, R1, R2 sur les scénarios de contrôle S1-S8
+python scripts/run_simulation.py 150    # S5 : apprenants simulés indépendants de BKT (+ 400 : exploratoire)
+python scripts/audit_ordre_fenetres.py ordre | evaluation | entrainer 100 | entrainer 400 | resume   # S5 : R5
+python scripts/metriques_secondaires.py # S5 : métriques par commande et par apprenant (descriptives)
+bash scripts/pg_local.sh                # S5 : tests de persistance sur un PostgreSQL temporaire
+# ou toute la chaîne dans un environnement neuf : [COMPLET=1] bash scripts/rejeu.sh   (voir docs/rejeu.md)
 ```
 
 ## Arborescence

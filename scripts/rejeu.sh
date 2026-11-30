@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Dossier de rejeu — exécute toute la chaîne S2 -> S4 dans un environnement Python NEUF.
-# Usage : bash scripts/rejeu.sh [dossier_venv]      (≈ 35 min sur 2 cœurs CPU, plus l installation)
+# Usage : [COMPLET=1] bash scripts/rejeu.sh [dossier_venv]      (≈ 35 min sur 2 cœurs CPU, plus l installation)
 # Chaque étape écrit son journal dans reports/rejeu/ ; le script s'arrête à la première erreur.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -24,5 +24,19 @@ NOM=05_dkt               etape "DKT (S4)"                   "$PY" -u scripts/run
 NOM=06_evaluation_s4     etape "évaluation S4"              "$PY" scripts/evaluate_s4.py
 NOM=07_dkt_mono          etape "DKT sensibilité (b)"        "$PY" -u scripts/run_dkt.py --sous-ensemble mono
 NOM=08_sensibilite_mono  etape "sensibilité (b)"            "$PY" scripts/run_sensibilite_mono.py
+NOM=10_recommandation    etape "scénarios R0-R2 (S5)"       "$PY" scripts/run_recommandation.py
+NOM=11_simulation        etape "simulation 150 pas (S5)"    "$PY" scripts/run_simulation.py 150
+NOM=12_simulation_400    etape "simulation 400 pas (S5)"    "$PY" scripts/run_simulation.py 400
+NOM=13_audit_ordre       etape "audit de l'ordre (S5)"      "$PY" scripts/audit_ordre_fenetres.py ordre
+NOM=14_fenetres          etape "fenêtres, modèle 200 (S5)"  "$PY" scripts/audit_ordre_fenetres.py evaluation
+NOM=15_secondaires       etape "métriques secondaires (S5)" "$PY" scripts/metriques_secondaires.py
+NOM=16_postgres          etape "persistance PostgreSQL"     bash scripts/pg_local.sh "$PY"
+if [ "${COMPLET:-0}" = "1" ]; then   # réentraînements longs (≈ 25 min) : 5 graines DKT, fenêtres 100 et 400
+  rm -rf reports/dkt/graines
+  NOM=17_graines         etape "DKT 5 graines (clôture S4)" "$PY" -u scripts/run_dkt_graines.py
+  NOM=18_fenetre_100     etape "DKT fenêtre 100 (S5)"       "$PY" -u scripts/audit_ordre_fenetres.py entrainer 100
+  NOM=19_fenetre_400     etape "DKT fenêtre 400 (S5)"       "$PY" -u scripts/audit_ordre_fenetres.py entrainer 400
+fi
+NOM=20_fenetres_resume   etape "résumé fenêtres (S5)"       "$PY" scripts/audit_ordre_fenetres.py resume
 NOM=09_empreintes        etape "empreintes des artefacts"   "$PY" scripts/empreintes.py
 echo "Rejeu terminé. Comparer reports/rejeu/empreintes.csv avec la version jointe au rapport."

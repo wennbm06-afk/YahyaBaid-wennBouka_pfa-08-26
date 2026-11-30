@@ -10,9 +10,9 @@
 | `knowledge_tracing/baselines.py` | K0a statique, K0b régression logistique causale | Réalisé, testé |
 | `knowledge_tracing/bkt.py` | K1 BKT (convention prior/posterior unique) | Réalisé, testé |
 | `knowledge_tracing/dkt.py` | K2 DKT compact (PyTorch) | S4 |
-| `recommendation/` | Politiques R0–R2 | S5–S6 |
+| `recommendation/` | Politiques R0–R2, scénarios de contrôle, simulateur indépendant | Réalisé en S5, testé |
 | `tutoring/` | Assistant RAG | S7–S8 |
-| `api/contrats.py`, `api/app.py` | Contrats pydantic, squelette FastAPI | Contrats figés ; boucle réponse→BKT opérationnelle |
+| `api/contrats.py`, `api/app.py`, `api/stockage.py` | Contrats pydantic, API FastAPI, persistance | PostgreSQL branché en S5 (reprise, idempotence, verrou) ; mémoire si PFA08_DSN absent |
 
 ## 2. Flux d'une interaction
 
@@ -34,8 +34,9 @@ Voir `sql/schema.sql` (8 tables, validé sur PostgreSQL). Les traces ASSISTments
 | Route | Entrée | Sortie | État |
 |---|---|---|---|
 | `GET /sante` | — | statut, nb d'exercices | Réalisé |
-| `POST /interactions` | `SoumissionReponse` | `ResultatInteraction` (correct, statut, `EtatMaitrise`) | Réalisé (stockage mémoire) |
-| `GET /recommandations/{apprenant}` | — | `list[Recommandation]` | Contrat figé, S5 |
+| `POST /interactions` | `SoumissionReponse` (+ `requete_id` d'idempotence) | `ResultatInteraction` (correct, statut, `EtatMaitrise`) | Réalisé, persisté (S5) |
+| `GET /etat/{apprenant}` | — | maîtrise par compétence, historique | Réalisé (S5) |
+| `GET /recommandations/{apprenant}?politique=R2` | — | `Recommandation` (statut, exercice, score, justification) | Réalisé, persisté (S5) |
 | `POST /aide` | `DemandeAide` | `ReponseAide` | Contrat figé, S7 |
 
 ## 5. Sécurité des exécutions
