@@ -1,0 +1,10 @@
+# Banque de CONTRÔLE — métadonnées synthétiques, sans énoncé (S5).
+# Sert uniquement à tester la logique des politiques de recommandation sur les 15 compétences du noyau.
+# Ce ne sont pas des exercices pédagogiques : la banque réelle (echantillon_v0.yaml, 6 exercices)
+# attend la relecture de l'encadrant (R8) avant toute extension.
+# Identifiant : SYN-<compétence>-<difficulté>, difficulté 1 (simple) à 3 (difficile).
+version: "1.0"
+date: "2026-11-30"
+nature: synthetique
+competences: [C01, C02, C03, C04, C05, C06, C07, C08, C09, C11, C12, C13, C16, C19, C20]
+difficultes: [1, 2, 3]

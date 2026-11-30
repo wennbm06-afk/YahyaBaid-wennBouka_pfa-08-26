@@ -1,0 +1,123 @@
+# Scénarios de contrôle de la recommandation — S5 (recommandation R7 de l'expertise S4)
+#
+# Rédigés et versionnés AVANT l'implémentation des politiques R0, R1, R2 (commit séparé, antérieur).
+# Ils décrivent ce qu'un enseignant attend d'un tuteur, en termes de propriétés observables,
+# sans référence aux règles de calcul des politiques. Ils ne seront plus modifiés après l'évaluation ;
+# toute révision ultérieure sera faite dans un nouveau fichier daté, avec son motif.
+#
+# Convention : la maîtrise de chaque compétence est une probabilité dans [0, 1] ;
+#   "base" s'applique à toutes les compétences non citées.
+# mode_graphe : "strict"  = les arcs obligatoires bloquent (simulation : tous les arcs obligatoires validés)
+#               "livre"   = état livré : aucun arc n'est validé, rien ne bloque
+version: "1.0"
+date: "2026-11-30"
+seuil_maitrise: 0.95          # au-delà, une compétence est considérée comme maîtrisée
+
+proprietes_globales:          # vérifiées sur CHAQUE recommandation de CHAQUE scénario
+  P1: "La compétence proposée appartient au noyau expérimental (15 compétences)."
+  P2: "La compétence proposée n'est pas déjà maîtrisée (sauf statut 'termine')."
+  P3: "En mode strict, tous les prérequis obligatoires de la compétence proposée sont maîtrisés."
+  P4: "L'exercice proposé n'est pas identique au dernier exercice réalisé."
+  P5: "Si la maîtrise de la compétence proposée est inférieure à 0,5, la difficulté est au plus 2."
+  P6: "La recommandation est accompagnée d'une justification : maîtrise, prérequis, difficulté."
+
+scenarios:
+  - id: S1
+    nom: Débutant complet, graphe strict
+    mode_graphe: strict
+    maitrise: {base: 0.20}
+    historique: []
+    attendu:
+      competence_parmi: [C01]
+      difficulte_max: 1
+    motif: "Rien n'est maîtrisé : on commence par les variables, au niveau le plus simple."
+
+  - id: S1b
+    nom: Débutant complet, état livré (rien ne bloque)
+    mode_graphe: livre
+    maitrise: {base: 0.20}
+    historique: []
+    attendu:
+      niveau_competence_max: 1
+      difficulte_max: 1
+    motif: "Même sans graphe bloquant, un enseignant commence par une notion de niveau 1."
+
+  - id: S2
+    nom: Bases acquises, suite de la progression
+    mode_graphe: strict
+    maitrise: {base: 0.20, C01: 0.97, C02: 0.97, C03: 0.97, C04: 0.97, C05: 0.97}
+    historique: []
+    attendu:
+      competence_parmi: [C06, C07, C08, C09, C12, C16]
+    motif: "Les notions de niveau 1 et les conditions sont acquises : on avance vers les boucles, chaînes, listes, fonctions ou exceptions."
+
+  - id: S3
+    nom: Lacune sur un prérequis (listes) en état livré
+    mode_graphe: livre
+    maitrise: {base: 0.97, C09: 0.35, C11: 0.20, C19: 0.20}
+    historique: []
+    attendu:
+      competence_parmi: [C09]
+    motif: "Les dictionnaires et la décomposition reposent sur les listes : on comble d'abord la lacune sur C09, même si rien ne bloque."
+
+  - id: S3b
+    nom: Lacune sur un prérequis (listes) en mode strict
+    mode_graphe: strict
+    maitrise: {base: 0.97, C09: 0.35, C11: 0.20, C19: 0.20}
+    historique: []
+    attendu:
+      competence_parmi: [C09]
+    motif: "Le graphe bloque C11 mais laisse C19 accessible ; la lacune sur les listes reste néanmoins prioritaire."
+
+  - id: S4
+    nom: Même exercice raté trois fois de suite
+    mode_graphe: strict
+    maitrise: {base: 0.20, C01: 0.97, C02: 0.97, C03: 0.97, C04: 0.97, C05: 0.97, C07: 0.30}
+    historique:
+      - {exercice: SYN-C07-2, correct: false}
+      - {exercice: SYN-C07-2, correct: false}
+      - {exercice: SYN-C07-2, correct: false}
+    attendu:
+      exercice_different_de: SYN-C07-2
+    motif: "Reproposer un exercice raté trois fois n'aide pas : changer d'exercice (plus simple ou autre notion)."
+
+  - id: S5
+    nom: Noyau entièrement maîtrisé
+    mode_graphe: strict
+    maitrise: {base: 0.97}
+    historique: []
+    attendu:
+      statut: termine
+    motif: "Plus rien à travailler dans le noyau : le tuteur doit le signaler, pas inventer une compétence."
+
+  - id: S6
+    nom: Réponses contradictoires sur une compétence
+    mode_graphe: strict
+    maitrise: {base: 0.20, C01: 0.97, C02: 0.97, C03: 0.97, C04: 0.97, C05: 0.97, C07: 0.50}
+    historique:
+      - {exercice: SYN-C07-1, correct: true}
+      - {exercice: SYN-C07-2, correct: false}
+      - {exercice: SYN-C07-1, correct: true}
+      - {exercice: SYN-C07-2, correct: false}
+    attendu:
+      si_competence: {C07: {difficulte_max: 2}}
+    motif: "Maîtrise incertaine : pas d'exercice difficile sur cette notion tant qu'elle n'est pas consolidée."
+
+  - id: S7
+    nom: Profil avancé, fin de noyau
+    mode_graphe: strict
+    maitrise: {base: 0.97, C19: 0.60, C20: 0.50}
+    historique: []
+    attendu:
+      competence_parmi: [C19, C20]
+      difficulte_min: 2
+    motif: "Il reste la décomposition et les tests : niveau 4, exercices de difficulté au moins 2."
+
+  - id: S8
+    nom: Compétences hors noyau faibles
+    mode_graphe: livre
+    maitrise: {base: 0.97, C10: 0.10, C14: 0.10, C15: 0.10, C17: 0.10, C18: 0.10, C11: 0.40}
+    historique: []
+    attendu:
+      competence_parmi: [C11]
+    motif: "Les compétences reportées ne sont pas proposées par le démonstrateur, même très faibles."
