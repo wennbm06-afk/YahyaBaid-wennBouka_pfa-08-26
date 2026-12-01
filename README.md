@@ -1,45 +1,180 @@
-# PFA 08 — Tuteur pédagogique intelligent (EMSI, 2026–2027)
+# PFA 08 — Tuteur pédagogique intelligent
 
+**EMSI Casablanca · Projet de fin d'année 2026–2027**
 BAID Yahya · BOUKA WENN — encadrant : Pr. Mohammed MESTARI
 
-Suivi des connaissances (K0, BKT, puis DKT), recommandation d'exercices Python et assistant RAG.
+Ce dépôt contient le code, les données de contrôle et toutes les preuves des rapports d'avancement du
+PFA 08 : un tuteur qui **estime ce qu'un apprenant maîtrise**, **choisit l'exercice suivant** et, à terme,
+**explique ses erreurs** à partir de supports de cours. La matière visée est l'initiation à la
+programmation Python.
 
-## Reproduire les résultats (S2-S3 ≈ 6 min, S4 ≈ 30 min sur 2 cœurs CPU)
+> **Ce qui est démontré, et ce qui ne l'est pas.** Les modèles de suivi sont évalués sur des traces publiques
+> d'élèves en mathématiques (ASSISTments 2009-2010), faute de traces Python. Les résultats mesurent donc une
+> qualité de **prédiction** ; ils ne prouvent aucun gain d'apprentissage en Python. Chaque rapport sépare
+> ce qui est recalculable, ce qui demande un rejeu et ce qui reste une hypothèse.
+
+---
+
+## 1. Le projet en une figure
+
+```mermaid
+flowchart LR
+    A[Réponse de l'apprenant] --> B[Correction isolée<br/>tests automatiques]
+    B --> C[Suivi des connaissances<br/>BKT : maîtrise par compétence]
+    C --> D[Recommandation<br/>R0 · R1 · R2]
+    D --> E[Exercice suivant<br/>+ justification]
+    C -.-> F[(PostgreSQL<br/>historique des états)]
+    D -.-> F
+    G[Assistant RAG<br/>S7-S8, à venir] -.-> A
+```
+
+Le tuteur repose sur trois briques, construites et évaluées séparément :
+
+| Brique | Question à laquelle elle répond | Modèles | Comment on l'évalue |
+| --- | --- | --- | --- |
+| Suivi des connaissances | « Quelle est la probabilité que l'élève maîtrise cette compétence ? » | K0a, K0b (références), BKT, DKT | Prédire la réponse suivante d'élèves jamais vus (AUC, log-loss, calibration) |
+| Recommandation | « Quel exercice lui donner maintenant ? » | R0 (hasard), R1, R2 | Scénarios écrits avant le code + apprenant simulé indépendant de BKT |
+| Assistant RAG (S7–S8) | « Explique-moi mon erreur » | à cadrer | Fidélité aux sources, abstention hors corpus |
+
+Le domaine est décrit par un référentiel de **20 compétences Python** (`C01` variables … `C20` tests),
+dont un **noyau de 15** utilisé par le démonstrateur, reliées par **32 prérequis typés**
+(obligatoire / recommandée / approfondissement). Seul un arc obligatoire **validé par l'encadrant** peut
+bloquer un exercice ; aucun ne l'est encore.
+
+## 2. Où en est le projet
+
+| Semaine | Jalon | Résultat principal | Preuves dans le dépôt |
+| --- | --- | --- | --- |
+| S2 | Données et architecture | ASSISTments audité : 525 534 → 312 232 interactions après nettoyage (123 778 doublons) ; partition 70/15/15 **par apprenant** (2 914 / 624 / 625) | `reports/audit/`, `data/splits/`, `reports/graph/` |
+| S3 | Références K0 et BKT | AUC test : K0a 0,622 · K0b 0,713 · BKT 0,717 | `reports/resultats_s3.json`, `docs/note_bkt.md` |
+| S4 | DKT | AUC test 0,755, soit +0,042 sur K0b [IC 95 % +0,037 ; +0,047] ; stable sur 5 graines (+0,0430 ± 0,0010) ; rejeu à l'identique dans un environnement neuf | `reports/resultats_s4.json`, `reports/dkt/`, `reports/rejeu/` |
+| S5 | Recommandation | R2 respecte 10 scénarios sur 10, R1 8, R0 1 ; **mais face à un apprenant simulé, aucune politique ne mène à la maîtrise** (BKT surestime la maîtrise) ; PostgreSQL branché | `reports/s5/`, `docs/protocole_s5.md` |
+| S6 → S12 | Correctifs du suivi, traces Python, RAG, intégration | à venir | — |
+
+Le résultat négatif de S5 est assumé : le protocole était scellé avant l'expérience, et les correctifs
+sont reportés en S6, à évaluer sur des scénarios nouveaux.
+
+## 3. Démarrer en 5 minutes (sans télécharger de données)
 
 ```bash
-python -m venv .venv && source .venv/bin/activate      # Windows : .venv\Scripts\activate
+git clone https://github.com/wennbm06-afk/YahyaBaid-wennBouka_pfa-08-26
+cd YahyaBaid-wennBouka_pfa-08-26
+python -m venv .venv
+source .venv/bin/activate          # Windows : .venv\Scripts\activate
 pip install -r requirements.txt
-# Données (83 Mo) — vérifier l'empreinte SHA-256 indiquée dans configs/data.yaml
+python -m pytest -q                # 52 tests passent ; 6 tests PostgreSQL sont ignorés sans serveur
+python scripts/run_recommandation.py   # R0, R1, R2 sur les 10 scénarios de contrôle
+```
+
+Python 3.11 ou plus récent. Les tests couvrent le graphe, le nettoyage, la partition, BKT (exemples
+calculés à la main), DKT (causalité au niveau de la commande), la recommandation, l'exécution isolée
+et l'API.
+
+## 4. Reproduire tous les résultats
+
+Le corpus brut (83 Mo) n'est pas versionné. Le télécharger dans `data/raw/` ; le script d'audit vérifie
+son empreinte SHA-256 et s'arrête si ce n'est pas la bonne édition.
+
+```bash
 curl -L -o data/raw/assistments_2009_2010_skill_builder_original.csv \
   https://raw.githubusercontent.com/CAHLR/pyBKT-examples/master/data/as.csv
 
-python -m pytest -q                     # 58 tests (dont 6 PostgreSQL, ignorés sans serveur) : graphe, données, BKT, DKT, causalité, recommandation, API
-python scripts/check_graph.py           # S2 : vérification du graphe + figure
-python scripts/run_audit_and_split.py   # S2 : audit, nettoyage, manifestes de partition
-python scripts/run_kt_experiments.py    # S3 : K0a, K0b, BKT (≈ 5 min)
-python scripts/bootstrap_ci.py          # S3 : intervalles de confiance
-python scripts/plot_tranches.py         # S3 : figure par longueur d historique
-python -u scripts/run_dkt.py            # S4 : DKT, grille sur validation puis test (≈ 17 min)
-python scripts/evaluate_s4.py           # S4 : comparaison, bootstrap 2 000, calibration, tranches
-python -u scripts/run_dkt.py --sous-ensemble mono && python scripts/run_sensibilite_mono.py   # S4 : sensibilité (b)
-python scripts/run_recommandation.py    # S5 : R0, R1, R2 sur les scénarios de contrôle S1-S8
-python scripts/run_simulation.py 150    # S5 : apprenants simulés indépendants de BKT (+ 400 : exploratoire)
-python scripts/audit_ordre_fenetres.py ordre | evaluation | entrainer 100 | entrainer 400 | resume   # S5 : R5
-python scripts/metriques_secondaires.py # S5 : métriques par commande et par apprenant (descriptives)
-bash scripts/pg_local.sh                # S5 : tests de persistance sur un PostgreSQL temporaire
-# ou toute la chaîne dans un environnement neuf : [COMPLET=1] bash scripts/rejeu.sh   (voir docs/rejeu.md)
+bash scripts/rejeu.sh              # toute la chaîne S2 → S5 dans un environnement neuf (≈ 40 min, 2 cœurs CPU)
+COMPLET=1 bash scripts/rejeu.sh    # + réentraînements longs : 5 graines DKT, fenêtres 100 et 400 (≈ 25 min de plus)
 ```
 
-## Arborescence
+Chaque étape écrit son journal dans `reports/rejeu/`, puis `scripts/empreintes.py` calcule les empreintes
+des artefacts. Le détail (valeurs attendues, tolérance) est dans `docs/rejeu.md`.
+
+Les étapes peuvent aussi être lancées une à une :
+
+| Étape | Commande | Sortie |
+| --- | --- | --- |
+| S2 · graphe de prérequis | `python scripts/check_graph.py` | `reports/graph/` |
+| S2 · audit et partition | `python scripts/run_audit_and_split.py` | `reports/audit/`, `data/splits/` |
+| S3 · K0a, K0b, BKT | `python scripts/run_kt_experiments.py` puis `bootstrap_ci.py` | `reports/resultats_s3.json` |
+| S4 · DKT | `python -u scripts/run_dkt.py` (≈ 17 min) | `reports/dkt/` |
+| S4 · comparaison et incertitude | `python scripts/evaluate_s4.py` | `reports/resultats_s4.json`, `reports/s4/` |
+| S4 · 5 graines | `python -u scripts/run_dkt_graines.py` | `reports/dkt/graines.csv` |
+| S5 · scénarios | `python scripts/run_recommandation.py` | `reports/s5/scenarios.csv` |
+| S5 · simulation | `python scripts/run_simulation.py 150` (400 : exploratoire) | `reports/s5/simulation*.json` |
+| S5 · ordre et fenêtres | `python scripts/audit_ordre_fenetres.py ordre` (puis `evaluation`, `resume`) | `reports/s5/audit_ordre.json`, `fenetres.json` |
+| S5 · par commande / apprenant | `python scripts/metriques_secondaires.py` | `reports/s5/metriques_secondaires.json` |
+| S5 · persistance | `bash scripts/pg_local.sh` (PostgreSQL temporaire) | 6 tests de bout en bout |
+
+## 5. Lancer le démonstrateur
+
+```bash
+cd src
+uvicorn pfa08.api.app:app --reload                                   # stockage en mémoire
+PFA08_DSN=postgresql://user@localhost/pfa08 uvicorn pfa08.api.app:app   # stockage PostgreSQL
+```
+
+| Route | Rôle |
+| --- | --- |
+| `POST /interactions` | Soumettre le code d'un exercice : correction isolée, mise à jour de la maîtrise (`requete_id` optionnel pour l'idempotence) |
+| `GET /etat/{apprenant}` | Maîtrise par compétence et historique |
+| `GET /recommandations/{apprenant}?politique=R2` | Exercice suivant et sa justification |
+
+L'exécution du code des apprenants est isolée (processus séparé, limites de temps et de mémoire) ; c'est
+suffisant pour un prototype, pas pour un usage réel, qui demandera un conteneur sans réseau.
+
+## 6. Organisation du dépôt
 
 ```
-configs/          data.yaml, kt.yaml (toutes les constantes : graine, bornes, grilles)
-domain_model/     competences.yaml (20 fiches), prerequis.yaml (arcs typés), exercises/
-src/pfa08/        domain_model/, data/, knowledge_tracing/, evaluation/, api/
-scripts/          points d'entrée reproductibles
-tests/            tests unitaires et d'intégration
-sql/schema.sql    schéma PostgreSQL du démonstrateur
-docs/             architecture, note BKT, journal des décisions
-reports/          sorties générées (audit, graphe, k0, bkt, figures)
-data/             raw/ (non versionné), processed/, splits/ (manifestes versionnés)
+configs/              toutes les constantes : graines, bornes, grilles, seuils (data, kt, dkt, recommandation)
+domain_model/         référentiel (competences.yaml), graphe (prerequis.yaml), scénarios de contrôle,
+                      exercises/ (6 exercices réels + banque de contrôle synthétique)
+src/pfa08/
+  data/               audit, nettoyage, partition d'ASSISTments
+  domain_model/       graphe de prérequis, exécution isolée des soumissions
+  knowledge_tracing/  K0a, K0b, BKT, DKT, mise à jour pas à pas
+  recommendation/     politiques R0-R2, scénarios, apprenant simulé
+  evaluation/         métriques, bootstrap apparié par apprenant
+  api/                contrats, API FastAPI, persistance PostgreSQL
+scripts/              un script par expérience (voir §4) ; rejeu.sh enchaîne tout
+tests/                58 tests
+sql/schema.sql        schéma PostgreSQL (8 tables)
+reports/              toutes les sorties chiffrées et les figures citées dans les rapports
+docs/                 voir §7
+data/splits/          manifestes de partition (versionnés) ; data/raw/ et data/processed/ ne le sont pas
 ```
+
+## 7. Documents de référence
+
+| Fichier | Contenu |
+| --- | --- |
+| `docs/note_bkt.md` | Équations de BKT (convention avant / après réponse) et deux séquences calculées à la main |
+| `docs/architecture.md` | Modules, flux d'une interaction, schéma de données, contrats d'API |
+| `docs/protocole_s5.md` | Décisions scellées avant les expériences de S5 |
+| `docs/rejeu.md` | Rejouer la chaîne, valeurs attendues, distinction estimation directe / bootstrap |
+| `docs/journal_decisions.md` | Chaque décision de méthode, datée, avec sa justification et sa preuve |
+| `docs/grille_relecture_*.csv` | Grilles de relecture du graphe (22 arcs) et des exercices, à remplir par l'encadrant |
+
+## 8. Règles de méthode suivies
+
+- **Partition par apprenant** : un élève est entièrement dans l'entraînement, la validation ou le test.
+- **Causalité** : la prédiction de la réponse *t* n'utilise que les réponses précédentes ; une commande
+  rattachée à plusieurs compétences est prédite d'un bloc, depuis le même état. Des tests le vérifient.
+- **Sélection sur la validation uniquement** ; le test d'ASSISTments, déjà consulté en S3 et S4, ne sert
+  plus à aucune décision.
+- **Incertitude** : intervalles de confiance par bootstrap sur les apprenants ; estimation directe et
+  moyenne bootstrap toujours distinguées.
+- **Critères avant le code** : les scénarios de recommandation ont été versionnés dans un commit antérieur
+  à l'implémentation (`5f95fa6` puis `6656bf6`).
+
+## 9. Repères dans l'historique
+
+| Commit | Contenu |
+| --- | --- |
+| `23fc211` | Contenu d'un autre projet déposé par erreur ; remplacé au commit suivant (conservé pour garder les identifiants cités dans les rapports) |
+| `a8353b7` | État de clôture S4 (note de clôture S4) |
+| `5f95fa6` | S5 : protocole scellé et scénarios, sans code de recommandation |
+| `6656bf6` | S5 : recommandation, persistance, audits |
+| `6bd41a3` | S5 : état cité dans le rapport n° 5 |
+
+## Données
+
+ASSISTments 2009-2010 Skill Builder, édition « originale » (Feng, Heffernan et Koedinger, 2009),
+téléchargée depuis le dépôt public `CAHLR/pyBKT-examples`. Les identifiants d'élèves sont ceux,
+pseudonymisés, du jeu public ; aucune donnée d'élève de l'EMSI n'est présente dans ce dépôt.
