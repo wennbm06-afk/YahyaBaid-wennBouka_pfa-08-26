@@ -3,6 +3,13 @@
 **EMSI Casablanca · Projet de fin d'année 2026–2027**
 BAID Yahya · BOUKA WENN — encadrant : Pr. Mohammed MESTARI
 
+[![Ouvrir dans Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/wennbm06-afk/YahyaBaid-wennBouka_pfa-08-26/blob/main/notebooks/PFA08_tester_les_scripts.ipynb)
+
+> **Tester tous les scripts en un clic.** Le notebook [`notebooks/PFA08_tester_les_scripts.ipynb`](notebooks/PFA08_tester_les_scripts.ipynb)
+> installe le projet, télécharge le corpus, exécute les scripts de S2 à S5 et compare chaque résultat aux valeurs
+> des rapports. Dans Colab : *Exécution → Tout exécuter*. Mode `rapide` ≈ 15 à 20 min (36 contrôles) ;
+> mode `complet` réentraîne aussi DKT (plusieurs heures). Le procès-verbal de rejeu est produit à la fin.
+
 Ce dépôt contient le code, les données de contrôle et toutes les preuves des rapports d'avancement du
 PFA 08 : un tuteur qui **estime ce qu'un apprenant maîtrise**, **choisit l'exercice suivant** et, à terme,
 **explique ses erreurs** à partir de supports de cours. La matière visée est l'initiation à la
