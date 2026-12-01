@@ -1,0 +1,280 @@
+{
+  "resultats": {
+    "K0a statique": {
+      "val": {
+        "n": 44692,
+        "auc": 0.6198,
+        "log_loss": 0.629,
+        "brier": 0.2193,
+        "ece": 0.0121
+      },
+      "test": {
+        "n": 46544,
+        "auc": 0.6222,
+        "log_loss": 0.614,
+        "brier": 0.2123,
+        "ece": 0.0147
+      }
+    },
+    "K0b reglog causale": {
+      "val": {
+        "n": 44692,
+        "auc": 0.7282,
+        "log_loss": 0.5712,
+        "brier": 0.194,
+        "ece": 0.0089
+      },
+      "test": {
+        "n": 46544,
+        "auc": 0.7127,
+        "log_loss": 0.5685,
+        "brier": 0.1926,
+        "ece": 0.0118
+      }
+    },
+    "K1 BKT": {
+      "val": {
+        "n": 44692,
+        "auc": 0.7321,
+        "log_loss": 0.5685,
+        "brier": 0.1925,
+        "ece": 0.0112
+      },
+      "test": {
+        "n": 46544,
+        "auc": 0.7167,
+        "log_loss": 0.5653,
+        "brier": 0.191,
+        "ece": 0.0082
+      }
+    }
+  },
+  "journal": {
+    "k0a": {
+      "val": {
+        "n": 44692,
+        "auc": 0.6198,
+        "log_loss": 0.629,
+        "brier": 0.2193,
+        "ece": 0.0121
+      },
+      "duree_s": 0.0
+    },
+    "k0b": {
+      "grille_validation": [
+        {
+          "C": 0.1,
+          "n": 44692,
+          "auc": 0.7282,
+          "log_loss": 0.5713,
+          "brier": 0.194,
+          "ece": 0.009
+        },
+        {
+          "C": 1.0,
+          "n": 44692,
+          "auc": 0.7282,
+          "log_loss": 0.5712,
+          "brier": 0.194,
+          "ece": 0.0089
+        },
+        {
+          "C": 10.0,
+          "n": 44692,
+          "auc": 0.7282,
+          "log_loss": 0.5713,
+          "brier": 0.194,
+          "ece": 0.0088
+        }
+      ],
+      "C_retenu": 1.0,
+      "duree_s": 3.0
+    },
+    "bkt": {
+      "grille_validation": [
+        {
+          "g_s_max": 0.3,
+          "n": 44692,
+          "auc": 0.73,
+          "log_loss": 0.5697,
+          "brier": 0.1928,
+          "ece": 0.0125
+        },
+        {
+          "g_s_max": 0.5,
+          "n": 44692,
+          "auc": 0.7321,
+          "log_loss": 0.5685,
+          "brier": 0.1925,
+          "ece": 0.0112
+        }
+      ],
+      "g_s_max_retenu": 0.5,
+      "competences_parametres_propres": 110,
+      "duree_s": 341.4
+    }
+  },
+  "resume_parametres_bkt": {
+    "L0": {
+      "mean": 0.633,
+      "50%": 0.659,
+      "min": 0.01,
+      "max": 0.99
+    },
+    "T": {
+      "mean": 0.207,
+      "50%": 0.138,
+      "min": 0.01,
+      "max": 0.6
+    },
+    "G": {
+      "mean": 0.209,
+      "50%": 0.175,
+      "min": 0.01,
+      "max": 0.5
+    },
+    "S": {
+      "mean": 0.22,
+      "50%": 0.208,
+      "min": 0.01,
+      "max": 0.5
+    }
+  },
+  "tranches_test": [
+    {
+      "tranche_opportunite": "1",
+      "n": 6307,
+      "auc": 0.6467,
+      "log_loss": 0.6581,
+      "brier": 0.2329,
+      "ece": 0.0768,
+      "modele": "K0a statique"
+    },
+    {
+      "tranche_opportunite": "2-5",
+      "n": 16130,
+      "auc": 0.6233,
+      "log_loss": 0.6021,
+      "brier": 0.207,
+      "ece": 0.0258,
+      "modele": "K0a statique"
+    },
+    {
+      "tranche_opportunite": "6-10",
+      "n": 10446,
+      "auc": 0.6199,
+      "log_loss": 0.5956,
+      "brier": 0.2037,
+      "ece": 0.0399,
+      "modele": "K0a statique"
+    },
+    {
+      "tranche_opportunite": "11-20",
+      "n": 8364,
+      "auc": 0.6137,
+      "log_loss": 0.6088,
+      "brier": 0.2096,
+      "ece": 0.0404,
+      "modele": "K0a statique"
+    },
+    {
+      "tranche_opportunite": ">20",
+      "n": 5297,
+      "auc": 0.6158,
+      "log_loss": 0.6419,
+      "brier": 0.2252,
+      "ece": 0.0232,
+      "modele": "K0a statique"
+    },
+    {
+      "tranche_opportunite": "1",
+      "n": 6307,
+      "auc": 0.6355,
+      "log_loss": 0.6562,
+      "brier": 0.2325,
+      "ece": 0.0492,
+      "modele": "K0b reglog causale"
+    },
+    {
+      "tranche_opportunite": "2-5",
+      "n": 16130,
+      "auc": 0.7069,
+      "log_loss": 0.5656,
+      "brier": 0.1909,
+      "ece": 0.0362,
+      "modele": "K0b reglog causale"
+    },
+    {
+      "tranche_opportunite": "6-10",
+      "n": 10446,
+      "auc": 0.7326,
+      "log_loss": 0.5313,
+      "brier": 0.1762,
+      "ece": 0.0251,
+      "modele": "K0b reglog causale"
+    },
+    {
+      "tranche_opportunite": "11-20",
+      "n": 8364,
+      "auc": 0.7196,
+      "log_loss": 0.5484,
+      "brier": 0.1831,
+      "ece": 0.0218,
+      "modele": "K0b reglog causale"
+    },
+    {
+      "tranche_opportunite": ">20",
+      "n": 5297,
+      "auc": 0.7318,
+      "log_loss": 0.578,
+      "brier": 0.1976,
+      "ece": 0.0297,
+      "modele": "K0b reglog causale"
+    },
+    {
+      "tranche_opportunite": "1",
+      "n": 6307,
+      "auc": 0.6681,
+      "log_loss": 0.6368,
+      "brier": 0.2231,
+      "ece": 0.0366,
+      "modele": "K1 BKT"
+    },
+    {
+      "tranche_opportunite": "2-5",
+      "n": 16130,
+      "auc": 0.714,
+      "log_loss": 0.5614,
+      "brier": 0.1893,
+      "ece": 0.0347,
+      "modele": "K1 BKT"
+    },
+    {
+      "tranche_opportunite": "6-10",
+      "n": 10446,
+      "auc": 0.7273,
+      "log_loss": 0.5326,
+      "brier": 0.1766,
+      "ece": 0.0138,
+      "modele": "K1 BKT"
+    },
+    {
+      "tranche_opportunite": "11-20",
+      "n": 8364,
+      "auc": 0.7187,
+      "log_loss": 0.5459,
+      "brier": 0.1819,
+      "ece": 0.0119,
+      "modele": "K1 BKT"
+    },
+    {
+      "tranche_opportunite": ">20",
+      "n": 5297,
+      "auc": 0.7222,
+      "log_loss": 0.5872,
+      "brier": 0.2005,
+      "ece": 0.0285,
+      "modele": "K1 BKT"
+    }
+  ]
+}

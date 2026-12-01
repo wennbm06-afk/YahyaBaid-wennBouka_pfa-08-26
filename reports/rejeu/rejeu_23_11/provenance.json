@@ -1,0 +1,10 @@
+{
+  "corpus": "ASSISTments 2009-2010 Skill Builder",
+  "edition": "original (525 534 lignes)",
+  "sha256": "f22e3fb7872c1784ce93b0f9ebabbe0cbcac4f896fd8b4a11667b9715d77dbdc",
+  "source_telechargement": "https://raw.githubusercontent.com/CAHLR/pyBKT-examples/master/data/as.csv",
+  "source_officielle": "https://sites.google.com/site/assistmentsdata/home/2009-2010-assistment-data",
+  "date_execution_utc": "2026-11-23T22:53:43+00:00",
+  "python": "3.13.18",
+  "pandas": "3.0.5"
+}
