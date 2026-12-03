@@ -159,6 +159,7 @@ data/splits/          manifestes de partition (versionnés) ; data/raw/ et data/
 | `docs/note_bkt.md` | Équations de BKT (convention avant / après réponse) et deux séquences calculées à la main |
 | `docs/architecture.md` | Modules, flux d'une interaction, schéma de données, contrats d'API |
 | `docs/protocole_s5.md` | Décisions scellées avant les expériences de S5 |
+| `docs/protocole_s6.md` | Protocole scellé de S6 (correctifs de la surestimation de la maîtrise), avec `domain_model/scenarios_s6.yaml` et `configs/evaluation_s6.yaml` |
 | `docs/rejeu.md` | Rejouer la chaîne, valeurs attendues, distinction estimation directe / bootstrap |
 | `docs/journal_decisions.md` | Chaque décision de méthode, datée, avec sa justification et sa preuve |
 | `docs/grille_relecture_*.csv` | Grilles de relecture du graphe (22 arcs) et des exercices, à remplir par l'encadrant |

@@ -1,0 +1,56 @@
+# Paramètres SCELLÉS de l'évaluation S6 — docs/protocole_s6.md (scellé le 03/12/2026, avant tout correctif).
+# Aucune valeur de ce fichier ne sera modifiée au vu des résultats. Toute dérogation : nouveau fichier daté
+# et entrée dans docs/journal_decisions.md, l'analyse correspondante étant marquée « post hoc ».
+version: "1.0"
+date: "2026-12-03"
+graine: 42                                   # bootstrap
+
+# ---------- Configurations du suivi comparées (protocole §3)
+seuil_maitrise: 0.95                         # inchangé depuis S5
+apriori_s5: &apriori_s5 {L0: 0.2, T: 0.15, G: 0.15, S: 0.1}     # a priori Python de S5 (configs/recommandation.yaml)
+# Correctif (b) : a priori plus prudents, fixés par les critères analytiques C1-C4 du protocole §3.2,
+# sans aucun appel au simulateur ni aux scénarios S6.
+apriori_prudents: &apriori_prudents {L0: 0.1, T: 0.05, G: 0.3, S: 0.1}
+# Correctif (a) : la maîtrise exige au moins `reussites_min` réussite(s) à un exercice de difficulté >= `difficulte_min`.
+preuve_difficile: &preuve {difficulte_min: 2, reussites_min: 1}
+configurations:
+  K_ref: {apriori: *apriori_s5,       preuve_difficile: null}     # référence : état de S5
+  K_a:   {apriori: *apriori_s5,       preuve_difficile: *preuve}  # correctif (a) seul
+  K_b:   {apriori: *apriori_prudents, preuve_difficile: null}     # correctif (b) seul
+  K_ab:  {apriori: *apriori_prudents, preuve_difficile: *preuve}  # (a) + (b)
+reference: K_ref
+contrastes_principaux: [[K_a, K_ref], [K_b, K_ref], [K_ab, K_ref]]
+contrastes_secondaires: [[K_ab, K_a], [K_ab, K_b]]
+
+# ---------- Simulation (protocole §4)
+simulation:
+  politique_principale: P2
+  politiques: [P0, P1, P2]
+  mode_principal: livre
+  modes: [livre, strict]
+  profils: [debutant, intermediaire, lacunaire]
+  apprenants_par_profil: 100
+  pas_principal: 400                          # fixé AVANT les données S6 (en S5, 400 était une analyse post hoc)
+  pas_secondaires: [150]
+  # Graines NOUVELLES, disjointes de S5 (S5 : 0-99, 1000-1099, 2000-2099, et +1).
+  # Apprenant i du profil k : g = base + pas_profil * k + 3 i ; theta0 <- Random(g) ;
+  # simuler(graine = g + 1) tire les réponses avec Random(g + 1) et la politique avec Random(g + 2).
+  # L'espacement de 3 évite les deux réutilisations de flux constatées en S5 (protocole §4.2).
+  graines: {base: 600000, pas_profil: 10000, espacement: 3}
+  # Variante de robustesse : apprenant plus bruité (devinette et glissement doublés), mêmes graines.
+  simulateur_principal: {G_SIM: 0.10, S_SIM: 0.05}
+  simulateur_robustesse: {G_SIM: 0.20, S_SIM: 0.10}
+
+# ---------- Décision (protocole §5)
+bootstrap:
+  tirages: 2000
+  niveau_ic: 0.9833                           # 1 - 0,05 / 3 : Bonferroni sur les 3 contrastes principaux
+criteres:
+  reduction_relative_faux_maitrises_min: 0.5  # baisse d'au moins 50 % de FM par rapport à K_ref (estimation directe)
+  objectif_demonstrateur:                     # cible absolue, rapportée mais non requise pour le verdict
+    faux_maitrises_max: 1.0                   # FM moyen sur 15
+    maitrisees_min: 10.0                      # MR moyen sur 15
+    arret_premature_max: 0.05
+  # Veto (non-régression) : sur SC07-SC10, P1 et P2 respectent G1-G6 dans 100 % des recommandations.
+  # Les attentes propres à chaque scénario sont rapportées par configuration ; elles ne sont pas un veto.
+  proprietes_globales_conformite: 1.0

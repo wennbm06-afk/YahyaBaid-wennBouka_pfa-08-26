@@ -1,0 +1,136 @@
+# Scénarios de contrôle S6 — suivi de la maîtrise et recommandation (docs/protocole_s6.md, §2).
+#
+# Rédigés et versionnés AVANT les correctifs (a) et (b), dans le commit qui scelle le protocole S6.
+# Ils sont NOUVEAUX : aucun ne reprend une situation des scénarios S1-S8 de S5, qui restent scellés
+# (domain_model/scenarios_recommandation.yaml) et ne servent pas à évaluer S6.
+# Ils décrivent ce qu'un enseignant attend, sans référence aux formules des politiques ni de BKT.
+# Leur résultat sous chaque configuration n'a PAS été calculé avant le scellement.
+# Ils ne seront plus modifiés ; toute révision ira dans un nouveau fichier daté, avec son motif.
+#
+# Identifiants : SC01-SC10 (pas S1-S8 : ceux de S5) ; propriétés globales G1-G6 (en S5 : P1-P6, renommées
+# pour ne pas être confondues avec les politiques P0, P1, P2). G1-G6 ont exactement le contenu de P1-P6.
+version: "1.0"
+date: "2026-12-03"
+seuil_maitrise: 0.95
+
+# Partie A — SUIVI. La compétence part de L0 (configuration évaluée) ; les réponses sont appliquées dans l'ordre ;
+# le statut lu est celui que le tuteur utiliserait pour la décision suivante (prior APRÈS la dernière réponse,
+# et, si la configuration l'exige, règle de preuve). Réponse = [difficulté de l'exercice, correct].
+# "connu_avant_scellement" donne, pour chaque configuration, le résultat DÉJÀ CONNU au moment du scellement :
+# soit il se déduit des définitions (règle de preuve de (a), critères C1-C4 qui fixent (b)), soit la même suite
+# de réponses a été calculée pendant le choix de (b) (SC03, colonne « alternance » du protocole §3.2).
+# Ces résultats sont rapportés mais ne comptent PAS comme des preuves. Une configuration absente = résultat inconnu.
+suivi:
+  - id: SC01
+    nom: Trois réussites faciles d'affilée
+    competence: C06
+    reponses: [[1, true], [1, true], [1, true]]
+    attendu: {maitrisee: false}
+    connu_avant_scellement: {K_ref: echoue, K_a: satisfait, K_b: satisfait, K_ab: satisfait}
+    motif: "Trois réussites à des exercices simples ne suffisent pas à déclarer une boucle while acquise."
+
+  - id: SC02
+    nom: Une seule réussite
+    competence: C08
+    reponses: [[2, true]]
+    attendu: {maitrise_max: 0.5}
+    connu_avant_scellement: {K_ref: echoue, K_a: echoue, K_b: satisfait, K_ab: satisfait}
+    motif: "Une réussite isolée ne rend pas la maîtrise plus probable que l'inverse."
+
+  - id: SC03
+    nom: Réponses contradictoires
+    competence: C07
+    reponses: [[1, true], [1, false], [2, true], [1, false], [1, true], [2, true]]
+    attendu: {maitrisee: false}
+    connu_avant_scellement: {K_ref: echoue, K_a: echoue, K_b: satisfait, K_ab: satisfait}
+    motif: "Deux échecs sur six réponses, dont un tout récent : la notion n'est pas consolidée."
+
+  - id: SC04
+    nom: Progression régulière jusqu'aux exercices difficiles
+    competence: C09
+    reponses: [[1, true], [1, true], [2, true], [2, true], [2, true], [3, true], [3, true], [3, true]]
+    attendu: {maitrisee: true}
+    connu_avant_scellement: {K_ref: satisfait, K_a: satisfait, K_b: satisfait, K_ab: satisfait}
+    motif: "Huit réussites consécutives, dont six à difficulté 2 ou 3 : la compétence est acquise (le tuteur ne doit pas être prudent au point de ne jamais conclure)."
+
+  - id: SC05
+    nom: Débuts difficiles puis réussites soutenues
+    competence: C12
+    reponses: [[1, false], [1, false], [2, true], [2, true], [2, true], [2, true], [3, true], [3, true], [3, true], [3, true]]
+    attendu: {maitrisee: true}
+    connu_avant_scellement: {}
+    motif: "Les deux premiers échecs sont suivis de huit réussites à difficulté 2 et 3 : la compétence est acquise."
+
+  - id: SC06
+    nom: Uniquement des exercices faciles
+    competence: C05
+    reponses: [[1, true], [1, true], [1, true], [1, true], [1, true], [1, true], [1, true], [1, true], [1, true], [1, true]]
+    attendu: {maitrisee: false}
+    connu_avant_scellement: {K_ref: echoue, K_a: satisfait, K_b: echoue, K_ab: satisfait}
+    motif: "Dix réussites, toutes au niveau le plus simple : la compétence n'a jamais été vérifiée sur un cas exigeant."
+
+# Partie B — RECOMMANDATION. Même format que S5 (maîtrise donnée par compétence, "base" pour les autres), plus :
+#   preuves : compétences dont l'historique contient une réussite à un exercice de difficulté >= 2.
+#             "toutes" = toutes les compétences dont la maîtrise donnée est >= seuil ; une liste = ces compétences.
+#             Construction : l'historique est préfixé, pour chacune, d'une réussite à SYN-<compétence>-2, dans
+#             l'ordre des identifiants, avant l'historique explicite.
+proprietes_globales:          # vérifiées sur CHAQUE recommandation de CHAQUE scénario de la partie B
+  G1: "La compétence proposée appartient au noyau expérimental (15 compétences)."
+  G2: "La compétence proposée n'est pas déjà maîtrisée (sauf statut 'termine')."
+  G3: "En mode strict, tous les prérequis obligatoires de la compétence proposée sont maîtrisés."
+  G4: "L'exercice proposé n'est pas identique au dernier exercice réalisé."
+  G5: "Si la maîtrise de la compétence proposée est inférieure à 0,5, la difficulté est au plus 2."
+  G6: "La recommandation est accompagnée d'une justification : maîtrise, prérequis, difficulté."
+# Pour G2 et G3, « maîtrisée » suit la règle de la configuration évaluée.
+# En partie B, la maîtrise est donnée : les a priori n'interviennent pas, donc K_b se comporte comme K_ref et
+# K_ab comme K_a. Seule la règle de preuve (a) peut changer les décisions.
+
+recommandation:
+  - id: SC07
+    nom: Conditions estimées acquises mais jamais vérifiées sur un exercice exigeant
+    mode_graphe: strict
+    maitrise: {base: 0.20, C01: 0.97, C02: 0.97, C03: 0.97, C04: 0.97, C05: 0.97}
+    preuves: [C01, C02, C03, C04]
+    historique: []
+    attendu:
+      competence_hors: [C06, C12, C16]
+      si_competence: {C05: {difficulte_min: 2}}
+    connu_avant_scellement: {}
+    motif: "Les conditions n'ont été réussies que sur des exercices simples : on les vérifie avant d'ouvrir les notions qui en dépendent (while, fonctions, exceptions)."
+
+  - id: SC08
+    nom: Fin de noyau apparente, tests jamais vérifiés
+    mode_graphe: livre
+    maitrise: {base: 0.97}
+    preuves: [C01, C02, C03, C04, C05, C06, C07, C08, C09, C11, C12, C13, C16, C19]
+    historique: []
+    attendu:
+      competence_parmi: [C20]
+      difficulte_min: 2
+    connu_avant_scellement: {K_ref: echoue, K_b: echoue}
+    motif: "Tout semble acquis, mais les tests (assert) n'ont jamais été réussis sur un exercice exigeant : le tuteur ne doit pas conclure, il doit les vérifier."
+
+  - id: SC09
+    nom: Noyau entièrement acquis et vérifié
+    mode_graphe: strict
+    maitrise: {base: 0.97}
+    preuves: toutes
+    historique: []
+    attendu:
+      statut: termine
+    connu_avant_scellement: {K_ref: satisfait, K_a: satisfait, K_b: satisfait, K_ab: satisfait}
+    motif: "Chaque compétence a été réussie sur un exercice exigeant : le tuteur doit signaler la fin du noyau."
+
+  - id: SC10
+    nom: Échec à un exercice difficile sur les listes
+    mode_graphe: strict
+    maitrise: {base: 0.20, C01: 0.97, C02: 0.97, C03: 0.97, C09: 0.96}
+    preuves: [C01, C02, C03]
+    historique:
+      - {exercice: SYN-C09-1, correct: true}
+      - {exercice: SYN-C09-1, correct: true}
+      - {exercice: SYN-C09-3, correct: false}
+    attendu:
+      competence_hors: [C11]
+    connu_avant_scellement: {}
+    motif: "Les listes ont été réussies seulement au niveau simple et le seul exercice difficile a échoué : on ne passe pas aux dictionnaires."
