@@ -9,6 +9,7 @@ import yaml
 from pfa08.domain_model.graph import charger_referentiel
 from pfa08.knowledge_tracing.bkt import ParametresBKT, trace_sequence
 from pfa08.knowledge_tracing.etat import mettre_a_jour
+from pfa08.knowledge_tracing.regle_maitrise import RegleMaitrise
 from pfa08.recommendation.politiques import NOMS_S5, POLITIQUES, Contexte, Recommandeur, banque_controle
 from pfa08.recommendation.scenarios import contexte, verifier
 from pfa08.recommendation.simulation import profil_initial, simuler, simuler_oracle
@@ -109,3 +110,64 @@ def test_anciens_noms_refuses_par_le_backend(ancien):
     for base in (0.2, 0.97):
         with pytest.raises(ValueError, match="politique inconnue"):
             REC.recommander(ctx(base=base), ancien)
+
+
+# ---------- S6 : correctif (a), règle de preuve branchée dans le recommandeur (protocole S6 §3.1)
+REGLE_A = RegleMaitrise.depuis_config(CFG["seuil_maitrise"], {"difficulte_min": 2, "reussites_min": 1})
+REC_A = Recommandeur(REF, BANQUE, CFG, REGLE_A)
+
+
+def ctx_preuves(mode, preuves, base=0.2, **m):
+    """Contexte dont l'historique contient une réussite à SYN-<c>-2 pour chaque compétence de `preuves`."""
+    c = ctx(base=base, mode=mode, **m)
+    c.historique = [(f"SYN-{k}-2", True) for k in sorted(preuves)]
+    return c
+
+
+def test_regle_par_defaut_identique_a_s5():
+    assert REC.regle == RegleMaitrise(CFG["seuil_maitrise"]) and REC.regle.preuve is None
+
+
+def test_seuil_de_la_regle_coherent_avec_la_config():
+    with pytest.raises(ValueError):
+        Recommandeur(REF, BANQUE, CFG, RegleMaitrise(0.9))
+
+
+def test_preuve_manquante_garde_la_competence_candidate():
+    c = ctx_preuves("livre", [], base=0.2, C13=0.98)
+    assert "C13" not in REC.competences_candidates(c)        # règle de S5 : 0,98 >= 0,95, donc écartée
+    assert "C13" in REC_A.competences_candidates(c)          # (a) : jamais réussie à difficulté >= 2
+
+
+def test_prerequis_sans_preuve_bloque_en_mode_strict():
+    base = {k: 0.97 for k in ("C01", "C02", "C03", "C05")}
+    c = ctx_preuves("strict", ["C01", "C02", "C03", "C05"], base=0.2, C12=0.97, **base)
+    assert "C13" in REC.competences_candidates(c)            # S5 : C12 compte comme acquise
+    assert "C13" not in REC_A.competences_candidates(c)      # (a) : C12 sans preuve bloque C13 (arc obligatoire)
+    c.historique.append(("SYN-C12-3", True))
+    assert "C13" in REC_A.competences_candidates(c)          # une réussite à difficulté 3 lève le blocage
+
+
+def test_statut_termine_seulement_avec_toutes_les_preuves():
+    sans = sorted(REF.noyau - {"C06"})
+    for pol in POLITIQUES:
+        assert REC.recommander(ctx_preuves("livre", sans, base=0.97), pol).statut == "termine"
+        r = REC_A.recommander(ctx_preuves("livre", sans, base=0.97), pol, random.Random(0))
+        assert r.statut == "ok" and r.exercice.competence == "C06"
+        assert REC_A.recommander(ctx_preuves("livre", REF.noyau, base=0.97), pol).statut == "termine"
+
+
+def test_regle_a_ne_declare_jamais_plus_que_s5_sur_un_meme_contexte():
+    rng = random.Random(3)
+    for _ in range(50):
+        c = ctx(base=0.5, **{k: rng.choice([0.5, 0.96, 0.99]) for k in REF.competences})
+        c.historique = [(rng.choice(BANQUE).id, rng.random() < 0.5) for _ in range(rng.randint(0, 30))]
+        assert REC_A.maitrisees(c) <= REC.maitrisees(c)
+
+
+def test_simulation_avec_regle_a_deterministe():
+    # Les trajectoires diffèrent de S5 (autres recommandations) : on ne vérifie ici que le déterminisme.
+    theta0 = profil_initial("intermediaire", REF, random.Random(11))
+    bkt = ParametresBKT(**CFG["bkt_apriori"])
+    a = simuler(REC_A, REF, theta0, "P2", "livre", 60, 11, bkt)
+    assert a == simuler(REC_A, REF, theta0, "P2", "livre", 60, 11, bkt) and 0 <= a.faux_maitrises_fin <= 15

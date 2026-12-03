@@ -10,6 +10,7 @@
 | `knowledge_tracing/baselines.py` | K0a statique, K0b régression logistique causale | Réalisé, testé |
 | `knowledge_tracing/bkt.py` | K1 BKT (convention prior/posterior unique) | Réalisé, testé |
 | `knowledge_tracing/dkt.py` | K2 DKT compact (PyTorch) | S4 |
+| `knowledge_tracing/regle_maitrise.py` | Décision « maîtrisée » : seuil, plus preuve sur un exercice difficile (correctif (a)) | S6, testé ; non activé dans l'API |
 | `recommendation/` | Politiques P0–P2 (R0–R2 en S5, renommées en S6), scénarios de contrôle, simulateur indépendant | Réalisé en S5, testé |
 | `tutoring/` | Assistant RAG | S7–S8 |
 | `api/contrats.py`, `api/app.py`, `api/stockage.py` | Contrats pydantic, API FastAPI, persistance | PostgreSQL branché en S5 (reprise, idempotence, verrou) ; mémoire si PFA08_DSN absent |

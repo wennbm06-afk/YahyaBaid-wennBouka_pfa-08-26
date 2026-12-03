@@ -37,7 +37,7 @@ class ResultatSimulation:
     taux_deja_maitrise: float    # part des recommandations sur une compétence déjà à theta >= 0,9
     taux_reussite: float
     taux_arret_premature: float  # part des pas où le tuteur ne propose rien alors que le noyau n'est pas maîtrisé
-    faux_maitrises_fin: int      # compétences du noyau que BKT croit maîtrisées (>= seuil) alors que theta < 0,9
+    faux_maitrises_fin: int      # compétences du noyau que le tuteur déclare maîtrisées (sa règle) alors que theta < 0,9
 
 
 def profil_initial(nom: str, ref: Referentiel, rng: random.Random) -> dict[str, float]:
@@ -83,7 +83,10 @@ def simuler(rec: Recommandeur, ref: Referentiel, theta0: dict[str, float], polit
         if fin is None and all(theta[k] >= SEUIL_REEL for k in ref.noyau):
             fin = t
     n = max(n_rec, 1)
-    faux = sum(ctx.maitrise[k] >= rec.seuil and theta[k] < SEUIL_REEL for k in ref.noyau)
+    # Fausse maîtrise : le TUTEUR déclare la compétence maîtrisée (selon sa règle, protocole S6 §4.1) alors que
+    # theta < 0,9. Avec la règle par défaut (seuil seul), c'est exactement l'indicateur de S5.
+    declarees = rec.maitrisees(ctx)
+    faux = sum(k in declarees and theta[k] < SEUIL_REEL for k in ref.noyau)
     return ResultatSimulation(sum(theta[k] >= SEUIL_REEL for k in ref.noyau), fin, hors / n, deja / n, justes / n,
                               arrets / pas, faux)
 

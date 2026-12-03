@@ -18,6 +18,10 @@ Elles diffèrent par le choix parmi les candidats :
         préparation = produit des maîtrises des compétences sources, élevées au poids du type d'arc,
         diversité   = facteur < 1 après k échecs consécutifs sur la compétence.
 Chaque recommandation porte une justification (maîtrise, prérequis, difficulté, composantes du score).
+
+« Maîtrisée » est décidé par une RegleMaitrise (knowledge_tracing/regle_maitrise.py). Par défaut, c'est la règle
+de S5 (seuil seul) ; le correctif (a) de S6 (protocole S6 §3.1) y ajoute une preuve sur un exercice difficile.
+La décision sert au filtrage des candidats, au blocage par les prérequis et au statut « termine ».
 """
 from __future__ import annotations
 
@@ -25,6 +29,7 @@ import random
 from dataclasses import dataclass, field
 
 from pfa08.domain_model.graph import Referentiel, prerequis_bloquants
+from pfa08.knowledge_tracing.regle_maitrise import RegleMaitrise
 
 # Noms officiels des politiques depuis S6 : seule source de vérité (API, contrats, tests s'y réfèrent).
 POLITIQUES: tuple[str, ...] = ("P0", "P1", "P2")
@@ -76,13 +81,21 @@ class Recommandeur:
     """Applique les politiques P0, P1, P2 à un contexte, à partir du référentiel, d'une banque et de la configuration.
 
     config : contenu de configs/recommandation.yaml (seuil de maîtrise, paliers de difficulté, poids des arcs,
-             pénalité de diversité, a priori BKT, graine).
+             pénalité de diversité, a priori BKT, graine) ;
+    regle  : décision « maîtrisée » ; None = règle de S5 (seuil de la configuration, sans preuve), ce qui laisse
+             le comportement de S5 et du démonstrateur inchangé.
     """
 
-    def __init__(self, ref: Referentiel, banque: list[Exercice], config: dict) -> None:
+    def __init__(self, ref: Referentiel, banque: list[Exercice], config: dict,
+                 regle: RegleMaitrise | None = None) -> None:
         self.ref, self.banque, self.cfg = ref, banque, config
         self.seuil = config["seuil_maitrise"]
+        self.regle = regle if regle is not None else RegleMaitrise(self.seuil)
+        if self.regle.seuil != self.seuil:
+            # Deux seuils différents rendraient la justification et la décision incohérentes.
+            raise ValueError("le seuil de la règle de maîtrise doit être celui de la configuration")
         self.par_id = {e.id: e for e in banque}
+        self.metadonnees = {e.id: (e.competence, e.difficulte) for e in banque}
 
     # ---------- éléments communs
     def m(self, ctx: Contexte, c: str) -> float:
@@ -94,9 +107,13 @@ class Recommandeur:
         a, b = self.cfg["paliers_difficulte"]
         return 1 if m < a else (2 if m < b else 3)
 
+    def maitrisees(self, ctx: Contexte) -> set[str]:
+        """Compétences du référentiel maîtrisées selon la règle (probabilité, et preuve si la règle l'exige)."""
+        return self.regle.maitrisees({c: self.m(ctx, c) for c in self.ref.competences}, ctx.historique, self.metadonnees)
+
     def competences_candidates(self, ctx: Contexte) -> list[str]:
         """Compétences du noyau non maîtrisées dont les prérequis bloquants (selon le mode) sont maîtrisés, triées."""
-        maitrisees = {c for c in self.ref.competences if self.m(ctx, c) >= self.seuil}
+        maitrisees = self.maitrisees(ctx)
         strict = ctx.mode_graphe == "strict"
         res = []
         for c in sorted(self.ref.noyau):
@@ -162,7 +179,7 @@ class Recommandeur:
             raise ValueError(f"politique inconnue : {politique} (attendu : {', '.join(POLITIQUES)})")
         comps = self.competences_candidates(ctx)
         if not comps:
-            tout = all(self.m(ctx, c) >= self.seuil for c in self.ref.noyau)
+            tout = self.ref.noyau <= self.maitrisees(ctx)
             return Recommandation("termine" if tout else "aucun_candidat", politique)
         if politique == "P0":
             options = self.exercices_candidats(ctx, comps)
