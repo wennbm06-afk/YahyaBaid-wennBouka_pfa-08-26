@@ -4,3 +4,4 @@ data/processed/*.csv
 __pycache__/
 .venv/
 .pytest_cache/
+reports/s6_essai/

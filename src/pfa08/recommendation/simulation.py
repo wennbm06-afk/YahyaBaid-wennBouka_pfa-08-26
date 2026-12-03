@@ -12,6 +12,10 @@ Hypothèse forte : les arcs obligatoires du graphe sont supposés vrais. Les arc
 « approfondissement », que P2 utilise, n'ont AUCUN effet dans le simulateur.
 Ce simulateur ne mesure pas un bénéfice pédagogique réel : il vérifie que les politiques se comportent
 de façon cohérente face à un apprenant dont elles ne connaissent pas le modèle.
+
+S6 (protocole S6 §4.1) : la devinette g et le glissement s de l'apprenant sont paramétrables (variante de
+robustesse g = 0,20, s = 0,10, lue dans configs/evaluation_s6.yaml) ; les valeurs par défaut sont celles de S5,
+dont les sorties restent identiques.
 """
 from __future__ import annotations
 
@@ -51,12 +55,23 @@ def profil_initial(nom: str, ref: Referentiel, rng: random.Random) -> dict[str, 
     raise ValueError(nom)
 
 
-def p_juste(theta: float, d: int) -> float:
-    return G_SIM + (1 - G_SIM - S_SIM) / (1 + math.exp(-8 * (theta - B_DIFF[d])))
+def p_juste(theta: float, d: int, g_sim: float = G_SIM, s_sim: float = S_SIM) -> float:
+    """Probabilité qu'un apprenant de compétence latente theta réussisse un exercice de difficulté d.
+
+    P(juste) = g + (1 - g - s) * sigmoïde(8 (theta - b_d)) ; g, s : devinette et glissement de l'APPRENANT simulé
+    (rien à voir avec G et S de BKT, que le tuteur ignore ou estime autrement).
+    """
+    return g_sim + (1 - g_sim - s_sim) / (1 + math.exp(-8 * (theta - B_DIFF[d])))
 
 
 def simuler(rec: Recommandeur, ref: Referentiel, theta0: dict[str, float], politique: str, mode: str,
-            pas: int, graine: int, bkt: ParametresBKT) -> ResultatSimulation:
+            pas: int, graine: int, bkt: ParametresBKT, g_sim: float = G_SIM, s_sim: float = S_SIM) -> ResultatSimulation:
+    """Simule `pas` recommandations d'une politique face à un apprenant de compétences initiales theta0.
+
+    Le tuteur part de L0 = bkt.L0 sur toutes les compétences et met à jour ses priors avec BKT (a priori `bkt`) ;
+    sa décision « maîtrisée » est celle de rec (règle). Réponses tirées avec Random(graine), choix de P0 avec
+    Random(graine + 1). g_sim, s_sim : devinette et glissement de l'apprenant (défaut : S5).
+    """
     rng_rep = random.Random(graine)          # mêmes tirages de réponses pour toutes les politiques (appariement)
     rng_pol = random.Random(graine + 1)
     theta = dict(theta0)
@@ -73,7 +88,7 @@ def simuler(rec: Recommandeur, ref: Referentiel, theta0: dict[str, float], polit
         n_rec += 1
         hors += any(theta[s] < SEUIL_PREREQ for s in oblig[c])
         deja += theta[c] >= SEUIL_REEL
-        ok = u < p_juste(theta[c], e.difficulte)
+        ok = u < p_juste(theta[c], e.difficulte, g_sim, s_sim)
         justes += ok
         prep = 1.0 if all(theta[s] >= SEUIL_PREREQ for s in oblig[c]) else 0.2
         adeq = math.exp(-((B_DIFF[e.difficulte] - theta[c] - 0.1) ** 2) / (2 * 0.15 ** 2))
@@ -91,7 +106,8 @@ def simuler(rec: Recommandeur, ref: Referentiel, theta0: dict[str, float], polit
                               arrets / pas, faux)
 
 
-def simuler_oracle(ref: Referentiel, theta0: dict[str, float], pas: int, graine: int) -> ResultatSimulation:
+def simuler_oracle(ref: Referentiel, theta0: dict[str, float], pas: int, graine: int,
+                   g_sim: float = G_SIM, s_sim: float = S_SIM) -> ResultatSimulation:
     """Contrôle de validité du simulateur : tuteur qui CONNAÎT theta. Il travaille la première compétence du noyau
     (ordre topologique) non maîtrisée dont les prérequis obligatoires sont acquis, à la difficulté la plus adaptée.
     Si cet oracle n'atteignait pas la maîtrise, l'échec des politiques ne serait pas interprétable."""
@@ -109,7 +125,7 @@ def simuler_oracle(ref: Referentiel, theta0: dict[str, float], pas: int, graine:
         c = cand[0]
         d = min((1, 2, 3), key=lambda d: abs(B_DIFF[d] - (theta[c] + 0.1)))
         n_rec += 1
-        justes += u < p_juste(theta[c], d)
+        justes += u < p_juste(theta[c], d, g_sim, s_sim)
         adeq = math.exp(-((B_DIFF[d] - theta[c] - 0.1) ** 2) / (2 * 0.15 ** 2))
         theta[c] = min(1.0, theta[c] + ETA * (1 - theta[c]) * adeq)
         if fin is None and all(theta[k] >= SEUIL_REEL for k in ref.noyau):
