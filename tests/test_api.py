@@ -28,3 +28,13 @@ def test_boucle_complete_et_monotonie():
 
 def test_exercice_inconnu():
     assert client.post("/interactions", json={"apprenant_id": "a", "exercice_id": "X", "code": ""}).status_code == 404
+
+
+def test_recommandation_noms_p_acceptes_anciens_noms_refuses():
+    # S6 : P0-P2 acceptés (P2 par défaut) ; R0-R2 refusés par le contrat (422), sans alias silencieux.
+    for p in ("P0", "P1", "P2"):
+        r = client.get(f"/recommandations/a_reco?politique={p}")
+        assert r.status_code == 200 and r.json()["politique"] == p
+    assert client.get("/recommandations/a_reco").json()["politique"] == "P2"
+    for ancien in ("R0", "R1", "R2"):
+        assert client.get(f"/recommandations/a_reco?politique={ancien}").status_code == 422

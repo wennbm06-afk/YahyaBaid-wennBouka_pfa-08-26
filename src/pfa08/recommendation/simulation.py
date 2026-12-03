@@ -1,6 +1,6 @@
-"""Apprenant simulé INDÉPENDANT de BKT et de la formule de R2 (S5, contrôle de circularité).
+"""Apprenant simulé INDÉPENDANT de BKT et de la formule de P2 (S5, contrôle de circularité).
 
-Le tuteur suit l'apprenant avec BKT (a priori Python) et recommande avec R0, R1 ou R2. L'apprenant,
+Le tuteur suit l'apprenant avec BKT (a priori Python) et recommande avec P0, P1 ou P2 (R0-R2 en S5). L'apprenant,
 lui, obéit à un autre modèle :
   * compétence latente theta_k dans [0, 1] ;
   * réponse : P(juste) = g + (1 - g - s) * sigmoïde(8 (theta_k - b_d)), b_d = 0,25 / 0,50 / 0,75
@@ -9,7 +9,7 @@ lui, obéit à un autre modèle :
       adequation = exp(-(b_d - theta_k - 0,1)^2 / (2 x 0,15^2))  (gain maximal un peu au-dessus du niveau),
       preparation = 1 si tous les prérequis OBLIGATOIRES ont theta >= 0,6, sinon 0,2 (effet de seuil).
 Hypothèse forte : les arcs obligatoires du graphe sont supposés vrais. Les arcs « recommandée » et
-« approfondissement », que R2 utilise, n'ont AUCUN effet dans le simulateur.
+« approfondissement », que P2 utilise, n'ont AUCUN effet dans le simulateur.
 Ce simulateur ne mesure pas un bénéfice pédagogique réel : il vérifie que les politiques se comportent
 de façon cohérente face à un apprenant dont elles ne connaissent pas le modèle.
 """

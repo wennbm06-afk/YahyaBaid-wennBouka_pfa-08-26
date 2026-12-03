@@ -33,3 +33,17 @@
 | S5 | PostgreSQL branché ; clé d'idempotence requete_id ; verrou par (apprenant, compétence) ; probabilités en DOUBLE PRECISION (REAL perdait de la précision) | Expertise S4, R9 | `src/pfa08/api/stockage.py`, `tests/test_persistance.py` |
 | S5 | Ordre par order_id confirmé par le compteur opportunity_original (41 981 séquences concordantes) | Expertise S4, R5 | `reports/s5/audit_ordre.json` |
 | S5 | Fenêtres 100 / 200 / 400 : aucun effet mesurable sur la validation ; configuration de 200 conservée | Expertise S4, R5 | `reports/s5/fenetres.json` |
+| 03/12 | S6, étape 1 : politiques R0, R1, R2 renommées **P0, P1, P2** (voir la table de correspondance ci-dessous) ; le code et l'API refusent les anciens noms (erreur, ou 422 pour l'API), sans alias | L'encadrant numérote ses recommandations R1 à R13 : « R2 » désignait à la fois une politique et une recommandation de l'expertise. Un alias silencieux aurait gardé l'ambiguïté | `politiques.POLITIQUES`, `politiques.NOMS_S5`, `tests/test_recommandation.py`, `tests/test_api.py` |
+| 03/12 | Fichiers de S5 inchangés : protocole, scénarios, `reports/s5/`, figure ; les scripts de S5 appellent le backend avec P0-P2 mais gardent les étiquettes R0-R2 dans leurs sorties | Les chiffres des rapports doivent rester recalculables à l'identique ; empreintes SHA-256 des sorties vérifiées identiques avant et après le renommage | `scripts/run_recommandation.py`, `scripts/run_simulation.py` |
+| 03/12 | Schéma v3 : contrainte de la table recommandation sur P0-P2 ; migration idempotente `sql/migration_s6_politiques.sql`, appliquée par `initialiser()` après le schéma | `CREATE TABLE IF NOT EXISTS` laisserait l'ancienne contrainte dans une base créée en S5 | `sql/schema.sql`, `tests/test_persistance.py` |
+
+## Correspondance des noms de politiques (S6, 03/12/2026)
+
+| Nom en S5 (protocole, scénarios, rapport n° 5, `reports/s5/`) | Nom depuis S6 (code, API, base, rapports suivants) | Politique |
+|---|---|---|
+| R0 | P0 | Tirage uniforme d'un exercice candidat (référence naïve) |
+| R1 | P1 | Compétence de maîtrise la plus faible, exercice à la difficulté cible |
+| R2 | P2 | Score besoin x préparation x diversité, exercice à la difficulté cible |
+
+Les mentions « Expertise R1 », « Expertise R2 », etc. de ce journal et du code désignent les recommandations
+de l'encadrant ; elles ne sont pas concernées par ce renommage.

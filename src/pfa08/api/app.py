@@ -12,7 +12,7 @@ from pathlib import Path
 import yaml
 from fastapi import FastAPI, HTTPException
 
-from pfa08.api.contrats import EtatMaitrise, Recommandation, ResultatInteraction, SoumissionReponse
+from pfa08.api.contrats import EtatMaitrise, NomPolitique, Recommandation, ResultatInteraction, SoumissionReponse
 from pfa08.api.stockage import StockageMemoire, StockagePostgres
 from pfa08.domain_model.graph import charger_referentiel
 from pfa08.domain_model.sandbox import executer
@@ -65,9 +65,8 @@ def creer_app(stockage=None) -> FastAPI:
                 "historique": stockage.historique(apprenant_id)}
 
     @app.get("/recommandations/{apprenant_id}", response_model=Recommandation)
-    def recommander(apprenant_id: str, politique: str = "R2"):
-        if politique not in ("R0", "R1", "R2"):
-            raise HTTPException(422, "politique inconnue")
+    def recommander(apprenant_id: str, politique: NomPolitique = "P2"):
+        # La validation du nom (P0, P1, P2 ; anciens noms R0-R2 refusés) est faite par FastAPI via NomPolitique : 422.
         m = {c: PARAMS_PYTHON.L0 for c in ref.competences} | stockage.maitrises(apprenant_id)
         rec = recommandeur.recommander(Contexte(m, stockage.historique(apprenant_id), CFG["mode_graphe_demonstrateur"]), politique)
         if rec.exercice:

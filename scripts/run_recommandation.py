@@ -1,6 +1,9 @@
 """S5 — Évaluation de R0, R1, R2 sur les scénarios de contrôle S1-S8 (propriétés P1-P6).
 
 R0 étant aléatoire, il est évalué sur 500 tirages par scénario ; R1 et R2 sont déterministes.
+Depuis S6, le backend nomme ces politiques P0, P1, P2 et refuse les anciens noms : ce script reproduit S5,
+il appelle donc le backend avec les noms P (politiques.NOMS_S5) mais garde les étiquettes R0-R2 dans ses
+sorties, pour que reports/s5/ reste identique octet pour octet (journal du 03/12/2026).
 Usage : python scripts/run_recommandation.py     Sortie : reports/s5/scenarios.csv, scenarios.json
 """
 import json
@@ -15,7 +18,7 @@ import yaml
 RACINE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RACINE / "src"))
 from pfa08.domain_model.graph import charger_referentiel  # noqa: E402
-from pfa08.recommendation.politiques import Recommandeur, banque_controle  # noqa: E402
+from pfa08.recommendation.politiques import NOMS_S5, Recommandeur, banque_controle  # noqa: E402
 from pfa08.recommendation.scenarios import contexte, verifier  # noqa: E402
 
 cfg = yaml.safe_load((RACINE / "configs/recommandation.yaml").read_text(encoding="utf-8"))
@@ -34,7 +37,7 @@ for s in scn["scenarios"]:
         rng = random.Random(cfg["graine"])
         echecs, conformes = Counter(), 0
         for _ in range(n):
-            r = rec.recommander(ctx, pol, rng)
+            r = rec.recommander(ctx, NOMS_S5[pol], rng)
             ko = verifier(r, ctx, s, ref, seuil)
             conformes += not ko
             echecs.update(ko)

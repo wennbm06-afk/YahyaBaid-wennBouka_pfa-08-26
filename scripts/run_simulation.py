@@ -6,6 +6,9 @@ de réponses servent aux trois politiques (comparaison appariée). IC 95 % par b
 Usage : python scripts/run_simulation.py [pas]   (150 par défaut : analyse principale)
   400 pas : analyse EXPLORATOIRE décidée après la lecture des résultats à 150 pas (horizon jugé trop court).
 Sortie : reports/s5/simulation[_<pas>].csv, simulation[_<pas>].json
+Depuis S6, le backend nomme les politiques P0, P1, P2 et refuse les anciens noms : ce script reproduit S5, il
+appelle donc le backend avec les noms P (politiques.NOMS_S5) mais garde les étiquettes R0-R2 dans ses sorties
+(journal du 03/12/2026). Les tirages ne dépendent que des graines, jamais du nom de la politique.
 """
 import json
 import random
@@ -21,7 +24,7 @@ RACINE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RACINE / "src"))
 from pfa08.domain_model.graph import charger_referentiel  # noqa: E402
 from pfa08.knowledge_tracing.bkt import ParametresBKT  # noqa: E402
-from pfa08.recommendation.politiques import Recommandeur, banque_controle  # noqa: E402
+from pfa08.recommendation.politiques import NOMS_S5, Recommandeur, banque_controle  # noqa: E402
 from pfa08.recommendation.simulation import profil_initial, simuler, simuler_oracle  # noqa: E402
 
 PROFILS, MODES, POLITIQUES = ["debutant", "intermediaire", "lacunaire"], ["livre", "strict"], ["R0", "R1", "R2"]
@@ -40,7 +43,7 @@ for p in PROFILS:
         theta0 = profil_initial(p, ref, random.Random(graine))
         for mode in MODES:
             for pol in POLITIQUES:
-                r = simuler(rec, ref, theta0, pol, mode, PAS, graine, bkt)
+                r = simuler(rec, ref, theta0, NOMS_S5[pol], mode, PAS, graine, bkt)
                 lignes.append({"profil": p, "apprenant": i, "mode": mode, "politique": pol, **asdict(r)})
             lignes.append({"profil": p, "apprenant": i, "mode": mode, "politique": "Oracle",
                            **asdict(simuler_oracle(ref, theta0, PAS, graine))})

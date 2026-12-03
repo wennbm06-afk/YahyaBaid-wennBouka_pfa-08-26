@@ -28,7 +28,7 @@ programmation Python.
 flowchart LR
     A[Réponse de l'apprenant] --> B[Correction isolée<br/>tests automatiques]
     B --> C[Suivi des connaissances<br/>BKT : maîtrise par compétence]
-    C --> D[Recommandation<br/>R0 · R1 · R2]
+    C --> D[Recommandation<br/>P0 · P1 · P2]
     D --> E[Exercice suivant<br/>+ justification]
     C -.-> F[(PostgreSQL<br/>historique des états)]
     D -.-> F
@@ -40,8 +40,13 @@ Le tuteur repose sur trois briques, construites et évaluées séparément :
 | Brique | Question à laquelle elle répond | Modèles | Comment on l'évalue |
 | --- | --- | --- | --- |
 | Suivi des connaissances | « Quelle est la probabilité que l'élève maîtrise cette compétence ? » | K0a, K0b (références), BKT, DKT | Prédire la réponse suivante d'élèves jamais vus (AUC, log-loss, calibration) |
-| Recommandation | « Quel exercice lui donner maintenant ? » | R0 (hasard), R1, R2 | Scénarios écrits avant le code + apprenant simulé indépendant de BKT |
+| Recommandation | « Quel exercice lui donner maintenant ? » | P0 (hasard), P1, P2 | Scénarios écrits avant le code + apprenant simulé indépendant de BKT |
 | Assistant RAG (S7–S8) | « Explique-moi mon erreur » | à cadrer | Fidélité aux sources, abstention hors corpus |
+
+> **Noms des politiques.** Depuis S6, les politiques de recommandation s'appellent **P0, P1, P2** ; le
+> protocole, les scénarios et les sorties de S5 (`reports/s5/`) les nomment R0, R1, R2 (P0 = R0, P1 = R1,
+> P2 = R2). Le changement évite la confusion avec les recommandations R1 à R13 de l'encadrant. L'API et le
+> code refusent les anciens noms ; voir `docs/journal_decisions.md`.
 
 Le domaine est décrit par un référentiel de **20 compétences Python** (`C01` variables … `C20` tests),
 dont un **noyau de 15** utilisé par le démonstrateur, reliées par **32 prérequis typés**
@@ -55,7 +60,7 @@ bloquer un exercice ; aucun ne l'est encore.
 | S2 | Données et architecture | ASSISTments audité : 525 534 → 312 232 interactions après nettoyage (123 778 doublons) ; partition 70/15/15 **par apprenant** (2 914 / 624 / 625) | `reports/audit/`, `data/splits/`, `reports/graph/` |
 | S3 | Références K0 et BKT | AUC test : K0a 0,622 · K0b 0,713 · BKT 0,717 | `reports/resultats_s3.json`, `docs/note_bkt.md` |
 | S4 | DKT | AUC test 0,755, soit +0,042 sur K0b [IC 95 % +0,037 ; +0,047] ; stable sur 5 graines (+0,0430 ± 0,0010) ; rejeu à l'identique dans un environnement neuf | `reports/resultats_s4.json`, `reports/dkt/`, `reports/rejeu/` |
-| S5 | Recommandation | R2 respecte 10 scénarios sur 10, R1 8, R0 1 ; **mais face à un apprenant simulé, aucune politique ne mène à la maîtrise** (BKT surestime la maîtrise) ; PostgreSQL branché | `reports/s5/`, `docs/protocole_s5.md` |
+| S5 | Recommandation | P2 respecte 10 scénarios sur 10, P1 8, P0 1 (R2, R1, R0 dans le rapport n° 5) ; **mais face à un apprenant simulé, aucune politique ne mène à la maîtrise** (BKT surestime la maîtrise) ; PostgreSQL branché | `reports/s5/`, `docs/protocole_s5.md` |
 | S6 → S12 | Correctifs du suivi, traces Python, RAG, intégration | à venir | — |
 
 Le résultat négatif de S5 est assumé : le protocole était scellé avant l'expérience, et les correctifs
@@ -69,8 +74,8 @@ cd YahyaBaid-wennBouka_pfa-08-26
 python -m venv .venv
 source .venv/bin/activate          # Windows : .venv\Scripts\activate
 pip install -r requirements.txt
-python -m pytest -q                # 52 tests passent ; 6 tests PostgreSQL sont ignorés sans serveur
-python scripts/run_recommandation.py   # R0, R1, R2 sur les 10 scénarios de contrôle
+python -m pytest -q                # 58 tests passent ; 7 tests PostgreSQL sont ignorés sans serveur
+python scripts/run_recommandation.py   # P0, P1, P2 sur les 10 scénarios (étiquetés R0-R2, comme en S5)
 ```
 
 Python 3.11 ou plus récent. Les tests couvrent le graphe, le nettoyage, la partition, BKT (exemples
@@ -107,7 +112,7 @@ Les étapes peuvent aussi être lancées une à une :
 | S5 · simulation | `python scripts/run_simulation.py 150` (400 : exploratoire) | `reports/s5/simulation*.json` |
 | S5 · ordre et fenêtres | `python scripts/audit_ordre_fenetres.py ordre` (puis `evaluation`, `resume`) | `reports/s5/audit_ordre.json`, `fenetres.json` |
 | S5 · par commande / apprenant | `python scripts/metriques_secondaires.py` | `reports/s5/metriques_secondaires.json` |
-| S5 · persistance | `bash scripts/pg_local.sh` (PostgreSQL temporaire) | 6 tests de bout en bout |
+| S5 · persistance | `bash scripts/pg_local.sh` (PostgreSQL temporaire) | 7 tests de bout en bout |
 
 ## 5. Lancer le démonstrateur
 
@@ -121,7 +126,7 @@ PFA08_DSN=postgresql://user@localhost/pfa08 uvicorn pfa08.api.app:app   # stocka
 | --- | --- |
 | `POST /interactions` | Soumettre le code d'un exercice : correction isolée, mise à jour de la maîtrise (`requete_id` optionnel pour l'idempotence) |
 | `GET /etat/{apprenant}` | Maîtrise par compétence et historique |
-| `GET /recommandations/{apprenant}?politique=R2` | Exercice suivant et sa justification |
+| `GET /recommandations/{apprenant}?politique=P2` | Exercice suivant et sa justification |
 
 L'exécution du code des apprenants est isolée (processus séparé, limites de temps et de mémoire) ; c'est
 suffisant pour un prototype, pas pour un usage réel, qui demandera un conteneur sans réseau.
@@ -136,11 +141,11 @@ src/pfa08/
   data/               audit, nettoyage, partition d'ASSISTments
   domain_model/       graphe de prérequis, exécution isolée des soumissions
   knowledge_tracing/  K0a, K0b, BKT, DKT, mise à jour pas à pas
-  recommendation/     politiques R0-R2, scénarios, apprenant simulé
+  recommendation/     politiques P0-P2 (R0-R2 en S5), scénarios, apprenant simulé
   evaluation/         métriques, bootstrap apparié par apprenant
   api/                contrats, API FastAPI, persistance PostgreSQL
 scripts/              un script par expérience (voir §4) ; rejeu.sh enchaîne tout
-tests/                58 tests
+tests/                65 tests
 sql/schema.sql        schéma PostgreSQL (8 tables)
 reports/              toutes les sorties chiffrées et les figures citées dans les rapports
 docs/                 voir §7

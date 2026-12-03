@@ -90,6 +90,8 @@ class StockagePostgres:
         ex = yaml.safe_load((RACINE / "domain_model/exercises/echantillon_v0.yaml").read_text(encoding="utf-8"))
         with self._cx() as cx, cx.cursor() as cur:
             cur.execute((RACINE / "sql/schema.sql").read_text(encoding="utf-8"))
+            # S6 : une base créée en S5 garde l'ancienne contrainte (R0-R2) ; la migration, idempotente, la convertit.
+            cur.execute((RACINE / "sql/migration_s6_politiques.sql").read_text(encoding="utf-8"))
             for c in comp["competences"]:
                 cur.execute("INSERT INTO competence VALUES (%s,%s,%s,%s,%s) ON CONFLICT (competence_id) DO UPDATE "
                             "SET nom=EXCLUDED.nom, niveau=EXCLUDED.niveau, noyau=EXCLUDED.noyau, version_ref=EXCLUDED.version_ref",

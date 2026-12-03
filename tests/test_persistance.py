@@ -115,6 +115,27 @@ def test_recommandation_persistee_avec_justification(dsn):
     a = "reco"
     c = client(dsn)
     soumettre(c, a, BONNE)
-    r = c.get(f"/recommandations/{a}?politique=R2").json()
+    r = c.get(f"/recommandations/{a}?politique=P2").json()
     assert r["statut"] == "ok" and r["exercice_id"] != "EX-C05-01" and "preparation" in r["justification"]
-    assert compter(dsn, "recommandation", a) == 1
+    assert compter(dsn, "recommandation", a) == 1 and r["politique"] == "P2"
+
+
+def test_migration_s6_convertit_une_base_s5(dsn):
+    """Une base créée en S5 (contrainte R0-R2, lignes 'R2') est convertie par initialiser() : P2, et R2 refusé."""
+    import psycopg
+    from pfa08.api.stockage import StockagePostgres, uuid_apprenant
+    a = "migration"
+    soumettre(client(dsn), a, BONNE)                          # crée l'apprenant
+    with psycopg.connect(dsn) as cx:                          # remet la table dans son état S5
+        cx.execute("ALTER TABLE recommandation DROP CONSTRAINT recommandation_politique_check")
+        cx.execute("ALTER TABLE recommandation ADD CONSTRAINT recommandation_politique_check "
+                   "CHECK (politique IN ('R0','R1','R2'))")
+        cx.execute("INSERT INTO recommandation (apprenant_id, exercice_id, politique, score, justification) "
+                   "VALUES (%s, 'EX-C05-01', 'R2', 0.5, '{}')", (uuid_apprenant(a),))
+    StockagePostgres(dsn).initialiser()
+    with psycopg.connect(dsn) as cx:
+        assert cx.execute("SELECT politique FROM recommandation WHERE apprenant_id=%s",
+                          (uuid_apprenant(a),)).fetchall() == [("P2",)]
+        with pytest.raises(psycopg.errors.CheckViolation):
+            cx.execute("INSERT INTO recommandation (apprenant_id, exercice_id, politique, score, justification) "
+                       "VALUES (%s, 'EX-C05-01', 'R2', 0.5, '{}')", (uuid_apprenant(a),))

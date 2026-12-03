@@ -1,4 +1,4 @@
-"""Tests des politiques de recommandation, des scénarios et du simulateur (S5)."""
+"""Tests des politiques de recommandation (P0, P1, P2 ; R0-R2 en S5), des scénarios et du simulateur (S5, S6)."""
 import random
 from pathlib import Path
 
@@ -9,7 +9,7 @@ import yaml
 from pfa08.domain_model.graph import charger_referentiel
 from pfa08.knowledge_tracing.bkt import ParametresBKT, trace_sequence
 from pfa08.knowledge_tracing.etat import mettre_a_jour
-from pfa08.recommendation.politiques import Contexte, Recommandeur, banque_controle
+from pfa08.recommendation.politiques import NOMS_S5, POLITIQUES, Contexte, Recommandeur, banque_controle
 from pfa08.recommendation.scenarios import contexte, verifier
 from pfa08.recommendation.simulation import profil_initial, simuler, simuler_oracle
 
@@ -44,29 +44,29 @@ def test_mode_strict_bloque_mode_livre_non():
 def test_dernier_exercice_jamais_repropose():
     c = ctx(mode="strict")
     c.historique = [("SYN-C01-1", False)]
-    for pol in ("R0", "R1", "R2"):
+    for pol in POLITIQUES:
         for g in range(20):
             assert REC.recommander(c, pol, random.Random(g)).exercice.id != "SYN-C01-1"
 
 
 def test_noyau_maitrise_statut_termine():
-    for pol in ("R0", "R1", "R2"):
+    for pol in POLITIQUES:
         assert REC.recommander(ctx(base=0.97), pol).statut == "termine"
 
 
 def test_justification_complete():
-    r = REC.recommander(ctx(mode="strict", C01=0.97, C02=0.97, C03=0.97, C04=0.97, C05=0.97), "R2")
+    r = REC.recommander(ctx(mode="strict", C01=0.97, C02=0.97, C03=0.97, C04=0.97, C05=0.97), "P2")
     j = r.justification
     assert {"competence", "maitrise", "prerequis", "difficulte_cible", "besoin", "preparation", "diversite", "score"} <= set(j)
     assert j["score"] == pytest.approx(j["besoin"] * j["preparation"] * j["diversite"], abs=1e-3)
 
 
-def test_r0_reproductible_a_graine_fixe():
-    a = [REC.recommander(ctx(), "R0", random.Random(5)).exercice.id for _ in range(3)]
+def test_p0_reproductible_a_graine_fixe():
+    a = [REC.recommander(ctx(), "P0", random.Random(5)).exercice.id for _ in range(3)]
     assert len(set(a)) == 1
 
 
-@pytest.mark.parametrize("politique,attendu", [("R2", 10), ("R1", 8)])
+@pytest.mark.parametrize("politique,attendu", [("P2", 10), ("P1", 8)])
 def test_conformite_aux_scenarios(politique, attendu):
     ok = sum(not verifier(REC.recommander(contexte(s, REF), politique), contexte(s, REF), s, REF, SCN["seuil_maitrise"])
              for s in SCN["scenarios"])
@@ -92,6 +92,20 @@ def test_simulateur_valide_par_l_oracle():
 def test_simulation_appariee_et_deterministe():
     theta0 = profil_initial("lacunaire", REF, random.Random(3))
     bkt = ParametresBKT(**CFG["bkt_apriori"])
-    a = simuler(REC, REF, theta0, "R2", "livre", 50, 3, bkt)
-    b = simuler(REC, REF, theta0, "R2", "livre", 50, 3, bkt)
+    a = simuler(REC, REF, theta0, "P2", "livre", 50, 3, bkt)
+    b = simuler(REC, REF, theta0, "P2", "livre", 50, 3, bkt)
     assert a == b
+
+
+# ---------- S6 : renommage R0/R1/R2 -> P0/P1/P2 (journal du 03/12/2026)
+def test_correspondance_s5_complete_et_bijective():
+    # Chaque ancien nom a exactement un nouveau nom, et tous les nouveaux noms sont couverts.
+    assert set(NOMS_S5) == {"R0", "R1", "R2"} and sorted(NOMS_S5.values()) == list(POLITIQUES) == ["P0", "P1", "P2"]
+
+
+@pytest.mark.parametrize("ancien", ["R0", "R1", "R2", "inconnue"])
+def test_anciens_noms_refuses_par_le_backend(ancien):
+    # Refus même quand le noyau est maîtrisé : le nom est contrôlé avant tout calcul.
+    for base in (0.2, 0.97):
+        with pytest.raises(ValueError, match="politique inconnue"):
+            REC.recommander(ctx(base=base), ancien)
