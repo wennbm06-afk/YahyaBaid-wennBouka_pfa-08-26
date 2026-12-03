@@ -29,6 +29,7 @@ import random
 from dataclasses import dataclass, field
 
 from pfa08.domain_model.graph import Referentiel, prerequis_bloquants
+from pfa08.knowledge_tracing.bkt import ParametresBKT
 from pfa08.knowledge_tracing.regle_maitrise import RegleMaitrise
 
 # Noms officiels des politiques depuis S6 : seule source de vérité (API, contrats, tests s'y réfèrent).
@@ -83,12 +84,16 @@ class Recommandeur:
     config : contenu de configs/recommandation.yaml (seuil de maîtrise, paliers de difficulté, poids des arcs,
              pénalité de diversité, a priori BKT, graine) ;
     regle  : décision « maîtrisée » ; None = règle de S5 (seuil de la configuration, sans preuve), ce qui laisse
-             le comportement de S5 et du démonstrateur inchangé.
+             le comportement de S5 et du démonstrateur inchangé ;
+    apriori: a priori BKT du suivi ; seul L0 sert ici (maîtrise d'une compétence jamais observée).
+             None = `bkt_apriori` de la configuration (S5). Correctif (b) de S6 : a priori prudents.
     """
 
     def __init__(self, ref: Referentiel, banque: list[Exercice], config: dict,
-                 regle: RegleMaitrise | None = None) -> None:
+                 regle: RegleMaitrise | None = None, apriori: ParametresBKT | None = None) -> None:
         self.ref, self.banque, self.cfg = ref, banque, config
+        # Sans ce paramètre, une compétence jamais observée recevrait le L0 de S5 même sous les a priori prudents.
+        self.l0 = float(apriori.L0 if apriori is not None else config["bkt_apriori"]["L0"])
         self.seuil = config["seuil_maitrise"]
         self.regle = regle if regle is not None else RegleMaitrise(self.seuil)
         if self.regle.seuil != self.seuil:
@@ -99,8 +104,8 @@ class Recommandeur:
 
     # ---------- éléments communs
     def m(self, ctx: Contexte, c: str) -> float:
-        """Maîtrise estimée de c ; L0 de l'a priori si la compétence n'a jamais été observée."""
-        return float(ctx.maitrise.get(c, self.cfg["bkt_apriori"]["L0"]))
+        """Maîtrise estimée de c (prior BKT) ; L0 de l'a priori du suivi si la compétence n'a jamais été observée."""
+        return float(ctx.maitrise.get(c, self.l0))
 
     def difficulte_cible(self, m: float) -> int:
         """Difficulté visée selon la maîtrise m : m < a -> 1 ; a <= m < b -> 2 ; m >= b -> 3 (paliers a, b de la config)."""

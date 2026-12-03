@@ -171,3 +171,12 @@ def test_simulation_avec_regle_a_deterministe():
     bkt = ParametresBKT(**CFG["bkt_apriori"])
     a = simuler(REC_A, REF, theta0, "P2", "livre", 60, 11, bkt)
     assert a == simuler(REC_A, REF, theta0, "P2", "livre", 60, 11, bkt) and 0 <= a.faux_maitrises_fin <= 15
+
+
+# ---------- S6 : correctif (b), L0 du suivi utilisé pour les compétences jamais observées
+def test_l0_du_suivi_pour_une_competence_jamais_observee():
+    vide = Contexte({}, [], "livre")
+    assert REC.m(vide, "C01") == CFG["bkt_apriori"]["L0"]                     # défaut : S5
+    rec_b = Recommandeur(REF, BANQUE, CFG, apriori=ParametresBKT(0.1, 0.05, 0.3, 0.1))
+    assert rec_b.m(vide, "C01") == 0.1
+    assert rec_b.m(Contexte({"C01": 0.4}, [], "livre"), "C01") == 0.4         # une valeur observée prime
