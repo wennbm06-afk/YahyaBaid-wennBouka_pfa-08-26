@@ -1,0 +1,51 @@
+commit: 67c1812
+2026-12-03T11:12:24+00:00
+Scénarios : résultats connus retrouvés ; veto G1-G6 : {'K_ref': True, 'K_a': True, 'K_b': True, 'K_ab': True}
+simulateur_principal, 400 pas : 763 s
+simulateur_principal, 150 pas : 399 s
+simulateur_robustesse, 400 pas : 1849 s
+{
+  "verdicts": {
+    "K_a": {
+      "verdict": "inefficace",
+      "condition_fm": false,
+      "condition_mr": false,
+      "reduction_relative_fm": -0.0,
+      "veto_respecte": true
+    },
+    "K_b": {
+      "verdict": "partiel",
+      "condition_fm": false,
+      "condition_mr": true,
+      "reduction_relative_fm": 0.2804,
+      "veto_respecte": true
+    },
+    "K_ab": {
+      "verdict": "partiel",
+      "condition_fm": false,
+      "condition_mr": true,
+      "reduction_relative_fm": 0.2804,
+      "veto_respecte": true
+    }
+  },
+  "moyennes": {
+    "K_a": {
+      "FM": 12.8767,
+      "MR": 0.7467
+    },
+    "K_ab": {
+      "FM": 9.2667,
+      "MR": 0.82
+    },
+    "K_b": {
+      "FM": 9.2667,
+      "MR": 0.82
+    },
+    "K_ref": {
+      "FM": 12.8767,
+      "MR": 0.7467
+    }
+  }
+}
+code de sortie: 0
+2026-12-03T12:03:25+00:00

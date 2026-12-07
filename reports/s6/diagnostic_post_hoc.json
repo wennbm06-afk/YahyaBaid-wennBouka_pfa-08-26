@@ -1,0 +1,58 @@
+{
+  "statut": "post hoc : analyse ajoutée après lecture des résultats ; aucun verdict modifié",
+  "seuil_maitrise": 0.95,
+  "paliers_difficulte": [
+    0.4,
+    0.7
+  ],
+  "part_apprenants_K_a_different_de_K_ref": {
+    "simulateur_principal|150|livre|P0": 0.443,
+    "simulateur_principal|150|livre|P1": 0.0,
+    "simulateur_principal|150|livre|P2": 0.0,
+    "simulateur_principal|150|strict|P0": 0.307,
+    "simulateur_principal|150|strict|P1": 0.0,
+    "simulateur_principal|150|strict|P2": 0.0,
+    "simulateur_principal|400|livre|P0": 0.573,
+    "simulateur_principal|400|livre|P1": 0.0,
+    "simulateur_principal|400|livre|P2": 0.0,
+    "simulateur_principal|400|strict|P0": 0.377,
+    "simulateur_principal|400|strict|P1": 0.0,
+    "simulateur_principal|400|strict|P2": 0.0,
+    "simulateur_robustesse|400|livre|P0": 0.48,
+    "simulateur_robustesse|400|livre|P1": 0.0,
+    "simulateur_robustesse|400|livre|P2": 0.0,
+    "simulateur_robustesse|400|strict|P0": 0.303,
+    "simulateur_robustesse|400|strict|P1": 0.0,
+    "simulateur_robustesse|400|strict|P2": 0.0
+  },
+  "part_apprenants_K_ab_different_de_K_b": {
+    "simulateur_principal|150|livre|P0": 0.04,
+    "simulateur_principal|150|livre|P1": 0.0,
+    "simulateur_principal|150|livre|P2": 0.0,
+    "simulateur_principal|150|strict|P0": 0.013,
+    "simulateur_principal|150|strict|P1": 0.0,
+    "simulateur_principal|150|strict|P2": 0.0,
+    "simulateur_principal|400|livre|P0": 0.057,
+    "simulateur_principal|400|livre|P1": 0.0,
+    "simulateur_principal|400|livre|P2": 0.0,
+    "simulateur_principal|400|strict|P0": 0.02,
+    "simulateur_principal|400|strict|P1": 0.0,
+    "simulateur_principal|400|strict|P2": 0.0,
+    "simulateur_robustesse|400|livre|P0": 0.033,
+    "simulateur_robustesse|400|livre|P1": 0.0,
+    "simulateur_robustesse|400|livre|P2": 0.0,
+    "simulateur_robustesse|400|strict|P0": 0.013,
+    "simulateur_robustesse|400|strict|P1": 0.0,
+    "simulateur_robustesse|400|strict|P2": 0.0
+  },
+  "prior_max_apres_une_reussite": {
+    "K_ref": {
+      "depuis m < 0.4": 0.83,
+      "depuis m < 0.7": 0.9433
+    },
+    "K_b": {
+      "depuis m < 0.4": 0.6833,
+      "depuis m < 0.7": 0.8812
+    }
+  }
+}
