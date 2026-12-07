@@ -53,7 +53,7 @@ dont un **noyau de 15** utilisé par le démonstrateur, reliées par **32 prére
 (obligatoire / recommandée / approfondissement). Seul un arc obligatoire **validé par l'encadrant** peut
 bloquer un exercice ; aucun ne l'est encore.
 
-## 2. Où en est le projet
+## 2. Où en est le projet 
 
 | Semaine | Jalon | Résultat principal | Preuves dans le dépôt |
 | --- | --- | --- | --- |
@@ -61,10 +61,13 @@ bloquer un exercice ; aucun ne l'est encore.
 | S3 | Références K0 et BKT | AUC test : K0a 0,622 · K0b 0,713 · BKT 0,717 | `reports/resultats_s3.json`, `docs/note_bkt.md` |
 | S4 | DKT | AUC test 0,755, soit +0,042 sur K0b [IC 95 % +0,037 ; +0,047] ; stable sur 5 graines (+0,0430 ± 0,0010) ; rejeu à l'identique dans un environnement neuf | `reports/resultats_s4.json`, `reports/dkt/`, `reports/rejeu/` |
 | S5 | Recommandation | P2 respecte 10 scénarios sur 10, P1 8, P0 1 (R2, R1, R0 dans le rapport n° 5) ; **mais face à un apprenant simulé, aucune politique ne mène à la maîtrise** (BKT surestime la maîtrise) ; PostgreSQL branché | `reports/s5/`, `docs/protocole_s5.md` |
-| S6 → S12 | Correctifs du suivi, traces Python, RAG, intégration | à venir | — |
+| S6 | Correctifs du suivi | Protocole scellé avant les correctifs ; évaluation unique : (a) preuve sur un exercice difficile **inefficace** (redondante avec les paliers de difficulté de P1 et P2, diagnostic post hoc) ; (b) a priori prudents (L0, T et G modifiés, plus large que la « transition plus faible » annoncée au rapport n° 5) **partiel** : fausses maîtrises −28 % (50 % visés), compétences maîtrisées +0,07 sur 15 ; l'apprenant simulé ne maîtrise toujours presque rien (0,82 sur 15 ; oracle 15) | `reports/s6/`, `docs/protocole_s6.md` |
+| S7 → S12 | Suite du diagnostic (nouveau protocole), traces Python, RAG, intégration | à venir | — |
 
 Le résultat négatif de S5 est assumé : le protocole était scellé avant l'expérience, et les correctifs
-sont reportés en S6, à évaluer sur des scénarios nouveaux.
+sont reportés en S6, à évaluer sur des scénarios nouveaux. Le résultat de S6 l'est aussi : la surestimation
+par BKT n'explique pas à elle seule l'échec en simulation. Le démonstrateur reste sur la configuration de S5,
+aucun correctif n'ayant obtenu le verdict « efficace » fixé à l'avance.
 
 ## 3. Démarrer en 5 minutes (sans télécharger de données)
 
@@ -74,7 +77,7 @@ cd YahyaBaid-wennBouka_pfa-08-26
 python -m venv .venv
 source .venv/bin/activate          # Windows : .venv\Scripts\activate
 pip install -r requirements.txt
-python -m pytest -q                # 58 tests passent ; 7 tests PostgreSQL sont ignorés sans serveur
+python -m pytest -q                # 126 tests passent ; 7 tests PostgreSQL sont ignorés sans serveur
 python scripts/run_recommandation.py   # P0, P1, P2 sur les 10 scénarios (étiquetés R0-R2, comme en S5)
 ```
 
@@ -113,6 +116,8 @@ Les étapes peuvent aussi être lancées une à une :
 | S5 · ordre et fenêtres | `python scripts/audit_ordre_fenetres.py ordre` (puis `evaluation`, `resume`) | `reports/s5/audit_ordre.json`, `fenetres.json` |
 | S5 · par commande / apprenant | `python scripts/metriques_secondaires.py` | `reports/s5/metriques_secondaires.json` |
 | S5 · persistance | `bash scripts/pg_local.sh` (PostgreSQL temporaire) | 7 tests de bout en bout |
+| S6 · évaluation des correctifs | `python -u scripts/evaluer_s6.py --processus 2` (≈ 50 min ; `--essai` : contrôle de la chaîne hors protocole) | `reports/s6/` |
+| S6 · diagnostic (post hoc) | `python scripts/diagnostic_s6_post_hoc.py` | `reports/s6/diagnostic_post_hoc.json` |
 
 ## 5. Lancer le démonstrateur
 
@@ -140,12 +145,12 @@ domain_model/         référentiel (competences.yaml), graphe (prerequis.yaml),
 src/pfa08/
   data/               audit, nettoyage, partition d'ASSISTments
   domain_model/       graphe de prérequis, exécution isolée des soumissions
-  knowledge_tracing/  K0a, K0b, BKT, DKT, mise à jour pas à pas
-  recommendation/     politiques P0-P2 (R0-R2 en S5), scénarios, apprenant simulé
-  evaluation/         métriques, bootstrap apparié par apprenant
+  knowledge_tracing/  K0a, K0b, BKT, DKT, mise à jour pas à pas, règle de maîtrise et configurations (S6)
+  recommendation/     politiques P0-P2 (R0-R2 en S5), scénarios S5 et S6, apprenant simulé, campagne S6
+  evaluation/         métriques, bootstrap apparié par apprenant, décision et diagnostic S6
   api/                contrats, API FastAPI, persistance PostgreSQL
-scripts/              un script par expérience (voir §4) ; rejeu.sh enchaîne tout
-tests/                65 tests
+scripts/              un script par expérience (voir §4) ; rejeu.sh enchaîne S2 → S5 (S6 : evaluer_s6.py)
+tests/                133 tests (dont 7 PostgreSQL)
 sql/schema.sql        schéma PostgreSQL (8 tables)
 reports/              toutes les sorties chiffrées et les figures citées dans les rapports
 docs/                 voir §7
@@ -185,6 +190,9 @@ data/splits/          manifestes de partition (versionnés) ; data/raw/ et data/
 | `5f95fa6` | S5 : protocole scellé et scénarios, sans code de recommandation |
 | `6656bf6` | S5 : recommandation, persistance, audits |
 | `6bd41a3` | S5 : état cité dans le rapport n° 5 |
+| `59cc427` | S6 : protocole, scénarios et paramètres scellés, sans code de correctif |
+| `67c1812` | S6 : code de l'évaluation, état exécuté une seule fois |
+| `01f0852` | S6 : résultats et diagnostic post hoc |
 
 ## Données
 
