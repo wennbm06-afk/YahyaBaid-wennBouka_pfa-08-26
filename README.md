@@ -153,7 +153,8 @@ backend/                tout le Python
     knowledge_tracing/  K0a, K0b, BKT, DKT, mise à jour pas à pas, règle de maîtrise et configurations (S6)
     recommendation/     politiques P0-P2 (R0-R2 en S5), scénarios S5 et S6, apprenant simulé, campagne S6
     evaluation/         métriques, bootstrap apparié par apprenant, décision et diagnostic S6
-    api/                contrats, API FastAPI, persistance PostgreSQL
+    tuteur/             service du démonstrateur : correction → mise à jour BKT → recommandation
+    api/                couche web seule : app.py, routes/ (un fichier par groupe), contrats, persistance
   scripts/              un script par expérience (voir §4) ; rejeu.sh enchaîne S2 → S5 (S6 : evaluer_s6.py)
   tests/                133 tests (dont 7 PostgreSQL)
   sql/schema.sql        schéma PostgreSQL (8 tables)

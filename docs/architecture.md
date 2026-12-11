@@ -15,7 +15,9 @@
 | `knowledge_tracing/configurations.py` | Configurations du suivi S6 (a priori BKT + règle), lues dans `backend/configs/evaluation_s6.yaml` | S6, testé ; non activé dans l'API |
 | `recommendation/` | Politiques P0–P2 (R0–R2 en S5, renommées en S6), scénarios de contrôle, simulateur indépendant | Réalisé en S5, testé |
 | `tutoring/` | Assistant RAG | S7–S8 |
-| `api/contrats.py`, `api/app.py`, `api/stockage.py` | Contrats pydantic, API FastAPI, persistance | PostgreSQL branché en S5 (reprise, idempotence, verrou) ; mémoire si PFA08_DSN absent |
+| `tuteur/service.py` | Orchestration du démonstrateur : correction isolée → mise à jour BKT persistée → recommandation (configuration K_ref) | Extrait des routes le 11/12/2026, comportement identique |
+| `api/app.py`, `api/routes/`, `api/dependances.py` | Création de l'application ; une route par fichier (sante, interactions, etat, recommandations), sans logique métier | Découpé le 11/12/2026 |
+| `api/contrats.py`, `api/stockage.py` | Contrats pydantic, persistance | PostgreSQL branché en S5 (reprise, idempotence, verrou) ; mémoire si PFA08_DSN absent |
 
 ## 2. Flux d'une interaction
 
