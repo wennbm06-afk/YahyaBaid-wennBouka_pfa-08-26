@@ -16,7 +16,8 @@
 | `recommendation/` | Politiques P0–P2 (R0–R2 en S5, renommées en S6), scénarios de contrôle, simulateur indépendant | Réalisé en S5, testé |
 | `tutoring/` | Assistant RAG | S7–S8 |
 | `tuteur/service.py` | Orchestration du démonstrateur : correction isolée → mise à jour BKT persistée → recommandation (configuration K_ref) | Extrait des routes le 11/12/2026, comportement identique |
-| `api/app.py`, `api/routes/`, `api/dependances.py` | Création de l'application ; une route par fichier (sante, interactions, etat, recommandations), sans logique métier | Découpé le 11/12/2026 |
+| `tuteur/catalogue.py` | Vues publiques du référentiel et des exercices (liste blanche : jamais de tests ni de solution) | Étape 3, 11/12/2026 |
+| `api/app.py`, `api/routes/`, `api/dependances.py` | Création de l'application, CORS ; un fichier par groupe de routes (sante, interactions, etat, recommandations, competences, exercices), sans logique métier | Découpé le 11/12/2026 ; competences et exercices : étape 3 |
 | `api/contrats.py`, `api/stockage.py` | Contrats pydantic, persistance | PostgreSQL branché en S5 (reprise, idempotence, verrou) ; mémoire si PFA08_DSN absent |
 
 ## 2. Flux d'une interaction
@@ -42,6 +43,8 @@ Voir `backend/sql/schema.sql` (8 tables, validé sur PostgreSQL). Les traces ASS
 | `POST /interactions` | `SoumissionReponse` (+ `requete_id` d'idempotence) | `ResultatInteraction` (correct, statut, `EtatMaitrise`) | Réalisé, persisté (S5) |
 | `GET /etat/{apprenant}` | — | maîtrise par compétence, historique | Réalisé (S5) |
 | `GET /recommandations/{apprenant}?politique=P2` (P0, P1, P2 ; R0–R2 refusés : 422) | — | `Recommandation` (statut, exercice, score, justification) | Réalisé, persisté (S5) |
+| `GET /competences` | — | `ReferentielPublic` (compétences, noyau, prérequis, seuil, L0) | Étape 3, 11/12/2026 |
+| `GET /exercices?competence=…`, `GET /exercices/{id}` | — | `ExercicePublic` (énoncé, difficulté ; jamais tests ni solution) | Étape 3, 11/12/2026 |
 | `POST /aide` | `DemandeAide` | `ReponseAide` | Contrat figé, S7 |
 
 ## 5. Sécurité des exécutions

@@ -44,6 +44,45 @@ class Recommandation(BaseModel):            # implémenté en S5
     justification: dict = Field(default_factory=dict)
 
 
+class Prerequis(BaseModel):                  # étape 3 (11/12/2026) : GET /competences
+    """Arc du graphe vers une compétence ; bloquant = vrai seulement s'il bloque dans le mode du démonstrateur."""
+    source: str
+    type: Literal["obligatoire", "recommandee", "approfondissement"]
+    statut: str
+    bloquant: bool
+
+
+class CompetencePublique(BaseModel):
+    """Compétence du référentiel telle que l'interface apprenant l'affiche."""
+    id: str
+    nom: str
+    niveau: int
+    noyau: bool = Field(description="Vrai si la compétence fait partie du noyau de 15 utilisé par le démonstrateur")
+    description: str
+    prerequis: list[Prerequis]
+
+
+class ReferentielPublic(BaseModel):
+    """Réponse de GET /competences : référentiel et paramètres d'affichage de la maîtrise."""
+    seuil_maitrise: float = Field(ge=0, le=1, description="Seuil de maîtrise (K_ref : 0,95)")
+    maitrise_initiale: float = Field(ge=0, le=1, description="L0 : maîtrise supposée d'une compétence jamais travaillée")
+    competences: list[CompetencePublique]
+
+
+class ExercicePublic(BaseModel):
+    """Exercice renvoyé à l'apprenant : énoncé et métadonnées, JAMAIS les tests ni la solution.
+
+    Double protection : la vue est construite par liste blanche (tuteur/catalogue.py) et ce modèle n'a pas de
+    champ tests ni solution (Pydantic ignore tout champ non déclaré).
+    """
+    id: str
+    competence: str
+    prerequis_mobilises: list[str] = Field(default_factory=list)
+    difficulte: int = Field(ge=1, le=3)
+    type: str
+    enonce: str
+
+
 class DemandeAide(BaseModel):               # implémenté en S7-S8
     apprenant_id: str
     question: str

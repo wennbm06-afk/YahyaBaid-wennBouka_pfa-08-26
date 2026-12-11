@@ -1,0 +1,20 @@
+# Paramètres du démonstrateur (API et bac à sable) — construction de l'application, étape 3 (journal du 11/12/2026).
+# Ce fichier ne touche ni au suivi (BKT) ni aux politiques : ceux-ci restent dans recommandation.yaml (K_ref, S5).
+
+application:
+  titre: "PFA 08 — Tuteur pédagogique intelligent"
+  version: "0.6.0"          # 0.5.0 jusqu'à l'étape 2 ; 0.6.0 : routes /competences et /exercices, CORS
+
+# Origines autorisées à appeler l'API depuis un navigateur : uniquement l'interface apprenant.
+# 5173 est le port par défaut du serveur de développement Vite (frontend/). Ajouter ici l'adresse de déploiement.
+cors:
+  origines_autorisees: ["http://localhost:5173", "http://127.0.0.1:5173"]
+
+# Limites de l'exécution isolée du code des apprenants (domain_model/sandbox.py).
+# Valeurs identiques aux défauts de sandbox.executer depuis S2 : aucun changement de comportement.
+# delai_s peut être dépassé sur une machine très chargée (journal du 11/12/2026) : une réponse juste est alors
+# comptée « timeout ». Le relever est un réglage du poste, pas une décision de méthode.
+bac_a_sable:
+  delai_s: 5.0
+  cpu_s: 3
+  memoire_mo: 256

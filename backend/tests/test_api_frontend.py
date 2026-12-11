@@ -1,0 +1,91 @@
+"""Tests des routes et réglages ajoutés pour l'interface apprenant (étape 3, journal du 11/12/2026).
+
+GET /competences, GET /exercices, GET /exercices/{id} (jamais de tests ni de solution), CORS limité à l'origine
+du frontend, limites du bac à sable lues dans configs/demonstrateur.yaml.
+"""
+import pytest
+import yaml
+
+pytest.importorskip("httpx")
+from fastapi.testclient import TestClient  # noqa: E402
+
+from pfa08.api.app import creer_app  # noqa: E402
+from pfa08.api.stockage import StockageMemoire  # noqa: E402
+from pfa08.chemins import RACINE_BACKEND  # noqa: E402
+
+CONFIG = yaml.safe_load((RACINE_BACKEND / "configs/demonstrateur.yaml").read_text(encoding="utf-8"))
+BANQUE = yaml.safe_load((RACINE_BACKEND / "domain_model/exercises/echantillon_v0.yaml").read_text(encoding="utf-8"))["exercices"]
+APP = creer_app(StockageMemoire())
+client = TestClient(APP)
+ORIGINE_FRONTEND = CONFIG["cors"]["origines_autorisees"][0]
+
+
+def _sans_secret(texte: str) -> None:
+    """Vérifie qu'aucune solution ni aucun test de la banque n'apparaît dans une réponse brute."""
+    for e in BANQUE:
+        assert e["solution"].strip() not in texte
+        assert e["tests"].strip() not in texte
+    assert '"tests"' not in texte and '"solution"' not in texte
+
+
+def test_competences_noyau_noms_prerequis():
+    r = client.get("/competences")
+    assert r.status_code == 200
+    d = r.json()
+    assert len(d["competences"]) == 20 and sum(c["noyau"] for c in d["competences"]) == 15
+    c05 = next(c for c in d["competences"] if c["id"] == "C05")
+    assert c05["nom"] and {"source": "C03", "type": "obligatoire", "statut": "propose", "bloquant": False} in c05["prerequis"]
+    assert d["seuil_maitrise"] == 0.95 and d["maitrise_initiale"] == 0.2      # K_ref (configs/recommandation.yaml)
+
+
+def test_exercice_par_identifiant_sans_tests_ni_solution():
+    r = client.get("/exercices/EX-C05-01")
+    assert r.status_code == 200
+    assert set(r.json()) == {"id", "competence", "prerequis_mobilises", "difficulte", "type", "enonce"}
+    assert r.json()["difficulte"] == 1 and r.json()["competence"] == "C05"
+    _sans_secret(r.text)
+
+
+def test_exercice_inconnu_404():
+    assert client.get("/exercices/INCONNU").status_code == 404
+
+
+def test_liste_des_exercices_et_filtre_par_competence():
+    tous = client.get("/exercices")
+    assert tous.status_code == 200 and len(tous.json()) == len(BANQUE)
+    _sans_secret(tous.text)
+    c05 = client.get("/exercices?competence=C05").json()
+    assert [e["id"] for e in c05] == ["EX-C05-01"]
+    assert client.get("/exercices?competence=C01").json() == []           # compétence du référentiel sans exercice
+    assert client.get("/exercices?competence=C99").status_code == 404     # compétence inconnue
+
+
+def test_cors_autorise_le_frontend_seulement():
+    ok = client.get("/sante", headers={"Origin": ORIGINE_FRONTEND})
+    assert ok.headers.get("access-control-allow-origin") == ORIGINE_FRONTEND
+    autre = client.get("/sante", headers={"Origin": "http://site-tiers.example"})
+    assert "access-control-allow-origin" not in autre.headers
+    pre = client.options("/interactions", headers={"Origin": ORIGINE_FRONTEND, "Access-Control-Request-Method": "POST",
+                                                   "Access-Control-Request-Headers": "content-type"})
+    assert pre.status_code == 200 and pre.headers.get("access-control-allow-origin") == ORIGINE_FRONTEND
+
+
+def test_titre_version_et_limites_lus_en_configuration():
+    assert APP.title == CONFIG["application"]["titre"] and APP.version == CONFIG["application"]["version"]
+    limites = APP.state.tuteur.limites
+    assert (limites.delai_s, limites.cpu_s, limites.memoire_mo) == tuple(CONFIG["bac_a_sable"].values())
+
+
+def test_limites_du_bac_a_sable_transmises_a_l_execution(monkeypatch):
+    vus = {}
+
+    def executer_espion(code, tests, timeout_s, cpu_s, mem_mo):
+        vus.update(timeout_s=timeout_s, cpu_s=cpu_s, mem_mo=mem_mo)
+        from pfa08.domain_model.sandbox import ResultatExecution
+        return ResultatExecution(True, "ok", "")
+
+    monkeypatch.setattr("pfa08.tuteur.service.executer", executer_espion)
+    r = client.post("/interactions", json={"apprenant_id": "espion", "exercice_id": "EX-C05-01", "code": "x = 1"})
+    assert r.status_code == 200
+    b = CONFIG["bac_a_sable"]
+    assert vus == {"timeout_s": b["delai_s"], "cpu_s": b["cpu_s"], "mem_mo": b["memoire_mo"]}

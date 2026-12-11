@@ -3,8 +3,9 @@
 Rôle : la logique métier que l'API exécutait jusqu'ici dans ses routes (api/app.py jusqu'au 11/12/2026).
 Les routes HTTP (api/routes/) ne font plus que valider la requête, appeler ce service et mettre en forme
 la réponse ; ce module n'importe rien de api/ ni de FastAPI.
-Contenu : Tuteur (soumettre, etat, recommander), ExerciceInconnu, les protocoles Stockage et
-EnregistrementInteraction (contrat attendu de api/stockage.py), et charger_tuteur (lecture des fichiers).
+Contenu : Tuteur (soumettre, etat, recommander ; vues publiques du référentiel et des exercices, étape 3),
+LimitesBacASable, ExerciceInconnu, CompetenceInconnue, les protocoles Stockage et EnregistrementInteraction
+(contrat attendu de api/stockage.py), et charger_tuteur (lecture des fichiers).
 Jalons : S5 (démonstrateur, persistance), S6 (noms de politiques P0-P2) ; découpage de l'étape 2 de la
 construction de l'application (journal du 11/12/2026), à comportement identique.
 
@@ -15,6 +16,7 @@ Configuration : K_ref, c'est-à-dire les a priori Python de S5 lus dans configs/
 from __future__ import annotations
 
 import uuid
+from dataclasses import dataclass
 from typing import Any, Callable, Protocol
 
 import yaml
@@ -25,9 +27,11 @@ from pfa08.domain_model.sandbox import executer
 from pfa08.knowledge_tracing.bkt import ParametresBKT
 from pfa08.knowledge_tracing.etat import MiseAJour, mettre_a_jour
 from pfa08.recommendation.politiques import Contexte, Exercice, Recommandation, Recommandeur
+from pfa08.tuteur.catalogue import referentiel_public, vue_publique_exercice
 
 # Fichiers lus par le démonstrateur, relatifs à backend/ (pfa08.chemins).
 FICHIER_CONFIGURATION = "configs/recommandation.yaml"
+FICHIER_DEMONSTRATEUR = "configs/demonstrateur.yaml"      # API et bac à sable (étape 3)
 FICHIER_EXERCICES = "domain_model/exercises/echantillon_v0.yaml"
 DOSSIER_REFERENTIEL = "domain_model"
 # Identifiant du modèle de suivi enregistré avec chaque état de maîtrise (colonne modele de la base).
@@ -36,6 +40,23 @@ MODELE = "bkt-v1-apriori"
 
 class ExerciceInconnu(LookupError):
     """L'identifiant d'exercice soumis n'existe pas dans la banque du démonstrateur."""
+
+
+class CompetenceInconnue(LookupError):
+    """L'identifiant de compétence demandé n'existe pas dans le référentiel."""
+
+
+@dataclass(frozen=True)
+class LimitesBacASable:
+    """Limites de l'exécution isolée d'une soumission (section bac_a_sable de configs/demonstrateur.yaml).
+
+    delai_s : temps réel maximal (s) ; cpu_s : temps processeur maximal (s, Linux) ;
+    memoire_mo : mémoire maximale (Mo, Linux). Sous Windows, seul le délai s'applique (sandbox.py).
+    """
+
+    delai_s: float
+    cpu_s: int
+    memoire_mo: int
 
 
 class EnregistrementInteraction(Protocol):
@@ -86,11 +107,13 @@ class Tuteur:
         exercices : banque du démonstrateur, indexée par identifiant ; chaque exercice garde ses tests,
             qui ne servent qu'à la correction et ne doivent jamais être renvoyés à l'apprenant.
         referentiel : compétences et graphe de prérequis.
+        limites : limites du bac à sable pour la correction des soumissions.
     """
 
     def __init__(self, stockage: Stockage, configuration: dict[str, Any], exercices: dict[str, dict[str, Any]],
-                 referentiel: Referentiel) -> None:
+                 referentiel: Referentiel, limites: LimitesBacASable) -> None:
         self.stockage = stockage
+        self.limites = limites
         self.configuration = configuration
         self.exercices = exercices
         self.referentiel = referentiel
@@ -117,7 +140,9 @@ class Tuteur:
         exercice = self.exercices.get(exercice_id)
         if exercice is None:
             raise ExerciceInconnu(exercice_id)
-        resultat = executer(code, exercice["tests"])      # correction isolée : aucun état lu ni écrit
+        # Correction isolée (aucun état lu ni écrit), avec les limites fixées en configuration.
+        resultat = executer(code, exercice["tests"], timeout_s=self.limites.delai_s, cpu_s=self.limites.cpu_s,
+                            mem_mo=self.limites.memoire_mo)
         correct = resultat.reussi
         # Mise à jour BKT (knowledge_tracing/etat.py, même convention que bkt.py) :
         #   p_t = L^- (1 - S) + (1 - L^-) G                     calculée AVANT d'utiliser la réponse
@@ -156,6 +181,33 @@ class Tuteur:
                                                      recommandation.score or 0.0, recommandation.justification)
         return recommandation
 
+    def referentiel_public(self) -> dict[str, Any]:
+        """Compétences, prérequis, seuil de maîtrise et L0, pour l'écran de progression (tuteur/catalogue.py)."""
+        return referentiel_public(self.referentiel, self.configuration["mode_graphe_demonstrateur"],
+                                  self.configuration["seuil_maitrise"], self.parametres.L0)
+
+    def exercice_public(self, exercice_id: str) -> dict[str, Any]:
+        """Énoncé et métadonnées d'un exercice, SANS tests ni solution.
+
+        Lève : ExerciceInconnu si l'identifiant n'existe pas.
+        """
+        exercice = self.exercices.get(exercice_id)
+        if exercice is None:
+            raise ExerciceInconnu(exercice_id)
+        return vue_publique_exercice(exercice)
+
+    def exercices_publics(self, competence: str | None = None) -> list[dict[str, Any]]:
+        """Exercices de la banque (tous, ou ceux d'une compétence), SANS tests ni solution.
+
+        Paramètre : competence, identifiant du référentiel (C01…C20) ou None pour tous.
+        Renvoie : liste dans l'ordre de la banque ; vide si la compétence existe sans exercice.
+        Lève : CompetenceInconnue si la compétence n'existe pas dans le référentiel.
+        """
+        if competence is not None and competence not in self.referentiel.competences:
+            raise CompetenceInconnue(competence)
+        return [vue_publique_exercice(e) for e in self.exercices.values()
+                if competence is None or e["competence"] == competence]
+
 
 def charger_tuteur(stockage: Stockage) -> Tuteur:
     """Construit le tuteur du démonstrateur à partir des fichiers de backend/ (configuration K_ref).
@@ -164,6 +216,8 @@ def charger_tuteur(stockage: Stockage) -> Tuteur:
     Renvoie : un Tuteur prêt à servir les routes de l'API.
     """
     configuration = yaml.safe_load((RACINE_BACKEND / FICHIER_CONFIGURATION).read_text(encoding="utf-8"))
+    demonstrateur = yaml.safe_load((RACINE_BACKEND / FICHIER_DEMONSTRATEUR).read_text(encoding="utf-8"))
     banque = yaml.safe_load((RACINE_BACKEND / FICHIER_EXERCICES).read_text(encoding="utf-8"))["exercices"]
     exercices = {e["id"]: e for e in banque}
-    return Tuteur(stockage, configuration, exercices, charger_referentiel(RACINE_BACKEND / DOSSIER_REFERENTIEL))
+    return Tuteur(stockage, configuration, exercices, charger_referentiel(RACINE_BACKEND / DOSSIER_REFERENTIEL),
+                  LimitesBacASable(**demonstrateur["bac_a_sable"]))

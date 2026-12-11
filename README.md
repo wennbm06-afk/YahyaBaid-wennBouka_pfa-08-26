@@ -135,6 +135,11 @@ PFA08_DSN=postgresql://user@localhost/pfa08 uvicorn --app-dir backend/src pfa08.
 | `POST /interactions` | Soumettre le code d'un exercice : correction isolée, mise à jour de la maîtrise (`requete_id` optionnel pour l'idempotence) |
 | `GET /etat/{apprenant}` | Maîtrise par compétence et historique |
 | `GET /recommandations/{apprenant}?politique=P2` | Exercice suivant et sa justification |
+| `GET /competences` | Référentiel (noms, noyau, prérequis), seuil de maîtrise et L0 |
+| `GET /exercices?competence=C05`, `GET /exercices/{id}` | Énoncé et difficulté des exercices, **jamais** leurs tests ni leur solution |
+
+L'API n'accepte les appels d'un navigateur que depuis l'interface apprenant (CORS) ; les origines autorisées,
+les limites du bac à sable, le titre et la version sont dans `backend/configs/demonstrateur.yaml`.
 
 L'exécution du code des apprenants est isolée (processus séparé, limites de temps et de mémoire) ; c'est
 suffisant pour un prototype, pas pour un usage réel, qui demandera un conteneur sans réseau.
@@ -143,7 +148,8 @@ suffisant pour un prototype, pas pour un usage réel, qui demandera un conteneur
 
 ```
 backend/                tout le Python
-  configs/              toutes les constantes : graines, bornes, grilles, seuils (data, kt, dkt, recommandation)
+  configs/              toutes les constantes : graines, bornes, grilles, seuils (data, kt, dkt, recommandation,
+                        demonstrateur : API, CORS, bac à sable)
   domain_model/         référentiel (competences.yaml), graphe (prerequis.yaml), scénarios de contrôle,
                         exercises/ (6 exercices réels + banque de contrôle synthétique)
   src/pfa08/
@@ -156,7 +162,7 @@ backend/                tout le Python
     tuteur/             service du démonstrateur : correction → mise à jour BKT → recommandation
     api/                couche web seule : app.py, routes/ (un fichier par groupe), contrats, persistance
   scripts/              un script par expérience (voir §4) ; rejeu.sh enchaîne S2 → S5 (S6 : evaluer_s6.py)
-  tests/                133 tests (dont 7 PostgreSQL)
+  tests/                145 tests (dont 7 PostgreSQL)
   sql/schema.sql        schéma PostgreSQL (8 tables)
   requirements.txt      versions figées (requirements-lock.txt : environnement complet du rejeu) ; pytest.ini
 reports/              toutes les sorties chiffrées et les figures citées dans les rapports
