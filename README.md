@@ -141,6 +141,18 @@ PFA08_DSN=postgresql://user@localhost/pfa08 uvicorn --app-dir backend/src pfa08.
 L'API n'accepte les appels d'un navigateur que depuis l'interface apprenant (CORS) ; les origines autorisées,
 les limites du bac à sable, le titre et la version sont dans `backend/configs/demonstrateur.yaml`.
 
+### Interface apprenant (`frontend/`)
+
+```bash
+cd frontend
+npm install          # une fois (Node 20.19 ou 22.12 et plus)
+npm run dev          # http://localhost:5173 ; le backend doit tourner sur l'URL de frontend/.env.development
+```
+
+Trois écrans : accueil (pseudonyme seul, aucune donnée personnelle), exercice recommandé (énoncé, éditeur,
+« Soumettre », résultat des tests), progression (maîtrise par compétence et justification de la
+recommandation). Le frontend ne parle au backend que par l'API HTTP ; détails dans `frontend/README.md`.
+
 L'exécution du code des apprenants est isolée (processus séparé, limites de temps et de mémoire) ; c'est
 suffisant pour un prototype, pas pour un usage réel, qui demandera un conteneur sans réseau.
 
@@ -165,6 +177,10 @@ backend/                tout le Python
   tests/                145 tests (dont 7 PostgreSQL)
   sql/schema.sql        schéma PostgreSQL (8 tables)
   requirements.txt      versions figées (requirements-lock.txt : environnement complet du rejeu) ; pytest.ini
+frontend/               interface apprenant (React + Vite + TypeScript) ; parle au backend uniquement par l'API
+  src/api/, src/types/  client HTTP et types recopiés de api/contrats.py
+  src/pages/            accueil, exercice, progression ; src/components/ : éditeur, barres, justification
+  .env.development      URL de l'API (VITE_URL_API)
 reports/              toutes les sorties chiffrées et les figures citées dans les rapports
 docs/                 voir §7
 data/splits/          manifestes de partition (versionnés) ; data/raw/ et data/processed/ ne le sont pas

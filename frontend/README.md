@@ -1,0 +1,69 @@
+# Interface apprenant — PFA 08
+
+Application web (React + Vite + TypeScript) qui permet à un élève de travailler avec le tuteur : il choisit un
+pseudonyme, reçoit l'exercice recommandé, écrit son code Python, le soumet, puis consulte sa progression.
+
+**Séparation stricte.** Ce dossier n'importe aucun fichier du backend : il ne parle au tuteur que par l'API HTTP
+(`backend/`, FastAPI). Le code et les tests des exercices restent côté serveur ; l'interface n'en reçoit jamais
+la solution.
+
+## Lancer
+
+Prérequis : Node.js 20.19 ou 22.12 et plus (exigence de Vite 8), et le backend lancé (depuis la racine du dépôt) :
+
+```bash
+uvicorn --app-dir backend/src pfa08.api.app:app --reload     # API sur http://127.0.0.1:8000
+```
+
+Puis, dans un autre terminal :
+
+```bash
+cd frontend
+npm install          # une seule fois
+npm run dev          # interface sur http://localhost:5173
+```
+
+| Commande | Rôle |
+| --- | --- |
+| `npm run dev` | Serveur de développement (port 5173, celui qu'autorise le CORS du backend) |
+| `npm run verifier` | Vérification des types TypeScript |
+| `npm run build` | Vérification des types puis construction dans `dist/` |
+| `npm run apercu` | Sert la version construite |
+
+## Configuration
+
+| Réglage | Où | Valeur par défaut |
+| --- | --- | --- |
+| Adresse de l'API | `VITE_URL_API` dans `.env.development` (surcharge locale : `.env.development.local`, non versionné) | `http://127.0.0.1:8000` |
+| Origines autorisées par l'API | `backend/configs/demonstrateur.yaml` (`cors.origines_autorisees`) | `http://localhost:5173`, `http://127.0.0.1:5173` |
+| Format du pseudonyme, code initial de l'éditeur | `src/config.ts` | 3 à 32 caractères : lettres, chiffres, `-`, `_` |
+
+## Organisation
+
+```
+src/
+  api/          TOUS les appels HTTP au backend, et rien d'autre
+    client.ts     requête JSON générique, erreurs ErreurApi
+    tuteur.ts     une fonction par route de l'API
+  types/api.ts  types des données échangées (miroir de backend/src/pfa08/api/contrats.py)
+  pages/        un fichier par écran : Accueil, Exercice, Progression
+  components/   EditeurCode (Monaco), BarreMaitrise, CarteJustification, ResultatSoumission, Etat
+  hooks/        useAppel : chargement, erreur et relance d'un appel
+  session/      pseudonyme (validation, conservation dans le navigateur)
+  config.ts     tous les réglages du frontend
+  format.ts     pourcentages et libellés en français
+```
+
+## Écrans
+
+| Écran | Appels à l'API |
+| --- | --- |
+| Accueil (`/`) : saisie du pseudonyme | aucun |
+| Exercice (`/exercice`) : énoncé, éditeur, « Soumettre », résultat, justification | `GET /recommandations/{id}`, `GET /exercices/{id}`, `GET /competences`, `POST /interactions` |
+| Progression (`/progression`) : maîtrise par compétence du noyau, justification | `GET /competences`, `GET /etat/{id}`, `GET /recommandations/{id}` |
+
+L'éditeur Monaco est inclus dans l'application (pas de CDN) : l'interface fonctionne sans accès à Internet.
+Chaque soumission porte une clé d'idempotence (`requete_id`) : un envoi retenté n'est compté qu'une fois.
+
+À noter : `GET /recommandations` enregistre la recommandation émise (PostgreSQL) ; ouvrir l'écran de progression
+en ajoute donc une à l'historique des recommandations.

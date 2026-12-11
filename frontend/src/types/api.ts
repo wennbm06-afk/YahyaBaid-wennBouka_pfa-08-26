@@ -1,0 +1,133 @@
+/**
+ * Types des données échangées avec l'API : miroir de backend/src/pfa08/api/contrats.py.
+ *
+ * Rôle : décrire exactement ce que le backend envoie et reçoit, pour que TypeScript signale tout écart.
+ * À tenir à jour à chaque modification de contrats.py (aucun import du backend : le frontend ne connaît
+ * l'API que par HTTP). Jalon : construction de l'application, étape 4 (journal du 11/12/2026).
+ */
+
+/** Politiques de recommandation acceptées (P0, P1, P2 depuis S6 ; R0-R2 refusés par l'API). */
+export type NomPolitique = "P0" | "P1" | "P2";
+
+/** Corps de POST /interactions (SoumissionReponse). */
+export interface SoumissionReponse {
+  apprenant_id: string;
+  exercice_id: string;
+  /** Code Python de l'apprenant, 20 000 caractères au plus. */
+  code: string;
+  /** Clé d'idempotence (UUID) : une requête rejouée avec la même clé n'est comptée qu'une fois. */
+  requete_id?: string;
+}
+
+/** Mise à jour BKT renvoyée après une soumission (EtatMaitrise). */
+export interface EtatMaitrise {
+  competence_id: string;
+  /** p_t : probabilité de réussite calculée AVANT la réponse. */
+  p_predite: number;
+  /** L_t^+ : maîtrise après la réponse. */
+  l_posterior: number;
+  /** L_{t+1}^- : maîtrise après transition, utilisée pour la prochaine réponse (valeur affichée). */
+  l_prior_suivant: number;
+  modele: string;
+}
+
+/** Statuts possibles de l'exécution isolée du code. */
+export type StatutExecution = "ok" | "echec_test" | "erreur" | "timeout";
+
+/** Réponse de POST /interactions (ResultatInteraction). */
+export interface ResultatInteraction {
+  interaction_id: number;
+  correct: boolean;
+  statut_execution: StatutExecution;
+  maitrise: EtatMaitrise;
+}
+
+/** Prérequis d'une compétence dans la justification d'une recommandation. */
+export interface PrerequisJustification {
+  source: string;
+  type: TypeArc;
+  maitrise: number;
+}
+
+/**
+ * Justification d'une recommandation (champ libre côté API : dict). Champs produits par
+ * recommendation/politiques.py ; les composantes dépendent de la politique (P1 : besoin ;
+ * P2 : besoin, preparation, diversite, score ; P0 : nb_candidats).
+ */
+export interface Justification {
+  competence?: string;
+  maitrise?: number;
+  prerequis?: PrerequisJustification[];
+  difficulte_cible?: number;
+  difficulte?: number;
+  mode_graphe?: string;
+  besoin?: number;
+  preparation?: number;
+  diversite?: number;
+  score?: number;
+  nb_candidats?: number;
+}
+
+/** Réponse de GET /recommandations/{apprenant_id} (Recommandation). */
+export interface Recommandation {
+  statut: "ok" | "termine" | "aucun_candidat";
+  politique: NomPolitique;
+  exercice_id: string | null;
+  score: number | null;
+  justification: Justification;
+}
+
+/** Réponse de GET /etat/{apprenant_id} : compétences observées seulement, historique chronologique. */
+export interface EtatApprenant {
+  apprenant_id: string;
+  maitrise: Record<string, number>;
+  /** Paires [exercice_id, correct]. */
+  historique: [string, boolean][];
+}
+
+/** Types d'arc du graphe de prérequis. */
+export type TypeArc = "obligatoire" | "recommandee" | "approfondissement";
+
+/** Prérequis d'une compétence (Prerequis). */
+export interface Prerequis {
+  source: string;
+  type: TypeArc;
+  statut: string;
+  /** Vrai seulement si l'arc bloque dans le mode du démonstrateur (aucun en état livré). */
+  bloquant: boolean;
+}
+
+/** Compétence du référentiel (CompetencePublique). */
+export interface CompetencePublique {
+  id: string;
+  nom: string;
+  niveau: number;
+  noyau: boolean;
+  description: string;
+  prerequis: Prerequis[];
+}
+
+/** Réponse de GET /competences (ReferentielPublic). */
+export interface ReferentielPublic {
+  seuil_maitrise: number;
+  /** L0 : maîtrise supposée d'une compétence jamais travaillée. */
+  maitrise_initiale: number;
+  competences: CompetencePublique[];
+}
+
+/** Exercice tel que l'API le montre : jamais de tests ni de solution (ExercicePublic). */
+export interface ExercicePublic {
+  id: string;
+  competence: string;
+  prerequis_mobilises: string[];
+  difficulte: number;
+  type: string;
+  enonce: string;
+}
+
+/** Réponse de GET /sante. */
+export interface Sante {
+  statut: string;
+  exercices_charges: number;
+  stockage: string;
+}

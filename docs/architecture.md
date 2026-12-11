@@ -47,6 +47,15 @@ Voir `backend/sql/schema.sql` (8 tables, validé sur PostgreSQL). Les traces ASS
 | `GET /exercices?competence=…`, `GET /exercices/{id}` | — | `ExercicePublic` (énoncé, difficulté ; jamais tests ni solution) | Étape 3, 11/12/2026 |
 | `POST /aide` | `DemandeAide` | `ReponseAide` | Contrat figé, S7 |
 
+### Interface apprenant (`frontend/`, étape 4, 11/12/2026)
+
+Application React + Vite + TypeScript, séparée du backend : elle n'importe aucun fichier de `backend/` et
+ne lui parle que par les routes ci-dessus (URL de l'API dans `frontend/.env.development`, variable
+`VITE_URL_API`). Trois écrans : accueil (pseudonyme seul, gardé dans le navigateur), exercice recommandé
+(énoncé, éditeur Monaco servi localement, soumission, résultat et mise à jour BKT), progression (barres de
+maîtrise par compétence et justification de la recommandation). `frontend/src/types/api.ts` recopie
+`api/contrats.py` : un changement de contrat se reporte dans les deux fichiers.
+
 ## 5. Sécurité des exécutions
 
 Prototype : processus séparé, `python -I`, répertoire temporaire vide, environnement minimal, timeout 5 s, RLIMIT_CPU 3 s, RLIMIT_AS 256 Mo, RLIMIT_FSIZE 1 Mo. Avant toute ouverture à de vrais apprenants : conteneur sans réseau.

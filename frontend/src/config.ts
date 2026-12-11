@@ -1,0 +1,32 @@
+/**
+ * Configuration de l'interface apprenant : la seule source des réglages du frontend.
+ *
+ * L'adresse de l'API vient de l'environnement Vite (.env.development, ou .env.*.local non versionné) ;
+ * les autres réglages sont des choix d'interface, regroupés ici pour n'avoir aucune valeur dispersée dans le code.
+ * Jalon : construction de l'application, étape 4 (journal du 11/12/2026).
+ */
+
+/** Lit une variable d'environnement Vite obligatoire ; échoue tôt et clairement si elle manque. */
+function lireVariable(nom: string): string {
+  const valeur = import.meta.env[nom] as string | undefined;
+  if (!valeur) {
+    throw new Error(`Variable d'environnement ${nom} absente : voir frontend/.env.example`);
+  }
+  return valeur.replace(/\/+$/, ""); // sans barre oblique finale, pour concaténer les chemins sans double « // »
+}
+
+/** Adresse de l'API du backend (ex. http://127.0.0.1:8000). */
+export const URL_API: string = lireVariable("VITE_URL_API");
+
+/**
+ * Pseudonyme accepté : 3 à 32 caractères parmi lettres non accentuées, chiffres, « - » et « _ ».
+ * Pourquoi si restreint : l'identifiant est stocké en base et apparaît dans les URL ; le limiter décourage la
+ * saisie d'un nom réel ou d'une adresse électronique (aucune donnée personnelle, protocole R11).
+ */
+export const MOTIF_PSEUDONYME = /^[A-Za-z0-9_-]{3,32}$/;
+
+/** Clé du stockage local du navigateur où le pseudonyme est gardé entre deux visites. */
+export const CLE_STOCKAGE_PSEUDONYME = "pfa08.pseudonyme";
+
+/** Code proposé dans l'éditeur à l'ouverture d'un exercice. */
+export const CODE_INITIAL = "# Écrivez votre code Python ici\n";
