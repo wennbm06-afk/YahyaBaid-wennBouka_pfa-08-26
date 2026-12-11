@@ -2,10 +2,10 @@
 
 Les scénarios scellés SC01-SC10 ne sont pas lus ici : ils ne sont évalués qu'une fois, par scripts/evaluer_s6.py.
 """
-from pathlib import Path
 
 import yaml
 
+from pfa08.chemins import RACINE_BACKEND
 from pfa08.domain_model.graph import charger_referentiel
 from pfa08.knowledge_tracing.bkt import ParametresBKT
 from pfa08.knowledge_tracing.configurations import ConfigurationSuivi
@@ -14,10 +14,9 @@ from pfa08.recommendation.politiques import Exercice, Recommandation, Recommande
 from pfa08.recommendation.scenarios_s6 import (contexte_s6, ecarts_au_connu, evaluer_suivi, historique_synthetique,
                                                verifier_s6)
 
-RACINE = Path(__file__).resolve().parents[1]
-REF = charger_referentiel(RACINE / "domain_model")
-CFG = yaml.safe_load((RACINE / "configs/recommandation.yaml").read_text(encoding="utf-8"))
-BANQUE = banque_controle(yaml.safe_load((RACINE / "domain_model/exercises/banque_controle.yaml").read_text(encoding="utf-8")))
+REF = charger_referentiel(RACINE_BACKEND / "domain_model")
+CFG = yaml.safe_load((RACINE_BACKEND / "configs/recommandation.yaml").read_text(encoding="utf-8"))
+BANQUE = banque_controle(yaml.safe_load((RACINE_BACKEND / "domain_model/exercises/banque_controle.yaml").read_text(encoding="utf-8")))
 P = ParametresBKT(0.3, 0.2, 0.2, 0.1)
 SANS = ConfigurationSuivi("X", P, RegleMaitrise(0.95))
 AVEC = ConfigurationSuivi("Y", P, RegleMaitrise(0.95, PreuveDifficile(2, 1)))

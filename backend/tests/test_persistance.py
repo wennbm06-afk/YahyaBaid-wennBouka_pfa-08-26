@@ -2,7 +2,7 @@
 
 Nécessitent un serveur : PFA08_TEST_DSN=postgresql://user@hôte:port/postgres (base d'administration).
 Une base neuve est créée pour la session de tests puis supprimée. Sans cette variable, les tests sont ignorés.
-Lancement local clé en main : bash scripts/pg_local.sh
+Lancement local clé en main (depuis la racine du dépôt) : bash backend/scripts/pg_local.sh
 """
 import os
 import threading

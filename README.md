@@ -76,10 +76,14 @@ git clone https://github.com/wennbm06-afk/YahyaBaid-wennBouka_pfa-08-26
 cd YahyaBaid-wennBouka_pfa-08-26
 python -m venv .venv
 source .venv/bin/activate          # Windows : .venv\Scripts\activate
-pip install -r requirements.txt
+pip install -r backend/requirements.txt
+cd backend
 python -m pytest -q                # 126 tests passent ; 7 tests PostgreSQL sont ignorés sans serveur
 python scripts/run_recommandation.py   # P0, P1, P2 sur les 10 scénarios (étiquetés R0-R2, comme en S5)
 ```
+
+Les tests se lancent depuis `backend/` (où se trouve `pytest.ini`). Les scripts calculent leurs chemins
+eux-mêmes : on peut les lancer depuis `backend/` comme depuis la racine (`python backend/scripts/...`).
 
 Python 3.11 ou plus récent. Les tests couvrent le graphe, le nettoyage, la partition, BKT (exemples
 calculés à la main), DKT (causalité au niveau de la commande), la recommandation, l'exécution isolée
@@ -94,37 +98,36 @@ son empreinte SHA-256 et s'arrête si ce n'est pas la bonne édition.
 curl -L -o data/raw/assistments_2009_2010_skill_builder_original.csv \
   https://raw.githubusercontent.com/CAHLR/pyBKT-examples/master/data/as.csv
 
-bash scripts/rejeu.sh              # toute la chaîne S2 → S5 dans un environnement neuf (≈ 40 min, 2 cœurs CPU)
-COMPLET=1 bash scripts/rejeu.sh    # + réentraînements longs : 5 graines DKT, fenêtres 100 et 400 (≈ 25 min de plus)
+bash backend/scripts/rejeu.sh      # toute la chaîne S2 → S5 dans un environnement neuf (≈ 40 min, 2 cœurs CPU)
+COMPLET=1 bash backend/scripts/rejeu.sh  # + réentraînements longs : 5 graines DKT, fenêtres 100 et 400 (≈ 25 min de plus)
 ```
 
-Chaque étape écrit son journal dans `reports/rejeu/`, puis `scripts/empreintes.py` calcule les empreintes
+Chaque étape écrit son journal dans `reports/rejeu/`, puis `backend/scripts/empreintes.py` calcule les empreintes
 des artefacts. Le détail (valeurs attendues, tolérance) est dans `docs/rejeu.md`.
 
-Les étapes peuvent aussi être lancées une à une :
+Les étapes peuvent aussi être lancées une à une, depuis la racine du dépôt :
 
 | Étape | Commande | Sortie |
 | --- | --- | --- |
-| S2 · graphe de prérequis | `python scripts/check_graph.py` | `reports/graph/` |
-| S2 · audit et partition | `python scripts/run_audit_and_split.py` | `reports/audit/`, `data/splits/` |
-| S3 · K0a, K0b, BKT | `python scripts/run_kt_experiments.py` puis `bootstrap_ci.py` | `reports/resultats_s3.json` |
-| S4 · DKT | `python -u scripts/run_dkt.py` (≈ 17 min) | `reports/dkt/` |
-| S4 · comparaison et incertitude | `python scripts/evaluate_s4.py` | `reports/resultats_s4.json`, `reports/s4/` |
-| S4 · 5 graines | `python -u scripts/run_dkt_graines.py` | `reports/dkt/graines.csv` |
-| S5 · scénarios | `python scripts/run_recommandation.py` | `reports/s5/scenarios.csv` |
-| S5 · simulation | `python scripts/run_simulation.py 150` (400 : exploratoire) | `reports/s5/simulation*.json` |
-| S5 · ordre et fenêtres | `python scripts/audit_ordre_fenetres.py ordre` (puis `evaluation`, `resume`) | `reports/s5/audit_ordre.json`, `fenetres.json` |
-| S5 · par commande / apprenant | `python scripts/metriques_secondaires.py` | `reports/s5/metriques_secondaires.json` |
-| S5 · persistance | `bash scripts/pg_local.sh` (PostgreSQL temporaire) | 7 tests de bout en bout |
-| S6 · évaluation des correctifs | `python -u scripts/evaluer_s6.py --processus 2` (≈ 50 min ; `--essai` : contrôle de la chaîne hors protocole) | `reports/s6/` |
-| S6 · diagnostic (post hoc) | `python scripts/diagnostic_s6_post_hoc.py` | `reports/s6/diagnostic_post_hoc.json` |
+| S2 · graphe de prérequis | `python backend/scripts/check_graph.py` | `reports/graph/` |
+| S2 · audit et partition | `python backend/scripts/run_audit_and_split.py` | `reports/audit/`, `data/splits/` |
+| S3 · K0a, K0b, BKT | `python backend/scripts/run_kt_experiments.py` puis `bootstrap_ci.py` | `reports/resultats_s3.json` |
+| S4 · DKT | `python -u backend/scripts/run_dkt.py` (≈ 17 min) | `reports/dkt/` |
+| S4 · comparaison et incertitude | `python backend/scripts/evaluate_s4.py` | `reports/resultats_s4.json`, `reports/s4/` |
+| S4 · 5 graines | `python -u backend/scripts/run_dkt_graines.py` | `reports/dkt/graines.csv` |
+| S5 · scénarios | `python backend/scripts/run_recommandation.py` | `reports/s5/scenarios.csv` |
+| S5 · simulation | `python backend/scripts/run_simulation.py 150` (400 : exploratoire) | `reports/s5/simulation*.json` |
+| S5 · ordre et fenêtres | `python backend/scripts/audit_ordre_fenetres.py ordre` (puis `evaluation`, `resume`) | `reports/s5/audit_ordre.json`, `fenetres.json` |
+| S5 · par commande / apprenant | `python backend/scripts/metriques_secondaires.py` | `reports/s5/metriques_secondaires.json` |
+| S5 · persistance | `bash backend/scripts/pg_local.sh` (PostgreSQL temporaire) | 7 tests de bout en bout |
+| S6 · évaluation des correctifs | `python -u backend/scripts/evaluer_s6.py --processus 2` (≈ 50 min ; `--essai` : contrôle de la chaîne hors protocole) | `reports/s6/` |
+| S6 · diagnostic (post hoc) | `python backend/scripts/diagnostic_s6_post_hoc.py` | `reports/s6/diagnostic_post_hoc.json` |
 
 ## 5. Lancer le démonstrateur
 
 ```bash
-cd src
-uvicorn pfa08.api.app:app --reload                                   # stockage en mémoire
-PFA08_DSN=postgresql://user@localhost/pfa08 uvicorn pfa08.api.app:app   # stockage PostgreSQL
+uvicorn --app-dir backend/src pfa08.api.app:app --reload                                   # stockage en mémoire
+PFA08_DSN=postgresql://user@localhost/pfa08 uvicorn --app-dir backend/src pfa08.api.app:app   # stockage PostgreSQL
 ```
 
 | Route | Rôle |
@@ -139,23 +142,32 @@ suffisant pour un prototype, pas pour un usage réel, qui demandera un conteneur
 ## 6. Organisation du dépôt
 
 ```
-configs/              toutes les constantes : graines, bornes, grilles, seuils (data, kt, dkt, recommandation)
-domain_model/         référentiel (competences.yaml), graphe (prerequis.yaml), scénarios de contrôle,
-                      exercises/ (6 exercices réels + banque de contrôle synthétique)
-src/pfa08/
-  data/               audit, nettoyage, partition d'ASSISTments
-  domain_model/       graphe de prérequis, exécution isolée des soumissions
-  knowledge_tracing/  K0a, K0b, BKT, DKT, mise à jour pas à pas, règle de maîtrise et configurations (S6)
-  recommendation/     politiques P0-P2 (R0-R2 en S5), scénarios S5 et S6, apprenant simulé, campagne S6
-  evaluation/         métriques, bootstrap apparié par apprenant, décision et diagnostic S6
-  api/                contrats, API FastAPI, persistance PostgreSQL
-scripts/              un script par expérience (voir §4) ; rejeu.sh enchaîne S2 → S5 (S6 : evaluer_s6.py)
-tests/                133 tests (dont 7 PostgreSQL)
-sql/schema.sql        schéma PostgreSQL (8 tables)
+backend/                tout le Python
+  configs/              toutes les constantes : graines, bornes, grilles, seuils (data, kt, dkt, recommandation)
+  domain_model/         référentiel (competences.yaml), graphe (prerequis.yaml), scénarios de contrôle,
+                        exercises/ (6 exercices réels + banque de contrôle synthétique)
+  src/pfa08/
+    chemins.py          les deux racines : backend/ (configs, domain_model, sql) et racine du dépôt (reports, data, docs)
+    data/               audit, nettoyage, partition d'ASSISTments
+    domain_model/       graphe de prérequis, exécution isolée des soumissions
+    knowledge_tracing/  K0a, K0b, BKT, DKT, mise à jour pas à pas, règle de maîtrise et configurations (S6)
+    recommendation/     politiques P0-P2 (R0-R2 en S5), scénarios S5 et S6, apprenant simulé, campagne S6
+    evaluation/         métriques, bootstrap apparié par apprenant, décision et diagnostic S6
+    api/                contrats, API FastAPI, persistance PostgreSQL
+  scripts/              un script par expérience (voir §4) ; rejeu.sh enchaîne S2 → S5 (S6 : evaluer_s6.py)
+  tests/                133 tests (dont 7 PostgreSQL)
+  sql/schema.sql        schéma PostgreSQL (8 tables)
+  requirements.txt      versions figées (requirements-lock.txt : environnement complet du rejeu) ; pytest.ini
 reports/              toutes les sorties chiffrées et les figures citées dans les rapports
 docs/                 voir §7
 data/splits/          manifestes de partition (versionnés) ; data/raw/ et data/processed/ ne le sont pas
+notebooks/            notebook Colab de rejeu
 ```
+
+> **Chemins avant le 11/12/2026.** Jusqu'au commit `4ce845b`, le Python était à la racine (`src/`, `scripts/`,
+> `tests/`, `configs/`, `domain_model/`, `sql/`). Les rapports n° 1 à 6, les protocoles scellés et les anciennes
+> entrées du journal citent ces chemins, valables à leurs commits ; la table de correspondance est dans
+> `docs/journal_decisions.md`.
 
 ## 7. Documents de référence
 
@@ -164,7 +176,7 @@ data/splits/          manifestes de partition (versionnés) ; data/raw/ et data/
 | `docs/note_bkt.md` | Équations de BKT (convention avant / après réponse) et deux séquences calculées à la main |
 | `docs/architecture.md` | Modules, flux d'une interaction, schéma de données, contrats d'API |
 | `docs/protocole_s5.md` | Décisions scellées avant les expériences de S5 |
-| `docs/protocole_s6.md` | Protocole scellé de S6 (correctifs de la surestimation de la maîtrise), avec `domain_model/scenarios_s6.yaml` et `configs/evaluation_s6.yaml` |
+| `docs/protocole_s6.md` | Protocole scellé de S6 (correctifs de la surestimation de la maîtrise), avec `backend/domain_model/scenarios_s6.yaml` et `backend/configs/evaluation_s6.yaml` |
 | `docs/rejeu.md` | Rejouer la chaîne, valeurs attendues, distinction estimation directe / bootstrap |
 | `docs/journal_decisions.md` | Chaque décision de méthode, datée, avec sa justification et sa preuve |
 | `docs/grille_relecture_*.csv` | Grilles de relecture du graphe (22 arcs) et des exercices, à remplir par l'encadrant |

@@ -1,18 +1,20 @@
 """Intervalles de confiance à 95 % par bootstrap sur les APPRENANTS du test (les interactions d'un
 même apprenant ne sont pas indépendantes : on rééchantillonne des apprenants entiers).
 
-Usage : python scripts/bootstrap_ci.py  (après run_kt_experiments.py)
+Usage : python backend/scripts/bootstrap_ci.py  (après run_kt_experiments.py)
 Sortie : reports/bkt/bootstrap_ic95.json
 """
 import json
+import sys
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 from sklearn.metrics import log_loss, roc_auc_score
 
-RACINE = Path(__file__).resolve().parents[1]
-df = pd.read_csv(RACINE / "reports/bkt/predictions_test.csv")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))   # backend/src : paquet pfa08
+from pfa08.chemins import RACINE_PROJET  # noqa: E402
+df = pd.read_csv(RACINE_PROJET / "reports/bkt/predictions_test.csv")
 cols = {"K0a": "p_k0a", "K0b": "p_k0b", "BKT": "p_bkt"}
 users = df["user_id"].unique()
 groupes = {u: g.index.to_numpy() for u, g in df.groupby("user_id")}
@@ -31,5 +33,5 @@ for _ in range(B):
 res = {k: {"moyenne": round(float(np.mean(v)), 4), "ic95": [round(float(np.percentile(v, 2.5)), 4), round(float(np.percentile(v, 97.5)), 4)]}
        for k, v in tirages.items()}
 res["parametres"] = {"B": B, "graine": 42, "unite": "apprenant", "n_apprenants_test": int(len(users))}
-(RACINE / "reports/bkt/bootstrap_ic95.json").write_text(json.dumps(res, indent=2), encoding="utf-8")
+(RACINE_PROJET / "reports/bkt/bootstrap_ic95.json").write_text(json.dumps(res, indent=2), encoding="utf-8")
 print(json.dumps(res, indent=2))

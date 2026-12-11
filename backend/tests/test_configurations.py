@@ -3,19 +3,18 @@
 Vérifie la lecture du fichier scellé configs/evaluation_s6.yaml et la validation des a priori ; aucune évaluation.
 """
 import copy
-from pathlib import Path
 
 import pytest
 import yaml
 
+from pfa08.chemins import RACINE_BACKEND
 from pfa08.knowledge_tracing.bkt import ParametresBKT
 from pfa08.knowledge_tracing.configurations import charger_configurations, valider_apriori
 from pfa08.knowledge_tracing.etat import mettre_a_jour
 from pfa08.knowledge_tracing.regle_maitrise import PreuveDifficile
 
-RACINE = Path(__file__).resolve().parents[1]
-CFG = yaml.safe_load((RACINE / "configs/evaluation_s6.yaml").read_text(encoding="utf-8"))
-CFG_S5 = yaml.safe_load((RACINE / "configs/recommandation.yaml").read_text(encoding="utf-8"))
+CFG = yaml.safe_load((RACINE_BACKEND / "configs/evaluation_s6.yaml").read_text(encoding="utf-8"))
+CFG_S5 = yaml.safe_load((RACINE_BACKEND / "configs/recommandation.yaml").read_text(encoding="utf-8"))
 CONFS = charger_configurations(CFG)
 
 

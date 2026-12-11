@@ -6,7 +6,7 @@ Toutes les analyses de ce script utilisent la VALIDATION (le test est déjà con
   fenetres  : (a) même modèle DKT (graine 42, entraîné sur fenêtres de 200), évalué sur séquences entières
               ou avec réinitialisation de l'état tous les 200 événements ;
               (b) réentraînement avec fenêtres de 100 et 400 (et 200 déjà disponible), mêmes autres réglages.
-Usage : python -u scripts/audit_ordre_fenetres.py ordre | evaluation | entrainer <longueur> | resume
+Usage : python -u backend/scripts/audit_ordre_fenetres.py ordre | evaluation | entrainer <longueur> | resume
 Sortie : reports/s5/audit_ordre.json, reports/s5/fenetres/*.json, reports/s5/fenetres.json
 """
 import json
@@ -18,29 +18,29 @@ import pandas as pd
 import torch
 import yaml
 
-RACINE = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(RACINE / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))   # backend/src : paquet pfa08
+from pfa08.chemins import RACINE_BACKEND, RACINE_PROJET  # noqa: E402
 from pfa08.data.assistments import charger_brut  # noqa: E402
 from pfa08.evaluation.metrics import evaluer  # noqa: E402
 from pfa08.knowledge_tracing.dkt import DKT, Vocabulaire, construire_sequences, decouper, entrainer, predire  # noqa: E402
 
-OUT = RACINE / "reports/s5"
+OUT = RACINE_PROJET / "reports/s5"
 (OUT / "fenetres").mkdir(parents=True, exist_ok=True)
 action = sys.argv[1]
 
 
 def donnees():
-    cfg = yaml.safe_load((RACINE / "configs/dkt.yaml").read_text(encoding="utf-8"))
-    df = pd.read_csv(RACINE / "data/processed/interactions.csv").sort_values(cfg["ordre_evenements"], kind="mergesort").reset_index(drop=True)
-    parts = {k: set(pd.read_csv(RACINE / f"data/splits/{k}_users.csv")["user_id"]) for k in ("train", "val")}
+    cfg = yaml.safe_load((RACINE_BACKEND / "configs/dkt.yaml").read_text(encoding="utf-8"))
+    df = pd.read_csv(RACINE_PROJET / "data/processed/interactions.csv").sort_values(cfg["ordre_evenements"], kind="mergesort").reset_index(drop=True)
+    parts = {k: set(pd.read_csv(RACINE_PROJET / f"data/splits/{k}_users.csv")["user_id"]) for k in ("train", "val")}
     D = {k: df[df["user_id"].isin(v)] for k, v in parts.items()}
     vocab = Vocabulaire(cfg["vocabulaire"]["min_apprenants"]).fit(D["train"])
     return cfg, D, vocab, {k: construire_sequences(d, vocab) for k, d in D.items()}
 
 
 if action == "ordre":
-    cfg = yaml.safe_load((RACINE / "configs/data.yaml").read_text(encoding="utf-8"))
-    b = charger_brut(RACINE / cfg["corpus"]["fichier"], cfg["corpus"]["encodage"])
+    cfg = yaml.safe_load((RACINE_BACKEND / "configs/data.yaml").read_text(encoding="utf-8"))
+    b = charger_brut(RACINE_PROJET / cfg["corpus"]["fichier"], cfg["corpus"]["encodage"])
     d = b.dropna(subset=["skill_id"])
     d = d[d["original"] == 1].drop_duplicates(["order_id", "skill_id"]).copy()
     d = d.sort_values(["user_id", "order_id"], kind="mergesort")
@@ -66,9 +66,9 @@ if action == "ordre":
 
 elif action == "evaluation":
     cfg, D, vocab, S = donnees()
-    sel = json.loads((RACINE / "reports/dkt/selection_dkt.json").read_text())["retenu"]
+    sel = json.loads((RACINE_PROJET / "reports/dkt/selection_dkt.json").read_text())["retenu"]
     m = DKT(vocab.taille, sel["cache"], cfg["entrainement"]["dropout"])
-    m.load_state_dict(torch.load(RACINE / "reports/dkt/dkt.pt"))
+    m.load_state_dict(torch.load(RACINE_PROJET / "reports/dkt/dkt.pt"))
     res = {}
     for nom, seqs in [("sequences_entieres", S["val"]), ("reinitialisation_tous_les_200", decouper(S["val"], 200))]:
         p = D["val"].index.map(predire(m, seqs)).to_numpy(dtype=float)
@@ -82,7 +82,7 @@ elif action == "evaluation":
 elif action == "entrainer":
     L = int(sys.argv[2])
     cfg, D, vocab, S = donnees()
-    sel = json.loads((RACINE / "reports/dkt/selection_dkt.json").read_text())["retenu"]
+    sel = json.loads((RACINE_PROJET / "reports/dkt/selection_dkt.json").read_text())["retenu"]
     torch.use_deterministic_algorithms(True)
     e, t0 = cfg["entrainement"], time.time()
     m, hist = entrainer(S["train"], S["val"], vocab.taille, D["val"], cache=sel["cache"], dropout=e["dropout"], lr=sel["lr"],
@@ -95,7 +95,7 @@ elif action == "entrainer":
     print(json.dumps(res, indent=2))
 
 elif action == "resume":
-    sel = json.loads((RACINE / "reports/dkt/selection_dkt.json").read_text())
+    sel = json.loads((RACINE_PROJET / "reports/dkt/selection_dkt.json").read_text())
     ev = json.loads((OUT / "fenetres/evaluation_modele_200.json").read_text())
     lignes = [{"longueur_fenetre": 200, "val_seq_entieres_auc": ev["sequences_entieres"]["auc"],
                "val_seq_entieres_ll": ev["sequences_entieres"]["log_loss"],

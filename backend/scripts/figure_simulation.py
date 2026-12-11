@@ -1,4 +1,5 @@
 """Figure S5 : compétences réellement maîtrisées et « fausses maîtrises » après 400 pas (analyse exploratoire)."""
+import sys
 from pathlib import Path
 import matplotlib
 matplotlib.use("Agg")
@@ -6,8 +7,9 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-RACINE = Path(__file__).resolve().parents[1]
-t = pd.read_csv(RACINE / "reports/s5/simulation_400.csv")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))   # backend/src : paquet pfa08
+from pfa08.chemins import RACINE_PROJET  # noqa: E402
+t = pd.read_csv(RACINE_PROJET / "reports/s5/simulation_400.csv")
 t = t[t["mode"] == "livre"]
 profils, pols = ["debutant", "intermediaire", "lacunaire"], ["Oracle", "R0", "R1", "R2"]
 noms = {"debutant": "Débutant", "intermediaire": "Intermédiaire", "lacunaire": "Lacunaire"}
@@ -25,4 +27,4 @@ for ax, col, titre in [(axes[0], "maitrisees_fin", "Compétences réellement ma�
 axes[0].set_ylabel("sur 15 compétences du noyau (moyenne, 100 apprenants)")
 h, l = axes[0].get_legend_handles_labels(); fig.legend(h, l, ncol=4, fontsize=9, loc="lower center", frameon=False)
 fig.suptitle("Apprenants simulés, état livré du graphe, 400 pas (analyse exploratoire)", fontsize=11)
-fig.tight_layout(rect=(0, 0.07, 1, 1)); fig.savefig(RACINE / "reports/figures/simulation_s5.png", dpi=150)
+fig.tight_layout(rect=(0, 0.07, 1, 1)); fig.savefig(RACINE_PROJET / "reports/figures/simulation_s5.png", dpi=150)

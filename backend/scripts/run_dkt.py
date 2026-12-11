@@ -1,7 +1,7 @@
 """S4 — Entraînement et sélection de DKT (K2) sur la partition figée en S2.
 
 Le test n'intervient qu'une fois, après la sélection, pour produire les prédictions finales.
-Usage : python scripts/run_dkt.py [--sous-ensemble mono]
+Usage : python backend/scripts/run_dkt.py [--sous-ensemble mono]
   --sous-ensemble mono : sensibilité (b), commandes multi-compétences exclues partout,
                          configuration DKT retenue sur la grille principale (pas de nouvelle grille).
 Sorties : reports/dkt/*.json, reports/dkt/predictions_test_dkt[_mono].csv
@@ -17,8 +17,8 @@ import pandas as pd
 import torch
 import yaml
 
-RACINE = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(RACINE / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))   # backend/src : paquet pfa08
+from pfa08.chemins import RACINE_BACKEND, RACINE_PROJET  # noqa: E402
 from pfa08.evaluation.metrics import evaluer  # noqa: E402
 from pfa08.knowledge_tracing.dkt import Vocabulaire, construire_sequences, entrainer, predire  # noqa: E402
 
@@ -26,17 +26,17 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--sous-ensemble", choices=["principal", "mono"], default="principal")
 args = ap.parse_args()
 
-cfg = yaml.safe_load((RACINE / "configs/dkt.yaml").read_text(encoding="utf-8"))
+cfg = yaml.safe_load((RACINE_BACKEND / "configs/dkt.yaml").read_text(encoding="utf-8"))
 torch.manual_seed(cfg["graine"]); np.random.seed(cfg["graine"])
 torch.use_deterministic_algorithms(True)
-out = RACINE / "reports/dkt"
+out = RACINE_PROJET / "reports/dkt"
 out.mkdir(parents=True, exist_ok=True)
 
-df = pd.read_csv(RACINE / "data/processed/interactions.csv").sort_values(cfg["ordre_evenements"], kind="mergesort").reset_index(drop=True)
+df = pd.read_csv(RACINE_PROJET / "data/processed/interactions.csv").sort_values(cfg["ordre_evenements"], kind="mergesort").reset_index(drop=True)
 if args.sous_ensemble == "mono":
     n = df.groupby(["user_id", "order_id"])["skill_id"].transform("size")
     df = df[n == 1].reset_index(drop=True)
-parts = {k: set(pd.read_csv(RACINE / f"data/splits/{k}_users.csv")["user_id"]) for k in ("train", "val", "test")}
+parts = {k: set(pd.read_csv(RACINE_PROJET / f"data/splits/{k}_users.csv")["user_id"]) for k in ("train", "val", "test")}
 D = {k: df[df["user_id"].isin(v)] for k, v in parts.items()}
 
 vocab = Vocabulaire(cfg["vocabulaire"]["min_apprenants"]).fit(D["train"])

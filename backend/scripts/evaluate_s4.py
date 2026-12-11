@@ -8,7 +8,7 @@ Répond à l'expertise S2-S3 :
   * sensibilité (a) : modèles principaux évalués sur les seules cibles mono-compétence.
 Convention de pondération : chaque LIGNE (commande x compétence) compte pour 1.
 
-Usage : python scripts/evaluate_s4.py     Sortie : reports/resultats_s4.json, reports/s4/*.csv, figures
+Usage : python backend/scripts/evaluate_s4.py     Sortie : reports/resultats_s4.json, reports/s4/*.csv, figures
 """
 import json
 import sys
@@ -20,19 +20,19 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-RACINE = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(RACINE / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))   # backend/src : paquet pfa08
+from pfa08.chemins import RACINE_PROJET  # noqa: E402
 from pfa08.evaluation.bootstrap import bootstrap_apparie  # noqa: E402
 from pfa08.evaluation.metrics import TRANCHES, courbe_fiabilite, evaluer  # noqa: E402
 
 B_PRINCIPAL, B_SECONDAIRE, GRAINE = 2000, 1000, 42
 MODELES = {"K0a": "p_k0a", "K0b": "p_k0b", "BKT": "p_bkt", "DKT": "p_dkt"}
 CONTRASTES = [("BKT", "K0b"), ("DKT", "K0b"), ("DKT", "BKT")]
-out = RACINE / "reports/s4"
+out = RACINE_PROJET / "reports/s4"
 out.mkdir(parents=True, exist_ok=True)
 
-s3 = pd.read_csv(RACINE / "reports/bkt/predictions_test.csv")
-dkt = pd.read_csv(RACINE / "reports/dkt/predictions_test_dkt.csv")
+s3 = pd.read_csv(RACINE_PROJET / "reports/bkt/predictions_test.csv")
+dkt = pd.read_csv(RACINE_PROJET / "reports/dkt/predictions_test_dkt.csv")
 cle = ["user_id", "order_id", "skill_id"]
 assert not s3.duplicated(cle).any() and not dkt.duplicated(cle).any()
 df = s3.merge(dkt[cle + ["p_dkt"]], on=cle, how="inner", validate="one_to_one")
@@ -102,7 +102,7 @@ resultat["sensibilite_a_mono_cibles"] = {
     "test": {m: evaluer(mono["correct"], mono[c]) for m, c in MODELES.items()},
     "bootstrap": {k: v for k, v in bootstrap(mono, B_SECONDAIRE).items() if k.startswith("delta")}}
 
-(RACINE / "reports/resultats_s4.json").write_text(json.dumps(resultat, indent=2, ensure_ascii=False), encoding="utf-8")
+(RACINE_PROJET / "reports/resultats_s4.json").write_text(json.dumps(resultat, indent=2, ensure_ascii=False), encoding="utf-8")
 
 # Figures
 fig, ax = plt.subplots(figsize=(6, 6))
@@ -112,7 +112,7 @@ for m in MODELES:
     ax.plot(t["p_moy"], t["y_obs"], marker="o", label=m)
 ax.set_xlabel("probabilité prédite (moyenne de la classe)"); ax.set_ylabel("taux de réussite observé")
 ax.set_title("Fiabilité par classe — test S3 (46 544 lignes)"); ax.legend()
-fig.tight_layout(); fig.savefig(RACINE / "reports/figures/fiabilite_s4.png", dpi=150)
+fig.tight_layout(); fig.savefig(RACINE_PROJET / "reports/figures/fiabilite_s4.png", dpi=150)
 
 t = pd.DataFrame(tr)
 fig, ax = plt.subplots(figsize=(8, 4.5))
@@ -125,5 +125,5 @@ ax.set_xticks(x, [f"{a}\n(n={n:,})".replace(",", " ") for a, n in zip(t["tranche
 ax.set_xlabel("rang de l'opportunité dans la séquence (apprenant, compétence)"); ax.set_ylabel("AUC (IC 95 %)")
 ax.set_title("AUC par longueur d'historique — test S3"); ax.grid(alpha=.3)
 ax.set_ylim(0.53, 0.79); ax.legend(ncol=2, loc="lower left")
-fig.tight_layout(); fig.savefig(RACINE / "reports/figures/tranches_s4.png", dpi=150)
+fig.tight_layout(); fig.savefig(RACINE_PROJET / "reports/figures/tranches_s4.png", dpi=150)
 print("ok")

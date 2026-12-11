@@ -1,17 +1,17 @@
 """API du démonstrateur : réponse -> correction isolée -> mise à jour BKT persistée -> recommandation.
 
 Persistance : PostgreSQL si la variable d'environnement PFA08_DSN est définie, mémoire sinon.
-Lancer : PFA08_DSN=postgresql://... uvicorn pfa08.api.app:app   (depuis src/)
+Lancer : PFA08_DSN=postgresql://... uvicorn pfa08.api.app:app   (depuis backend/src/)
 """
 from __future__ import annotations
 
 import os
 import uuid
-from pathlib import Path
 
 import yaml
 from fastapi import FastAPI, HTTPException
 
+from pfa08.chemins import RACINE_BACKEND
 from pfa08.api.contrats import EtatMaitrise, NomPolitique, Recommandation, ResultatInteraction, SoumissionReponse
 from pfa08.api.stockage import StockageMemoire, StockagePostgres
 from pfa08.domain_model.graph import charger_referentiel
@@ -20,10 +20,9 @@ from pfa08.knowledge_tracing.bkt import ParametresBKT
 from pfa08.knowledge_tracing.etat import mettre_a_jour
 from pfa08.recommendation.politiques import Contexte, Exercice, Recommandeur
 
-RACINE = Path(__file__).resolve().parents[3]
-CFG = yaml.safe_load((RACINE / "configs/recommandation.yaml").read_text(encoding="utf-8"))
+CFG = yaml.safe_load((RACINE_BACKEND / "configs/recommandation.yaml").read_text(encoding="utf-8"))
 BANQUE = {e["id"]: e for e in yaml.safe_load(
-    (RACINE / "domain_model/exercises/echantillon_v0.yaml").read_text(encoding="utf-8"))["exercices"]}
+    (RACINE_BACKEND / "domain_model/exercises/echantillon_v0.yaml").read_text(encoding="utf-8"))["exercices"]}
 # A priori Python : aucun paramètre ASSISTments transféré (expertise S1 §2.2)
 PARAMS_PYTHON = ParametresBKT(**CFG["bkt_apriori"])
 MODELE = "bkt-v1-apriori"
@@ -35,7 +34,7 @@ def creer_app(stockage=None) -> FastAPI:
         stockage = StockagePostgres(dsn) if dsn else StockageMemoire()
         if dsn:
             stockage.initialiser()
-    ref = charger_referentiel(RACINE / "domain_model")
+    ref = charger_referentiel(RACINE_BACKEND / "domain_model")
     recommandeur = Recommandeur(ref, [Exercice(e["id"], e["competence"], e["difficulte"]) for e in BANQUE.values()], CFG)
     app = FastAPI(title="PFA 08 — Tuteur pédagogique intelligent", version="0.5.0")
     app.state.stockage = stockage

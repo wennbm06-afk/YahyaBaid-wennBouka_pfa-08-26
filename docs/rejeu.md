@@ -7,10 +7,10 @@
 curl -L -o data/raw/assistments_2009_2010_skill_builder_original.csv \
   https://raw.githubusercontent.com/CAHLR/pyBKT-examples/master/data/as.csv
 # 2. Chaîne complète dans un environnement neuf (≈ 35 min sur 2 cœurs CPU, plus l installation)
-bash scripts/rejeu.sh
+bash backend/scripts/rejeu.sh      # depuis la racine du dépôt
 ```
 
-`scripts/rejeu.sh` crée un environnement virtuel vide, installe `requirements.txt` (versions figées),
+`backend/scripts/rejeu.sh` crée un environnement virtuel vide, installe `backend/requirements.txt` (versions figées),
 puis exécute dans l'ordre : tests, graphe, audit et partition, K0a/K0b/BKT, DKT, évaluation S4,
 sensibilité (b), empreintes. Chaque étape écrit son journal dans `reports/rejeu/NN_*.txt`.
 
@@ -21,7 +21,8 @@ sensibilité (b), empreintes. Chaque étape écrit son journal dans `reports/rej
 | `data/raw/...csv` | SHA-256 `f22e3fb7…dbdc` (contrôlé par le script) |
 | `data/processed/interactions.csv`, `data/splits/*.csv` | Empreintes identiques à `reports/rejeu/empreintes.csv` |
 | Tests | 40 tests passent |
-| Métriques K0a, K0b, BKT, DKT | Identiques à 10⁻⁴ près avec les versions de `requirements.txt` |
+| Métriques K0a, K0b, BKT, DKT | Identiques à 10⁻⁴ près avec les versions de `backend/requirements.txt` |
+| Noms dans `empreintes.csv` | Depuis le 11/12/2026, les fichiers de configuration y figurent sous `backend/configs/` et `backend/domain_model/` ; le rejeu du 23/11 les liste sous `configs/` et `domain_model/`. Comparer les empreintes fichier par fichier, selon la table de correspondance du journal |
 
 ## Delta direct et estimation bootstrap
 
@@ -33,7 +34,7 @@ sensibilité (b), empreintes. Chaque étape écrit son journal dans `reports/rej
 - **IC 95 %** : percentiles 2,5 % et 97,5 % des réplications.
 
 Le script S3 `bootstrap_ci.py` affichait la moyenne bootstrap à la place de l'estimation directe ;
-`evaluate_s4.py` et `src/pfa08/evaluation/bootstrap.py` distinguent désormais les trois valeurs.
+`evaluate_s4.py` et `backend/src/pfa08/evaluation/bootstrap.py` distinguent désormais les trois valeurs.
 
 ## Ordre des événements
 
@@ -51,5 +52,5 @@ Sur 23 artefacts comparés, 21 sont identiques octet pour octet au premier passa
 (`reports/rejeu/comparaison_empreintes.csv`). Les 2 autres ne diffèrent que par une date d'exécution
 (`provenance.json`) et une durée (`resultats_s3.json`). Les métriques sont toutes identiques.
 
-`requirements-lock.txt` contient le `pip freeze` complet de cet environnement, dépendances indirectes
+`backend/requirements-lock.txt` contient le `pip freeze` complet de cet environnement, dépendances indirectes
 comprises (par exemple starlette 1.10.0, à l'origine d'un avertissement de dépréciation sans effet sur les tests).

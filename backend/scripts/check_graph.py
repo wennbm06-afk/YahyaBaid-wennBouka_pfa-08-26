@@ -1,6 +1,6 @@
 """Vérifie le référentiel et exporte le tableau des arcs + une figure du graphe.
 
-Usage : python scripts/check_graph.py
+Usage : python backend/scripts/check_graph.py
 Sorties : reports/graph/arcs.csv, reports/graph/verification.json, reports/figures/graphe_prerequis.png
 """
 import json
@@ -13,15 +13,15 @@ import matplotlib.pyplot as plt
 import networkx as nx
 import pandas as pd
 
-RACINE = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(RACINE / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))   # backend/src : paquet pfa08
+from pfa08.chemins import RACINE_BACKEND, RACINE_PROJET  # noqa: E402
 from pfa08.domain_model.graph import charger_referentiel, ordre_topologique, verifier_referentiel  # noqa: E402
 
-ref = charger_referentiel(RACINE / "domain_model")
+ref = charger_referentiel(RACINE_BACKEND / "domain_model")
 erreurs = verifier_referentiel(ref)
 arcs = pd.DataFrame(ref.arcs)
-(RACINE / "reports/graph").mkdir(parents=True, exist_ok=True)
-arcs.to_csv(RACINE / "reports/graph/arcs.csv", index=False)
+(RACINE_PROJET / "reports/graph").mkdir(parents=True, exist_ok=True)
+arcs.to_csv(RACINE_PROJET / "reports/graph/arcs.csv", index=False)
 
 resume = {
     "nb_competences": len(ref.competences),
@@ -37,7 +37,7 @@ resume = {
     "ordre_topologique": ordre_topologique(ref),
     "anomalies": erreurs,
 }
-(RACINE / "reports/graph/verification.json").write_text(json.dumps(resume, ensure_ascii=False, indent=2), encoding="utf-8")
+(RACINE_PROJET / "reports/graph/verification.json").write_text(json.dumps(resume, ensure_ascii=False, indent=2), encoding="utf-8")
 print(json.dumps(resume, ensure_ascii=False, indent=2))
 
 # Figure : disposition par niveau (génération topologique)
@@ -59,5 +59,5 @@ ax.legend(handles=[Line2D([0], [0], color=c, linestyle=ls, label=t) for t, (c, l
 ax.set_title("Graphe de prérequis v1.1 — bleu : noyau expérimental, gris : extension")
 ax.axis("off")
 fig.tight_layout()
-fig.savefig(RACINE / "reports/figures/graphe_prerequis.png", dpi=150)
+fig.savefig(RACINE_PROJET / "reports/figures/graphe_prerequis.png", dpi=150)
 sys.exit(1 if erreurs else 0)

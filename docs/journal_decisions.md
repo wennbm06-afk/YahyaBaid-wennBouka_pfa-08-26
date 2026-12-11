@@ -50,6 +50,11 @@
 | 03/12 | Évaluation unique S6 exécutée (commit 67c1812, 51 min) : résultats connus avant scellement tous retrouvés ; veto G1-G6 respecté par les 4 configurations. Analyse principale (P2, livre, 400 pas, 300 apprenants, IC 98,33 %) : **K_a inefficace** (ΔFM = 0, ΔMR = 0) ; **K_b partiel** (ΔFM = −3,61 [−4,31 ; −2,92], soit −28 % < 50 % requis ; ΔMR = +0,07 [+0,04 ; +0,11]) ; **K_ab partiel**, identique à K_b. Objectif du démonstrateur non atteint (MR = 0,82 sur 15 au mieux ; oracle 15 sur 15) | Protocole S6 §5, appliqué tel quel ; aucun paramètre réajusté | `reports/s6/resultats.json`, `reports/s6/console.txt` |
 | 03/12 | **Post hoc** (ajouté après lecture des résultats ; aucun verdict modifié) : K_a ne diffère de K_ref que pour P0 (30 à 57 % des apprenants ; 31 corrigé en 30 le 07/12 : minimum 0,303), jamais pour P1 ni P2. Cause vérifiée analytiquement : P1 et P2 visent la difficulté 1 si m < 0,4 et au plus 2 si m < 0,7 ; une réussite depuis m < 0,7 porte le prior à au plus 0,943 (S5) ou 0,881 (prudents), sous 0,95 ; le seuil n'est donc franchi qu'après une réussite à difficulté ≥ 2, et la preuve de (a) est toujours déjà acquise. La règle (a) est redondante avec les paliers de difficulté pour P1 et P2 | Distinguer un défaut d'implémentation d'un vrai résultat : la règle agit bien dans les scénarios (SC01, SC06, SC07, SC08) | `evaluation/diagnostic_s6.py`, `scripts/diagnostic_s6_post_hoc.py`, `reports/s6/diagnostic_post_hoc.json` |
 | 07/12 | Rapport d'avancement n° 6 rédigé (`docs/rapport_avancement_6.md`). Points du rapport n° 5 déclarés traités par le binôme : PV de rejeu (R2), protocole de collecte de traces (R11), grilles remplies par l'encadrant (R8), réponses aux 4 questions ; leur contenu n'est pas encore versionné (grilles à transcrire) | Consigne du binôme ; ne rien affirmer que le dépôt ne montre pas | `docs/rapport_avancement_6.md` |
+| 11/12 | Construction de l'application, étape 1 : tout le Python passe sous `backend/` par `git mv` (`src/`, `scripts/`, `tests/`, `configs/`, `sql/`, `domain_model/`, `requirements*.txt`, `pytest.ini`) ; `reports/`, `data/`, `docs/`, `notebooks/` et `README.md` restent à la racine. Aucune logique modifiée, aucun contenu de `configs/` ni de `domain_model/` modifié | Séparer le backend de la future interface apprenant (`frontend/`). Les preuves restent là où les rapports les citent. `git mv` sans retouche dans le même commit : l'historique de chaque fichier reste suivi (`git log --follow`). Les fichiers scellés et ceux des empreintes de rejeu gardent leur contenu exact | table « Correspondance des chemins » ci-dessous ; empreintes SHA-256 de `reports/s5/` et `reports/s6/` identiques avant et après |
+| 11/12 | Deux racines au lieu d'une : `RACINE_BACKEND` (`backend/` : configs, domain_model, sql) et `RACINE_PROJET` (racine du dépôt : reports, data, docs), définies une seule fois dans `backend/src/pfa08/chemins.py` et importées par l'API, les scripts et les tests (fin des `Path(__file__).parents[n]` recopiés) | Avant, chaque script recalculait une racine unique qui servait à la fois au code et aux preuves : après le déplacement, elle aurait pointé sur `backend/` pour `reports/`. Une source unique évite qu'un futur déplacement casse un chemin en silence. Le chemin du corpus dans `configs/data.yaml` (`data/raw/...`) est lu par rapport à `RACINE_PROJET`, sans modifier ce fichier | `pfa08/chemins.py` ; tests 126 réussis, 7 ignorés (PostgreSQL) |
+| 11/12 | Anciens chemins conservés là où ils sont cités : rapports n° 1 à 6, protocoles scellés (`docs/protocole_s5.md`, `docs/protocole_s6.md`, `configs/evaluation_s6.yaml`, `domain_model/scenarios_s6.yaml`, `domain_model/scenarios_recommandation.yaml`) et entrées antérieures de ce journal. Ils restent valables à leurs commits (jusqu'à `4ce845b`) ; README, `docs/architecture.md`, `docs/rejeu.md`, `docs/note_bkt.md`, scripts shell et notebook passent aux nouveaux chemins | Un document scellé ou déjà remis ne se réécrit pas ; la table de correspondance suffit à retrouver chaque fichier | table ci-dessous |
+| 11/12 | Notebook Colab : décomptes de tests remis à jour (52 → 126 tests réussis attendus ; 6 → 7 tests PostgreSQL), en plus des chemins | Le notebook datait de S4 : son contrôle « Tests passés » aurait échoué pour une raison sans rapport avec le code | `notebooks/PFA08_tester_les_scripts.ipynb`, cellules 2, 7, 8 et 21 |
+| 11/12 | `CLAUDE.md` ajouté au `.gitignore` | Consigne du binôme : aucun fichier de consignes d'assistant dans le dépôt | `.gitignore` |
 
 ## Correspondance des noms de politiques (S6, 03/12/2026)
 
@@ -61,3 +66,30 @@
 
 Les mentions « Expertise R1 », « Expertise R2 », etc. de ce journal et du code désignent les recommandations
 de l'encadrant ; elles ne sont pas concernées par ce renommage.
+
+## Correspondance des chemins (séparation backend / frontend, 11/12/2026)
+
+Les rapports d'avancement n° 1 à 6, les protocoles scellés et les entrées de ce journal antérieures au
+11/12/2026 citent les anciens chemins : ils sont valables aux commits de ces documents (jusqu'à `4ce845b`).
+
+| Ancien chemin (jusqu'à `4ce845b`) | Nouveau chemin |
+|---|---|
+| `src/pfa08/` | `backend/src/pfa08/` |
+| `scripts/` | `backend/scripts/` |
+| `tests/` | `backend/tests/` |
+| `configs/` | `backend/configs/` |
+| `domain_model/` (référentiel, graphe, scénarios, exercices en YAML) | `backend/domain_model/` |
+| `sql/` | `backend/sql/` |
+| `requirements.txt`, `requirements-lock.txt` | `backend/requirements.txt`, `backend/requirements-lock.txt` |
+| `pytest.ini` | `backend/pytest.ini` |
+| `reports/`, `data/`, `docs/`, `notebooks/`, `README.md` | inchangés |
+
+| Ancienne commande | Nouvelle commande |
+|---|---|
+| `python -m pytest -q` (racine) | `cd backend` puis `python -m pytest -q` |
+| `python scripts/<script>.py` | `python backend/scripts/<script>.py` (depuis la racine ou depuis `backend/`) |
+| `bash scripts/rejeu.sh`, `bash scripts/pg_local.sh` | `bash backend/scripts/rejeu.sh`, `bash backend/scripts/pg_local.sh` |
+| `cd src` puis `uvicorn pfa08.api.app:app` | `uvicorn --app-dir backend/src pfa08.api.app:app` |
+
+Les mentions courtes du code et des documents, comme `knowledge_tracing/regle_maitrise.py`, se lisent
+désormais sous `backend/src/pfa08/`.

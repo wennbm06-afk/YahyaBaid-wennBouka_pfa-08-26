@@ -5,19 +5,18 @@ configurations complètes, chiffres du tableau §3.2 (critères C1-C3 qui fixent
 Ils n'évaluent aucune configuration sur les scénarios S6 : cette évaluation est faite une seule fois, à l'étape 4
 du protocole.
 """
-from pathlib import Path
 
 import pytest
 import yaml
 
+from pfa08.chemins import RACINE_BACKEND
 from pfa08.knowledge_tracing.bkt import ParametresBKT
 from pfa08.knowledge_tracing.etat import mettre_a_jour
 
-RACINE = Path(__file__).resolve().parents[1]
-CFG = yaml.safe_load((RACINE / "configs/evaluation_s6.yaml").read_text(encoding="utf-8"))
-SCN = yaml.safe_load((RACINE / "domain_model/scenarios_s6.yaml").read_text(encoding="utf-8"))
-SCN_S5 = yaml.safe_load((RACINE / "domain_model/scenarios_recommandation.yaml").read_text(encoding="utf-8"))
-CFG_S5 = yaml.safe_load((RACINE / "configs/recommandation.yaml").read_text(encoding="utf-8"))
+CFG = yaml.safe_load((RACINE_BACKEND / "configs/evaluation_s6.yaml").read_text(encoding="utf-8"))
+SCN = yaml.safe_load((RACINE_BACKEND / "domain_model/scenarios_s6.yaml").read_text(encoding="utf-8"))
+SCN_S5 = yaml.safe_load((RACINE_BACKEND / "domain_model/scenarios_recommandation.yaml").read_text(encoding="utf-8"))
+CFG_S5 = yaml.safe_load((RACINE_BACKEND / "configs/recommandation.yaml").read_text(encoding="utf-8"))
 SIM = CFG["simulation"]
 
 

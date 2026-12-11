@@ -3,7 +3,7 @@
 3 profils x 100 apprenants x 2 modes de graphe x 150 pas, plus un tuteur oracle (connaît theta)
 qui sert de contrôle de validité du simulateur (ajouté après la première exécution, voir rapport n° 5). Les mêmes apprenants et les mêmes tirages
 de réponses servent aux trois politiques (comparaison appariée). IC 95 % par bootstrap sur les apprenants.
-Usage : python scripts/run_simulation.py [pas]   (150 par défaut : analyse principale)
+Usage : python backend/scripts/run_simulation.py [pas]   (150 par défaut : analyse principale)
   400 pas : analyse EXPLORATOIRE décidée après la lecture des résultats à 150 pas (horizon jugé trop court).
 Sortie : reports/s5/simulation[_<pas>].csv, simulation[_<pas>].json
 Depuis S6, le backend nomme les politiques P0, P1, P2 et refuse les anciens noms : ce script reproduit S5, il
@@ -20,8 +20,8 @@ import numpy as np
 import pandas as pd
 import yaml
 
-RACINE = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(RACINE / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))   # backend/src : paquet pfa08
+from pfa08.chemins import RACINE_BACKEND, RACINE_PROJET  # noqa: E402
 from pfa08.domain_model.graph import charger_referentiel  # noqa: E402
 from pfa08.knowledge_tracing.bkt import ParametresBKT  # noqa: E402
 from pfa08.recommendation.politiques import NOMS_S5, Recommandeur, banque_controle  # noqa: E402
@@ -31,9 +31,9 @@ PROFILS, MODES, POLITIQUES = ["debutant", "intermediaire", "lacunaire"], ["livre
 N, B = 100, 2000
 PAS = int(sys.argv[1]) if len(sys.argv) > 1 else 150
 SUF = "" if PAS == 150 else f"_{PAS}"
-cfg = yaml.safe_load((RACINE / "configs/recommandation.yaml").read_text(encoding="utf-8"))
-ref = charger_referentiel(RACINE / "domain_model")
-rec = Recommandeur(ref, banque_controle(yaml.safe_load((RACINE / "domain_model/exercises/banque_controle.yaml").read_text())), cfg)
+cfg = yaml.safe_load((RACINE_BACKEND / "configs/recommandation.yaml").read_text(encoding="utf-8"))
+ref = charger_referentiel(RACINE_BACKEND / "domain_model")
+rec = Recommandeur(ref, banque_controle(yaml.safe_load((RACINE_BACKEND / "domain_model/exercises/banque_controle.yaml").read_text())), cfg)
 bkt = ParametresBKT(**cfg["bkt_apriori"])
 
 lignes = []
@@ -50,7 +50,7 @@ for p in PROFILS:
     print(p, "ok", flush=True)
 
 t = pd.DataFrame(lignes)
-out = RACINE / "reports/s5"
+out = RACINE_PROJET / "reports/s5"
 out.mkdir(parents=True, exist_ok=True)
 t.to_csv(out / f"simulation{SUF}.csv", index=False)
 

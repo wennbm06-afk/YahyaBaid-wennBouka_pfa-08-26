@@ -6,7 +6,7 @@ Le test est déjà consulté : ces chiffres ne servent à aucune décision.
   par apprenant : métrique calculée pour chaque apprenant puis moyennée (chaque apprenant pèse 1) ;
                   l'AUC n'est définie que pour les apprenants ayant au moins une réussite et un échec.
 IC 95 % par bootstrap sur les apprenants (2 000 tirages, graine 42).
-Usage : python scripts/metriques_secondaires.py     Sortie : reports/s5/metriques_secondaires.json
+Usage : python backend/scripts/metriques_secondaires.py     Sortie : reports/s5/metriques_secondaires.json
 """
 import json
 import sys
@@ -16,15 +16,15 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import log_loss, roc_auc_score
 
-RACINE = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(RACINE / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))   # backend/src : paquet pfa08
+from pfa08.chemins import RACINE_PROJET  # noqa: E402
 from pfa08.evaluation.bootstrap import bootstrap_apparie  # noqa: E402
 from pfa08.evaluation.metrics import evaluer  # noqa: E402
 
 MODELES = {"K0a": "p_k0a", "K0b": "p_k0b", "BKT": "p_bkt", "DKT": "p_dkt"}
 cle = ["user_id", "order_id", "skill_id"]
-df = pd.read_csv(RACINE / "reports/bkt/predictions_test.csv").merge(
-    pd.read_csv(RACINE / "reports/dkt/predictions_test_dkt.csv")[cle + ["p_dkt"]], on=cle, validate="one_to_one")
+df = pd.read_csv(RACINE_PROJET / "reports/bkt/predictions_test.csv").merge(
+    pd.read_csv(RACINE_PROJET / "reports/dkt/predictions_test_dkt.csv")[cle + ["p_dkt"]], on=cle, validate="one_to_one")
 
 # --- par commande
 cmd = df.groupby(["user_id", "order_id"]).agg(correct=("correct", "first"), **{c: (c, "mean") for c in MODELES.values()}).reset_index()
@@ -64,5 +64,5 @@ res = {"statut": "descriptif ; critère principal inchangé ; test déjà consul
                         "contrastes": {k: v for k, v in bs_cmd.items() if k.startswith("delta")}},
        "par_apprenant": {"apprenants": int(len(A)), "apprenants_avec_auc_definie": int(A["auc_K0b"].notna().sum()),
                          "macro": macro}}
-(RACINE / "reports/s5/metriques_secondaires.json").write_text(json.dumps(res, indent=2, ensure_ascii=False), encoding="utf-8")
+(RACINE_PROJET / "reports/s5/metriques_secondaires.json").write_text(json.dumps(res, indent=2, ensure_ascii=False), encoding="utf-8")
 print(json.dumps(res, indent=2, ensure_ascii=False))

@@ -41,7 +41,7 @@ Le score évalué (AUC, log-loss, Brier) est p_t. Il ne dépend que de C_1 … C
 | 3 | 1 | 0,118796 | 0,283157 | 0,377586 |
 | 4 | 1 | 0,439827 | 0,507879 | 0,779407 |
 
-Ces valeurs sont reproduites à 10⁻⁶ près par `tests/test_bkt.py`.
+Ces valeurs sont reproduites à 10⁻⁶ près par `backend/tests/test_bkt.py`.
 
 ## 4. Contrôles de non-fuite
 

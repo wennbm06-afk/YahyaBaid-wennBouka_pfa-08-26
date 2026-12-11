@@ -3,21 +3,20 @@
 Effectifs minuscules et graines HORS protocole (base 900 000) : rien de l'évaluation scellée n'est exécuté.
 """
 import copy
-from pathlib import Path
 
 import yaml
 
+from pfa08.chemins import RACINE_BACKEND
 from pfa08.domain_model.graph import charger_referentiel
 from pfa08.knowledge_tracing.configurations import charger_configurations
 from pfa08.recommendation.campagne_s6 import ORACLE, executer_campagne, graine_apprenant
 from pfa08.recommendation.politiques import banque_controle
 from pfa08.recommendation.simulation import G_SIM, S_SIM, p_juste
 
-RACINE = Path(__file__).resolve().parents[1]
-REF = charger_referentiel(RACINE / "domain_model")
-CFG_REC = yaml.safe_load((RACINE / "configs/recommandation.yaml").read_text(encoding="utf-8"))
-CFG = yaml.safe_load((RACINE / "configs/evaluation_s6.yaml").read_text(encoding="utf-8"))
-BANQUE = banque_controle(yaml.safe_load((RACINE / "domain_model/exercises/banque_controle.yaml").read_text(encoding="utf-8")))
+REF = charger_referentiel(RACINE_BACKEND / "domain_model")
+CFG_REC = yaml.safe_load((RACINE_BACKEND / "configs/recommandation.yaml").read_text(encoding="utf-8"))
+CFG = yaml.safe_load((RACINE_BACKEND / "configs/evaluation_s6.yaml").read_text(encoding="utf-8"))
+BANQUE = banque_controle(yaml.safe_load((RACINE_BACKEND / "domain_model/exercises/banque_controle.yaml").read_text(encoding="utf-8")))
 CONFS = charger_configurations(CFG)
 SIM = copy.deepcopy(CFG["simulation"])
 SIM.update(apprenants_par_profil=1, politiques=["P0", "P2"], modes=["livre"])

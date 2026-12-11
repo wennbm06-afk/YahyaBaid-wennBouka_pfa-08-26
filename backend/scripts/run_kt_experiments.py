@@ -3,7 +3,7 @@
 Mêmes apprenants, mêmes cibles, même partition pour tous les modèles (R6).
 Hyperparamètres choisis sur validation ; le test n'est évalué qu'une fois, à la fin.
 
-Usage : python scripts/run_kt_experiments.py
+Usage : python backend/scripts/run_kt_experiments.py
 Sorties : reports/k0/*, reports/bkt/*, reports/figures/fiabilite_test.png, reports/resultats_s3.json
 """
 import json
@@ -18,18 +18,18 @@ import numpy as np
 import pandas as pd
 import yaml
 
-RACINE = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(RACINE / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))   # backend/src : paquet pfa08
+from pfa08.chemins import RACINE_BACKEND, RACINE_PROJET  # noqa: E402
 from pfa08.data.assistments import ajouter_opportunite  # noqa: E402
 from pfa08.evaluation.metrics import courbe_fiabilite, evaluer, evaluer_par_tranche  # noqa: E402
 from pfa08.knowledge_tracing.baselines import RegLogCausale, TauxParCompetence  # noqa: E402
 from pfa08.knowledge_tracing.bkt import BKT  # noqa: E402
 
-cfg = yaml.safe_load((RACINE / "configs/kt.yaml").read_text(encoding="utf-8"))
+cfg = yaml.safe_load((RACINE_BACKEND / "configs/kt.yaml").read_text(encoding="utf-8"))
 np.random.seed(cfg["graine"])
 
-df = ajouter_opportunite(pd.read_csv(RACINE / "data/processed/interactions.csv"))
-parts = {k: set(pd.read_csv(RACINE / f"data/splits/{k}_users.csv")["user_id"]) for k in ("train", "val", "test")}
+df = ajouter_opportunite(pd.read_csv(RACINE_PROJET / "data/processed/interactions.csv"))
+parts = {k: set(pd.read_csv(RACINE_PROJET / f"data/splits/{k}_users.csv")["user_id"]) for k in ("train", "val", "test")}
 D = {k: df[df["user_id"].isin(v)].copy() for k, v in parts.items()}
 assert not (parts["train"] & parts["test"]) and not (parts["train"] & parts["val"]) and not (parts["val"] & parts["test"])
 
@@ -95,13 +95,13 @@ res = {nom: {"val": evaluer(D["val"]["correct"], D["val"][c]), "test": evaluer(D
 tranches = pd.concat([evaluer_par_tranche(D["test"], c).assign(modele=nom) for nom, c in modeles_cols.items()])
 
 for d in ("k0", "bkt", "figures"):
-    (RACINE / "reports" / d).mkdir(parents=True, exist_ok=True)
-tranches.to_csv(RACINE / "reports/bkt/test_par_tranche.csv", index=False)
-(RACINE / "reports/bkt/parametres_bkt.json").write_text(json.dumps(bkt.exporter(), indent=2), encoding="utf-8")
-pd.DataFrame(grille).to_csv(RACINE / "reports/k0/k0b_grille_validation.csv", index=False)
-pd.DataFrame(grille_bkt).to_csv(RACINE / "reports/bkt/bkt_grille_validation.csv", index=False)
+    (RACINE_PROJET / "reports" / d).mkdir(parents=True, exist_ok=True)
+tranches.to_csv(RACINE_PROJET / "reports/bkt/test_par_tranche.csv", index=False)
+(RACINE_PROJET / "reports/bkt/parametres_bkt.json").write_text(json.dumps(bkt.exporter(), indent=2), encoding="utf-8")
+pd.DataFrame(grille).to_csv(RACINE_PROJET / "reports/k0/k0b_grille_validation.csv", index=False)
+pd.DataFrame(grille_bkt).to_csv(RACINE_PROJET / "reports/bkt/bkt_grille_validation.csv", index=False)
 D["test"][["user_id", "skill_id", "order_id", "opportunite", "correct", *modeles_cols.values()]].to_csv(
-    RACINE / "reports/bkt/predictions_test.csv", index=False)
+    RACINE_PROJET / "reports/bkt/predictions_test.csv", index=False)
 
 params = pd.DataFrame(bkt.exporter()["par_competence"]).T
 resume_params = params.describe().loc[["mean", "50%", "min", "max"]].round(3).to_dict()
@@ -113,10 +113,10 @@ for nom, c in modeles_cols.items():
     ax.plot(cf["p_moy"], cf["y_obs"], marker="o", label=nom)
 ax.set_xlabel("probabilité prédite"); ax.set_ylabel("taux de réussite observé")
 ax.set_title("Courbe de fiabilité — ensemble de test"); ax.legend()
-fig.tight_layout(); fig.savefig(RACINE / "reports/figures/fiabilite_test.png", dpi=150)
+fig.tight_layout(); fig.savefig(RACINE_PROJET / "reports/figures/fiabilite_test.png", dpi=150)
 
 sortie = {"resultats": res, "journal": journal, "resume_parametres_bkt": resume_params,
           "tranches_test": tranches.to_dict(orient="records")}
-(RACINE / "reports/resultats_s3.json").write_text(json.dumps(sortie, ensure_ascii=False, indent=2), encoding="utf-8")
+(RACINE_PROJET / "reports/resultats_s3.json").write_text(json.dumps(sortie, ensure_ascii=False, indent=2), encoding="utf-8")
 print(json.dumps({"resultats": res, "journal": journal, "resume_parametres_bkt": resume_params}, ensure_ascii=False, indent=2))
 print(tranches.to_string(index=False))

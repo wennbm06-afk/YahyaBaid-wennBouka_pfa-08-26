@@ -1,12 +1,11 @@
 """Tests du référentiel et du graphe de prérequis (R1, R2)."""
-from pathlib import Path
 
+from pfa08.chemins import RACINE_BACKEND
 from pfa08.domain_model.graph import (
     charger_referentiel, competences_accessibles, prerequis_bloquants, verifier_referentiel,
 )
 
-RACINE = Path(__file__).resolve().parents[1]
-REF = charger_referentiel(RACINE / "domain_model")
+REF = charger_referentiel(RACINE_BACKEND / "domain_model")
 
 
 def test_vingt_competences_et_fiches_completes():

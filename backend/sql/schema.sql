@@ -1,7 +1,7 @@
 -- Schéma PostgreSQL du démonstrateur PFA 08 — v3
 --   v2 (S5) : clé d'idempotence requete_id, persistance branchée ;
 --   v3 (S6) : politiques renommées P0, P1, P2 (R0-R2 en S5) ; une base v2 existante est convertie par
---             sql/migration_s6_politiques.sql, que StockagePostgres.initialiser() applique après ce fichier.
+--             backend/sql/migration_s6_politiques.sql, que StockagePostgres.initialiser() applique après ce fichier.
 -- Les traces publiques ASSISTments ne sont PAS chargées dans cette base : elles restent des
 -- fichiers versionnés (data/), utilisés uniquement pour l'évaluation des modèles de suivi.
 

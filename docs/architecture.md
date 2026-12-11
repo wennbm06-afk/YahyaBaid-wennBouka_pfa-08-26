@@ -2,8 +2,9 @@
 
 ## 1. Modules et responsabilités
 
-| Module (`src/pfa08/`) | Rôle | État S3 |
+| Module (`backend/src/pfa08/`) | Rôle | État S3 |
 |---|---|---|
+| `chemins.py` | Racines du dépôt : `backend/` (configs, domain_model, sql) et racine du projet (reports, data, docs) | Ajouté le 11/12/2026 (séparation backend / frontend) |
 | `domain_model/graph.py` | Référentiel, graphe typé, vérifications, compétences accessibles | Réalisé, testé |
 | `domain_model/sandbox.py` | Exécution isolée des soumissions (processus, -I, timeout, limites CPU/mémoire) | Réalisé, testé |
 | `data/assistments.py` | Audit, nettoyage, partition par apprenant | Réalisé, testé |
@@ -11,7 +12,7 @@
 | `knowledge_tracing/bkt.py` | K1 BKT (convention prior/posterior unique) | Réalisé, testé |
 | `knowledge_tracing/dkt.py` | K2 DKT compact (PyTorch) | S4 |
 | `knowledge_tracing/regle_maitrise.py` | Décision « maîtrisée » : seuil, plus preuve sur un exercice difficile (correctif (a)) | S6, testé ; non activé dans l'API |
-| `knowledge_tracing/configurations.py` | Configurations du suivi S6 (a priori BKT + règle), lues dans `configs/evaluation_s6.yaml` | S6, testé ; non activé dans l'API |
+| `knowledge_tracing/configurations.py` | Configurations du suivi S6 (a priori BKT + règle), lues dans `backend/configs/evaluation_s6.yaml` | S6, testé ; non activé dans l'API |
 | `recommendation/` | Politiques P0–P2 (R0–R2 en S5, renommées en S6), scénarios de contrôle, simulateur indépendant | Réalisé en S5, testé |
 | `tutoring/` | Assistant RAG | S7–S8 |
 | `api/contrats.py`, `api/app.py`, `api/stockage.py` | Contrats pydantic, API FastAPI, persistance | PostgreSQL branché en S5 (reprise, idempotence, verrou) ; mémoire si PFA08_DSN absent |
@@ -29,7 +30,7 @@ Les chemins « suivi + recommandation » et « explication RAG » restent sépar
 
 ## 3. Schéma de données
 
-Voir `sql/schema.sql` (8 tables, validé sur PostgreSQL). Les traces ASSISTments ne sont pas chargées dans la base : elles servent uniquement à l'évaluation hors ligne.
+Voir `backend/sql/schema.sql` (8 tables, validé sur PostgreSQL). Les traces ASSISTments ne sont pas chargées dans la base : elles servent uniquement à l'évaluation hors ligne.
 
 ## 4. Contrats d'API
 

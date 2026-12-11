@@ -1,11 +1,11 @@
 """Tests des politiques de recommandation (P0, P1, P2 ; R0-R2 en S5), des scénarios et du simulateur (S5, S6)."""
 import random
-from pathlib import Path
 
 import numpy as np
 import pytest
 import yaml
 
+from pfa08.chemins import RACINE_BACKEND
 from pfa08.domain_model.graph import charger_referentiel
 from pfa08.knowledge_tracing.bkt import ParametresBKT, trace_sequence
 from pfa08.knowledge_tracing.etat import mettre_a_jour
@@ -14,11 +14,10 @@ from pfa08.recommendation.politiques import NOMS_S5, POLITIQUES, Contexte, Recom
 from pfa08.recommendation.scenarios import contexte, verifier
 from pfa08.recommendation.simulation import profil_initial, simuler, simuler_oracle
 
-RACINE = Path(__file__).resolve().parents[1]
-REF = charger_referentiel(RACINE / "domain_model")
-CFG = yaml.safe_load((RACINE / "configs/recommandation.yaml").read_text(encoding="utf-8"))
-SCN = yaml.safe_load((RACINE / "domain_model/scenarios_recommandation.yaml").read_text(encoding="utf-8"))
-BANQUE = banque_controle(yaml.safe_load((RACINE / "domain_model/exercises/banque_controle.yaml").read_text(encoding="utf-8")))
+REF = charger_referentiel(RACINE_BACKEND / "domain_model")
+CFG = yaml.safe_load((RACINE_BACKEND / "configs/recommandation.yaml").read_text(encoding="utf-8"))
+SCN = yaml.safe_load((RACINE_BACKEND / "domain_model/scenarios_recommandation.yaml").read_text(encoding="utf-8"))
+BANQUE = banque_controle(yaml.safe_load((RACINE_BACKEND / "domain_model/exercises/banque_controle.yaml").read_text(encoding="utf-8")))
 REC = Recommandeur(REF, BANQUE, CFG)
 
 

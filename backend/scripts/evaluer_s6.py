@@ -1,13 +1,13 @@
 """S6 — Évaluation unique des correctifs (a), (b), (a)+(b) sur le protocole scellé (docs/protocole_s6.md).
 
-Étapes (aucune logique métier ici : tout est dans src/pfa08/) :
+Étapes (aucune logique métier ici : tout est dans backend/src/pfa08/) :
   1. scénarios SC01-SC10 pour K_ref, K_a, K_b, K_ab ; contrôle des résultats connus avant scellement ;
      ARRÊT (code 2) si l'un d'eux ne sort pas comme prévu, avant toute simulation ;
   2. simulations : simulateur principal à 400 et 150 pas, variante de robustesse à 400 pas ;
   3. analyse principale (verdicts) et analyses secondaires, écrites telles quelles.
 Usage :
-  python scripts/evaluer_s6.py [--processus N]          évaluation complète -> reports/s6/
-  python scripts/evaluer_s6.py --essai [--processus N]  contrôle de la chaîne : 2 apprenants par profil, 20 pas,
+  python backend/scripts/evaluer_s6.py [--processus N]          évaluation complète -> reports/s6/
+  python backend/scripts/evaluer_s6.py --essai [--processus N]  contrôle de la chaîne : 2 apprenants par profil, 20 pas,
                                                         graines HORS protocole, SANS les scénarios scellés
                                                         -> reports/s6_essai/ (chiffres sans valeur, non versionnés ;
                                                         ne dévoile rien de l'évaluation)
@@ -23,8 +23,8 @@ from pathlib import Path
 import pandas as pd
 import yaml
 
-RACINE = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(RACINE / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))   # backend/src : paquet pfa08
+from pfa08.chemins import RACINE_BACKEND, RACINE_PROJET  # noqa: E402
 from pfa08.domain_model.graph import charger_referentiel  # noqa: E402
 from pfa08.evaluation.decision_s6 import agreger, analyse_principale, analyses_secondaires  # noqa: E402
 from pfa08.knowledge_tracing.configurations import charger_configurations  # noqa: E402
@@ -37,7 +37,7 @@ ESSAI = {"apprenants_par_profil": 2, "pas_principal": 20, "pas_secondaires": [10
 
 
 def lire(chemin: str) -> dict:
-    return yaml.safe_load((RACINE / chemin).read_text(encoding="utf-8"))
+    return yaml.safe_load((RACINE_BACKEND / chemin).read_text(encoding="utf-8"))
 
 
 def main() -> int:
@@ -54,9 +54,9 @@ def main() -> int:
                  pas_secondaires=ESSAI["pas_secondaires"])
         s["graines"] = dict(s["graines"], base=ESSAI["base_graines"])
         cfg["bootstrap"]["tirages"] = ESSAI["tirages"]
-    sortie = RACINE / ("reports/s6_essai" if a.essai else "reports/s6")
+    sortie = RACINE_PROJET / ("reports/s6_essai" if a.essai else "reports/s6")
     sortie.mkdir(parents=True, exist_ok=True)
-    ref = charger_referentiel(RACINE / "domain_model")
+    ref = charger_referentiel(RACINE_BACKEND / "domain_model")
     banque = banque_controle(lire("domain_model/exercises/banque_controle.yaml"))
     confs = charger_configurations(cfg)
     sim = cfg["simulation"]

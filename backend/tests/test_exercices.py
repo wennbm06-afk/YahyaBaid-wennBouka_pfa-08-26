@@ -1,15 +1,14 @@
 """R7 : chaque exercice de l'échantillon est complet et sa solution de référence passe ses tests.
 R11 : l'exécution isolée détecte échec, erreur et boucle infinie."""
-from pathlib import Path
 
 import yaml
 
+from pfa08.chemins import RACINE_BACKEND
 from pfa08.domain_model.graph import charger_referentiel
 from pfa08.domain_model.sandbox import executer
 
-RACINE = Path(__file__).resolve().parents[1]
-BANQUE = yaml.safe_load((RACINE / "domain_model/exercises/echantillon_v0.yaml").read_text(encoding="utf-8"))["exercices"]
-REF = charger_referentiel(RACINE / "domain_model")
+BANQUE = yaml.safe_load((RACINE_BACKEND / "domain_model/exercises/echantillon_v0.yaml").read_text(encoding="utf-8"))["exercices"]
+REF = charger_referentiel(RACINE_BACKEND / "domain_model")
 CHAMPS = {"id", "competence", "prerequis_mobilises", "difficulte", "type", "enonce", "solution", "tests", "aides", "statut"}
 
 

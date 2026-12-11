@@ -4,7 +4,7 @@ Grille de l'encadrant (expertise S4 §5.6) : nécessité du prérequis, exemple,
 didactique. Les colonnes « proposition » sont remplies par le binôme ; les colonnes « décision » restent
 vides et appartiennent à l'encadrant. Priorité 1 = arc dont la cible appartient au noyau et est de niveau
 1 ou 2 (il bloquerait des activités d'initiation) ; 2 = autre arc du noyau ; 3 = arc hors noyau.
-Usage : python scripts/generer_grille_relecture.py
+Usage : python backend/scripts/generer_grille_relecture.py
 Sortie : docs/grille_relecture_arcs.csv, docs/grille_relecture_exercices.csv
 """
 import sys
@@ -13,11 +13,11 @@ from pathlib import Path
 import pandas as pd
 import yaml
 
-RACINE = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(RACINE / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))   # backend/src : paquet pfa08
+from pfa08.chemins import RACINE_BACKEND, RACINE_PROJET  # noqa: E402
 from pfa08.domain_model.graph import charger_referentiel  # noqa: E402
 
-ref = charger_referentiel(RACINE / "domain_model")
+ref = charger_referentiel(RACINE_BACKEND / "domain_model")
 EXEMPLES = {  # (source, cible): (exemple où la source est nécessaire, contre-exemple éventuel, proposition)
     ("C01", "C02"): ("Expliquer pourquoi x = '3' puis x + 1 échoue suppose de manipuler la variable x.", "type(3) ou int('3') se pratiquent sans aucune variable.", "Discutable : nécessaire pour les conversions sur des valeurs saisies, pas pour identifier un type."),
     ("C02", "C03"): ("7 / 2 donne 3.5 et 7 // 2 donne 3 : le résultat dépend du type.", "2 + 3 * 4 se calcule sans connaître la notion de type.", "Maintenir : la priorité seule n'en dépend pas, mais / et // et les erreurs de type, si."),
@@ -42,7 +42,7 @@ EXEMPLES = {  # (source, cible): (exemple où la source est nécessaire, contre-
     ("C12", "C19"): ("Décomposer un problème revient à écrire plusieurs fonctions.", "Aucun.", "Maintenir."),
     ("C12", "C20"): ("assert f(2) == 4 teste le résultat d'une fonction.", "assert 2 + 2 == 4 s'écrit sans fonction, mais n'a pas d'intérêt pédagogique.", "Maintenir."),
 }
-prq = yaml.safe_load((RACINE / "domain_model/prerequis.yaml").read_text(encoding="utf-8"))
+prq = yaml.safe_load((RACINE_BACKEND / "domain_model/prerequis.yaml").read_text(encoding="utf-8"))
 lignes = []
 for a in prq["arcs"]:
     if a["type"] != "obligatoire":
@@ -56,9 +56,9 @@ for a in prq["arcs"]:
                    "motif_ou_desaccord": "", "date_decision": ""})
 arcs = pd.DataFrame(lignes).sort_values(["priorite", "arc"])
 assert len(arcs) == 22
-arcs.to_csv(RACINE / "docs/grille_relecture_arcs.csv", index=False)
+arcs.to_csv(RACINE_PROJET / "docs/grille_relecture_arcs.csv", index=False)
 
-ex = yaml.safe_load((RACINE / "domain_model/exercises/echantillon_v0.yaml").read_text(encoding="utf-8"))["exercices"]
+ex = yaml.safe_load((RACINE_BACKEND / "domain_model/exercises/echantillon_v0.yaml").read_text(encoding="utf-8"))["exercices"]
 ego = []
 for e in ex:
     ego.append({"exercice": e["id"], "competence_principale": f"{e['competence']} {ref.competences[e['competence']]['nom']}",
@@ -75,6 +75,6 @@ ATTENTION = {"EX-C05-01": "Préciser le type attendu de n (entier ou réel).",
              "EX-C16-01": "'3.5' doit-il renvoyer None (choix actuel) ou 3 ?"}
 eg = pd.DataFrame(ego)
 eg["point_d_attention_binome"] = eg["exercice"].map(ATTENTION)
-eg.to_csv(RACINE / "docs/grille_relecture_exercices.csv", index=False)
+eg.to_csv(RACINE_PROJET / "docs/grille_relecture_exercices.csv", index=False)
 print(arcs[["priorite", "arc", "proposition_binome"]].to_string(index=False))
 print(arcs.priorite.value_counts().sort_index().to_dict())

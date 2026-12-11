@@ -5,3 +5,6 @@ __pycache__/
 .venv/
 .pytest_cache/
 reports/s6_essai/
+
+# Fichier de consignes d'assistant : jamais versionné (consigne du binôme, 11/12/2026)
+CLAUDE.md
