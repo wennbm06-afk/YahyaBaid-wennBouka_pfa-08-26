@@ -6,18 +6,18 @@
  * d'abord ; les 5 compétences d'extension ne servent pas au démonstrateur.
  * Jalon : construction de l'application, étape 4 (journal du 11/12/2026).
  */
-import { lireEtat, lireRecommandation, lireReferentiel } from "../api/tuteur";
+import { lireApercuRecommandation, lireEtat, lireReferentiel } from "../api/tuteur";
 import { BarreMaitrise } from "../components/BarreMaitrise";
 import { CarteJustification } from "../components/CarteJustification";
 import { Chargement, MessageErreur } from "../components/Etat";
 import { useAppel } from "../hooks/useAppel";
 
-/** Charge en parallèle le référentiel, l'état de l'apprenant et la recommandation courante. */
+/** Charge en parallèle le référentiel, l'état de l'apprenant et l'aperçu de la prochaine recommandation. */
 async function chargerProgression(apprenantId: string) {
   const [referentiel, etat, recommandation] = await Promise.all([
     lireReferentiel(),
     lireEtat(apprenantId),
-    lireRecommandation(apprenantId),
+    lireApercuRecommandation(apprenantId), // aperçu : afficher la progression n'enregistre aucune recommandation
   ]);
   return { referentiel, etat, recommandation };
 }

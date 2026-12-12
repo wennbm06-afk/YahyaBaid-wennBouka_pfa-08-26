@@ -43,6 +43,7 @@ Voir `backend/sql/schema.sql` (8 tables, validé sur PostgreSQL). Les traces ASS
 | `POST /interactions` | `SoumissionReponse` (+ `requete_id` d'idempotence) | `ResultatInteraction` (correct, statut, `EtatMaitrise`) | Réalisé, persisté (S5) |
 | `GET /etat/{apprenant}` | — | maîtrise par compétence, historique | Réalisé (S5) |
 | `GET /recommandations/{apprenant}?politique=P2` (P0, P1, P2 ; R0–R2 refusés : 422) | — | `Recommandation` (statut, exercice, score, justification) | Réalisé, persisté (S5) |
+| `GET /recommandations/{apprenant}/apercu?politique=P2` | — | `Recommandation`, identique à la route ci-dessus, **non enregistrée** | 12/12/2026 (écran de progression) |
 | `GET /competences` | — | `ReferentielPublic` (compétences, noyau, prérequis, seuil, L0) | Étape 3, 11/12/2026 |
 | `GET /exercices?competence=…`, `GET /exercices/{id}` | — | `ExercicePublic` (énoncé, difficulté ; jamais tests ni solution) | Étape 3, 11/12/2026 |
 | `POST /aide` | `DemandeAide` | `ReponseAide` | Contrat figé, S7 |

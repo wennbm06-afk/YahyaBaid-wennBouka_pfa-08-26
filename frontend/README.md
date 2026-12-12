@@ -60,10 +60,11 @@ src/
 | --- | --- |
 | Accueil (`/`) : saisie du pseudonyme | aucun |
 | Exercice (`/exercice`) : énoncé, éditeur, « Soumettre », résultat, justification | `GET /recommandations/{id}`, `GET /exercices/{id}`, `GET /competences`, `POST /interactions` |
-| Progression (`/progression`) : maîtrise par compétence du noyau, justification | `GET /competences`, `GET /etat/{id}`, `GET /recommandations/{id}` |
+| Progression (`/progression`) : maîtrise par compétence du noyau, justification | `GET /competences`, `GET /etat/{id}`, `GET /recommandations/{id}/apercu` |
 
 L'éditeur Monaco est inclus dans l'application (pas de CDN) : l'interface fonctionne sans accès à Internet.
 Chaque soumission porte une clé d'idempotence (`requete_id`) : un envoi retenté n'est compté qu'une fois.
 
-À noter : `GET /recommandations` enregistre la recommandation émise (PostgreSQL) ; ouvrir l'écran de progression
-en ajoute donc une à l'historique des recommandations.
+`GET /recommandations/{id}` enregistre la recommandation émise (PostgreSQL) : seul l'écran d'exercice l'appelle.
+L'écran de progression appelle `GET /recommandations/{id}/apercu`, même calcul sans enregistrement : consulter sa
+progression n'ajoute rien à l'historique des recommandations.

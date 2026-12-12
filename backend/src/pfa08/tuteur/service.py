@@ -163,8 +163,12 @@ class Tuteur:
         return {"maitrise": self.stockage.maitrises(apprenant_id),
                 "historique": self.stockage.historique(apprenant_id)}
 
-    def recommander(self, apprenant_id: str, politique: str) -> Recommandation:
-        """Choisit l'exercice suivant avec la politique demandée (P0, P1 ou P2) et l'enregistre.
+    def recommander(self, apprenant_id: str, politique: str, enregistrer: bool = True) -> Recommandation:
+        """Choisit l'exercice suivant avec la politique demandée (P0, P1 ou P2) et, par défaut, l'enregistre.
+
+        enregistrer=False sert à l'aperçu (écran de progression, journal du 12/12/2026) : même calcul, mais
+        rien n'est écrit, pour qu'afficher sa progression n'ajoute pas une recommandation à l'historique.
+        Le calcul n'a pas d'autre effet de bord : P0 recrée son générateur à chaque appel (même graine).
 
         Hypothèses : une compétence jamais observée vaut L0 (a priori de K_ref) ; le graphe est lu en mode
         « livré » (configs/recommandation.yaml : seuls les arcs obligatoires validés bloquent). Le nom de
@@ -176,7 +180,7 @@ class Tuteur:
         contexte = Contexte(maitrise, self.stockage.historique(apprenant_id),
                             self.configuration["mode_graphe_demonstrateur"])
         recommandation = self.recommandeur.recommander(contexte, politique)
-        if recommandation.exercice:
+        if enregistrer and recommandation.exercice:
             self.stockage.enregistrer_recommandation(apprenant_id, recommandation.exercice.id, politique,
                                                      recommandation.score or 0.0, recommandation.justification)
         return recommandation

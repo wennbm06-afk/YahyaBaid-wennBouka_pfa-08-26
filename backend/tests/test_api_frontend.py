@@ -89,3 +89,31 @@ def test_limites_du_bac_a_sable_transmises_a_l_execution(monkeypatch):
     assert r.status_code == 200
     b = CONFIG["bac_a_sable"]
     assert vus == {"timeout_s": b["delai_s"], "cpu_s": b["cpu_s"], "mem_mo": b["memoire_mo"]}
+
+
+class _StockageEspion(StockageMemoire):
+    """Stockage en mémoire qui compte les recommandations enregistrées (StockageMemoire n'en garde aucune)."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.recommandations: list[tuple[str, str]] = []
+
+    def enregistrer_recommandation(self, apprenant: str, exercice_id: str, politique: str, score: float,
+                                   justification: dict) -> None:
+        self.recommandations.append((apprenant, exercice_id))
+
+
+@pytest.mark.parametrize("politique", ["P0", "P1", "P2"])
+def test_apercu_meme_resultat_sans_enregistrer(politique):
+    """L'aperçu renvoie exactement la recommandation de la route principale, mais n'écrit rien (journal du 12/12)."""
+    espion = _StockageEspion()
+    c = TestClient(creer_app(espion))
+    apercu = c.get(f"/recommandations/a1/apercu?politique={politique}")
+    assert apercu.status_code == 200 and espion.recommandations == []
+    principale = c.get(f"/recommandations/a1?politique={politique}")
+    assert principale.json() == apercu.json()
+    assert espion.recommandations == [("a1", apercu.json()["exercice_id"])]
+
+
+def test_apercu_refuse_les_anciens_noms():
+    assert client.get("/recommandations/a1/apercu?politique=R2").status_code == 422

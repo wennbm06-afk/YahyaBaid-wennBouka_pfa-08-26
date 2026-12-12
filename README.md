@@ -135,6 +135,7 @@ PFA08_DSN=postgresql://user@localhost/pfa08 uvicorn --app-dir backend/src pfa08.
 | `POST /interactions` | Soumettre le code d'un exercice : correction isolée, mise à jour de la maîtrise (`requete_id` optionnel pour l'idempotence) |
 | `GET /etat/{apprenant}` | Maîtrise par compétence et historique |
 | `GET /recommandations/{apprenant}?politique=P2` | Exercice suivant et sa justification |
+| `GET /recommandations/{apprenant}/apercu` | Même calcul, sans enregistrer la recommandation (écran de progression) |
 | `GET /competences` | Référentiel (noms, noyau, prérequis), seuil de maîtrise et L0 |
 | `GET /exercices?competence=C05`, `GET /exercices/{id}` | Énoncé et difficulté des exercices, **jamais** leurs tests ni leur solution |
 

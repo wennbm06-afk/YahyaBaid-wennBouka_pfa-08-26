@@ -47,6 +47,15 @@ export function lireRecommandation(apprenantId: string, politique?: NomPolitique
   return requete<Recommandation>(`/recommandations/${encodeURIComponent(apprenantId)}${parametre}`);
 }
 
+/**
+ * GET /recommandations/{apprenant}/apercu : même recommandation que lireRecommandation, mais le backend ne
+ * l'enregistre pas. Pour l'écran de progression : le consulter n'ajoute rien à l'historique (journal du 12/12/2026).
+ */
+export function lireApercuRecommandation(apprenantId: string, politique?: NomPolitique): Promise<Recommandation> {
+  const parametre = politique ? `?politique=${politique}` : "";
+  return requete<Recommandation>(`/recommandations/${encodeURIComponent(apprenantId)}/apercu${parametre}`);
+}
+
 /** GET /etat/{apprenant} : maîtrise des compétences déjà travaillées et historique. */
 export function lireEtat(apprenantId: string): Promise<EtatApprenant> {
   return requete<EtatApprenant>(`/etat/${encodeURIComponent(apprenantId)}`);

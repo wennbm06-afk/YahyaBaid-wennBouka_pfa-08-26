@@ -9,12 +9,12 @@ Jalon : construction de l'application, étape 5 (journal du 11/12/2026).
 
 | Élément | Valeur |
 | --- | --- |
-| Commit testé | `4b8a3d1` (étape 4), plus le correctif d'affichage décrit plus bas |
+| Version testée | `a206b34` (étape 5) puis, le 12/12/2026, la même avec la route d'aperçu (`GET /recommandations/{id}/apercu`) : mêmes 11 résultats |
 | Machine | Windows 11, Python 3.14.5, Node.js 24.11.0 |
 | Backend | `uvicorn --app-dir backend/src pfa08.api.app:app`, stockage en mémoire, configuration K_ref (a priori de S5), politique par défaut P2 |
 | Interface | `npm run dev` (Vite, http://localhost:5173) |
 | Navigateur | Microsoft Edge 158 sans fenêtre, piloté par le protocole DevTools : clics et saisie clavier réels, captures d'écran à chaque étape |
-| Apprenant | pseudonyme neuf (`renard-44`), donc aucun historique |
+| Apprenant | pseudonyme neuf à chaque passage (`renard-44` le 11/12, `renard-45` le 12/12), donc aucun historique |
 
 Le pilotage par script rend le test rejouable à l'identique. Il ne remplace pas un essai à la main par le
 binôme, prévu lors de la démonstration.
@@ -30,9 +30,9 @@ binôme, prévu lors de la démonstration.
 | 5 | Soumettre `x = 1` | « Pas encore », maîtrise de C05 en baisse | « Pas encore » ; maîtrise de C05 : 17 % ; réussite prévue avant la réponse : 30 % | OK |
 | 6 | Soumettre la solution de référence de `EX-C05-01` | « Réussi ! », maîtrise en hausse | « Réussi ! », « Tous les tests passent » ; maîtrise de C05 : 62 % ; réussite prévue : 28 % | OK |
 | 7 | « Exercice suivant » | Nouvelle recommandation | `EX-C05-01` → `EX-C12-01` (C12, prérequis C05 désormais à 62 %) | OK |
-| 8 | Onglet « Progression » | Une barre par compétence du noyau, justification | 15 barres ; C05 à 62 % « en cours », les 14 autres à 20 % « non travaillée (valeur a priori) » ; 0 compétence maîtrisée sur 15 ; 2 réponses soumises | OK |
+| 8 | Onglet « Progression » | Une barre par compétence du noyau, justification ; seul l'aperçu de recommandation est appelé | 15 barres ; C05 à 62 % « en cours », les 14 autres à 20 % « non travaillée (valeur a priori) » ; 0 compétence maîtrisée sur 15 ; 2 réponses soumises ; appels réseau observés (12/12) : `GET /competences`, `GET /etat/renard-45`, `GET /recommandations/renard-45/apercu` | OK |
 | 9 | Comparer C05 dans la barre et dans la justification | Même pourcentage | 62 % et 62 % (après correctif ; avant : 62 % et 63 %) | OK |
-| 10 | Recharger la page | Pseudonyme conservé | `renard-44` toujours connu, on reste sur la progression | OK |
+| 10 | Recharger la page | Pseudonyme conservé | pseudonyme toujours connu, on reste sur la progression | OK |
 | 11 | Arrêter l'API, ouvrir l'écran exercice | Message clair et bouton de relance | « API injoignable à http://127.0.0.1:8000 : le backend est-il lancé ? » et « Réessayer » | OK |
 
 Aucune erreur dans la console du navigateur pendant les étapes 1 à 10.
@@ -40,6 +40,19 @@ Aucune erreur dans la console du navigateur pendant les étapes 1 à 10.
 Les valeurs des étapes 5 à 7 sont identiques à celles obtenues en appelant directement l'API (même suite
 d'appels, autre pseudonyme) : maîtrise de C05 de 0,1743 après l'échec puis de 0,6250 après la réussite,
 exercice suivant `EX-C12-01`.
+
+## Captures d'écran (12/12/2026)
+
+| Étape | Capture |
+| --- | --- |
+| 1. Accueil | [01_accueil.png](captures/01_accueil.png) |
+| 2. Pseudonyme refusé | [02_pseudonyme_refuse.png](captures/02_pseudonyme_refuse.png) |
+| 3. Exercice recommandé et justification | [03_exercice_recommande.png](captures/03_exercice_recommande.png) |
+| 5. Réponse fausse | [04_reponse_fausse.png](captures/04_reponse_fausse.png) |
+| 6. Réponse juste | [05_reponse_juste.png](captures/05_reponse_juste.png) |
+| 7. Exercice suivant | [06_exercice_suivant.png](captures/06_exercice_suivant.png) |
+| 8-9. Progression | [07_progression.png](captures/07_progression.png) |
+| 11. API arrêtée | [08_backend_arrete.png](captures/08_backend_arrete.png) |
 
 ## Défaut trouvé et corrigé
 
