@@ -78,7 +78,7 @@ python -m venv .venv
 source .venv/bin/activate          # Windows : .venv\Scripts\activate
 pip install -r backend/requirements.txt
 cd backend
-python -m pytest -q                # 138 tests passent ; 7 tests PostgreSQL sont ignorés sans serveur
+python -m pytest -q                # 142 tests passent ; 7 tests PostgreSQL sont ignorés sans serveur
 python scripts/run_recommandation.py   # P0, P1, P2 sur les 10 scénarios (étiquetés R0-R2, comme en S5)
 ```
 
@@ -208,7 +208,7 @@ backend/                tout le Python
     tuteur/             service du démonstrateur : correction → mise à jour BKT → recommandation
     api/                couche web seule : app.py, routes/ (un fichier par groupe), contrats, persistance
   scripts/              un script par expérience (voir §4) ; rejeu.sh enchaîne S2 → S5 (S6 : evaluer_s6.py)
-  tests/                145 tests (dont 7 PostgreSQL)
+  tests/                149 tests (dont 7 PostgreSQL)
   sql/schema.sql        schéma PostgreSQL (8 tables)
   requirements.txt      versions figées (requirements-lock.txt : environnement complet du rejeu) ; pytest.ini
 frontend/               interface apprenant (React + Vite + TypeScript) ; parle au backend uniquement par l'API
