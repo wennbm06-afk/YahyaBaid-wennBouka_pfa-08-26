@@ -14,11 +14,19 @@ interface ProprietesCarteJustification {
   recommandation: Recommandation;
   /** Nom lisible d'une compétence à partir de son identifiant (C05 -> « Conditions »). */
   nomCompetence: (id: string) => string;
+  /**
+   * Maîtrises exactes (GET /etat), facultatives. La justification du backend arrondit les maîtrises à
+   * 4 décimales (0,62496 -> 0,6250) : affichées en pourcentage entier, elles pouvaient différer d'un point
+   * des barres de progression (62 % / 63 %). Quand l'état est connu, la carte affiche donc sa valeur.
+   */
+  maitrisesExactes?: Record<string, number>;
 }
 
 /** Carte « Pourquoi cet exercice ? » ; n'affiche que les composantes présentes pour la politique utilisée. */
-export function CarteJustification({ recommandation, nomCompetence }: ProprietesCarteJustification) {
+export function CarteJustification({ recommandation, nomCompetence, maitrisesExactes }: ProprietesCarteJustification) {
   const j = recommandation.justification;
+  // Valeur exacte de l'état si elle existe ; sinon valeur de la justification (compétence non travaillée : L0).
+  const maitriseAffichee = (competence: string, arrondie: number): number => maitrisesExactes?.[competence] ?? arrondie;
   if (recommandation.statut !== "ok") {
     return (
       <section className="carte">
@@ -38,7 +46,7 @@ export function CarteJustification({ recommandation, nomCompetence }: Proprietes
         {j.competence && (
           <li>
             Compétence travaillée : <strong>{j.competence} · {nomCompetence(j.competence)}</strong>
-            {j.maitrise !== undefined && <> — maîtrise estimée {pourcentage(j.maitrise)}</>}
+            {j.maitrise !== undefined && <> — maîtrise estimée {pourcentage(maitriseAffichee(j.competence, j.maitrise))}</>}
           </li>
         )}
         {j.difficulte !== undefined && (
@@ -50,7 +58,7 @@ export function CarteJustification({ recommandation, nomCompetence }: Proprietes
         {j.prerequis && j.prerequis.length > 0 && (
           <li>
             Prérequis :{" "}
-            {j.prerequis.map((p) => `${p.source} (${LIBELLES_ARC[p.type]}, ${pourcentage(p.maitrise)})`).join(", ")}
+            {j.prerequis.map((p) => `${p.source} (${LIBELLES_ARC[p.type]}, ${pourcentage(maitriseAffichee(p.source, p.maitrise))})`).join(", ")}
           </li>
         )}
         {j.score !== undefined && j.besoin !== undefined && j.preparation !== undefined && j.diversite !== undefined && (

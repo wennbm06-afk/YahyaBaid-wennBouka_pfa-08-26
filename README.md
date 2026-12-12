@@ -78,7 +78,7 @@ python -m venv .venv
 source .venv/bin/activate          # Windows : .venv\Scripts\activate
 pip install -r backend/requirements.txt
 cd backend
-python -m pytest -q                # 126 tests passent ; 7 tests PostgreSQL sont ignorés sans serveur
+python -m pytest -q                # 138 tests passent ; 7 tests PostgreSQL sont ignorés sans serveur
 python scripts/run_recommandation.py   # P0, P1, P2 sur les 10 scénarios (étiquetés R0-R2, comme en S5)
 ```
 
@@ -141,17 +141,50 @@ PFA08_DSN=postgresql://user@localhost/pfa08 uvicorn --app-dir backend/src pfa08.
 L'API n'accepte les appels d'un navigateur que depuis l'interface apprenant (CORS) ; les origines autorisées,
 les limites du bac à sable, le titre et la version sont dans `backend/configs/demonstrateur.yaml`.
 
-### Interface apprenant (`frontend/`)
+### Application complète, de bout en bout (backend + interface apprenant)
+
+Prérequis : Python 3.11 ou plus récent, Node.js 20.19 ou 22.12 et plus (exigence de Vite 8). Aucune donnée à
+télécharger : le démonstrateur n'utilise que le référentiel et les 6 exercices de `backend/domain_model/`.
+
+**Terminal 1 : l'API** (depuis la racine du dépôt, environnement de la §3 activé)
+
+```bash
+pip install -r backend/requirements.txt                      # une fois
+uvicorn --app-dir backend/src pfa08.api.app:app              # API sur http://127.0.0.1:8000
+```
+
+**Terminal 2 : l'interface**
 
 ```bash
 cd frontend
-npm install          # une fois (Node 20.19 ou 22.12 et plus)
-npm run dev          # http://localhost:5173 ; le backend doit tourner sur l'URL de frontend/.env.development
+npm install                                                  # une fois
+npm run dev                                                  # interface sur http://localhost:5173
 ```
 
-Trois écrans : accueil (pseudonyme seul, aucune donnée personnelle), exercice recommandé (énoncé, éditeur,
-« Soumettre », résultat des tests), progression (maîtrise par compétence et justification de la
-recommandation). Le frontend ne parle au backend que par l'API HTTP ; détails dans `frontend/README.md`.
+**Parcours d'un apprenant**, dans le navigateur, à l'adresse http://localhost:5173 :
+
+1. Accueil : saisir un pseudonyme (3 à 32 caractères : lettres sans accent, chiffres, `-`, `_` ; ni nom ni
+   courriel), puis « Commencer ».
+2. Exercice : le tuteur affiche l'exercice recommandé (pour un nouvel apprenant, `EX-C05-01`, fonction
+   `signe(n)`), son énoncé et « Pourquoi cet exercice ? » (score P2 = besoin × préparation × diversité).
+3. Écrire le code dans l'éditeur, puis « Soumettre » : le backend l'exécute dans son bac à sable et affiche
+   « Réussi ! » ou « Pas encore », avec la maîtrise mise à jour par BKT.
+4. « Exercice suivant » : nouvelle recommandation, calculée sur la maîtrise mise à jour.
+5. Progression : une barre par compétence du noyau (le trait vertical marque le seuil de maîtrise, 95 %) et la
+   justification de la recommandation en cours. Le pseudonyme est gardé par le navigateur.
+
+Le parcours a été testé de bout en bout le 11/12/2026 ; protocole et résultats observés dans
+`docs/test_parcours_apprenant.md`.
+
+| Problème | Cause probable |
+| --- | --- |
+| « API injoignable à http://127.0.0.1:8000 » | Le terminal 1 n'est pas lancé, ou l'API écoute sur un autre port (`VITE_URL_API` dans `frontend/.env.development`) |
+| Erreur CORS dans la console du navigateur | L'interface tourne sur une autre adresse que `localhost:5173` : l'ajouter à `cors.origines_autorisees` de `backend/configs/demonstrateur.yaml` |
+| `Port 5173 is already in use` | Une autre instance de Vite tourne ; le port est fixe, car c'est lui qu'autorise le CORS |
+| Une solution juste comptée « Pas encore » avec « temps dépassé » | Machine très chargée : la limite de 5 s du bac à sable est dépassée (`bac_a_sable.delai_s`, même fichier) |
+
+Les données de l'apprenant restent en mémoire et disparaissent à l'arrêt de l'API, sauf avec PostgreSQL
+(`PFA08_DSN`, ci-dessus). Détails de l'interface : `frontend/README.md`.
 
 L'exécution du code des apprenants est isolée (processus séparé, limites de temps et de mémoire) ; c'est
 suffisant pour un prototype, pas pour un usage réel, qui demandera un conteneur sans réseau.

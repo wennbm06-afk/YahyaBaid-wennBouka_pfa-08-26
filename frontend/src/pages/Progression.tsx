@@ -52,7 +52,8 @@ export function Progression({ apprenantId }: { apprenantId: string }) {
           />
         ))}
       </section>
-      <CarteJustification recommandation={recommandation} nomCompetence={nomCompetence} />
+      {/* Recommandation et état lus au même moment : mêmes maîtrises, affichées sans double arrondi. */}
+      <CarteJustification recommandation={recommandation} nomCompetence={nomCompetence} maitrisesExactes={etat.maitrise} />
     </div>
   );
 }
