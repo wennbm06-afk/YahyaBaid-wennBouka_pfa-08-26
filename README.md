@@ -242,7 +242,7 @@ notebooks/            notebook Colab de rejeu
 | `docs/protocole_s6.md` | Protocole scellé de S6 (correctifs de la surestimation de la maîtrise), avec `backend/domain_model/scenarios_s6.yaml` et `backend/configs/evaluation_s6.yaml` |
 | `docs/rejeu.md` | Rejouer la chaîne, valeurs attendues, distinction estimation directe / bootstrap |
 | `docs/journal_decisions.md` | Chaque décision de méthode, datée, avec sa justification et sa preuve |
-| `docs/grille_relecture_*.csv` | Grilles de relecture du graphe (22 arcs) et des exercices, à remplir par l'encadrant |
+| `docs/grille_relecture_*.csv` | Grilles de relecture du graphe (22 arcs) et des exercices (6 de S2 ; 39 de la banque v1 dans `grille_relecture_exercices_v1.csv`), à remplir par l'encadrant |
 
 ## 8. Règles de méthode suivies
 

@@ -1,11 +1,16 @@
-"""S5 — Grilles de relecture pédagogique (recommandation R8) : 22 arcs obligatoires et 6 exercices.
+"""S5 — Grilles de relecture pédagogique (recommandation R8) : 22 arcs obligatoires, 6 exercices (v0) et,
+depuis le 13/12/2026, les 39 exercices de la banque v1.
 
 Grille de l'encadrant (expertise S4 §5.6) : nécessité du prérequis, exemple, contre-exemple, justification
 didactique. Les colonnes « proposition » sont remplies par le binôme ; les colonnes « décision » restent
 vides et appartiennent à l'encadrant. Priorité 1 = arc dont la cible appartient au noyau et est de niveau
 1 ou 2 (il bloquerait des activités d'initiation) ; 2 = autre arc du noyau ; 3 = arc hors noyau.
+Grille v1 dans un fichier à part : grille_relecture_exercices.csv est un artefact de S5 (empreinte dans
+reports/rejeu/empreintes.csv) et reste identique. Pour la v1, la colonne « solution_de_reference » est établie
+en exécutant chaque solution contre ses tests dans le bac à sable, et le point d'attention signale aussi les
+consignes de méthode (« avec une boucle for », « sans sum() »…) que les tests ne peuvent pas vérifier.
 Usage : python backend/scripts/generer_grille_relecture.py
-Sortie : docs/grille_relecture_arcs.csv, docs/grille_relecture_exercices.csv
+Sortie : docs/grille_relecture_arcs.csv, docs/grille_relecture_exercices.csv, docs/grille_relecture_exercices_v1.csv
 """
 import sys
 from pathlib import Path
@@ -16,6 +21,7 @@ import yaml
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))   # backend/src : paquet pfa08
 from pfa08.chemins import RACINE_BACKEND, RACINE_PROJET  # noqa: E402
 from pfa08.domain_model.graph import charger_referentiel  # noqa: E402
+from pfa08.domain_model.sandbox import executer  # noqa: E402
 
 ref = charger_referentiel(RACINE_BACKEND / "domain_model")
 EXEMPLES = {  # (source, cible): (exemple où la source est nécessaire, contre-exemple éventuel, proposition)
@@ -78,3 +84,64 @@ eg["point_d_attention_binome"] = eg["exercice"].map(ATTENTION)
 eg.to_csv(RACINE_PROJET / "docs/grille_relecture_exercices.csv", index=False)
 print(arcs[["priorite", "arc", "proposition_binome"]].to_string(index=False))
 print(arcs.priorite.value_counts().sort_index().to_dict())
+
+# ---------- Banque v1 (13/12/2026) : 39 exercices écrits par le binôme, tous « a_valider »
+NON_VERIFIE = "Consigne de méthode non vérifiable par les tests"
+ATTENTION_V1 = {
+    "EX-C01-01": "Exercice de type script : les tests lisent les variables, dont les noms sont imposés par l'énoncé.",
+    "EX-C01-02": "L'énoncé écrit « × » : préciser qu'en Python on écrit * ; comparaison des flottants avec une tolérance.",
+    "EX-C01-03": f"{NON_VERIFIE} (« variable intermédiaire », « sans réécrire de nombre ») : x, y, z = y, z, x passe aussi.",
+    "EX-C02-01": "",
+    "EX-C02-02": "",
+    "EX-C02-03": "La liste des valeurs « vides » de l'énoncé est partielle ([] et {} le sont aussi) : la compléter ou la présenter comme des exemples ?",
+    "EX-C03-01": "",
+    "EX-C03-02": "Durées de 24 h ou plus non précisées : les heures ne sont pas ramenées à 0-23 (choix actuel).",
+    "EX-C03-03": f"{NON_VERIFIE} (« sans if »).",
+    "EX-C04-01": "Sortie comparée au caractère près, espace avant « ! » compris : tolérer des écarts d'espaces ?",
+    "EX-C04-02": "Le texte de l'invite input('Votre âge ? ') est vérifié à l'identique.",
+    "EX-C04-03": "Suppose le formatage à deux décimales ({:.2f}), absent du référentiel : difficulté 3 justifiée ou notion à rattacher à C02 ?",
+    "EX-C05-02": "Mentions accentuées exigées à l'identique (« très bien »).",
+    "EX-C05-03": "Résultats accentués exigés à l'identique ; un triangle plat (1, 2, 3) est « impossible » (« supérieure ou égale »).",
+    "EX-C06-01": f"{NON_VERIFIE} (« avec une boucle while ») : len(str(n)) passe aussi.",
+    "EX-C06-02": "",
+    "EX-C06-03": "",
+    "EX-C07-02": f"{NON_VERIFIE} (« avec une boucle for ») : math.factorial passe aussi.",
+    "EX-C07-03": "Borne exclue (de 1 à n − 1) : source d'erreur fréquente, voulue ici ; problème classique, dont la solution est facile à trouver en ligne.",
+    "EX-C08-02": "Choix à valider : y compte comme voyelle ; les voyelles accentuées (é, è, à) ne sont pas comptées.",
+    "EX-C08-03": "Ignore espaces et majuscules, pas la ponctuation ni les accents ; la chaîne vide est un palindrome.",
+    "EX-C09-02": f"{NON_VERIFIE} (« sans utiliser sum() »).",
+    "EX-C09-03": "",
+    "EX-C11-01": "",
+    "EX-C11-02": "« Séparés par des espaces » : split() et split(' ') diffèrent (espaces multiples, phrase vide) ; seul split() passe le test de la phrase vide. Ponctuation non traitée.",
+    "EX-C11-03": "",
+    "EX-C12-02": f"{NON_VERIFIE} (cube « en appelant carre »).",
+    "EX-C12-03": "Même règle des années bissextiles que EX-C12-01 (années séculaires non rappelées) : redondance à garder ?",
+    "EX-C13-01": "",
+    "EX-C13-02": "Arrondi avec round() sur des flottants : un cas limite (…,xx5) pourrait surprendre ; les cas testés n'en contiennent pas.",
+    "EX-C13-03": "L'énoncé décrit le piège de la valeur par défaut mutable : le garder (consigne guidée) ou le retirer (vraie difficulté 3) ?",
+    "EX-C16-02": f"{NON_VERIFIE} (« avec try / except ») : un if b == 0 passe aussi.",
+    "EX-C16-03": "float('nan') et float('inf') sont acceptés comme nombres (choix non précisé).",
+    "EX-C19-01": "Difficulté 1 discutable : deux fonctions et un test de primalité.",
+    "EX-C19-02": f"{NON_VERIFIE} (« une petite fonction par calcul »).",
+    "EX-C19-03": "",
+    "EX-C20-01": "Format nouveau : la fonction de test reçoit la fonction à tester en paramètre (fonction passée en argument, notion absente du référentiel). Les tests vérifient qu'elle rejette des versions fausses.",
+    "EX-C20-02": "Même format que EX-C20-01 ; le cas [] -> None est imposé.",
+    "EX-C20-03": "Même format que EX-C20-01 ; la fonction de test doit aussi vérifier que la liste reçue n'est pas modifiée.",
+}
+v1 = yaml.safe_load((RACINE_BACKEND / "domain_model/exercises/banque_v1.yaml").read_text(encoding="utf-8"))["exercices"]
+assert set(ATTENTION_V1) == {e["id"] for e in v1}, "un point d'attention par exercice de la banque v1"
+lignes_v1 = []
+for e in v1:
+    # Exécution réelle : la colonne dit ce qui a été observé, pas ce qui est supposé.
+    r = executer(e["solution"], e["tests"])
+    lignes_v1.append({"exercice": e["id"], "competence_principale": f"{e['competence']} {ref.competences[e['competence']]['nom']}",
+                      "difficulte_documentee": e["difficulte"], "type": e["type"],
+                      "prerequis_mobilises": " ".join(e["prerequis_mobilises"]), "enonce": e["enonce"].strip(),
+                      "solution_de_reference": "oui (passe ses tests en exécution isolée)" if r.reussi else f"NON ({r.statut})",
+                      "test_automatique": f"oui ({e['tests'].count('assert')} assert)",
+                      "point_d_attention_binome": ATTENTION_V1[e["id"]], "enonce_non_ambigu_decision": "",
+                      "difficulte_validee_decision": "", "decision_encadrant": "", "motif_ou_desaccord": "", "date_decision": ""})
+g1 = pd.DataFrame(lignes_v1)
+g1.to_csv(RACINE_PROJET / "docs/grille_relecture_exercices_v1.csv", index=False)
+print(f"Banque v1 : {len(g1)} exercices, solutions qui passent leurs tests : {g1.solution_de_reference.str.startswith('oui').sum()}, "
+      f"avec point d'attention : {(g1.point_d_attention_binome != '').sum()}")
