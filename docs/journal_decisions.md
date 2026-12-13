@@ -75,6 +75,7 @@
 | 12/12 | Polices Fraunces (titres) et Nunito (texte) ajoutées par npm (`@fontsource-variable`, licence OFL), servies par l'application | Même règle que pour Monaco : l'interface marche sans Internet et n'appelle aucun service tiers | `frontend/package.json`, `src/main.tsx` |
 | 12/12 | `dompurify` imposé en 3.5.1 (`overrides` de `package.json`) : monaco-editor 0.58 fige la 3.4.17, visée par deux avis de sécurité (1 élevé, 1 modéré, `npm audit`) présents depuis l'étape 4 ; le correctif automatique ramenait Monaco à la 0.53 | Corriger sans régresser l'éditeur ; `npm audit` : 0 vulnérabilité ; éditeur vérifié dans le navigateur (saisie, soumission) | `frontend/package.json`, `frontend/README.md` |
 | 12/12 | L'écran d'exercice lit aussi `GET /etat` pour afficher la justification sans double arrondi (C05 : 63 % dans la justification, 62 % dans le résultat) ; même correctif que celui de l'écran de progression (étape 5) | Une même grandeur ne doit pas s'afficher avec deux valeurs | `frontend/src/pages/Exercice.tsx` ; contrôle 7 bis de `docs/test_parcours_apprenant.md` |
+| 13/12 | Titre de l'onglet du navigateur : « PFA 08 — Tuteur Python » devient « Tuteur Python » (`frontend/index.html`) ; icône d'onglet ajoutée (`frontend/public/favicon.svg`, le logo de l'interface) | Demande du binôme, dans la suite du retrait du pied de page : l'interface montre le nom du tuteur, pas celui du projet | `frontend/index.html`, `frontend/public/favicon.svg` |
 
 ## Correspondance des noms de politiques (S6, 03/12/2026)
 
