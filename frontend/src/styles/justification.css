@@ -1,0 +1,111 @@
+/*
+ * Note du tuteur : justification de la recommandation, formule P2 posée en facteurs (composant CarteJustification). Variables dans theme.css.
+ * Jalon : refonte de l'interface « carnet de progression » (journal du 12/12/2026).
+ */
+
+/* ---------- Note du tuteur (justification) ---------- */
+
+.note-tuteur {
+  position: relative;
+  background: var(--lavande-pale);
+  border-radius: var(--rayon);
+  padding: 1.4rem 1.5rem 1.3rem;
+  border: 1px solid #d9d4f3;
+}
+
+.note-tuteur::before {
+  /* Ruban adhésif : la note est « collée » dans le carnet */
+  content: "";
+  position: absolute;
+  top: -10px;
+  left: 2rem;
+  width: 4.5rem;
+  height: 1.2rem;
+  background: rgba(229, 164, 58, 0.45);
+  transform: rotate(-3deg);
+  border-radius: 3px;
+}
+
+.note-tuteur h3 {
+  color: #3f3591;
+}
+
+.note-tuteur__politique {
+  font-family: var(--police-texte);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--lavande);
+  background: var(--carte);
+  border-radius: 999px;
+  padding: 0.15rem 0.55rem;
+  margin-left: 0.4rem;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.justification {
+  margin: 0.4rem 0 1rem;
+  padding-left: 1.1rem;
+}
+
+.justification li {
+  margin-bottom: 0.3rem;
+}
+
+.formule {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.facteur {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  min-width: 5.4rem;
+  flex: 1;
+  background: var(--carte);
+  border-radius: var(--rayon-petit);
+  padding: 0.55rem 0.4rem;
+}
+
+.facteur__valeur {
+  font-family: var(--police-titre);
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #3f3591;
+}
+
+.facteur__nom {
+  font-weight: 800;
+  font-size: 0.8rem;
+}
+
+.facteur__explication {
+  font-size: 0.72rem;
+  color: var(--encre-douce);
+  line-height: 1.3;
+}
+
+.facteur--score {
+  background: var(--lavande);
+}
+
+.facteur--score .facteur__valeur,
+.facteur--score .facteur__nom,
+.facteur--score .facteur__explication {
+  color: #fff;
+}
+
+.formule__operateur {
+  font-family: var(--police-titre);
+  font-size: 1.3rem;
+  color: var(--lavande);
+}
+
+.note-tuteur__action {
+  margin-top: 1.1rem;
+}

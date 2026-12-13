@@ -30,3 +30,13 @@ export const CLE_STOCKAGE_PSEUDONYME = "pfa08.pseudonyme";
 
 /** Code proposé dans l'éditeur à l'ouverture d'un exercice. */
 export const CODE_INITIAL = "# Écrivez votre code Python ici\n";
+
+/**
+ * Géométrie de la carte des compétences (écran de progression), en unités du dessin SVG : écart entre deux
+ * colonnes (profondeur dans le graphe de prérequis) et entre deux lignes, marge autour, rayon d'un nœud.
+ * Le dessin est mis à l'échelle par le navigateur ; ces valeurs fixent seulement ses proportions.
+ */
+export const GEOMETRIE_CARTE = { pasX: 130, pasY: 112, marge: 62, rayon: 25 } as const;
+
+/** Longueur maximale d'un nom de compétence sous son nœud ; au-delà, coupé (nom complet au survol). */
+export const LONGUEUR_ETIQUETTE_CARTE = 16;

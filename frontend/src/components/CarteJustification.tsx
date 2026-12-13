@@ -1,12 +1,15 @@
 /**
- * Composant CarteJustification : explique pourquoi le tuteur recommande cet exercice.
+ * Composant CarteJustification : explique pourquoi le tuteur recommande cet exercice (« note du tuteur »).
  *
  * Affiche les champs de la justification produite par recommendation/politiques.py. Pour P2, le score est
  *   score = besoin × préparation × diversité,  avec besoin = 1 − maîtrise de la compétence,
  *   préparation = produit des maîtrises des prérequis (élevées à 1 / 0,5 / 0,25 selon le type d'arc),
  *   diversité = 0,5 après 3 échecs consécutifs sur la compétence, 1 sinon (configs/recommandation.yaml).
- * Jalon : construction de l'application, étape 4 (journal du 11/12/2026).
+ * Les trois facteurs sont posés côte à côte pour que l'élève voie d'où vient le choix.
+ * Jalons : étape 4 (journal du 11/12/2026) ; double arrondi corrigé (étape 5) ; refonte « carnet » (12/12/2026).
  */
+import type { ReactNode } from "react";
+
 import { decimal, LIBELLES_ARC, pourcentage } from "../format";
 import type { Recommandation } from "../types/api";
 
@@ -20,28 +23,44 @@ interface ProprietesCarteJustification {
    * des barres de progression (62 % / 63 %). Quand l'état est connu, la carte affiche donc sa valeur.
    */
   maitrisesExactes?: Record<string, number>;
+  /** Contenu ajouté en bas de la note (ex. bouton « Relever le défi »). */
+  action?: ReactNode;
 }
 
-/** Carte « Pourquoi cet exercice ? » ; n'affiche que les composantes présentes pour la politique utilisée. */
-export function CarteJustification({ recommandation, nomCompetence, maitrisesExactes }: ProprietesCarteJustification) {
+/** Un facteur de la formule P2 : valeur et ce qu'elle mesure. */
+function Facteur({ nom, valeur, explication }: { nom: string; valeur: number; explication: string }) {
+  return (
+    <div className="facteur">
+      <span className="facteur__valeur">{decimal(valeur)}</span>
+      <span className="facteur__nom">{nom}</span>
+      <span className="facteur__explication">{explication}</span>
+    </div>
+  );
+}
+
+/** Note « Pourquoi cet exercice ? » ; n'affiche que les composantes présentes pour la politique utilisée. */
+export function CarteJustification({ recommandation, nomCompetence, maitrisesExactes, action }: ProprietesCarteJustification) {
   const j = recommandation.justification;
   // Valeur exacte de l'état si elle existe ; sinon valeur de la justification (compétence non travaillée : L0).
   const maitriseAffichee = (competence: string, arrondie: number): number => maitrisesExactes?.[competence] ?? arrondie;
+
   if (recommandation.statut !== "ok") {
     return (
-      <section className="carte">
+      <section className="note-tuteur">
         <h3>Recommandation</h3>
         <p>
           {recommandation.statut === "termine"
-            ? "Toutes les compétences du noyau sont maîtrisées : le parcours est terminé."
-            : "Aucun exercice n'est accessible pour le moment."}
+            ? "Toutes les compétences du noyau sont maîtrisées : le parcours est terminé. Bravo !"
+            : "Aucun exercice n'est accessible pour le moment : la banque d'exercices est encore en cours de constitution."}
         </p>
       </section>
     );
   }
   return (
-    <section className="carte">
-      <h3>Pourquoi cet exercice ? (politique {recommandation.politique})</h3>
+    <section className="note-tuteur">
+      <h3>
+        Pourquoi cet exercice ? <span className="note-tuteur__politique">politique {recommandation.politique}</span>
+      </h3>
       <ul className="justification">
         {j.competence && (
           <li>
@@ -61,15 +80,29 @@ export function CarteJustification({ recommandation, nomCompetence, maitrisesExa
             {j.prerequis.map((p) => `${p.source} (${LIBELLES_ARC[p.type]}, ${pourcentage(maitriseAffichee(p.source, p.maitrise))})`).join(", ")}
           </li>
         )}
-        {j.score !== undefined && j.besoin !== undefined && j.preparation !== undefined && j.diversite !== undefined && (
-          <li>
-            Score = besoin {decimal(j.besoin)} × préparation {decimal(j.preparation)} × diversité {decimal(j.diversite)} ={" "}
-            <strong>{decimal(j.score)}</strong>
-          </li>
-        )}
         {j.score === undefined && j.besoin !== undefined && <li>Besoin (1 − maîtrise) : {decimal(j.besoin)}</li>}
         {j.nb_candidats !== undefined && <li>Tirage au hasard parmi {j.nb_candidats} exercices accessibles</li>}
       </ul>
+      {j.score !== undefined && j.besoin !== undefined && j.preparation !== undefined && j.diversite !== undefined && (
+        <div
+          className="formule"
+          role="group"
+          aria-label={`Score = besoin ${decimal(j.besoin)} × préparation ${decimal(j.preparation)} × diversité ${decimal(j.diversite)} = ${decimal(j.score)}`}
+        >
+          <Facteur nom="besoin" valeur={j.besoin} explication="ce qu'il reste à apprendre" />
+          <span className="formule__operateur" aria-hidden="true">×</span>
+          <Facteur nom="préparation" valeur={j.preparation} explication="prérequis acquis" />
+          <span className="formule__operateur" aria-hidden="true">×</span>
+          <Facteur nom="diversité" valeur={j.diversite} explication="varier après des échecs" />
+          <span className="formule__operateur" aria-hidden="true">=</span>
+          <div className="facteur facteur--score">
+            <span className="facteur__valeur">{decimal(j.score)}</span>
+            <span className="facteur__nom">score</span>
+            <span className="facteur__explication">le plus élevé l'emporte</span>
+          </div>
+        </div>
+      )}
+      {action && <div className="note-tuteur__action">{action}</div>}
     </section>
   );
 }

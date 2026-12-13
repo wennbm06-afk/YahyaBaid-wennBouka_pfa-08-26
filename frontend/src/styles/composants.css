@@ -1,0 +1,301 @@
+/*
+ * Éléments communs : boutons, champs, cartes, pastilles, en-tête (marque, navigation, profil), chargement et erreurs. Variables dans theme.css.
+ * Jalon : refonte de l'interface « carnet de progression » (journal du 12/12/2026).
+ */
+
+/* ---------- Boutons et champs ---------- */
+
+button,
+.bouton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  font: inherit;
+  font-weight: 700;
+  color: #fff;
+  background: var(--terracotta);
+  border: none;
+  border-radius: 999px;
+  padding: 0.7rem 1.4rem;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: 0 4px 0 var(--terracotta-fonce);
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+}
+
+button:hover:not(:disabled),
+.bouton:hover {
+  background: #e67f50;
+}
+
+button:active:not(:disabled),
+.bouton:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--terracotta-fonce);
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+button.secondaire {
+  color: var(--terracotta-fonce);
+  background: var(--carte);
+  box-shadow: inset 0 0 0 2px var(--terracotta-pale), 0 3px 0 var(--trait);
+}
+
+button.secondaire:hover:not(:disabled) {
+  background: var(--terracotta-pale);
+}
+
+button.lien {
+  color: var(--encre-douce);
+  background: none;
+  box-shadow: none;
+  padding: 0.2rem 0.4rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+button.lien:hover:not(:disabled) {
+  background: none;
+  color: var(--terracotta-fonce);
+}
+
+:focus-visible {
+  outline: 3px solid var(--lavande);
+  outline-offset: 2px;
+}
+
+input {
+  font: inherit;
+  color: var(--encre);
+  background: var(--carte);
+  border: 2px solid var(--trait);
+  border-radius: 999px;
+  padding: 0.7rem 1.1rem;
+  min-width: 0;
+  transition: border-color 0.15s ease;
+}
+
+input:focus {
+  border-color: var(--terracotta);
+  outline: none;
+}
+
+input[aria-invalid="true"] {
+  border-color: var(--terracotta-fonce);
+}
+
+.erreur-champ {
+  color: var(--terracotta-fonce);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+/* ---------- Cartes ---------- */
+
+.carte {
+  background: var(--carte);
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon);
+  box-shadow: var(--ombre);
+  padding: 1.5rem;
+}
+
+.carte__titre {
+  margin-bottom: 0.25rem;
+}
+
+.pastille {
+  display: inline-block;
+  font-weight: 800;
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  color: var(--terracotta-fonce);
+  background: var(--terracotta-pale);
+  border-radius: 999px;
+  padding: 0.15rem 0.65rem;
+}
+
+/* ---------- En-tête ---------- */
+
+.entete {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 0.6rem 0 1.75rem;
+}
+
+.marque {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--encre);
+  text-decoration: none;
+}
+
+.marque__nom {
+  font-family: var(--police-titre);
+  font-size: 1.35rem;
+  font-weight: 600;
+}
+
+.logo__carnet {
+  fill: var(--carte);
+  stroke: var(--encre);
+  stroke-width: 2;
+}
+
+.logo__reliure {
+  stroke: var(--trait);
+  stroke-width: 2;
+}
+
+.logo__trait {
+  fill: none;
+  stroke: var(--encre-douce);
+  stroke-width: 1.6;
+}
+
+.logo__point--1 {
+  fill: var(--sauge);
+}
+
+.logo__point--2 {
+  fill: var(--miel);
+}
+
+.logo__point--3 {
+  fill: var(--terracotta);
+}
+
+.navigation {
+  display: flex;
+  gap: 0.35rem;
+  background: var(--papier-fonce);
+  border-radius: 999px;
+  padding: 0.3rem;
+  margin-left: auto;
+}
+
+.navigation a {
+  color: var(--encre-douce);
+  font-weight: 700;
+  text-decoration: none;
+  border-radius: 999px;
+  padding: 0.4rem 1rem;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.navigation a:hover {
+  color: var(--encre);
+}
+
+.navigation a.active {
+  color: var(--encre);
+  background: var(--carte);
+  box-shadow: 0 1px 3px rgba(70, 45, 20, 0.15);
+}
+
+.profil {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.profil__avatar {
+  display: grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 50%;
+  font-family: var(--police-titre);
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(135deg, var(--terracotta), var(--miel));
+}
+
+.pseudonyme {
+  font-weight: 700;
+}
+
+/* ---------- Chargement et erreurs ---------- */
+
+.chargement {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  justify-content: center;
+  padding: 4rem 1rem;
+  color: var(--encre-douce);
+  font-weight: 600;
+}
+
+.chargement__points {
+  display: inline-flex;
+  gap: 0.3rem;
+}
+
+.chargement__points span {
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: var(--terracotta);
+  animation: sautille 1s ease-in-out infinite;
+}
+
+.chargement__points span:nth-child(2) {
+  background: var(--miel);
+  animation-delay: 0.15s;
+}
+
+.chargement__points span:nth-child(3) {
+  background: var(--sauge);
+  animation-delay: 0.3s;
+}
+
+@keyframes sautille {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+.erreur {
+  border-color: var(--terracotta-pale);
+  background: linear-gradient(0deg, var(--carte), #fff6f0);
+}
+
+.erreur__titre {
+  font-family: var(--police-titre);
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--terracotta-fonce);
+}
+
+@media (max-width: 720px) {
+  .entete {
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .navigation {
+    order: 3;
+    margin-left: 0;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .profil {
+    margin-left: auto;
+  }
+}
+

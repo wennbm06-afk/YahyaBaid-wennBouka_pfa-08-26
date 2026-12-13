@@ -1,0 +1,116 @@
+/*
+ * Écran de progression : chiffres clés et détail par compétence (la carte est dans carte.css). Variables dans theme.css.
+ * Jalon : refonte de l'interface « carnet de progression » (journal du 12/12/2026).
+ */
+
+/* ---------- Progression ---------- */
+
+.progression {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.progression__tete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.chiffres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.chiffre {
+  display: grid;
+  min-width: 7.5rem;
+  background: var(--carte);
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon-petit);
+  padding: 0.65rem 1rem;
+  box-shadow: var(--ombre);
+}
+
+.chiffre__valeur {
+  font-family: var(--police-titre);
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.chiffre__libelle {
+  font-size: 0.8rem;
+  color: var(--encre-douce);
+}
+
+.progression__bas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.detail .note {
+  margin-bottom: 1rem;
+}
+
+.barre-maitrise {
+  margin-bottom: 0.7rem;
+}
+
+.barre-maitrise__entete {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.88rem;
+  margin-bottom: 0.25rem;
+}
+
+.barre-maitrise__etat {
+  color: var(--encre-douce);
+  white-space: nowrap;
+}
+
+.barre-maitrise__etat--ok {
+  color: #2f6b50;
+  font-weight: 700;
+}
+
+.barre-maitrise__piste {
+  position: relative;
+  height: 0.55rem;
+  border-radius: 999px;
+  background: var(--papier-fonce);
+}
+
+.barre-maitrise__remplissage {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--miel);
+}
+
+.barre-maitrise__remplissage--apriori {
+  background: var(--apriori);
+}
+
+.barre-maitrise:has(.barre-maitrise__etat--ok) .barre-maitrise__remplissage {
+  background: var(--sauge);
+}
+
+.barre-maitrise__seuil {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  background: var(--encre);
+  border-radius: 1px;
+}
+
+@media (max-width: 960px) {
+  .progression__bas {
+    grid-template-columns: 1fr;
+  }
+}

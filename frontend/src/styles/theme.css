@@ -1,0 +1,130 @@
+/*
+ * Thème « carnet de progression » : variables (couleurs, rayons, ombres, polices), typographie, réglages de
+ * base et animations partagées. Éléments communs dans composants.css ; un fichier par écran (accueil,
+ * exercice, justification, progression) ; carte des compétences dans carte.css.
+ * Polices servies par l'application (paquets @fontsource, licence OFL) : aucun appel à un service tiers.
+ * Jalon : refonte de l'interface (journal du 12/12/2026).
+ */
+
+:root {
+  /* Papier et encre */
+  --papier: #fbf6ee;
+  --papier-fonce: #f3eadc;
+  --carte: #fffdf9;
+  --encre: #2b2830;
+  --encre-douce: #6d6672;
+  --trait: #eadfce;
+
+  /* Couleurs de sens : action (terracotta), maîtrisé (sauge), en cours (miel), tuteur (lavande) */
+  --terracotta: #e0703f;
+  --terracotta-fonce: #b9532a;
+  --terracotta-pale: #fbe3d6;
+  --sauge: #4f9a78;
+  --sauge-pale: #dcefe5;
+  --miel: #e5a43a;
+  --miel-pale: #fbeccf;
+  --lavande: #7467d0;
+  --lavande-pale: #ebe8fa;
+  --apriori: #d6cbbb;
+
+  --rayon: 20px;
+  --rayon-petit: 12px;
+  --ombre: 0 1px 2px rgba(70, 45, 20, 0.06), 0 10px 30px -12px rgba(70, 45, 20, 0.18);
+  --police-titre: "Fraunces Variable", Georgia, "Times New Roman", serif;
+  --police-texte: "Nunito Variable", "Segoe UI", system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  color: var(--encre);
+  font-family: var(--police-texte);
+  font-size: 16px;
+  line-height: 1.55;
+  /* Papier pointillé du carnet */
+  background-color: var(--papier);
+  background-image: radial-gradient(rgba(120, 90, 50, 0.13) 1px, transparent 1.4px);
+  background-size: 22px 22px;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--police-titre);
+  font-weight: 600;
+  line-height: 1.2;
+  margin: 0 0 0.5rem;
+  letter-spacing: -0.01em;
+}
+
+h3 {
+  font-size: 1.15rem;
+}
+
+p {
+  margin: 0 0 0.75rem;
+}
+
+a {
+  color: var(--terracotta-fonce);
+}
+
+.page {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 1.25rem 1.5rem 4rem;
+}
+
+.titre-affiche {
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 600;
+  font-variation-settings: "SOFT" 100, "WONK" 1;
+}
+
+.titre-affiche em {
+  font-style: italic;
+  color: var(--terracotta);
+}
+
+.surtitre {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--terracotta-fonce);
+  margin-bottom: 0.4rem;
+}
+
+.note {
+  font-size: 0.88rem;
+  color: var(--encre-douce);
+}
+
+.visuellement-cache {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Apparition douce d'un bloc (résultat, fiche de compétence) */
+@keyframes apparait {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

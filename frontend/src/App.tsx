@@ -2,11 +2,12 @@
  * Composant App : mise en page commune (en-tête, navigation) et routes des trois écrans.
  *
  * Les écrans « exercice » et « progression » exigent un pseudonyme : sans lui, retour à l'accueil.
- * Jalon : construction de l'application, étape 4 (journal du 11/12/2026).
+ * Jalons : étape 4 (journal du 11/12/2026) ; refonte « carnet de progression », sans pied de page (12/12/2026).
  */
 import type { ReactElement } from "react";
-import { Navigate, NavLink, Route, Routes } from "react-router";
+import { Link, Navigate, NavLink, Route, Routes } from "react-router";
 
+import { Logo } from "./components/Logo";
 import { Accueil } from "./pages/Accueil";
 import { Exercice } from "./pages/Exercice";
 import { Progression } from "./pages/Progression";
@@ -23,16 +24,26 @@ export function App() {
   return (
     <div className="page">
       <header className="entete">
-        <h1>Tuteur Python</h1>
+        <Link to={pseudonyme ? "/progression" : "/"} className="marque">
+          <Logo />
+          <span className="marque__nom">Tuteur Python</span>
+        </Link>
         {pseudonyme && (
-          <nav aria-label="Navigation principale">
+          <nav aria-label="Navigation principale" className="navigation">
             <NavLink to="/exercice">Exercice</NavLink>
             <NavLink to="/progression">Progression</NavLink>
+          </nav>
+        )}
+        {pseudonyme && (
+          <div className="profil">
+            <span className="profil__avatar" aria-hidden="true">
+              {pseudonyme.charAt(0).toUpperCase()}
+            </span>
             <span className="pseudonyme">{pseudonyme}</span>
             <button type="button" className="lien" onClick={oublierPseudonyme}>
-              Changer de pseudonyme
+              Changer
             </button>
-          </nav>
+          </div>
         )}
       </header>
       <main>
@@ -44,7 +55,6 @@ export function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
-      <footer className="pied">PFA 08 · EMSI Casablanca · démonstrateur : les estimations de maîtrise sont indicatives.</footer>
     </div>
   );
 }

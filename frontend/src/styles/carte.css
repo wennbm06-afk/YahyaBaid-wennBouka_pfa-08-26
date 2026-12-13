@@ -1,0 +1,241 @@
+/*
+ * Styles de la carte des compétences (composant CarteCompetences) : arcs de prérequis, nœuds à anneau de
+ * maîtrise, compétence visée, légende et fiche de la compétence choisie. Variables dans theme.css.
+ * Jalon : refonte de l'interface « carnet de progression » (journal du 12/12/2026).
+ */
+
+.carte-competences {
+  margin: 1rem 0 0;
+}
+
+.carte-competences__defilement {
+  overflow-x: auto;
+  padding: 0.5rem 0;
+}
+
+.carte-competences svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* Arcs : plein = obligatoire, tirets = recommandé, pointillés = approfondissement */
+.arc {
+  fill: none;
+  stroke: var(--apriori);
+  stroke-width: 2;
+  transition: stroke 0.2s ease, stroke-width 0.2s ease;
+}
+
+.arc--recommandee {
+  stroke-dasharray: 7 6;
+}
+
+.arc--approfondissement {
+  stroke-dasharray: 2 5;
+  stroke-linecap: round;
+}
+
+.arc--actif {
+  stroke: var(--lavande);
+  stroke-width: 3;
+}
+
+/* Nœuds */
+.noeud {
+  cursor: pointer;
+  outline: none;
+}
+
+.noeud__fond {
+  fill: var(--carte);
+  stroke: var(--papier-fonce);
+  stroke-width: 7;
+  transition: fill 0.2s ease;
+}
+
+.noeud__anneau {
+  fill: none;
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke: var(--apriori);
+  transition: stroke-dasharray 0.8s ease;
+}
+
+.noeud--en-cours .noeud__anneau {
+  stroke: var(--miel);
+}
+
+.noeud--maitrisee .noeud__anneau {
+  stroke: var(--sauge);
+}
+
+.noeud--maitrisee .noeud__fond {
+  fill: var(--sauge-pale);
+}
+
+.noeud__id {
+  text-anchor: middle;
+  font-family: var(--police-titre);
+  font-size: 13px;
+  font-weight: 700;
+  fill: var(--encre);
+  pointer-events: none;
+}
+
+/* Textes de la carte : liseré couleur carte autour des lettres, pour rester lisibles quand un arc passe dessous */
+.noeud__nom,
+.noeud__drapeau {
+  paint-order: stroke;
+  stroke: var(--carte);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+
+.noeud__nom {
+  text-anchor: middle;
+  font-size: 11px;
+  font-weight: 600;
+  fill: var(--encre-douce);
+  pointer-events: none;
+}
+
+.noeud:hover .noeud__fond,
+.noeud:focus-visible .noeud__fond {
+  fill: var(--terracotta-pale);
+}
+
+.noeud:focus-visible .noeud__fond {
+  stroke: var(--lavande);
+}
+
+.noeud--choisi .noeud__fond {
+  stroke: var(--lavande);
+}
+
+.noeud--choisi .noeud__nom {
+  fill: var(--encre);
+  font-weight: 800;
+}
+
+/* Compétence de la prochaine recommandation : halo qui respire et drapeau */
+.noeud__halo {
+  fill: none;
+  stroke: var(--terracotta);
+  stroke-width: 2.5;
+  stroke-dasharray: 4 4;
+  transform-origin: center;
+  transform-box: fill-box;
+  animation: respire 2.4s ease-in-out infinite;
+}
+
+.noeud__drapeau {
+  text-anchor: middle;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  fill: var(--terracotta-fonce);
+  pointer-events: none;
+}
+
+@keyframes respire {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 0.55;
+  }
+}
+
+/* Légende */
+.legende {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin-top: 0.75rem;
+  font-size: 0.85rem;
+  color: var(--encre-douce);
+}
+
+.legende__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.legende__item::before {
+  content: "";
+  width: 0.85rem;
+  height: 0.85rem;
+  border-radius: 50%;
+  border: 3px solid var(--apriori);
+  background: var(--carte);
+}
+
+.legende__item--maitrisee::before {
+  border-color: var(--sauge);
+  background: var(--sauge-pale);
+}
+
+.legende__item--en-cours::before {
+  border-color: var(--miel);
+}
+
+.legende__item--arc-obligatoire::before,
+.legende__item--arc-recommandee::before {
+  width: 1.6rem;
+  height: 0;
+  border-radius: 0;
+  border: none;
+  border-top: 2px solid var(--apriori);
+  background: none;
+}
+
+.legende__item--arc-recommandee::before {
+  border-top-style: dashed;
+}
+
+/* Fiche de la compétence choisie */
+.fiche {
+  margin-top: 1rem;
+  border-radius: var(--rayon-petit);
+  padding: 1rem 1.2rem;
+  background: var(--papier);
+  border-left: 5px solid var(--apriori);
+  animation: apparait 0.25s ease-out;
+}
+
+.fiche--en-cours {
+  border-left-color: var(--miel);
+}
+
+.fiche--maitrisee {
+  border-left-color: var(--sauge);
+}
+
+.fiche__tete {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 0.4rem;
+}
+
+.fiche__tete h3 {
+  margin: 0;
+}
+
+.fiche__valeur {
+  margin-left: auto;
+  font-family: var(--police-titre);
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.fiche p:last-child {
+  margin: 0;
+}
