@@ -3,7 +3,8 @@
 Rôle : la logique métier que l'API exécutait jusqu'ici dans ses routes (api/app.py jusqu'au 11/12/2026).
 Les routes HTTP (api/routes/) ne font plus que valider la requête, appeler ce service et mettre en forme
 la réponse ; ce module n'importe rien de api/ ni de FastAPI.
-Contenu : Tuteur (soumettre, etat, recommander ; vues publiques du référentiel et des exercices, étape 3),
+Contenu : Tuteur (soumettre, etat, recommander, recommander_objectif depuis le 13/12/2026 ; vues publiques
+du référentiel et des exercices, étape 3),
 LimitesBacASable, ExerciceInconnu, CompetenceInconnue, les protocoles Stockage et EnregistrementInteraction
 (contrat attendu de api/stockage.py), et charger_tuteur (lecture des fichiers).
 Jalons : S5 (démonstrateur, persistance), S6 (noms de politiques P0-P2) ; découpage de l'étape 2 de la
@@ -29,6 +30,7 @@ from pfa08.knowledge_tracing.etat import MiseAJour, mettre_a_jour
 from pfa08.recommendation.politiques import Contexte, Exercice, Recommandation, Recommandeur
 from pfa08.tuteur.banque import charger_banque_demonstrateur
 from pfa08.tuteur.catalogue import referentiel_public, vue_publique_exercice
+from pfa08.tuteur.objectif import ParametresObjectif, RecommandationObjectif, recommander_vers_objectif
 
 # Fichiers lus par le démonstrateur, relatifs à backend/ (pfa08.chemins).
 FICHIER_CONFIGURATION = "configs/recommandation.yaml"
@@ -108,12 +110,15 @@ class Tuteur:
             qui ne servent qu'à la correction et ne doivent jamais être renvoyés à l'apprenant.
         referentiel : compétences et graphe de prérequis.
         limites : limites du bac à sable pour la correction des soumissions.
+        parametres_objectif : section objectif de configs/demonstrateur.yaml (chemin, nombre de prérequis proposés).
     """
 
     def __init__(self, stockage: Stockage, configuration: dict[str, Any], exercices: dict[str, dict[str, Any]],
-                 referentiel: Referentiel, limites: LimitesBacASable) -> None:
+                 referentiel: Referentiel, limites: LimitesBacASable,
+                 parametres_objectif: ParametresObjectif) -> None:
         self.stockage = stockage
         self.limites = limites
+        self.parametres_objectif = parametres_objectif
         self.configuration = configuration
         self.exercices = exercices
         self.referentiel = referentiel
@@ -175,15 +180,38 @@ class Tuteur:
         politique est validé en amont (contrats.NomPolitique).
         Renvoie : la recommandation du moteur (statut, exercice ou None, score, justification).
         """
-        maitrise = ({c: self.parametres.L0 for c in self.referentiel.competences}
-                    | self.stockage.maitrises(apprenant_id))
-        contexte = Contexte(maitrise, self.stockage.historique(apprenant_id),
-                            self.configuration["mode_graphe_demonstrateur"])
-        recommandation = self.recommandeur.recommander(contexte, politique)
+        recommandation = self.recommandeur.recommander(self._contexte(apprenant_id), politique)
         if enregistrer and recommandation.exercice:
             self.stockage.enregistrer_recommandation(apprenant_id, recommandation.exercice.id, politique,
                                                      recommandation.score or 0.0, recommandation.justification)
         return recommandation
+
+    def recommander_objectif(self, apprenant_id: str, objectif: str, politique: str,
+                             enregistrer: bool = True) -> RecommandationObjectif:
+        """Recommande un exercice de l'objectif choisi par l'apprenant et propose les prérequis à consolider.
+
+        Même contexte et mêmes hypothèses que recommander ; le calcul est dans tuteur/objectif.py. La
+        justification enregistrée porte en plus la clé "objectif", pour distinguer dans l'historique une
+        recommandation faite vers un objectif d'une recommandation libre.
+        Lève : CompetenceInconnue si l'objectif n'existe pas ; ObjectifHorsNoyau s'il n'est pas dans le noyau.
+        """
+        if objectif not in self.referentiel.competences:
+            raise CompetenceInconnue(objectif)
+        resultat = recommander_vers_objectif(self.recommandeur, self.referentiel, self.configuration,
+                                             self._contexte(apprenant_id), objectif, politique,
+                                             self.parametres_objectif)
+        rec = resultat.recommandation
+        if enregistrer and rec.exercice:
+            self.stockage.enregistrer_recommandation(apprenant_id, rec.exercice.id, politique, rec.score or 0.0,
+                                                     rec.justification | {"objectif": objectif})
+        return resultat
+
+    def _contexte(self, apprenant_id: str) -> Contexte:
+        """Contexte du moteur : maîtrises (L0 pour une compétence jamais observée), historique, mode du graphe."""
+        maitrise = ({c: self.parametres.L0 for c in self.referentiel.competences}
+                    | self.stockage.maitrises(apprenant_id))
+        return Contexte(maitrise, self.stockage.historique(apprenant_id),
+                        self.configuration["mode_graphe_demonstrateur"])
 
     def referentiel_public(self) -> dict[str, Any]:
         """Compétences, prérequis, seuil de maîtrise et L0, pour l'écran de progression (tuteur/catalogue.py)."""
@@ -223,5 +251,7 @@ def charger_tuteur(stockage: Stockage) -> Tuteur:
     demonstrateur = yaml.safe_load((RACINE_BACKEND / FICHIER_DEMONSTRATEUR).read_text(encoding="utf-8"))
     banque = charger_banque_demonstrateur()  # réunion des fichiers listés dans demonstrateur.yaml (13/12/2026)
     exercices = {e["id"]: e for e in banque}
+    objectif = demonstrateur["objectif"]
     return Tuteur(stockage, configuration, exercices, charger_referentiel(RACINE_BACKEND / DOSSIER_REFERENTIEL),
-                  LimitesBacASable(**demonstrateur["bac_a_sable"]))
+                  LimitesBacASable(**demonstrateur["bac_a_sable"]),
+                  ParametresObjectif(tuple(objectif["types_arcs_chemin"]), int(objectif["nb_prerequis_proposes"])))

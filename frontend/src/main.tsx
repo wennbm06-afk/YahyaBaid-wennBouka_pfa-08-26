@@ -19,6 +19,7 @@ import "./styles/exercice.css";
 import "./styles/justification.css";
 import "./styles/progression.css";
 import "./styles/carte.css";
+import "./styles/objectif.css";
 
 const racine = document.getElementById("racine");
 if (!racine) throw new Error("Élément #racine absent de index.html");

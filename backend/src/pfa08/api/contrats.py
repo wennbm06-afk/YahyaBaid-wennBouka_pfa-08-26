@@ -36,12 +36,25 @@ class ResultatInteraction(BaseModel):
     maitrise: EtatMaitrise
 
 
-class Recommandation(BaseModel):            # implémenté en S5
-    statut: Literal["ok", "termine", "aucun_candidat"]
+class PrerequisPropose(BaseModel):          # objectif choisi par l'apprenant (13/12/2026)
+    """Prérequis du chemin vers l'objectif que le tuteur propose de consolider (sans l'imposer)."""
+    competence: str
+    maitrise: float
+    exercice_id: str
+    score: float
+    direct: bool
+
+
+class Recommandation(BaseModel):            # implémenté en S5 ; objectif ajouté le 13/12/2026
+    """Recommandation du tuteur. Sans objectif : comportement S5. Avec objectif : exercice de l'objectif,
+    statut "objectif_atteint" s'il est déjà maîtrisé, et prérequis proposés (vide sinon)."""
+    statut: Literal["ok", "termine", "aucun_candidat", "objectif_atteint"]
     politique: NomPolitique
     exercice_id: str | None = None
     score: float | None = None
     justification: dict = Field(default_factory=dict)
+    objectif: str | None = None
+    prerequis_proposes: list[PrerequisPropose] = Field(default_factory=list)
 
 
 class Prerequis(BaseModel):                  # étape 3 (11/12/2026) : GET /competences

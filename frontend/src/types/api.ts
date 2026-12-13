@@ -68,13 +68,31 @@ export interface Justification {
   nb_candidats?: number;
 }
 
-/** Réponse de GET /recommandations/{apprenant_id} (Recommandation). */
+/** Prérequis du chemin vers l'objectif que le tuteur propose de consolider, sans l'imposer (PrerequisPropose). */
+export interface PrerequisPropose {
+  competence: string;
+  maitrise: number;
+  /** Exercice choisi par le tuteur pour ce prérequis (difficulté adaptée à la maîtrise). */
+  exercice_id: string;
+  /** Score P2 du prérequis : les plus hauts sont proposés d'abord. */
+  score: number;
+  /** Vrai pour un prérequis direct de l'objectif ; faux pour un prérequis plus en amont. */
+  direct: boolean;
+}
+
+/**
+ * Réponse de GET /recommandations/{apprenant_id} (Recommandation). Avec ?objectif= (13/12/2026) : exercice de
+ * l'objectif, statut "objectif_atteint" s'il est déjà maîtrisé, et prérequis proposés.
+ */
 export interface Recommandation {
-  statut: "ok" | "termine" | "aucun_candidat";
+  statut: "ok" | "termine" | "aucun_candidat" | "objectif_atteint";
   politique: NomPolitique;
   exercice_id: string | null;
   score: number | null;
   justification: Justification;
+  /** Compétence choisie par l'apprenant, ou null si le tuteur choisit. */
+  objectif: string | null;
+  prerequis_proposes: PrerequisPropose[];
 }
 
 /** Réponse de GET /etat/{apprenant_id} : compétences observées seulement, historique chronologique. */

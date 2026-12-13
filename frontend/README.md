@@ -48,11 +48,11 @@ src/
   types/api.ts  types des données échangées (miroir de backend/src/pfa08/api/contrats.py)
   pages/        un fichier par écran : Accueil, Exercice, Progression
   components/   EditeurCode (Monaco, thème « carnet »), CarteCompetences, CarteJustification, ResultatSoumission,
-                BarreMaitrise, Difficulte, Logo, Etat
+                BandeauObjectif, PrerequisProposes, BarreMaitrise, Difficulte, Logo, Etat
   carte/        disposition.ts : placement des compétences sur la carte (calcul pur, sans rendu)
   hooks/        useAppel : chargement, erreur et relance d'un appel
-  session/      pseudonyme (validation, conservation dans le navigateur)
-  styles/       theme (variables), composants, accueil, exercice, justification, progression, carte
+  session/      pseudonyme et objectif (validation, conservation dans le navigateur ; objectif rangé par pseudonyme)
+  styles/       theme (variables), composants, accueil, exercice, justification, progression, carte, objectif
   config.ts     tous les réglages du frontend (dont la géométrie de la carte)
   format.ts     pourcentages et libellés en français
 ```
@@ -76,8 +76,8 @@ ramenait Monaco à la 0.53. À retirer quand une version de Monaco embarquera un
 | Écran | Contenu | Appels à l'API |
 | --- | --- | --- |
 | Accueil (`/`) | Présentation, saisie du pseudonyme | aucun |
-| Exercice (`/exercice`) | Défi (compétence, difficulté, énoncé), note du tuteur (formule P2 en facteurs), éditeur, « Soumettre », résultat avec la maîtrise avant → après | `GET /recommandations/{id}`, `GET /exercices/{id}`, `GET /competences`, `GET /etat/{id}`, `POST /interactions` |
-| Progression (`/progression`) | Chiffres clés, carte des 15 compétences du noyau reliées par leurs prérequis (anneau = maîtrise, fiche au clic), prochain défi, détail par compétence | `GET /competences`, `GET /etat/{id}`, `GET /recommandations/{id}/apercu` |
+| Exercice (`/exercice`) | Bandeau d'objectif, défi (compétence, difficulté, énoncé), note du tuteur (formule P2 en facteurs), prérequis proposés si un objectif est choisi (détour possible), éditeur, « Soumettre », résultat avec la maîtrise avant → après | `GET /recommandations/{id}[?objectif=]` (en détour : `/apercu`), `GET /exercices/{id}`, `GET /competences`, `GET /etat/{id}`, `POST /interactions` |
+| Progression (`/progression`) | Chiffres clés, bandeau d'objectif, carte des 15 compétences du noyau reliées par leurs prérequis (anneau = maîtrise, fiche au clic avec « Travailler cette compétence », objectif et prérequis proposés marqués), prochain défi, détail par compétence | `GET /competences`, `GET /etat/{id}`, `GET /recommandations/{id}/apercu[?objectif=]` |
 
 La carte place chaque compétence selon la longueur du plus long chemin de prérequis qui y mène : tous les
 arcs vont vers la droite. Rien n'y est codé en dur : elle se construit à partir de `GET /competences`.
@@ -88,3 +88,9 @@ Chaque soumission porte une clé d'idempotence (`requete_id`) : un envoi retent�
 `GET /recommandations/{id}` enregistre la recommandation émise (PostgreSQL) : seul l'écran d'exercice l'appelle.
 L'écran de progression appelle `GET /recommandations/{id}/apercu`, même calcul sans enregistrement : consulter sa
 progression n'ajoute rien à l'historique des recommandations.
+
+**Objectif (13/12/2026).** L'apprenant peut choisir la compétence à travailler (fiche de la carte). L'objectif est
+gardé dans le navigateur, une clé par pseudonyme (`PREFIXE_STOCKAGE_OBJECTIF` de `config.ts`), et envoyé à l'API
+(`?objectif=`). Le calcul (exercice de l'objectif, prérequis proposés) est fait par le backend : l'interface ne
+parcourt pas le graphe elle-même. Un détour par un prérequis lit la recommandation par l'aperçu, pour ne pas
+enregistrer deux fois celle de l'objectif. « Laisser le tuteur choisir » efface l'objectif.

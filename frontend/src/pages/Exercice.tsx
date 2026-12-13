@@ -3,22 +3,29 @@
  *
  * Parcours : GET /recommandations (exercice choisi par le tuteur, enregistré) -> GET /exercices/{id} (énoncé,
  * sans tests) -> POST /interactions (correction isolée et mise à jour de la maîtrise) -> « Exercice suivant ».
- * Jalons : étape 4 (journal du 11/12/2026) ; refonte « carnet de progression » (12/12/2026).
+ * Avec un objectif (journal du 13/12/2026) : la recommandation porte sur la compétence choisie et le tuteur
+ * propose des prérequis à consolider. « Faire cet exercice » ouvre un détour par l'exercice d'un prérequis
+ * (lu par l'aperçu : la recommandation de l'objectif, déjà enregistrée, ne l'est pas une deuxième fois), puis
+ * « Revenir à l'objectif » relance la recommandation.
+ * Jalons : étape 4 (journal du 11/12/2026) ; refonte « carnet de progression » (12/12/2026) ; objectif (13/12/2026).
  */
 import { useState } from "react";
+import { Link } from "react-router";
 
-import { lireEtat, lireExercice, lireRecommandation, lireReferentiel, soumettreReponse } from "../api/tuteur";
+import { lireApercuRecommandation, lireEtat, lireExercice, lireRecommandation, lireReferentiel, soumettreReponse } from "../api/tuteur";
+import { BandeauObjectif } from "../components/BandeauObjectif";
 import { CarteJustification } from "../components/CarteJustification";
 import { Difficulte } from "../components/Difficulte";
 import { EditeurCode } from "../components/EditeurCode";
 import { Chargement, MessageErreur } from "../components/Etat";
+import { PrerequisProposes } from "../components/PrerequisProposes";
 import { ResultatSoumission } from "../components/ResultatSoumission";
 import { CODE_INITIAL } from "../config";
 import { useAppel } from "../hooks/useAppel";
-import type { EtatApprenant, ExercicePublic, Recommandation, ReferentielPublic, ResultatInteraction } from "../types/api";
+import type { EtatApprenant, ExercicePublic, PrerequisPropose, Recommandation, ReferentielPublic, ResultatInteraction } from "../types/api";
 
 /**
- * Données nécessaires à l'écran : recommandation, exercice recommandé (s'il y en a un), référentiel, et état de
+ * Données nécessaires à l'écran : recommandation, exercice affiché (s'il y en a un), référentiel, et état de
  * l'apprenant (maîtrises exactes, pour afficher la justification sans double arrondi, comme la progression).
  */
 interface DonneesExercice {
@@ -28,21 +35,37 @@ interface DonneesExercice {
   etat: EtatApprenant;
 }
 
-/** Charge la recommandation puis l'exercice qu'elle désigne ; référentiel et état sont chargés en parallèle. */
-async function chargerExercice(apprenantId: string): Promise<DonneesExercice> {
+/**
+ * Charge la recommandation puis l'exercice à afficher ; référentiel et état sont chargés en parallèle.
+ * En détour, l'exercice est celui du prérequis et la recommandation est lue sans être enregistrée.
+ */
+async function chargerExercice(apprenantId: string, objectif: string | null, detour: PrerequisPropose | null): Promise<DonneesExercice> {
   const [recommandation, referentiel, etat] = await Promise.all([
-    lireRecommandation(apprenantId),
+    detour ? lireApercuRecommandation(apprenantId, objectif) : lireRecommandation(apprenantId, objectif),
     lireReferentiel(),
     lireEtat(apprenantId),
   ]);
-  const exercice = recommandation.exercice_id ? await lireExercice(recommandation.exercice_id) : null;
+  const exerciceId = detour ? detour.exercice_id : recommandation.exercice_id;
+  const exercice = exerciceId ? await lireExercice(exerciceId) : null;
   return { recommandation, exercice, referentiel, etat };
 }
 
+interface ProprietesExercice {
+  apprenantId: string;
+  /** Objectif choisi par l'apprenant, ou null si le tuteur choisit. */
+  objectif: string | null;
+  /** Choisit un objectif (null : le tuteur choisit). */
+  choisirObjectif: (competence: string | null) => void;
+}
+
 /** Écran d'exercice pour l'apprenant donné. */
-export function Exercice({ apprenantId }: { apprenantId: string }) {
+export function Exercice({ apprenantId, objectif, choisirObjectif }: ProprietesExercice) {
   const [tour, setTour] = useState(0); // incrémenté par « Exercice suivant » : relance la recommandation
-  const { chargement, donnees, erreur, relancer } = useAppel(() => chargerExercice(apprenantId), [apprenantId, tour]);
+  const [detour, setDetour] = useState<PrerequisPropose | null>(null);
+  const { chargement, donnees, erreur, relancer } = useAppel(
+    () => chargerExercice(apprenantId, objectif, detour),
+    [apprenantId, objectif, tour, detour],
+  );
   const [code, setCode] = useState(CODE_INITIAL);
   const [envoi, setEnvoi] = useState(false);
   const [resultat, setResultat] = useState<ResultatInteraction | null>(null);
@@ -61,16 +84,68 @@ export function Exercice({ apprenantId }: { apprenantId: string }) {
   const { recommandation, exercice, referentiel, etat } = donnees;
   const nomCompetence = (id: string) => referentiel.competences.find((c) => c.id === id)?.nom ?? id;
 
+  /** Remet l'éditeur et le résultat à zéro avant d'afficher un autre exercice. */
+  function nouvelExercice(): void {
+    setResultat(null);
+    setErreurEnvoi(null);
+    setCode(CODE_INITIAL);
+    setMaitriseAvant(null);
+    setMaitriseCourante(null);
+  }
+
+  function exerciceSuivant(): void {
+    nouvelExercice();
+    setDetour(null);
+    setTour((n) => n + 1);
+  }
+
+  function faireDetour(prerequis: PrerequisPropose): void {
+    nouvelExercice();
+    setDetour(prerequis);
+  }
+
+  const bandeau = <BandeauObjectif objectif={objectif} nomCompetence={nomCompetence} laisserLeTuteur={() => choisirObjectif(null)} />;
+  const prerequis = objectif && !detour && (
+    <PrerequisProposes
+      prerequis={recommandation.prerequis_proposes}
+      objectif={objectif}
+      nomCompetence={nomCompetence}
+      maitrisesExactes={etat.maitrise}
+      surDetour={faireDetour}
+    />
+  );
+
   if (!exercice) {
     return (
-      <div className="exercice exercice--vide">
-        <CarteJustification recommandation={recommandation} nomCompetence={nomCompetence} maitrisesExactes={etat.maitrise} />
-      </div>
+      <>
+        {bandeau}
+        <div className="exercice exercice--vide">
+          {recommandation.statut === "objectif_atteint" && objectif ? (
+            <section className="carte objectif-atteint">
+              <h3 className="carte__titre">Objectif atteint</h3>
+              <p>
+                <strong>{objectif} · {nomCompetence(objectif)}</strong> est maîtrisée selon le tuteur. Bravo ! Quelle est la suite ?
+              </p>
+              <div className="objectif-atteint__actions">
+                <Link className="bouton" to="/progression">
+                  Choisir un nouvel objectif
+                </Link>
+                <button type="button" className="secondaire" onClick={() => choisirObjectif(null)}>
+                  Laisser le tuteur choisir
+                </button>
+              </div>
+            </section>
+          ) : (
+            <CarteJustification recommandation={recommandation} nomCompetence={nomCompetence} maitrisesExactes={etat.maitrise} />
+          )}
+          {prerequis}
+        </div>
+      </>
     );
   }
 
   // Maîtrise connue avant la prochaine soumission : la dernière reçue, sinon celle de l'état, sinon celle de la
-  // justification (la recommandation porte sur la compétence de l'exercice), sinon L0.
+  // justification (si elle porte sur la compétence de l'exercice), sinon L0.
   const j = recommandation.justification;
   const maitriseDepart =
     maitriseCourante ?? etat.maitrise[exercice.competence] ?? (j.competence === exercice.competence ? j.maitrise : undefined) ?? referentiel.maitrise_initiale;
@@ -92,64 +167,72 @@ export function Exercice({ apprenantId }: { apprenantId: string }) {
     }
   }
 
-  function exerciceSuivant(): void {
-    setResultat(null);
-    setErreurEnvoi(null);
-    setCode(CODE_INITIAL);
-    setMaitriseAvant(null);
-    setMaitriseCourante(null);
-    setTour((n) => n + 1);
-  }
-
   return (
-    <div className="exercice">
-      <aside className="exercice__defi">
-        <section className="carte defi">
-          <div className="defi__meta">
-            <span className="pastille">{exercice.competence}</span>
-            <Difficulte niveau={exercice.difficulte} />
-          </div>
-          <h2 className="defi__titre">{nomCompetence(exercice.competence)}</h2>
-          <p className="defi__identifiant">Exercice {exercice.id}</p>
-          <p className="enonce">{exercice.enonce}</p>
-          {exercice.prerequis_mobilises.length > 0 && (
-            <p className="note">Mobilise aussi : {exercice.prerequis_mobilises.map((id) => `${id} · ${nomCompetence(id)}`).join(", ")}</p>
-          )}
-        </section>
-        <CarteJustification recommandation={recommandation} nomCompetence={nomCompetence} maitrisesExactes={etat.maitrise} />
-      </aside>
-
-      <div className="exercice__travail">
-        <section className="carte poste">
-          <div className="poste__onglet">
-            <span className="poste__fichier">solution.py</span>
-            <span className="note">Python 3 · tabulation = 4 espaces</span>
-          </div>
-          <EditeurCode valeur={code} surChangement={setCode} lectureSeule={envoi} />
-          <div className="actions">
-            <p className="note actions__aide">Votre code est exécuté et testé sur le serveur, dans un bac à sable.</p>
-            {resultat && (
-              <button type="button" className="secondaire" onClick={exerciceSuivant}>
-                Exercice suivant
-              </button>
+    <>
+      {bandeau}
+      <div className="exercice">
+        <aside className="exercice__defi">
+          <section className="carte defi">
+            <div className="defi__meta">
+              <span className="pastille">{exercice.competence}</span>
+              <Difficulte niveau={exercice.difficulte} />
+            </div>
+            <h2 className="defi__titre">{nomCompetence(exercice.competence)}</h2>
+            <p className="defi__identifiant">Exercice {exercice.id}</p>
+            <p className="enonce">{exercice.enonce}</p>
+            {exercice.prerequis_mobilises.length > 0 && (
+              <p className="note">Mobilise aussi : {exercice.prerequis_mobilises.map((id) => `${id} · ${nomCompetence(id)}`).join(", ")}</p>
             )}
-            <button type="button" onClick={soumettre} disabled={envoi || code.trim() === ""}>
-              {envoi ? "Correction en cours…" : "Soumettre"}
-            </button>
-          </div>
-        </section>
+          </section>
+          {detour && objectif ? (
+            <section className="carte detour">
+              <h3 className="carte__titre">Détour par un prérequis</h3>
+              <p>
+                Vous consolidez <strong>{detour.competence} · {nomCompetence(detour.competence)}</strong>, sur le chemin de votre
+                objectif {objectif} · {nomCompetence(objectif)}.
+              </p>
+              <button type="button" className="secondaire" onClick={exerciceSuivant}>
+                Revenir à l'objectif
+              </button>
+            </section>
+          ) : (
+            <CarteJustification recommandation={recommandation} nomCompetence={nomCompetence} maitrisesExactes={etat.maitrise} />
+          )}
+          {prerequis}
+        </aside>
 
-        {erreurEnvoi && <MessageErreur message={erreurEnvoi} />}
-        {resultat && maitriseAvant !== null && (
-          <ResultatSoumission
-            key={resultat.interaction_id} // nouvelle soumission : l'animation repart de la valeur d'avant
-            resultat={resultat}
-            maitriseAvant={maitriseAvant}
-            seuil={referentiel.seuil_maitrise}
-            nomCompetence={nomCompetence(resultat.maitrise.competence_id)}
-          />
-        )}
+        <div className="exercice__travail">
+          <section className="carte poste">
+            <div className="poste__onglet">
+              <span className="poste__fichier">solution.py</span>
+              <span className="note">Python 3 · tabulation = 4 espaces</span>
+            </div>
+            <EditeurCode valeur={code} surChangement={setCode} lectureSeule={envoi} />
+            <div className="actions">
+              <p className="note actions__aide">Votre code est exécuté et testé sur le serveur, dans un bac à sable.</p>
+              {resultat && (
+                <button type="button" className="secondaire" onClick={exerciceSuivant}>
+                  {detour ? "Revenir à l'objectif" : "Exercice suivant"}
+                </button>
+              )}
+              <button type="button" onClick={soumettre} disabled={envoi || code.trim() === ""}>
+                {envoi ? "Correction en cours…" : "Soumettre"}
+              </button>
+            </div>
+          </section>
+
+          {erreurEnvoi && <MessageErreur message={erreurEnvoi} />}
+          {resultat && maitriseAvant !== null && (
+            <ResultatSoumission
+              key={resultat.interaction_id} // nouvelle soumission : l'animation repart de la valeur d'avant
+              resultat={resultat}
+              maitriseAvant={maitriseAvant}
+              seuil={referentiel.seuil_maitrise}
+              nomCompetence={nomCompetence(resultat.maitrise.competence_id)}
+            />
+          )}
+        </div>
       </div>
-    </div>
+    </>
   );
 }

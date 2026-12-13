@@ -17,6 +17,8 @@
 | `tutoring/` | Assistant RAG | S7–S8 |
 | `tuteur/service.py` | Orchestration du démonstrateur : correction isolée → mise à jour BKT persistée → recommandation (configuration K_ref) | Extrait des routes le 11/12/2026, comportement identique |
 | `tuteur/catalogue.py` | Vues publiques du référentiel et des exercices (liste blanche : jamais de tests ni de solution) | Étape 3, 11/12/2026 |
+| `tuteur/banque.py` | Banque du démonstrateur : réunion des fichiers listés dans `configs/demonstrateur.yaml` (v0 + v1, 45 exercices), identifiants uniques, version de chaque fichier gardée | 13/12/2026 |
+| `tuteur/objectif.py` | Objectif choisi par l'apprenant : exercice de l'objectif par la politique demandée sur une banque restreinte, prérequis du chemin non maîtrisés proposés (score P2) ; `politiques.py` n'est pas modifié | 13/12/2026 |
 | `api/app.py`, `api/routes/`, `api/dependances.py` | Création de l'application, CORS ; un fichier par groupe de routes (sante, interactions, etat, recommandations, competences, exercices), sans logique métier | Découpé le 11/12/2026 ; competences et exercices : étape 3 |
 | `api/contrats.py`, `api/stockage.py` | Contrats pydantic, persistance | PostgreSQL branché en S5 (reprise, idempotence, verrou) ; mémoire si PFA08_DSN absent |
 
@@ -44,6 +46,7 @@ Voir `backend/sql/schema.sql` (8 tables, validé sur PostgreSQL). Les traces ASS
 | `GET /etat/{apprenant}` | — | maîtrise par compétence, historique | Réalisé (S5) |
 | `GET /recommandations/{apprenant}?politique=P2` (P0, P1, P2 ; R0–R2 refusés : 422) | — | `Recommandation` (statut, exercice, score, justification) | Réalisé, persisté (S5) |
 | `GET /recommandations/{apprenant}/apercu?politique=P2` | — | `Recommandation`, identique à la route ci-dessus, **non enregistrée** | 12/12/2026 (écran de progression) |
+| `…?objectif=C05` (les deux routes ci-dessus) | — | `Recommandation` avec `objectif`, `prerequis_proposes`, statut `objectif_atteint` ; 404 compétence inconnue, 422 hors noyau | 13/12/2026 |
 | `GET /competences` | — | `ReferentielPublic` (compétences, noyau, prérequis, seuil, L0) | Étape 3, 11/12/2026 |
 | `GET /exercices?competence=…`, `GET /exercices/{id}` | — | `ExercicePublic` (énoncé, difficulté ; jamais tests ni solution) | Étape 3, 11/12/2026 |
 | `POST /aide` | `DemandeAide` | `ReponseAide` | Contrat figé, S7 |
@@ -54,7 +57,8 @@ Application React + Vite + TypeScript, séparée du backend : elle n'importe auc
 ne lui parle que par les routes ci-dessus (URL de l'API dans `frontend/.env.development`, variable
 `VITE_URL_API`). Trois écrans : accueil (pseudonyme seul, gardé dans le navigateur), exercice recommandé
 (énoncé, éditeur Monaco servi localement, soumission, résultat et mise à jour BKT), progression (barres de
-maîtrise par compétence et justification de la recommandation). `frontend/src/types/api.ts` recopie
+maîtrise par compétence et justification de la recommandation). Depuis le 13/12/2026, l'apprenant peut choisir
+un objectif sur la carte de progression ; le tuteur propose alors les prérequis à consolider, sans les imposer. `frontend/src/types/api.ts` recopie
 `api/contrats.py` : un changement de contrat se reporte dans les deux fichiers.
 
 ## 5. Sécurité des exécutions

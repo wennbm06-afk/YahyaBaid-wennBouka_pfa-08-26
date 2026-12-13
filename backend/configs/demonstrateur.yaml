@@ -26,3 +26,10 @@ banques_exercices:
   - domain_model/exercises/echantillon_v0.yaml
   - domain_model/exercises/banque_v1.yaml
 
+# Objectif choisi par l'apprenant (pfa08/tuteur/objectif.py, journal du 13/12/2026). Le tuteur recommande un
+# exercice de l'objectif et PROPOSE, sans l'imposer, de consolider les prérequis non maîtrisés du chemin.
+# types_arcs_chemin : arcs remontés pour trouver ce chemin. Les arcs « approfondissement » en sont exclus :
+# « utile pour approfondir, sans effet bloquant » (domain_model/prerequis.yaml), donc pas un préalable à proposer.
+objectif:
+  types_arcs_chemin: [obligatoire, recommandee]
+  nb_prerequis_proposes: 3

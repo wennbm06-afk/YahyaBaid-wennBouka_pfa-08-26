@@ -1,4 +1,4 @@
-# Test du parcours apprenant, de bout en bout (étape 5, 11/12/2026)
+# Test du parcours apprenant, de bout en bout (étape 5, 11/12/2026 ; repris le 13/12/2026)
 
 Rôle : vérifier, dans un vrai navigateur, que l'interface apprenant (`frontend/`) et l'API (`backend/`) forment
 une application utilisable : pseudonyme, exercice recommandé, soumission, mise à jour de la maîtrise,
@@ -9,12 +9,12 @@ Jalon : construction de l'application, étape 5 (journal du 11/12/2026).
 
 | Élément | Valeur |
 | --- | --- |
-| Version testée | `a206b34` (étape 5) ; le 12/12/2026, la même avec la route d'aperçu (`GET /recommandations/{id}/apercu`), mêmes 11 résultats ; puis l'interface refaite (« carnet de progression »), avec un contrôle de plus (7 bis) : 12 sur 12 |
+| Version testée | `a206b34` (étape 5) ; le 12/12/2026, la même avec la route d'aperçu (`GET /recommandations/{id}/apercu`), mêmes 11 résultats ; puis l'interface refaite (« carnet de progression »), avec un contrôle de plus (7 bis) : 12 sur 12 ; le 13/12/2026, banque complétée (45 exercices) et objectif choisi par l'apprenant : 19 contrôles sur 19 (section dédiée ci-dessous) |
 | Machine | Windows 11, Python 3.14.5, Node.js 24.11.0 |
 | Backend | `uvicorn --app-dir backend/src pfa08.api.app:app`, stockage en mémoire, configuration K_ref (a priori de S5), politique par défaut P2 |
 | Interface | `npm run dev` (Vite, http://localhost:5173) |
 | Navigateur | Microsoft Edge 158 sans fenêtre, piloté par le protocole DevTools : clics et saisie clavier réels, captures d'écran à chaque étape |
-| Apprenant | pseudonyme neuf à chaque passage (`renard-44` le 11/12, `renard-45` puis `renard-53` le 12/12), donc aucun historique |
+| Apprenant | pseudonyme neuf à chaque passage (`renard-44` le 11/12, `renard-45` puis `renard-53` le 12/12, `renard-97975` le 13/12), donc aucun historique |
 
 Le pilotage par script rend le test rejouable à l'identique. Il ne remplace pas un essai à la main par le
 binôme, prévu lors de la démonstration.
@@ -46,7 +46,35 @@ Les valeurs des étapes 5 à 7 sont identiques à celles obtenues en appelant di
 d'appels, autre pseudonyme) : maîtrise de C05 de 0,1743 après l'échec puis de 0,6250 après la réussite,
 exercice suivant `EX-C12-01`.
 
-## Captures d'écran (12/12/2026, interface « carnet de progression »)
+## Passage du 13/12/2026 : banque complétée et objectif choisi
+
+Avec `banque_v1.yaml`, C01 a désormais des exercices : le premier choix de P2 pour un apprenant neuf n'est plus
+`EX-C05-01` mais `EX-C01-01` (C01 a le score le plus élevé, 0,80, car elle n'a aucun prérequis ; elle était
+écartée jusque-là faute d'exercice). Les contrôles 3 à 9 ont donc été rendus indépendants de l'exercice initial,
+et six contrôles ont été ajoutés pour l'objectif. Valeurs observées :
+
+| # | Action | Observé | Verdict |
+| --- | --- | --- | --- |
+| 3 | « Commencer » avec un pseudonyme neuf | `EX-C01-01`, justification P2, bandeau « Le tuteur choisit pour vous » avec « Choisir sur la carte » | OK |
+| 4 | Tests et solution dans le HTML | absents (ni `assert` ni la solution de référence) | OK |
+| 5 | Soumettre `x = 1` | « Pas encore » ; maîtrise de C01 : 17 % ; réussite prévue : 30 % | OK |
+| 6 | Soumettre la solution de référence | « Réussi ! » ; maîtrise de C01 : 62 % ; réussite prévue : 28 % | OK |
+| 7, 7 bis | « Exercice suivant » | `EX-C01-01` → `EX-C02-01` ; C01 à 62 % dans le résultat et dans la justification | OK |
+| 8, 9 | Progression | barres présentes ; C01 à 62 % dans la barre et dans la justification | OK |
+| 10 | Recharger | pseudonyme conservé, on reste sur la progression | OK |
+| 12 | Sur la carte, toucher C05 puis « Travailler cette compétence » | écran exercice, bandeau « Votre objectif C05 », exercice `EX-C05-01` | OK |
+| 13 | Objectif gardé dans le navigateur | `localStorage["pfa08.objectif.renard-97975"] = "C05"` | OK |
+| 14 | Prérequis proposés | carte « Consolider d'abord ? » : C02, C01, C03, dans l'ordre des scores P2 (C02 : 0,8 × 0,62 ≈ 0,50 ; C01 : 1 − 0,62 = 0,38 ; C03 : 0,16) | OK |
+| 15 | « Faire cet exercice » sur le premier | détour : `EX-C02-01`, carte « Détour par un prérequis » | OK |
+| 16 | « Revenir à l'objectif » | retour à un exercice de C05 | OK |
+| 17 | « Laisser le tuteur choisir » | objectif effacé du navigateur, bandeau « Le tuteur choisit pour vous », plus de prérequis proposés | OK |
+
+Aucune erreur dans la console du navigateur pendant ce passage. Le contrôle 11 (API arrêtée) n'a pas été
+rejoué : l'écran d'erreur n'a pas changé. Un premier essai du script avait échoué aux contrôles 3 et 12 pour
+une raison propre au script : `innerText` rend le libellé du bandeau en capitales (`text-transform` de la
+CSS) ; le script compare désormais `textContent`.
+
+## Captures d'écran (12/12/2026 pour l'étape 11 ; 13/12/2026 pour les autres)
 
 | Étape | Capture |
 | --- | --- |
@@ -58,6 +86,10 @@ exercice suivant `EX-C12-01`.
 | 7. Exercice suivant | [06_exercice_suivant.png](captures/06_exercice_suivant.png) |
 | 8-9. Progression | [07_progression.png](captures/07_progression.png) |
 | 11. API arrêtée | [08_backend_arrete.png](captures/08_backend_arrete.png) |
+| 12. Fiche de C05 et « Travailler cette compétence » | [09_fiche_objectif.png](captures/09_fiche_objectif.png) |
+| 12-14. Exercice de l'objectif et prérequis proposés | [10_exercice_objectif.png](captures/10_exercice_objectif.png) |
+| 15. Détour par C02 | [11_detour.png](captures/11_detour.png) |
+| 17. Le tuteur choisit de nouveau | [12_tuteur_choisit.png](captures/12_tuteur_choisit.png) |
 
 ## Défaut trouvé et corrigé
 
@@ -73,7 +105,10 @@ Le produit « besoin × préparation × diversité » garde les valeurs de la ju
 ## Ce qui n'est pas couvert
 
 - Le stockage PostgreSQL : le test tourne avec le stockage en mémoire.
-- Un apprenant qui maîtrise tout le noyau : la banque ne compte que 6 exercices réels (C05, C07, C08, C09,
-  C12, C16) : 9 compétences du noyau sur 15 n'ont aucun exercice ; l'écran « parcours terminé » n'a donc pas été atteint.
+- Un apprenant qui maîtrise tout le noyau : jusqu'au 12/12, 9 compétences du noyau sur 15 n'avaient aucun
+  exercice ; depuis le 13/12, chacune en a 3 (45 au total), mais l'écran « parcours terminé » demanderait des
+  dizaines de réponses justes et n'a pas été atteint dans le navigateur.
+- L'écran « objectif atteint » : couvert par les tests du backend (`tests/test_objectif.py`), pas atteint dans le
+  navigateur pour la même raison.
 - Un dépassement de temps du bac à sable : prévu par l'interface (message dédié), non provoqué ici.
 - D'autres navigateurs qu'Edge (même moteur que Chrome) ; Firefox non essayé.

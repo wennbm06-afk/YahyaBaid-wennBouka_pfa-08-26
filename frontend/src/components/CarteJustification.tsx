@@ -6,6 +6,7 @@
  *   préparation = produit des maîtrises des prérequis (élevées à 1 / 0,5 / 0,25 selon le type d'arc),
  *   diversité = 0,5 après 3 échecs consécutifs sur la compétence, 1 sinon (configs/recommandation.yaml).
  * Les trois facteurs sont posés côte à côte pour que l'élève voie d'où vient le choix.
+ * Avec un objectif choisi par l'apprenant, le score est celui de P2 pour cette compétence (13/12/2026).
  * Jalons : étape 4 (journal du 11/12/2026) ; double arrondi corrigé (étape 5) ; refonte « carnet » (12/12/2026).
  */
 import type { ReactNode } from "react";
@@ -45,14 +46,15 @@ export function CarteJustification({ recommandation, nomCompetence, maitrisesExa
   const maitriseAffichee = (competence: string, arrondie: number): number => maitrisesExactes?.[competence] ?? arrondie;
 
   if (recommandation.statut !== "ok") {
+    const messages: Record<Exclude<Recommandation["statut"], "ok">, string> = {
+      termine: "Toutes les compétences du noyau sont maîtrisées : le parcours est terminé. Bravo !",
+      objectif_atteint: `Votre objectif ${recommandation.objectif ?? ""} est maîtrisé. Choisissez-en un autre sur la carte, ou laissez le tuteur choisir.`,
+      aucun_candidat: "Aucun exercice n'est accessible pour le moment : la banque d'exercices est encore en cours de constitution.",
+    };
     return (
       <section className="note-tuteur">
         <h3>Recommandation</h3>
-        <p>
-          {recommandation.statut === "termine"
-            ? "Toutes les compétences du noyau sont maîtrisées : le parcours est terminé. Bravo !"
-            : "Aucun exercice n'est accessible pour le moment : la banque d'exercices est encore en cours de constitution."}
-        </p>
+        <p>{messages[recommandation.statut]}</p>
       </section>
     );
   }
@@ -98,7 +100,7 @@ export function CarteJustification({ recommandation, nomCompetence, maitrisesExa
           <div className="facteur facteur--score">
             <span className="facteur__valeur">{decimal(j.score)}</span>
             <span className="facteur__nom">score</span>
-            <span className="facteur__explication">le plus élevé l'emporte</span>
+            <span className="facteur__explication">{recommandation.objectif ? "pour votre objectif" : "le plus élevé l'emporte"}</span>
           </div>
         </div>
       )}

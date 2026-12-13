@@ -5,11 +5,14 @@
  * Une compétence jamais travaillée n'apparaît pas dans GET /etat : elle est affichée à L0 (maîtrise a priori,
  * renvoyée par GET /competences), comme « pas encore travaillée ». Seul le noyau de 15 compétences est montré.
  * La recommandation est lue par l'aperçu, qui n'enregistre rien (journal du 12/12/2026).
- * Jalons : étape 4 (journal du 11/12/2026) ; refonte « carnet de progression » (12/12/2026).
+ * C'est aussi là que l'apprenant choisit son objectif : la fiche d'une compétence de la carte propose
+ * « Travailler cette compétence », qui mène à l'exercice de cette compétence (journal du 13/12/2026).
+ * Jalons : étape 4 (journal du 11/12/2026) ; refonte « carnet de progression » (12/12/2026) ; objectif (13/12/2026).
  */
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 
 import { lireApercuRecommandation, lireEtat, lireReferentiel } from "../api/tuteur";
+import { BandeauObjectif } from "../components/BandeauObjectif";
 import { BarreMaitrise } from "../components/BarreMaitrise";
 import { CarteCompetences } from "../components/CarteCompetences";
 import { CarteJustification } from "../components/CarteJustification";
@@ -18,11 +21,11 @@ import { pourcentage } from "../format";
 import { useAppel } from "../hooks/useAppel";
 
 /** Charge en parallèle le référentiel, l'état de l'apprenant et l'aperçu de la prochaine recommandation. */
-async function chargerProgression(apprenantId: string) {
+async function chargerProgression(apprenantId: string, objectif: string | null) {
   const [referentiel, etat, recommandation] = await Promise.all([
     lireReferentiel(),
     lireEtat(apprenantId),
-    lireApercuRecommandation(apprenantId), // aperçu : afficher la progression n'enregistre aucune recommandation
+    lireApercuRecommandation(apprenantId, objectif), // aperçu : afficher la progression n'enregistre aucune recommandation
   ]);
   return { referentiel, etat, recommandation };
 }
@@ -37,9 +40,18 @@ function Chiffre({ valeur, libelle }: { valeur: string; libelle: string }) {
   );
 }
 
+interface ProprietesProgression {
+  apprenantId: string;
+  /** Objectif choisi par l'apprenant, ou null si le tuteur choisit. */
+  objectif: string | null;
+  /** Choisit un objectif (null : le tuteur choisit). */
+  choisirObjectif: (competence: string | null) => void;
+}
+
 /** Écran de progression pour l'apprenant donné. */
-export function Progression({ apprenantId }: { apprenantId: string }) {
-  const { chargement, donnees, erreur, relancer } = useAppel(() => chargerProgression(apprenantId), [apprenantId]);
+export function Progression({ apprenantId, objectif, choisirObjectif }: ProprietesProgression) {
+  const { chargement, donnees, erreur, relancer } = useAppel(() => chargerProgression(apprenantId, objectif), [apprenantId, objectif]);
+  const naviguer = useNavigate();
 
   if (chargement) return <Chargement texte="Ouverture de votre carnet…" />;
   if (erreur || !donnees) return <MessageErreur message={erreur ?? "Réponse vide"} relancer={relancer} />;
@@ -52,6 +64,12 @@ export function Progression({ apprenantId }: { apprenantId: string }) {
   const reussites = etat.historique.filter(([, correct]) => correct).length;
   const nomCompetence = (id: string) => referentiel.competences.find((c) => c.id === id)?.nom ?? id;
   const competenceVisee = recommandation.statut === "ok" ? recommandation.justification.competence ?? null : null;
+
+  /** Une compétence choisie sur la carte devient l'objectif et mène à son exercice ; null rend la main au tuteur. */
+  function surChoixObjectif(competence: string | null): void {
+    choisirObjectif(competence);
+    if (competence) naviguer("/exercice");
+  }
 
   return (
     <div className="progression">
@@ -68,11 +86,13 @@ export function Progression({ apprenantId }: { apprenantId: string }) {
         </div>
       </section>
 
+      <BandeauObjectif objectif={objectif} nomCompetence={nomCompetence} laisserLeTuteur={() => choisirObjectif(null)} />
+
       <section className="carte">
         <h3 className="carte__titre">Votre carte des compétences</h3>
         <p className="note">
           Chaque anneau se remplit avec la maîtrise estimée ; une compétence est maîtrisée au-delà de {pourcentage(referentiel.seuil_maitrise)}.
-          Touchez une compétence pour voir sa fiche.
+          Touchez une compétence pour voir sa fiche et, si vous le souhaitez, en faire votre objectif.
         </p>
         <CarteCompetences
           competences={noyau}
@@ -80,6 +100,9 @@ export function Progression({ apprenantId }: { apprenantId: string }) {
           seuil={referentiel.seuil_maitrise}
           maitriseInitiale={referentiel.maitrise_initiale}
           competenceVisee={competenceVisee}
+          objectif={objectif}
+          prerequisProposes={recommandation.prerequis_proposes.map((p) => p.competence)}
+          surChoixObjectif={surChoixObjectif}
         />
       </section>
 

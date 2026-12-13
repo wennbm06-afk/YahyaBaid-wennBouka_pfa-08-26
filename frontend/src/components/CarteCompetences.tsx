@@ -4,7 +4,9 @@
  * Chaque nœud porte un anneau rempli selon la maîtrise estimée (BKT) ; sa couleur dit l'état : maîtrisée
  * (au-delà du seuil), en cours (déjà travaillée), ou non travaillée (valeur a priori L0). La compétence de la
  * prochaine recommandation est signalée. Un clic (ou Entrée) sur un nœud affiche sa fiche sous la carte.
- * Jalon : refonte de l'interface « carnet de progression » (journal du 12/12/2026).
+ * Depuis le 13/12/2026, la fiche permet de choisir la compétence comme objectif (ou de rendre la main au
+ * tuteur) ; l'objectif et les prérequis que le tuteur propose de consolider sont marqués sur la carte.
+ * Jalons : refonte « carnet de progression » (journal du 12/12/2026) ; objectif choisi (13/12/2026).
  */
 import { useMemo, useState } from "react";
 
@@ -23,6 +25,12 @@ interface ProprietesCarteCompetences {
   maitriseInitiale: number;
   /** Compétence de la prochaine recommandation, ou null. */
   competenceVisee: string | null;
+  /** Objectif choisi par l'apprenant, ou null si le tuteur choisit. */
+  objectif: string | null;
+  /** Prérequis que le tuteur propose de consolider avant l'objectif (identifiants). */
+  prerequisProposes: string[];
+  /** Choisit une compétence comme objectif ; null rend la main au tuteur. */
+  surChoixObjectif: (competence: string | null) => void;
 }
 
 /** État d'une compétence, qui fixe sa couleur sur la carte et dans la légende. */
@@ -40,9 +48,18 @@ function etiquette(nom: string): string {
 }
 
 /** Carte du noyau, légende et fiche de la compétence choisie. */
-export function CarteCompetences({ competences, maitrise, seuil, maitriseInitiale, competenceVisee }: ProprietesCarteCompetences) {
+export function CarteCompetences({
+  competences,
+  maitrise,
+  seuil,
+  maitriseInitiale,
+  competenceVisee,
+  objectif,
+  prerequisProposes,
+  surChoixObjectif,
+}: ProprietesCarteCompetences) {
   const disposition = useMemo(() => disposer(competences, GEOMETRIE_CARTE), [competences]);
-  const [selection, setSelection] = useState<string | null>(competenceVisee);
+  const [selection, setSelection] = useState<string | null>(objectif ?? competenceVisee);
   const { rayon } = GEOMETRIE_CARTE;
   const circonference = 2 * Math.PI * rayon;
 
@@ -78,15 +95,25 @@ export function CarteCompetences({ competences, maitrise, seuil, maitriseInitial
             const n = disposition.noeuds.get(c.id)!;
             const e = etat(c.id);
             const visee = c.id === competenceVisee;
+            const estObjectif = c.id === objectif;
+            const propose = prerequisProposes.includes(c.id);
+            const classes = [
+              "noeud",
+              `noeud--${e}`,
+              visee && "noeud--vise",
+              c.id === selection && "noeud--choisi",
+              estObjectif && "noeud--objectif",
+              propose && "noeud--propose",
+            ].filter(Boolean);
             return (
               <g
                 key={c.id}
-                className={`noeud noeud--${e}${visee ? " noeud--vise" : ""}${c.id === selection ? " noeud--choisi" : ""}`}
+                className={classes.join(" ")}
                 transform={`translate(${n.x} ${n.y})`}
                 tabIndex={0}
                 role="button"
                 aria-pressed={c.id === selection}
-                aria-label={`${c.id} ${c.nom} : ${pourcentage(valeur(c.id))}, ${LIBELLES_ETAT[e]}${visee ? ", prochain défi" : ""}`}
+                aria-label={`${c.id} ${c.nom} : ${pourcentage(valeur(c.id))}, ${LIBELLES_ETAT[e]}${estObjectif ? ", votre objectif" : ""}${propose ? ", prérequis proposé" : ""}${visee ? ", prochain défi" : ""}`}
                 onClick={() => setSelection(c.id)}
                 onKeyDown={(ev) => {
                   if (ev.key === "Enter" || ev.key === " ") {
@@ -111,9 +138,10 @@ export function CarteCompetences({ competences, maitrise, seuil, maitriseInitial
                 <text className="noeud__nom" y={rayon + 17}>
                   {etiquette(c.nom)}
                 </text>
-                {visee && (
-                  <text className="noeud__drapeau" y={-rayon - 15}>
-                    prochain défi
+                {/* Un seul drapeau : « objectif » prime sur « prochain défi » (l'exercice de l'objectif est le défi). */}
+                {(estObjectif || visee) && (
+                  <text className={`noeud__drapeau${estObjectif ? " noeud__drapeau--objectif" : ""}`} y={-rayon - 15}>
+                    {estObjectif ? "objectif" : "prochain défi"}
                   </text>
                 )}
               </g>
@@ -130,6 +158,7 @@ export function CarteCompetences({ competences, maitrise, seuil, maitriseInitial
         ))}
         <span className="legende__item legende__item--arc-obligatoire">prérequis obligatoire</span>
         <span className="legende__item legende__item--arc-recommandee">recommandé</span>
+        {prerequisProposes.length > 0 && <span className="legende__item legende__item--propose">prérequis proposé</span>}
       </figcaption>
 
       {choisie && (
@@ -145,6 +174,17 @@ export function CarteCompetences({ competences, maitrise, seuil, maitriseInitial
             {choisie.prerequis.length > 0 &&
               ` · s'appuie sur ${choisie.prerequis.map((p) => `${p.source} (${LIBELLES_ARC[p.type]})`).join(", ")}`}
           </p>
+          <div className="fiche__actions">
+            {choisie.id === objectif ? (
+              <button type="button" className="secondaire" onClick={() => surChoixObjectif(null)}>
+                Laisser le tuteur choisir
+              </button>
+            ) : (
+              <button type="button" onClick={() => surChoixObjectif(choisie.id)}>
+                Travailler cette compétence
+              </button>
+            )}
+          </div>
         </div>
       )}
     </figure>

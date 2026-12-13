@@ -38,22 +38,32 @@ export function listerExercices(competence?: string): Promise<ExercicePublic[]> 
   return requete<ExercicePublic[]>(`/exercices${filtre}`);
 }
 
+/** Chaîne de requête des recommandations : seuls les paramètres donnés sont envoyés. */
+function parametresRecommandation(objectif?: string | null, politique?: NomPolitique): string {
+  const parametres = new URLSearchParams();
+  if (objectif) parametres.set("objectif", objectif);
+  if (politique) parametres.set("politique", politique);
+  const texte = parametres.toString();
+  return texte ? `?${texte}` : "";
+}
+
 /**
  * GET /recommandations/{apprenant} : exercice suivant et justification.
+ * @param objectif compétence choisie par l'apprenant ; omise ou null : le tuteur choisit (journal du 13/12/2026).
  * @param politique omise : le backend applique sa politique par défaut (P2), aucune valeur fixée ici.
  */
-export function lireRecommandation(apprenantId: string, politique?: NomPolitique): Promise<Recommandation> {
-  const parametre = politique ? `?politique=${politique}` : "";
-  return requete<Recommandation>(`/recommandations/${encodeURIComponent(apprenantId)}${parametre}`);
+export function lireRecommandation(apprenantId: string, objectif?: string | null, politique?: NomPolitique): Promise<Recommandation> {
+  return requete<Recommandation>(`/recommandations/${encodeURIComponent(apprenantId)}${parametresRecommandation(objectif, politique)}`);
 }
 
 /**
  * GET /recommandations/{apprenant}/apercu : même recommandation que lireRecommandation, mais le backend ne
  * l'enregistre pas. Pour l'écran de progression : le consulter n'ajoute rien à l'historique (journal du 12/12/2026).
  */
-export function lireApercuRecommandation(apprenantId: string, politique?: NomPolitique): Promise<Recommandation> {
-  const parametre = politique ? `?politique=${politique}` : "";
-  return requete<Recommandation>(`/recommandations/${encodeURIComponent(apprenantId)}/apercu${parametre}`);
+export function lireApercuRecommandation(apprenantId: string, objectif?: string | null, politique?: NomPolitique): Promise<Recommandation> {
+  return requete<Recommandation>(
+    `/recommandations/${encodeURIComponent(apprenantId)}/apercu${parametresRecommandation(objectif, politique)}`,
+  );
 }
 
 /** GET /etat/{apprenant} : maîtrise des compétences déjà travaillées et historique. */

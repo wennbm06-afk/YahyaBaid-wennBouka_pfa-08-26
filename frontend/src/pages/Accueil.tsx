@@ -16,7 +16,10 @@ interface ProprietesAccueil {
 
 /** Les trois temps d'une séance, affichés sous le formulaire. */
 const ETAPES = [
-  { titre: "Un défi à votre mesure", texte: "Le tuteur choisit l'exercice selon ce que vous maîtrisez déjà, et dit pourquoi." },
+  {
+    titre: "Un défi à votre mesure",
+    texte: "Choisissez la compétence à travailler, ou laissez le tuteur choisir : l'exercice suit votre maîtrise, et il dit pourquoi.",
+  },
   { titre: "Du vrai code", texte: "Vous écrivez du Python ; il est exécuté et testé sur le serveur, dans un bac à sable." },
   { titre: "Une carte qui se remplit", texte: "Chaque réponse met à jour votre maîtrise estimée, compétence par compétence." },
 ];

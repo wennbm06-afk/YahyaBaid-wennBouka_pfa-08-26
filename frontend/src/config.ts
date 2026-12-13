@@ -28,6 +28,15 @@ export const MOTIF_PSEUDONYME = /^[A-Za-z0-9_-]{3,32}$/;
 /** Clé du stockage local du navigateur où le pseudonyme est gardé entre deux visites. */
 export const CLE_STOCKAGE_PSEUDONYME = "pfa08.pseudonyme";
 
+/**
+ * Préfixe de la clé du stockage local où est gardé l'objectif choisi, suivi du pseudonyme : chaque apprenant
+ * qui partage le navigateur garde son propre objectif (journal du 13/12/2026).
+ */
+export const PREFIXE_STOCKAGE_OBJECTIF = "pfa08.objectif.";
+
+/** Forme d'un identifiant de compétence du référentiel (C01 à C20) : un objectif gardé d'une autre forme est ignoré. */
+export const MOTIF_COMPETENCE = /^C\d{2}$/;
+
 /** Code proposé dans l'éditeur à l'ouverture d'un exercice. */
 export const CODE_INITIAL = "# Écrivez votre code Python ici\n";
 

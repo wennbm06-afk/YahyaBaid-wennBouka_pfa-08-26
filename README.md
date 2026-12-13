@@ -78,7 +78,7 @@ python -m venv .venv
 source .venv/bin/activate          # Windows : .venv\Scripts\activate
 pip install -r backend/requirements.txt
 cd backend
-python -m pytest -q                # 142 tests passent ; 7 tests PostgreSQL sont ignorés sans serveur
+python -m pytest -q                # 218 tests passent ; 7 tests PostgreSQL sont ignorés sans serveur
 python scripts/run_recommandation.py   # P0, P1, P2 sur les 10 scénarios (étiquetés R0-R2, comme en S5)
 ```
 
@@ -135,7 +135,8 @@ PFA08_DSN=postgresql://user@localhost/pfa08 uvicorn --app-dir backend/src pfa08.
 | `POST /interactions` | Soumettre le code d'un exercice : correction isolée, mise à jour de la maîtrise (`requete_id` optionnel pour l'idempotence) |
 | `GET /etat/{apprenant}` | Maîtrise par compétence et historique |
 | `GET /recommandations/{apprenant}?politique=P2` | Exercice suivant et sa justification |
-| `GET /recommandations/{apprenant}/apercu` | Même calcul, sans enregistrer la recommandation (écran de progression) |
+| `GET /recommandations/{apprenant}?objectif=C05` | Objectif choisi par l'apprenant : exercice de cette compétence, prérequis proposés (non imposés), statut `objectif_atteint` une fois maîtrisée |
+| `GET /recommandations/{apprenant}/apercu` | Même calcul (avec ou sans objectif), sans enregistrer la recommandation (écran de progression) |
 | `GET /competences` | Référentiel (noms, noyau, prérequis), seuil de maîtrise et L0 |
 | `GET /exercices?competence=C05`, `GET /exercices/{id}` | Énoncé et difficulté des exercices, **jamais** leurs tests ni leur solution |
 
@@ -145,7 +146,8 @@ les limites du bac à sable, le titre et la version sont dans `backend/configs/d
 ### Application complète, de bout en bout (backend + interface apprenant)
 
 Prérequis : Python 3.11 ou plus récent, Node.js 20.19 ou 22.12 et plus (exigence de Vite 8). Aucune donnée à
-télécharger : le démonstrateur n'utilise que le référentiel et les 6 exercices de `backend/domain_model/`.
+télécharger : le démonstrateur n'utilise que le référentiel et les 45 exercices de `backend/domain_model/exercises/`
+(`echantillon_v0.yaml` et `banque_v1.yaml` : 3 par compétence du noyau, tous encore à relire par l'encadrant).
 
 **Terminal 1 : l'API** (depuis la racine du dépôt, environnement de la §3 activé)
 
@@ -166,16 +168,20 @@ npm run dev                                                  # interface sur htt
 
 1. Accueil : saisir un pseudonyme (3 à 32 caractères : lettres sans accent, chiffres, `-`, `_` ; ni nom ni
    courriel), puis « Commencer ».
-2. Exercice : le tuteur affiche l'exercice recommandé (pour un nouvel apprenant, `EX-C05-01`, fonction
-   `signe(n)`), son énoncé et « Pourquoi cet exercice ? » (score P2 = besoin × préparation × diversité).
+2. Exercice : le tuteur affiche l'exercice recommandé (pour un nouvel apprenant, `EX-C01-01`, variables),
+   son énoncé et « Pourquoi cet exercice ? » (score P2 = besoin × préparation × diversité).
 3. Écrire le code dans l'éditeur, puis « Soumettre » : le backend l'exécute dans son bac à sable et affiche
    « Réussi ! » ou « Pas encore », avec la maîtrise mise à jour par BKT.
 4. « Exercice suivant » : nouvelle recommandation, calculée sur la maîtrise mise à jour.
-5. Progression : une barre par compétence du noyau (le trait vertical marque le seuil de maîtrise, 95 %) et la
-   justification de la recommandation en cours. Le pseudonyme est gardé par le navigateur.
+5. Progression : la carte des compétences du noyau, une barre par compétence (le trait vertical marque le seuil
+   de maîtrise, 95 %) et la justification de la recommandation en cours. Le pseudonyme est gardé par le navigateur.
+6. Objectif (facultatif) : sur la carte, toucher une compétence puis « Travailler cette compétence ». Le tuteur
+   donne alors un exercice de cette compétence et propose, sans l'imposer, de consolider d'abord jusqu'à 3
+   prérequis encore fragiles (« Faire cet exercice », puis « Revenir à l'objectif »). « Laisser le tuteur
+   choisir » revient au choix automatique.
 
-Le parcours a été testé de bout en bout le 11/12/2026 ; protocole et résultats observés dans
-`docs/test_parcours_apprenant.md`.
+Le parcours a été testé de bout en bout le 11/12/2026, puis le 13/12/2026 avec la banque complétée et l'objectif ;
+protocole et résultats observés dans `docs/test_parcours_apprenant.md`.
 
 | Problème | Cause probable |
 | --- | --- |
@@ -197,7 +203,7 @@ backend/                tout le Python
   configs/              toutes les constantes : graines, bornes, grilles, seuils (data, kt, dkt, recommandation,
                         demonstrateur : API, CORS, bac à sable)
   domain_model/         référentiel (competences.yaml), graphe (prerequis.yaml), scénarios de contrôle,
-                        exercises/ (6 exercices réels + banque de contrôle synthétique)
+                        exercises/ (45 exercices réels, v0 + v1, + banque de contrôle synthétique)
   src/pfa08/
     chemins.py          les deux racines : backend/ (configs, domain_model, sql) et racine du dépôt (reports, data, docs)
     data/               audit, nettoyage, partition d'ASSISTments
@@ -205,10 +211,10 @@ backend/                tout le Python
     knowledge_tracing/  K0a, K0b, BKT, DKT, mise à jour pas à pas, règle de maîtrise et configurations (S6)
     recommendation/     politiques P0-P2 (R0-R2 en S5), scénarios S5 et S6, apprenant simulé, campagne S6
     evaluation/         métriques, bootstrap apparié par apprenant, décision et diagnostic S6
-    tuteur/             service du démonstrateur : correction → mise à jour BKT → recommandation
+    tuteur/             service du démonstrateur : correction → mise à jour BKT → recommandation ; banque, objectif
     api/                couche web seule : app.py, routes/ (un fichier par groupe), contrats, persistance
   scripts/              un script par expérience (voir §4) ; rejeu.sh enchaîne S2 → S5 (S6 : evaluer_s6.py)
-  tests/                149 tests (dont 7 PostgreSQL)
+  tests/                225 tests (dont 7 PostgreSQL)
   sql/schema.sql        schéma PostgreSQL (8 tables)
   requirements.txt      versions figées (requirements-lock.txt : environnement complet du rejeu) ; pytest.ini
 frontend/               interface apprenant (React + Vite + TypeScript) ; parle au backend uniquement par l'API

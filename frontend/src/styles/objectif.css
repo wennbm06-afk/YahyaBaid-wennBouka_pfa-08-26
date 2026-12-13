@@ -1,0 +1,131 @@
+/*
+ * Objectif choisi par l'apprenant : bandeau d'objectif, prérequis proposés, détour et objectif atteint ;
+ * marque de l'objectif sur la carte des compétences. Variables dans theme.css.
+ * Jalon : objectif choisi par l'apprenant (journal du 13/12/2026).
+ */
+
+/* ---------- Bandeau ---------- */
+
+.bandeau-objectif {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.75rem;
+  margin-bottom: 1.25rem;
+  padding: 0.65rem 1.1rem;
+  background: var(--carte);
+  border: 1px solid var(--trait);
+  border-left: 5px solid var(--terracotta);
+  border-radius: var(--rayon-petit);
+}
+
+.bandeau-objectif--tuteur {
+  border-left-color: var(--lavande);
+}
+
+.bandeau-objectif__libelle {
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--encre-douce);
+}
+
+.bandeau-objectif .note {
+  margin: 0;
+}
+
+.bandeau-objectif__lien {
+  margin-left: auto;
+  font-weight: 700;
+  color: var(--terracotta-fonce);
+}
+
+.bandeau-objectif__lien + button.lien {
+  padding: 0.2rem 0.4rem;
+}
+
+/* ---------- Prérequis proposés ---------- */
+
+.prerequis-proposes__liste {
+  list-style: none;
+  margin: 0.8rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.prerequis-propose {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.55rem 0.7rem;
+  background: var(--papier);
+  border-radius: var(--rayon-petit);
+}
+
+.prerequis-propose__nom {
+  display: grid;
+  flex: 1;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.prerequis-propose__nom .note {
+  margin: 0;
+  font-weight: 400;
+}
+
+.prerequis-propose button {
+  padding: 0.45rem 0.95rem;
+  font-size: 0.9rem;
+}
+
+/* ---------- Détour et objectif atteint ---------- */
+
+.detour {
+  border-left: 5px solid var(--miel);
+}
+
+.detour p {
+  margin: 0.3rem 0 0.9rem;
+}
+
+.objectif-atteint {
+  border-left: 5px solid var(--sauge);
+}
+
+.objectif-atteint__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.9rem;
+}
+
+/* ---------- Carte des compétences ---------- */
+
+.noeud__drapeau--objectif {
+  fill: var(--sauge);
+}
+
+.noeud--objectif .noeud__fond {
+  stroke: var(--terracotta);
+  stroke-width: 3;
+}
+
+.noeud--propose .noeud__fond {
+  stroke: var(--miel);
+  stroke-width: 2.5;
+  stroke-dasharray: 3 3;
+}
+
+.fiche__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.8rem;
+}
+
+.legende__item--propose::before {
+  border: 2px dashed var(--miel);
+}
