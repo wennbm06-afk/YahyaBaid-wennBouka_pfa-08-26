@@ -23,6 +23,7 @@ import yaml
 
 from pfa08.chemins import RACINE_BACKEND
 from pfa08.knowledge_tracing.etat import MiseAJour
+from pfa08.tuteur.banque import CLE_VERSION, charger_banque_demonstrateur
 
 ESPACE_PSEUDO = uuid.UUID("6f1c2a52-6a0e-4f4c-9a39-08d1c0d2f3a1")
 
@@ -86,7 +87,9 @@ class StockagePostgres:
     def initialiser(self):
         comp = yaml.safe_load((RACINE_BACKEND / "domain_model/competences.yaml").read_text(encoding="utf-8"))
         prq = yaml.safe_load((RACINE_BACKEND / "domain_model/prerequis.yaml").read_text(encoding="utf-8"))
-        ex = yaml.safe_load((RACINE_BACKEND / "domain_model/exercises/echantillon_v0.yaml").read_text(encoding="utf-8"))
+        # Toute la banque du démonstrateur (et non plus le seul échantillon v0) : la table interaction référence
+        # exercice, une soumission sur un exercice absent de la table serait refusée (journal du 13/12/2026).
+        banque = charger_banque_demonstrateur()
         with self._cx() as cx, cx.cursor() as cur:
             cur.execute((RACINE_BACKEND / "sql/schema.sql").read_text(encoding="utf-8"))
             # S6 : une base créée en S5 garde l'ancienne contrainte (R0-R2) ; la migration, idempotente, la convertit.
@@ -99,9 +102,9 @@ class StockagePostgres:
                 cur.execute("INSERT INTO prerequis VALUES (%s,%s,%s,%s,%s) ON CONFLICT (source, cible) DO UPDATE "
                             "SET type=EXCLUDED.type, statut=EXCLUDED.statut, justification=EXCLUDED.justification",
                             (a["source"], a["cible"], a["type"], a["statut"], a["justification"]))
-            for e in ex["exercices"]:
+            for e in banque:
                 cur.execute("INSERT INTO exercice VALUES (%s,%s,%s,%s,%s,%s,%s,%s) ON CONFLICT (exercice_id) DO NOTHING",
-                            (e["id"], e["competence"], e["difficulte"], e["type"], e["enonce"], e["tests"], e["statut"], ex["version"]))
+                            (e["id"], e["competence"], e["difficulte"], e["type"], e["enonce"], e["tests"], e["statut"], e[CLE_VERSION]))
 
     # ---------- interaction
     def _existant(self, cur, requete_id) -> Enregistrement | None:

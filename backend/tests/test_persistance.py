@@ -60,7 +60,10 @@ def soumettre(c, apprenant, code, requete_id=None):
 def test_initialisation_idempotente(dsn):
     from pfa08.api.stockage import StockagePostgres
     StockagePostgres(dsn).initialiser()                      # deuxième passage : aucune erreur, aucun doublon
-    assert compter(dsn, "competence") == 20 and compter(dsn, "prerequis") == 32 and compter(dsn, "exercice") == 6
+    from pfa08.tuteur.banque import charger_banque_demonstrateur
+    # Toute la banque du démonstrateur est chargée (6 exercices jusqu'au 13/12/2026, 45 avec banque_v1.yaml).
+    assert compter(dsn, "competence") == 20 and compter(dsn, "prerequis") == 32
+    assert compter(dsn, "exercice") == len(charger_banque_demonstrateur())
 
 
 def test_reprise_apres_redemarrage(dsn):

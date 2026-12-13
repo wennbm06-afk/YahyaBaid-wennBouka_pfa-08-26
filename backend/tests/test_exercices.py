@@ -1,13 +1,18 @@
-"""R7 : chaque exercice de l'échantillon est complet et sa solution de référence passe ses tests.
-R11 : l'exécution isolée détecte échec, erreur et boucle infinie."""
+"""R7 : chaque exercice de la banque du démonstrateur est complet et sa solution de référence passe ses tests.
+R11 : l'exécution isolée détecte échec, erreur et boucle infinie.
+Depuis le 13/12/2026, la banque est la réunion de echantillon_v0.yaml et banque_v1.yaml (tuteur/banque.py) :
+mêmes contrôles pour tous les exercices, plus la couverture du noyau et le refus d'une réponse vide."""
+import ast
+from collections import Counter
 
-import yaml
+import pytest
 
 from pfa08.chemins import RACINE_BACKEND
 from pfa08.domain_model.graph import charger_referentiel
 from pfa08.domain_model.sandbox import executer
+from pfa08.tuteur.banque import BanqueIncoherente, charger_banque, charger_banque_demonstrateur
 
-BANQUE = yaml.safe_load((RACINE_BACKEND / "domain_model/exercises/echantillon_v0.yaml").read_text(encoding="utf-8"))["exercices"]
+BANQUE = charger_banque_demonstrateur()
 REF = charger_referentiel(RACINE_BACKEND / "domain_model")
 CHAMPS = {"id", "competence", "prerequis_mobilises", "difficulte", "type", "enonce", "solution", "tests", "aides", "statut"}
 
@@ -40,3 +45,35 @@ def test_boucle_infinie_interrompue():
 
 def test_erreur_syntaxe():
     assert executer("def f(:\n  pass", "").statut == "erreur"
+
+
+def test_noyau_couvert_une_fois_par_difficulte():
+    # 3 exercices par compétence du noyau, un par difficulté : P2 vise une difficulté selon la maîtrise.
+    couverture = Counter((e["competence"], e["difficulte"]) for e in BANQUE)
+    assert {(c, d) for c in REF.noyau for d in (1, 2, 3)} == set(couverture)
+    assert set(couverture.values()) == {1}
+
+
+def _bouchon(solution: str) -> str:
+    """Réponse bâclée : les fonctions de la solution, mais qui ne font que renvoyer None (« pass » si aucune)."""
+    noms = [n.name for n in ast.parse(solution).body if isinstance(n, ast.FunctionDef)]
+    return "\n".join(f"def {n}(*a, **k):\n    return None" for n in noms) or "pass"
+
+
+@pytest.mark.parametrize("exercice", BANQUE, ids=lambda e: e["id"])
+def test_reponse_vide_refusee(exercice):
+    # Des tests qui accepteraient une réponse vide ne mesureraient rien.
+    assert not executer(_bouchon(exercice["solution"]), exercice["tests"]).reussi
+
+
+def test_banque_refuse_un_identifiant_en_double(tmp_path, monkeypatch):
+    import pfa08.tuteur.banque as banque
+    (tmp_path / "a.yaml").write_text('version: "x"\nexercices:\n  - {id: EX-1}\n', encoding="utf-8")
+    monkeypatch.setattr(banque, "RACINE_BACKEND", tmp_path)
+    with pytest.raises(BanqueIncoherente):
+        charger_banque(["a.yaml", "a.yaml"])
+
+
+def test_chaque_exercice_garde_la_version_de_son_fichier():
+    versions = {e["id"]: e["version_banque"] for e in BANQUE}
+    assert versions["EX-C05-01"] == "0" and versions["EX-C01-01"] == "1"

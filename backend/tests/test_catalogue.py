@@ -1,11 +1,11 @@
 """Tests de tuteur/catalogue.py : vues publiques des exercices (sans secrets) et du référentiel (étape 3)."""
-import yaml
 
 from pfa08.chemins import RACINE_BACKEND
+from pfa08.tuteur.banque import charger_banque_demonstrateur
 from pfa08.domain_model.graph import charger_referentiel, prerequis_bloquants
 from pfa08.tuteur.catalogue import CHAMPS_PUBLICS_EXERCICE, referentiel_public, vue_publique_exercice
 
-BANQUE = yaml.safe_load((RACINE_BACKEND / "domain_model/exercises/echantillon_v0.yaml").read_text(encoding="utf-8"))["exercices"]
+BANQUE = charger_banque_demonstrateur()  # toute la banque (v0 + v1, 13/12/2026) : aucune solution ne doit fuiter
 REF = charger_referentiel(RACINE_BACKEND / "domain_model")
 
 

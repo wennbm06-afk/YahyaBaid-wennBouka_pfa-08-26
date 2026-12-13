@@ -1,0 +1,841 @@
+# Banque d'exercices — complément v1 (13/12/2026), à la demande du binôme : couvrir tout le noyau.
+# Complète echantillon_v0.yaml (6 exercices, non modifié) pour atteindre 3 exercices par compétence du noyau,
+# un par difficulté (1 simple, 2 moyen, 3 difficile) : P2 vise une difficulté selon la maîtrise estimée et
+# exclut le dernier exercice fait, une seule question par compétence ne permettait donc pas de progresser.
+# Même format que la v0 : compétence principale, prérequis mobilisés, difficulté, type, énoncé, solution de
+# référence, tests exécutables, niveaux d'aide, statut. TOUS les exercices sont « a_valider » : ils attendent
+# la relecture de l'encadrant (R8), comme ceux de la v0. Type « script » : variables créées au niveau du
+# module (C01, avant les fonctions) ; type « fonction » : fonction demandée, testée sur plusieurs entrées.
+# Contrôles automatiques (tests/test_exercices.py) : chaque solution passe ses tests, une réponse vide échoue.
+version: "1"
+date: "2026-12-13"
+exercices:
+  # ---------- C01 · Variables et affectation
+  - id: EX-C01-01
+    competence: C01
+    prerequis_mobilises: []
+    difficulte: 1
+    type: script
+    enonce: "Créez une variable prenom qui contient le texte 'Ada' et une variable age qui contient le nombre entier 36."
+    solution: |
+      prenom = "Ada"
+      age = 36
+    tests: |
+      assert prenom == "Ada"
+      assert age == 36 and isinstance(age, int)
+    aides: [rappel, indice, correction]
+    statut: a_valider
+  - id: EX-C01-02
+    competence: C01
+    prerequis_mobilises: []
+    difficulte: 2
+    type: script
+    enonce: "Créez prix_ht valant 50 et taux valant 0.2, puis prix_ttc = prix_ht × (1 + taux). Le prix hors taxe augmente ensuite de 10 : réaffectez prix_ht à partir de sa valeur actuelle, puis calculez nouveau_ttc avec la même formule."
+    solution: |
+      prix_ht = 50
+      taux = 0.2
+      prix_ttc = prix_ht * (1 + taux)
+      prix_ht = prix_ht + 10
+      nouveau_ttc = prix_ht * (1 + taux)
+    tests: |
+      assert taux == 0.2
+      assert abs(prix_ttc - 60) < 1e-9
+      assert prix_ht == 60
+      assert abs(nouveau_ttc - 72) < 1e-9
+    aides: [rappel, indice, correction]
+    statut: a_valider
+  - id: EX-C01-03
+    competence: C01
+    prerequis_mobilises: []
+    difficulte: 3
+    type: script
+    enonce: "Écrivez x = 1, y = 2 et z = 3. Faites ensuite « tourner » les valeurs sans réécrire de nombre : x prend l'ancienne valeur de y, y celle de z, et z l'ancienne valeur de x. Utilisez une variable intermédiaire."
+    solution: |
+      x = 1
+      y = 2
+      z = 3
+      intermediaire = x
+      x = y
+      y = z
+      z = intermediaire
+    tests: |
+      assert (x, y, z) == (2, 3, 1)
+    aides: [rappel, indice, correction]
+    statut: a_valider
+
+  # ---------- C02 · Types de base
+  - id: EX-C02-01
+    competence: C02
+    prerequis_mobilises: [C01]
+    difficulte: 1
+    type: script
+    enonce: "Créez texte = '42' (une chaîne). Créez nombre, l'entier correspondant (conversion avec int), double, qui vaut deux fois nombre, et message, la chaîne 'Le double vaut 84' construite avec str(double)."
+    solution: |
+      texte = "42"
+      nombre = int(texte)
+      double = 2 * nombre
+      message = "Le double vaut " + str(double)
+    tests: |
+      assert texte == "42"
+      assert nombre == 42 and isinstance(nombre, int)
+      assert double == 84
+      assert message == "Le double vaut 84"
+    aides: [rappel, indice, correction]
+    statut: a_valider
+  - id: EX-C02-02
+    competence: C02
+    prerequis_mobilises: [C01]
+    difficulte: 2
+    type: fonction
+    enonce: "Écrire moyenne_texte(a, b) qui reçoit deux nombres écrits sous forme de chaînes (ex. '12' et '15.5') et renvoie leur moyenne sous forme de nombre décimal (float)."
+    solution: |
+      def moyenne_texte(a, b):
+          return (float(a) + float(b)) / 2
+    tests: |
+      assert moyenne_texte("12", "15.5") == 13.75
+      assert moyenne_texte("10", "10") == 10.0
+      assert isinstance(moyenne_texte("1", "2"), float)
+      assert moyenne_texte("-4", "4") == 0.0
+    aides: [rappel, indice, correction]
+    statut: a_valider
+  - id: EX-C02-03
+    competence: C02
+    prerequis_mobilises: [C01]
+    difficulte: 3
+    type: fonction
+    enonce: "Écrire est_vide(valeur) qui renvoie True si valeur est « vide » au sens de Python ('' , 0, 0.0, None, False) et False sinon, en utilisant la conversion bool(). Attention : la chaîne '0' n'est pas vide."
+    solution: |
+      def est_vide(valeur):
+          return not bool(valeur)
+    tests: |
+      assert est_vide("") is True
+      assert est_vide(0.0) is True
+      assert est_vide(None) is True
+      assert est_vide("0") is False
+      assert est_vide(" ") is False
+      assert est_vide(3) is False
+    aides: [rappel, indice, correction]
+    statut: a_valider
+
+  # ---------- C03 · Expressions et opérateurs
+  - id: EX-C03-01
+    competence: C03
+    prerequis_mobilises: [C02]
+    difficulte: 1
+    type: script
+    enonce: "Un rectangle mesure 7 de long et 4 de large. Créez longueur et largeur, puis perimetre et aire calculés à partir de ces deux variables."
+    solution: |
+      longueur = 7
+      largeur = 4
+      perimetre = 2 * (longueur + largeur)
+      aire = longueur * largeur
+    tests: |
+      assert (longueur, largeur) == (7, 4)
+      assert perimetre == 22
+      assert aire == 28
+    aides: [rappel, indice, correction]
+    statut: a_valider
+  - id: EX-C03-02
+    competence: C03
+    prerequis_mobilises: [C02]
+    difficulte: 2
+    type: fonction
+    enonce: "Écrire convertir_duree(secondes) qui renvoie le triplet (heures, minutes, secondes) correspondant à un nombre total de secondes, ex. 3725 -> (1, 2, 5). Utilisez // et %."
+    solution: |
+      def convertir_duree(secondes):
+          return secondes // 3600, secondes % 3600 // 60, secondes % 60
+    tests: |
+      assert convertir_duree(3725) == (1, 2, 5)
+      assert convertir_duree(0) == (0, 0, 0)
+      assert convertir_duree(59) == (0, 0, 59)
+      assert convertir_duree(3600) == (1, 0, 0)
+      assert convertir_duree(86399) == (23, 59, 59)
+    aides: [rappel, indice, correction]
+    statut: a_valider
+  - id: EX-C03-03
+    competence: C03
+    prerequis_mobilises: [C02]
+    difficulte: 3
+    type: fonction
+    enonce: "Écrire est_entre(x, a, b) qui renvoie True si x est compris entre a et b (bornes incluses), quel que soit l'ordre de a et b, en une seule expression booléenne (sans if)."
+    solution: |
+      def est_entre(x, a, b):
+          return a <= x <= b or b <= x <= a
+    tests: |
+      assert est_entre(5, 1, 10) is True
+      assert est_entre(5, 10, 1) is True
+      assert est_entre(1, 1, 10) is True
+      assert est_entre(3, 3, 3) is True
+      assert est_entre(0, 1, 10) is False
+      assert est_entre(11, 10, 1) is False
+    aides: [rappel, indice, correction]
+    statut: a_valider
+
+  # ---------- C04 · Entrées / sorties
+  - id: EX-C04-01
+    competence: C04
+    prerequis_mobilises: [C01, C02]
+    difficulte: 1
+    type: fonction
+    enonce: "Écrire saluer(prenom) qui AFFICHE avec print le message 'Bonjour, <prenom> !' (par exemple 'Bonjour, Ada !') et ne renvoie rien."
+    solution: |
+      def saluer(prenom):
+          print("Bonjour, " + prenom + " !")
+    tests: |
+      import contextlib, io
+      _sortie = io.StringIO()
+      with contextlib.redirect_stdout(_sortie):
+          _renvoye = saluer("Ada")
+      assert _sortie.getvalue() == "Bonjour, Ada !\n"
+      assert _renvoye is None
+    aides: [rappel, indice, correction]
+    statut: a_valider
+  - id: EX-C04-02
+    competence: C04
+    prerequis_mobilises: [C01, C02]
+    difficulte: 2
+    type: fonction
+    enonce: "Écrire age_l_an_prochain() qui demande l'âge avec input('Votre âge ? ') et renvoie, sous forme d'entier, l'âge qu'aura la personne l'an prochain."
+    solution: |
+      def age_l_an_prochain():
+          age = int(input("Votre âge ? "))
+          return age + 1
+    tests: |
+      import builtins
+      _invites = []
+      def _faux_input(invite=""):
+          _invites.append(invite)
+          return "17"
+      builtins.input = _faux_input
+      assert age_l_an_prochain() == 18
+      assert _invites == ["Votre âge ? "]
+    aides: [rappel, indice, correction]
+    statut: a_valider
+  - id: EX-C04-03
+    competence: C04
+    prerequis_mobilises: [C01, C02]
+    difficulte: 3
+    type: fonction
+    enonce: "Écrire afficher_ligne(article, quantite, prix_unitaire) qui affiche 'article x quantite = total €', le total ayant deux décimales : afficher_ligne('stylo', 3, 1.5) affiche 'stylo x 3 = 4.50 €'."
+    solution: |
+      def afficher_ligne(article, quantite, prix_unitaire):
+          print(f"{article} x {quantite} = {quantite * prix_unitaire:.2f} €")
+    tests: |
+      import contextlib, io
+      _sortie = io.StringIO()
+      with contextlib.redirect_stdout(_sortie):
+          afficher_ligne("stylo", 3, 1.5)
+          afficher_ligne("gomme", 1, 0.8)
+          afficher_ligne("cahier", 2, 2.25)
+      assert _sortie.getvalue().splitlines() == ["stylo x 3 = 4.50 €", "gomme x 1 = 0.80 €", "cahier x 2 = 4.50 €"]
+    aides: [rappel, indice, correction]
+    statut: a_valider
+
+  # ---------- C05 · Structures conditionnelles (EX-C05-01, difficulté 1, dans la v0)
+  - id: EX-C05-02
+    competence: C05
+    prerequis_mobilises: [C03]
+    difficulte: 2
+    type: fonction
+    enonce: "Écrire mention(note) qui renvoie la mention d'une note sur 20 : 'très bien' (16 ou plus), 'bien' (14 ou plus), 'assez bien' (12 ou plus), 'passable' (10 ou plus), 'insuffisant' sinon."
+    solution: |
+      def mention(note):
+          if note >= 16:
+              return "très bien"
+          elif note >= 14:
+              return "bien"
+          elif note >= 12:
+              return "assez bien"
+          elif note >= 10:
+              return "passable"
+          return "insuffisant"
+    tests: |
+      assert mention(20) == "très bien"
+      assert mention(16) == "très bien"
+      assert mention(15.9) == "bien"
+      assert mention(14) == "bien"
+      assert mention(12) == "assez bien"
+      assert mention(10) == "passable"
+      assert mention(9.99) == "insuffisant"
+    aides: [rappel, indice, correction]
+    statut: a_valider
+  - id: EX-C05-03
+    competence: C05
+    prerequis_mobilises: [C03]
+    difficulte: 3
+    type: fonction
+    enonce: "Écrire type_triangle(a, b, c) qui renvoie 'impossible' si ces longueurs ne forment pas un triangle (une longueur supérieure ou égale à la somme des deux autres), sinon 'équilatéral', 'isocèle' ou 'quelconque'."
+    solution: |
+      def type_triangle(a, b, c):
+          if a >= b + c or b >= a + c or c >= a + b:
+              return "impossible"
+          if a == b == c:
+              return "équilatéral"
+          if a == b or b == c or a == c:
+              return "isocèle"
+          return "quelconque"
+    tests: |
+      assert type_triangle(3, 3, 3) == "équilatéral"
+      assert type_triangle(3, 3, 5) == "isocèle"
+      assert type_triangle(5, 3, 3) == "isocèle"
+      assert type_triangle(2, 3, 2) == "isocèle"
+      assert type_triangle(3, 4, 5) == "quelconque"
+      assert type_triangle(1, 2, 3) == "impossible"
+      assert type_triangle(1, 1, 5) == "impossible"
+    aides: [rappel, indice, correction]
+    statut: a_valider
+
+  # ---------- C06 · Boucle while
+  - id: EX-C06-01
+    competence: C06
+    prerequis_mobilises: [C05]
+    difficulte: 1
+    type: fonction
+    enonce: "Écrire nombre_de_chiffres(n) qui renvoie le nombre de chiffres d'un entier n positif ou nul, avec une boucle while (divisions entières par 10). nombre_de_chiffres(0) vaut 1."
+    solution: |
+      def nombre_de_chiffres(n):
+          chiffres = 1
+          while n >= 10:
+              n = n // 10
+              chiffres += 1
+          return chiffres
+    tests: |
+      assert nombre_de_chiffres(0) == 1
+      assert nombre_de_chiffres(7) == 1
+      assert nombre_de_chiffres(10) == 2
+      assert nombre_de_chiffres(999) == 3
+      assert nombre_de_chiffres(12345) == 5
+    aides: [rappel, indice, correction]
+    statut: a_valider
+  - id: EX-C06-02
+    competence: C06
+    prerequis_mobilises: [C05]
+    difficulte: 2
+    type: fonction
+    enonce: "Écrire doublements(depart, objectif) qui renvoie combien de fois il faut doubler depart (strictement positif) pour atteindre ou dépasser objectif. Ex. doublements(3, 20) vaut 3 (3 -> 6 -> 12 -> 24)."
+    solution: |
+      def doublements(depart, objectif):
+          n = 0
+          while depart < objectif:
+              depart = depart * 2
+              n += 1
+          return n
+    tests: |
+      assert doublements(3, 20) == 3
+      assert doublements(5, 5) == 0
+      assert doublements(10, 1) == 0
+      assert doublements(1, 1024) == 10
+      assert doublements(1, 1025) == 11
+    aides: [rappel, indice, correction]
+    statut: a_valider
+  - id: EX-C06-03
+    competence: C06
+    prerequis_mobilises: [C05]
+    difficulte: 3
+    type: fonction
+    enonce: "Écrire syracuse(n) qui renvoie le nombre d'étapes pour atteindre 1 depuis n (n >= 1) en appliquant la règle : si n est pair, n devient n // 2 ; sinon n devient 3n + 1."
+    solution: |
+      def syracuse(n):
+          etapes = 0
+          while n != 1:
+              n = n // 2 if n % 2 == 0 else 3 * n + 1
+              etapes += 1
+          return etapes
+    tests: |
+      assert syracuse(1) == 0
+      assert syracuse(2) == 1
+      assert syracuse(3) == 7
+      assert syracuse(6) == 8
+      assert syracuse(27) == 111
+    aides: [rappel, indice, correction]
+    statut: a_valider
+
+  # ---------- C07 · Boucle for et range (EX-C07-01, difficulté 1, dans la v0)
+  - id: EX-C07-02
+    competence: C07
+    prerequis_mobilises: [C03, C05]
+    difficulte: 2
+    type: fonction
+    enonce: "Écrire factorielle(n) qui renvoie n! = 1 × 2 × … × n avec une boucle for ; factorielle(0) vaut 1."
+    solution: |
+      def factorielle(n):
+          produit = 1
+          for i in range(2, n + 1):
+              produit *= i
+          return produit
+    tests: |
+      assert factorielle(0) == 1
+      assert factorielle(1) == 1
+      assert factorielle(5) == 120
+      assert factorielle(10) == 3628800
+    aides: [rappel, indice, correction]
+    statut: a_valider
+  - id: EX-C07-03
+    competence: C07
+    prerequis_mobilises: [C03, C05]
+    difficulte: 3
+    type: fonction
+    enonce: "Écrire somme_multiples(n) qui renvoie la somme des entiers de 1 à n - 1 qui sont multiples de 3 ou de 5. Ex. somme_multiples(10) vaut 23 (3 + 5 + 6 + 9)."
+    solution: |
+      def somme_multiples(n):
+          total = 0
+          for i in range(1, n):
+              if i % 3 == 0 or i % 5 == 0:
+                  total += i
+          return total
+    tests: |
+      assert somme_multiples(10) == 23
+      assert somme_multiples(1) == 0
+      assert somme_multiples(16) == 60
+      assert somme_multiples(1000) == 233168
+    aides: [rappel, indice, correction]
+    statut: a_valider
+
+  # ---------- C08 · Chaînes de caractères (EX-C08-01, difficulté 2, dans la v0)
+  - id: EX-C08-02
+    competence: C08
+    prerequis_mobilises: [C02, C07]
+    difficulte: 1
+    type: fonction
+    enonce: "Écrire compter_voyelles(texte) qui renvoie le nombre de voyelles (a, e, i, o, u, y), en minuscules comme en majuscules."
+    solution: |
+      def compter_voyelles(texte):
+          total = 0
+          for lettre in texte.lower():
+              if lettre in "aeiouy":
+                  total += 1
+          return total
+    tests: |
+      assert compter_voyelles("bonjour") == 3
+      assert compter_voyelles("PYTHON") == 2
+      assert compter_voyelles("rythme") == 2
+      assert compter_voyelles("") == 0
+      assert compter_voyelles("bcd") == 0
+    aides: [rappel, indice, correction]
+    statut: a_valider
+  - id: EX-C08-03
+    competence: C08
+    prerequis_mobilises: [C02, C07]
+    difficulte: 3
+    type: fonction
+    enonce: "Écrire est_palindrome(texte) qui renvoie True si texte se lit de la même façon dans les deux sens, sans tenir compte des espaces ni des majuscules (ex. 'Esope reste ici et se repose')."
+    solution: |
+      def est_palindrome(texte):
+          lettres = texte.replace(" ", "").lower()
+          return lettres == lettres[::-1]
+    tests: |
+      assert est_palindrome("kayak") is True
+      assert est_palindrome("Esope reste ici et se repose") is True
+      assert est_palindrome("A b a") is True
+      assert est_palindrome("") is True
+      assert est_palindrome("Python") is False
+      assert est_palindrome("ab") is False
+    aides: [rappel, indice, correction]
+    statut: a_valider
+
+  # ---------- C09 · Listes (EX-C09-01, difficulté 2, dans la v0)
+  - id: EX-C09-02
+    competence: C09
+    prerequis_mobilises: [C01, C07]
+    difficulte: 1
+    type: fonction
+    enonce: "Écrire somme_liste(liste) qui renvoie la somme des nombres de la liste sans utiliser sum() ; la somme d'une liste vide vaut 0."
+    solution: |
+      def somme_liste(liste):
+          total = 0
+          for x in liste:
+              total += x
+          return total
+    tests: |
+      assert somme_liste([1, 2, 3]) == 6
+      assert somme_liste([]) == 0
+      assert somme_liste([-1, 1]) == 0
+      assert somme_liste([2.5, 0.5]) == 3.0
+    aides: [rappel, indice, correction]
+    statut: a_valider
+  - id: EX-C09-03
+    competence: C09
+    prerequis_mobilises: [C01, C07]
+    difficulte: 3
+    type: fonction
+    enonce: "Écrire sans_doublons(liste) qui renvoie une NOUVELLE liste sans doublons, dans l'ordre de première apparition ; la liste reçue ne doit pas être modifiée."
+    solution: |
+      def sans_doublons(liste):
+          resultat = []
+          for x in liste:
+              if x not in resultat:
+                  resultat.append(x)
+          return resultat
+    tests: |
+      assert sans_doublons([3, 1, 3, 2, 1]) == [3, 1, 2]
+      assert sans_doublons([]) == []
+      assert sans_doublons(["a", "a"]) == ["a"]
+      _origine = [1, 1, 2]
+      _resultat = sans_doublons(_origine)
+      assert _origine == [1, 1, 2] and _resultat == [1, 2] and _resultat is not _origine
+    aides: [rappel, indice, correction]
+    statut: a_valider
+
+  # ---------- C11 · Dictionnaires
+  - id: EX-C11-01
+    competence: C11
+    prerequis_mobilises: [C09]
+    difficulte: 1
+    type: fonction
+    enonce: "Écrire age_de(annuaire, nom) qui renvoie l'âge associé à nom dans le dictionnaire annuaire (ex. {'Ada': 36}), ou None si le nom n'y figure pas."
+    solution: |
+      def age_de(annuaire, nom):
+          return annuaire.get(nom)
+    tests: |
+      assert age_de({"Ada": 36, "Alan": 41}, "Ada") == 36
+      assert age_de({"Ada": 36}, "Grace") is None
+      assert age_de({}, "Ada") is None
+    aides: [rappel, indice, correction]
+    statut: a_valider
+  - id: EX-C11-02
+    competence: C11
+    prerequis_mobilises: [C09, C07]
+    difficulte: 2
+    type: fonction
+    enonce: "Écrire compter_mots(phrase) qui renvoie un dictionnaire {mot: nombre d'occurrences}. Les mots sont séparés par des espaces et comptés en minuscules."
+    solution: |
+      def compter_mots(phrase):
+          compte = {}
+          for mot in phrase.lower().split():
+              compte[mot] = compte.get(mot, 0) + 1
+          return compte
+    tests: |
+      assert compter_mots("le chat et le chien") == {"le": 2, "chat": 1, "et": 1, "chien": 1}
+      assert compter_mots("Le le") == {"le": 2}
+      assert compter_mots("") == {}
+    aides: [rappel, indice, correction]
+    statut: a_valider
+  - id: EX-C11-03
+    competence: C11
+    prerequis_mobilises: [C09, C07]
+    difficulte: 3
+    type: fonction
+    enonce: "Écrire inverser(dico) qui renvoie le dictionnaire inverse : à chaque valeur de dico, associer la liste triée des clés qui ont cette valeur. Ex. {'a': 1, 'b': 2, 'c': 1} -> {1: ['a', 'c'], 2: ['b']}."
+    solution: |
+      def inverser(dico):
+          inverse = {}
+          for cle, valeur in dico.items():
+              inverse.setdefault(valeur, []).append(cle)
+          for valeur in inverse:
+              inverse[valeur].sort()
+          return inverse
+    tests: |
+      assert inverser({"a": 1, "b": 2, "c": 1}) == {1: ["a", "c"], 2: ["b"]}
+      assert inverser({"z": 0, "y": 0}) == {0: ["y", "z"]}
+      assert inverser({}) == {}
+    aides: [rappel, indice, correction]
+    statut: a_valider
+
+  # ---------- C12 · Fonctions (EX-C12-01, difficulté 2, dans la v0)
+  - id: EX-C12-02
+    competence: C12
+    prerequis_mobilises: [C05]
+    difficulte: 1
+    type: fonction
+    enonce: "Écrire carre(x) qui renvoie le carré de x, puis cube(x) qui renvoie le cube de x en appelant carre."
+    solution: |
+      def carre(x):
+          return x * x
+
+      def cube(x):
+          return carre(x) * x
+    tests: |
+      assert carre(3) == 9
+      assert carre(0) == 0
+      assert cube(2) == 8
+      assert cube(-3) == -27
+    aides: [rappel, indice, correction]
+    statut: a_valider
+  - id: EX-C12-03
+    competence: C12
+    prerequis_mobilises: [C05]
+    difficulte: 3
+    type: fonction
+    enonce: "Écrire est_bissextile(annee), puis jours_dans_mois(mois, annee) qui renvoie le nombre de jours du mois (1 à 12) de cette année, en appelant est_bissextile pour février."
+    solution: |
+      def est_bissextile(annee):
+          return annee % 4 == 0 and (annee % 100 != 0 or annee % 400 == 0)
+
+      def jours_dans_mois(mois, annee):
+          if mois == 2:
+              return 29 if est_bissextile(annee) else 28
+          if mois in (4, 6, 9, 11):
+              return 30
+          return 31
+    tests: |
+      assert jours_dans_mois(2, 2024) == 29
+      assert jours_dans_mois(2, 1900) == 28
+      assert jours_dans_mois(2, 2000) == 29
+      assert jours_dans_mois(4, 2026) == 30
+      assert jours_dans_mois(1, 2023) == 31
+      assert jours_dans_mois(12, 2026) == 31
+      assert est_bissextile(2024) is True
+    aides: [rappel, indice, correction]
+    statut: a_valider
+
+  # ---------- C13 · Paramètres et valeurs par défaut
+  - id: EX-C13-01
+    competence: C13
+    prerequis_mobilises: [C12]
+    difficulte: 1
+    type: fonction
+    enonce: "Écrire salutation(nom, formule='Bonjour') qui renvoie la chaîne '<formule>, <nom> !'. Ex. salutation('Ada') renvoie 'Bonjour, Ada !'."
+    solution: |
+      def salutation(nom, formule="Bonjour"):
+          return formule + ", " + nom + " !"
+    tests: |
+      assert salutation("Ada") == "Bonjour, Ada !"
+      assert salutation("Alan", "Salut") == "Salut, Alan !"
+      assert salutation(formule="Bonsoir", nom="Grace") == "Bonsoir, Grace !"
+    aides: [rappel, indice, correction]
+    statut: a_valider
+  - id: EX-C13-02
+    competence: C13
+    prerequis_mobilises: [C12]
+    difficulte: 2
+    type: fonction
+    enonce: "Écrire prix_final(prix, remise=0, tva=0.2) qui applique d'abord la remise (en pourcentage, ex. 10 pour 10 %) puis la TVA, et renvoie le résultat arrondi à 2 décimales."
+    solution: |
+      def prix_final(prix, remise=0, tva=0.2):
+          return round(prix * (1 - remise / 100) * (1 + tva), 2)
+    tests: |
+      assert prix_final(100) == 120.0
+      assert prix_final(100, remise=10) == 108.0
+      assert prix_final(50, tva=0) == 50.0
+      assert prix_final(80, 25, 0.055) == 63.3
+    aides: [rappel, indice, correction]
+    statut: a_valider
+  - id: EX-C13-03
+    competence: C13
+    prerequis_mobilises: [C12, C09]
+    difficulte: 3
+    type: fonction
+    enonce: "Écrire ajouter(element, liste=None) qui ajoute element à la fin de liste et renvoie cette liste. Sans liste fournie, elle doit partir d'une liste vide NEUVE à chaque appel (piège : une valeur par défaut [] serait partagée entre les appels)."
+    solution: |
+      def ajouter(element, liste=None):
+          if liste is None:
+              liste = []
+          liste.append(element)
+          return liste
+    tests: |
+      assert ajouter(1) == [1]
+      assert ajouter(2) == [2]
+      _ma_liste = [5]
+      assert ajouter(6, _ma_liste) is _ma_liste
+      assert _ma_liste == [5, 6]
+    aides: [rappel, indice, correction]
+    statut: a_valider
+
+  # ---------- C16 · Traitement des erreurs (EX-C16-01, difficulté 2, dans la v0)
+  - id: EX-C16-02
+    competence: C16
+    prerequis_mobilises: [C05, C12]
+    difficulte: 1
+    type: fonction
+    enonce: "Écrire division_sure(a, b) qui renvoie a / b, ou None si b vaut zéro, en interceptant l'erreur ZeroDivisionError avec try / except."
+    solution: |
+      def division_sure(a, b):
+          try:
+              return a / b
+          except ZeroDivisionError:
+              return None
+    tests: |
+      assert division_sure(6, 3) == 2.0
+      assert division_sure(0, 5) == 0.0
+      assert division_sure(1, 0) is None
+    aides: [rappel, indice, correction]
+    statut: a_valider
+  - id: EX-C16-03
+    competence: C16
+    prerequis_mobilises: [C05, C12, C09]
+    difficulte: 3
+    type: fonction
+    enonce: "Écrire moyenne_valide(textes) qui reçoit une liste de chaînes, ignore celles qui ne représentent pas un nombre, et renvoie la moyenne des autres. Si aucune n'est valide, elle lève ValueError avec le message 'aucune valeur'."
+    solution: |
+      def moyenne_valide(textes):
+          nombres = []
+          for t in textes:
+              try:
+                  nombres.append(float(t))
+              except ValueError:
+                  pass
+          if not nombres:
+              raise ValueError("aucune valeur")
+          return sum(nombres) / len(nombres)
+    tests: |
+      assert moyenne_valide(["10", "abc", "20"]) == 15.0
+      assert moyenne_valide(["1.5", "2.5"]) == 2.0
+      try:
+          moyenne_valide(["x", ""])
+      except ValueError as _e:
+          assert str(_e) == "aucune valeur"
+      else:
+          raise AssertionError("ValueError attendue quand aucune valeur n'est valide")
+    aides: [rappel, indice, correction]
+    statut: a_valider
+
+  # ---------- C19 · Décomposition de problèmes
+  - id: EX-C19-01
+    competence: C19
+    prerequis_mobilises: [C12, C09]
+    difficulte: 1
+    type: fonction
+    enonce: "Écrire est_premier(n), puis premiers_jusqua(n) qui renvoie la liste des nombres premiers inférieurs ou égaux à n, en appelant est_premier."
+    solution: |
+      def est_premier(n):
+          if n < 2:
+              return False
+          for d in range(2, int(n ** 0.5) + 1):
+              if n % d == 0:
+                  return False
+          return True
+
+      def premiers_jusqua(n):
+          return [k for k in range(2, n + 1) if est_premier(k)]
+    tests: |
+      assert est_premier(1) is False
+      assert est_premier(2) is True
+      assert est_premier(97) is True
+      assert est_premier(91) is False
+      assert premiers_jusqua(10) == [2, 3, 5, 7]
+      assert premiers_jusqua(1) == []
+      assert premiers_jusqua(2) == [2]
+    aides: [rappel, indice, correction]
+    statut: a_valider
+  - id: EX-C19-02
+    competence: C19
+    prerequis_mobilises: [C12, C13, C09]
+    difficulte: 2
+    type: fonction
+    enonce: "Écrire statistiques(notes) qui renvoie le dictionnaire {'min': …, 'max': …, 'moyenne': …} d'une liste non vide de notes, la moyenne étant arrondie à 2 décimales. Écrivez une petite fonction par calcul, appelée par statistiques."
+    solution: |
+      def plus_petite(notes):
+          m = notes[0]
+          for n in notes:
+              if n < m:
+                  m = n
+          return m
+
+      def plus_grande(notes):
+          m = notes[0]
+          for n in notes:
+              if n > m:
+                  m = n
+          return m
+
+      def moyenne(notes):
+          return round(sum(notes) / len(notes), 2)
+
+      def statistiques(notes):
+          return {"min": plus_petite(notes), "max": plus_grande(notes), "moyenne": moyenne(notes)}
+    tests: |
+      assert statistiques([12, 8, 15]) == {"min": 8, "max": 15, "moyenne": 11.67}
+      assert statistiques([10]) == {"min": 10, "max": 10, "moyenne": 10.0}
+      assert statistiques([-1, 1]) == {"min": -1, "max": 1, "moyenne": 0.0}
+    aides: [rappel, indice, correction]
+    statut: a_valider
+  - id: EX-C19-03
+    competence: C19
+    prerequis_mobilises: [C12, C13, C08]
+    difficulte: 3
+    type: fonction
+    enonce: "Chiffre de César : écrire chiffrer(texte, decalage) qui décale chaque lettre minuscule a–z de decalage positions dans l'alphabet (après z on repart à a) et laisse les autres caractères inchangés ; puis dechiffrer(texte, decalage) qui annule ce chiffrement en appelant chiffrer."
+    solution: |
+      def decaler_lettre(lettre, decalage):
+          if "a" <= lettre <= "z":
+              return chr((ord(lettre) - ord("a") + decalage) % 26 + ord("a"))
+          return lettre
+
+      def chiffrer(texte, decalage):
+          return "".join(decaler_lettre(c, decalage) for c in texte)
+
+      def dechiffrer(texte, decalage):
+          return chiffrer(texte, -decalage)
+    tests: |
+      assert chiffrer("abc", 1) == "bcd"
+      assert chiffrer("xyz", 3) == "abc"
+      assert chiffrer("bonjour, ada !", 13) == "obawbhe, nqn !"
+      assert chiffrer("ABC", 2) == "ABC"
+      assert dechiffrer(chiffrer("python", 7), 7) == "python"
+      assert dechiffrer("bcd", 1) == "abc"
+    aides: [rappel, indice, correction]
+    statut: a_valider
+
+  # ---------- C20 · Tests simples (assert)
+  - id: EX-C20-01
+    competence: C20
+    prerequis_mobilises: [C12]
+    difficulte: 1
+    type: fonction
+    enonce: "Écrire tester_carre(f) qui vérifie avec trois assert qu'une fonction f calcule bien le carré : f(0) vaut 0, f(3) vaut 9 et f(-2) vaut 4. Elle ne renvoie rien ; une fonction fausse doit faire échouer un assert."
+    solution: |
+      def tester_carre(f):
+          assert f(0) == 0
+          assert f(3) == 9
+          assert f(-2) == 4
+    tests: |
+      tester_carre(lambda x: x * x)
+      for _fausse in (lambda x: 2 * x, lambda x: x * abs(x), lambda x: x * x + 1):
+          try:
+              tester_carre(_fausse)
+          except AssertionError:
+              continue
+          raise AssertionError("tester_carre laisse passer une fonction fausse")
+    aides: [rappel, indice, correction]
+    statut: a_valider
+  - id: EX-C20-02
+    competence: C20
+    prerequis_mobilises: [C12, C09]
+    difficulte: 2
+    type: fonction
+    enonce: "Écrire tester_maximum(f) qui vérifie avec des assert qu'une fonction f(liste) renvoie le plus grand élément, au moins sur ces cas : [3, 9, 2] -> 9 ; [-5, -1, -7] -> -1 ; [4] -> 4 ; [] -> None."
+    solution: |
+      def tester_maximum(f):
+          assert f([3, 9, 2]) == 9
+          assert f([-5, -1, -7]) == -1
+          assert f([4]) == 4
+          assert f([]) is None
+    tests: |
+      tester_maximum(lambda l: max(l) if l else None)
+      for _fausse in (lambda l: l[0] if l else None, lambda l: max(l + [0]) if l else None, lambda l: max(l), lambda l: max(l) if l else 0):
+          try:
+              tester_maximum(_fausse)
+          except Exception:
+              continue
+          raise AssertionError("tester_maximum laisse passer une fonction fausse")
+    aides: [rappel, indice, correction]
+    statut: a_valider
+  - id: EX-C20-03
+    competence: C20
+    prerequis_mobilises: [C12, C19, C09]
+    difficulte: 3
+    type: fonction
+    enonce: "Écrire tester_tri(f) qui vérifie avec des assert qu'une fonction f(liste) renvoie une NOUVELLE liste triée par ordre croissant, sans modifier la liste reçue. Prévoyez au moins : une liste vide, une liste déjà triée, une liste à l'envers, une liste avec doublons."
+    solution: |
+      def tester_tri(f):
+          assert f([]) == []
+          assert f([1, 2, 3]) == [1, 2, 3]
+          assert f([3, 2, 1]) == [1, 2, 3]
+          assert f([2, 1, 2]) == [1, 2, 2]
+          origine = [3, 1, 2]
+          resultat = f(origine)
+          assert resultat == [1, 2, 3]
+          assert origine == [3, 1, 2]
+    tests: |
+      tester_tri(lambda l: sorted(l))
+      def _en_place(l):
+          l.sort()
+          return l
+      for _fausse in (lambda l: list(l), lambda l: sorted(set(l)), _en_place, lambda l: sorted(l, reverse=True)):
+          try:
+              tester_tri(_fausse)
+          except Exception:
+              continue
+          raise AssertionError("tester_tri laisse passer une fonction de tri fausse")
+    aides: [rappel, indice, correction]
+    statut: a_valider

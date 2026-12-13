@@ -11,10 +11,11 @@ from fastapi.testclient import TestClient  # noqa: E402
 
 from pfa08.api.app import creer_app  # noqa: E402
 from pfa08.api.stockage import StockageMemoire  # noqa: E402
-from pfa08.chemins import RACINE_BACKEND  # noqa: E402
+from pfa08.chemins import RACINE_BACKEND
+from pfa08.tuteur.banque import charger_banque_demonstrateur  # noqa: E402
 
 CONFIG = yaml.safe_load((RACINE_BACKEND / "configs/demonstrateur.yaml").read_text(encoding="utf-8"))
-BANQUE = yaml.safe_load((RACINE_BACKEND / "domain_model/exercises/echantillon_v0.yaml").read_text(encoding="utf-8"))["exercices"]
+BANQUE = charger_banque_demonstrateur()  # toute la banque (v0 + v1, 13/12/2026) : aucune solution ne doit fuiter
 APP = creer_app(StockageMemoire())
 client = TestClient(APP)
 ORIGINE_FRONTEND = CONFIG["cors"]["origines_autorisees"][0]
@@ -55,8 +56,8 @@ def test_liste_des_exercices_et_filtre_par_competence():
     assert tous.status_code == 200 and len(tous.json()) == len(BANQUE)
     _sans_secret(tous.text)
     c05 = client.get("/exercices?competence=C05").json()
-    assert [e["id"] for e in c05] == ["EX-C05-01"]
-    assert client.get("/exercices?competence=C01").json() == []           # compétence du référentiel sans exercice
+    assert [e["id"] for e in c05] == ["EX-C05-01", "EX-C05-02", "EX-C05-03"]   # v0 puis banque_v1 (13/12/2026)
+    assert client.get("/exercices?competence=C10").json() == []           # compétence hors noyau, sans exercice
     assert client.get("/exercices?competence=C99").status_code == 404     # compétence inconnue
 
 

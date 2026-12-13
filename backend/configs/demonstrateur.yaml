@@ -18,3 +18,11 @@ bac_a_sable:
   delai_s: 5.0
   cpu_s: 3
   memoire_mo: 256
+
+# Banque d'exercices : réunion de ces fichiers (domain_model/exercises/), lus par pfa08/tuteur/banque.py pour le
+# tuteur et pour PostgreSQL. echantillon_v0 : 6 exercices (S2) ; banque_v1 : complément du 13/12/2026, 3 exercices
+# par compétence du noyau au total. Tous « a_valider » : relecture de l'encadrant attendue (R8).
+banques_exercices:
+  - domain_model/exercises/echantillon_v0.yaml
+  - domain_model/exercises/banque_v1.yaml
+

@@ -27,12 +27,12 @@ from pfa08.domain_model.sandbox import executer
 from pfa08.knowledge_tracing.bkt import ParametresBKT
 from pfa08.knowledge_tracing.etat import MiseAJour, mettre_a_jour
 from pfa08.recommendation.politiques import Contexte, Exercice, Recommandation, Recommandeur
+from pfa08.tuteur.banque import charger_banque_demonstrateur
 from pfa08.tuteur.catalogue import referentiel_public, vue_publique_exercice
 
 # Fichiers lus par le démonstrateur, relatifs à backend/ (pfa08.chemins).
 FICHIER_CONFIGURATION = "configs/recommandation.yaml"
-FICHIER_DEMONSTRATEUR = "configs/demonstrateur.yaml"      # API et bac à sable (étape 3)
-FICHIER_EXERCICES = "domain_model/exercises/echantillon_v0.yaml"
+FICHIER_DEMONSTRATEUR = "configs/demonstrateur.yaml"      # API, bac à sable (étape 3), fichiers de la banque
 DOSSIER_REFERENTIEL = "domain_model"
 # Identifiant du modèle de suivi enregistré avec chaque état de maîtrise (colonne modele de la base).
 MODELE = "bkt-v1-apriori"
@@ -221,7 +221,7 @@ def charger_tuteur(stockage: Stockage) -> Tuteur:
     """
     configuration = yaml.safe_load((RACINE_BACKEND / FICHIER_CONFIGURATION).read_text(encoding="utf-8"))
     demonstrateur = yaml.safe_load((RACINE_BACKEND / FICHIER_DEMONSTRATEUR).read_text(encoding="utf-8"))
-    banque = yaml.safe_load((RACINE_BACKEND / FICHIER_EXERCICES).read_text(encoding="utf-8"))["exercices"]
+    banque = charger_banque_demonstrateur()  # réunion des fichiers listés dans demonstrateur.yaml (13/12/2026)
     exercices = {e["id"]: e for e in banque}
     return Tuteur(stockage, configuration, exercices, charger_referentiel(RACINE_BACKEND / DOSSIER_REFERENTIEL),
                   LimitesBacASable(**demonstrateur["bac_a_sable"]))
