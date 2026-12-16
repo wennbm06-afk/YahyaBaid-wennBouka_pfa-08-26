@@ -964,6 +964,7 @@
   "n": 9,
   "reponse": {
    "apprenant_id": "alice",
+   "declarees_maitrisees": [],
    "historique": [],
    "maitrise": {}
   },
@@ -1122,6 +1123,7 @@
   "n": 15,
   "reponse": {
    "correct": true,
+   "declaree_maitrisee": false,
    "interaction_id": 1,
    "maitrise": {
     "competence_id": "C05",
@@ -1146,6 +1148,7 @@
   "n": 16,
   "reponse": {
    "correct": true,
+   "declaree_maitrisee": false,
    "interaction_id": 1,
    "maitrise": {
     "competence_id": "C05",
@@ -1169,6 +1172,7 @@
   "n": 17,
   "reponse": {
    "correct": false,
+   "declaree_maitrisee": false,
    "interaction_id": 2,
    "maitrise": {
     "competence_id": "C05",
@@ -1192,6 +1196,7 @@
   "n": 18,
   "reponse": {
    "correct": true,
+   "declaree_maitrisee": false,
    "interaction_id": 3,
    "maitrise": {
     "competence_id": "C07",
@@ -1215,6 +1220,7 @@
   "n": 19,
   "reponse": {
    "correct": false,
+   "declaree_maitrisee": false,
    "interaction_id": 4,
    "maitrise": {
     "competence_id": "C07",
@@ -1274,6 +1280,7 @@
   "n": 22,
   "reponse": {
    "apprenant_id": "alice",
+   "declarees_maitrisees": [],
    "historique": [
     [
      "EX-C05-01",
@@ -1501,6 +1508,7 @@
   "n": 29,
   "reponse": {
    "correct": true,
+   "declaree_maitrisee": false,
    "interaction_id": 5,
    "maitrise": {
     "competence_id": "C01",
@@ -1524,6 +1532,7 @@
   "n": 30,
   "reponse": {
    "correct": true,
+   "declaree_maitrisee": false,
    "interaction_id": 6,
    "maitrise": {
     "competence_id": "C12",
@@ -1547,6 +1556,7 @@
   "n": 31,
   "reponse": {
    "correct": false,
+   "declaree_maitrisee": false,
    "interaction_id": 7,
    "maitrise": {
     "competence_id": "C16",
@@ -1570,6 +1580,7 @@
   "n": 32,
   "reponse": {
    "correct": false,
+   "declaree_maitrisee": false,
    "interaction_id": 8,
    "maitrise": {
     "competence_id": "C06",
@@ -1589,6 +1600,7 @@
   "n": 33,
   "reponse": {
    "apprenant_id": "bob",
+   "declarees_maitrisees": [],
    "historique": [
     [
      "EX-C01-01",
@@ -1753,6 +1765,7 @@
   "n": 37,
   "reponse": {
    "apprenant_id": "bob",
+   "declarees_maitrisees": [],
    "historique": [
     [
      "EX-C01-01",

@@ -118,3 +118,22 @@ def test_apercu_meme_resultat_sans_enregistrer(politique):
 
 def test_apercu_refuse_les_anciens_noms():
     assert client.get("/recommandations/a1/apercu?politique=R2").status_code == 422
+
+
+# ---------- B1 (16/12/2026) : décision du tuteur renvoyée par l'API, distincte de l'estimation BKT
+def test_decision_du_tuteur_distincte_de_l_estimation():
+    solution = next(e["solution"] for e in BANQUE if e["id"] == "EX-C05-01")
+    decisions, estimations = [], []
+    for _ in range(3):
+        r = client.post("/interactions", json={"apprenant_id": "b1_decision", "exercice_id": "EX-C05-01", "code": solution})
+        assert r.status_code == 200
+        decisions.append(r.json()["declaree_maitrisee"])
+        estimations.append(r.json()["maitrise"]["l_prior_suivant"])
+    # Règle de K_ref (seuil 0,95 sur l'estimation exacte) : non déclarée tant que l'estimation est sous le seuil.
+    assert decisions == [e >= 0.95 for e in estimations] and decisions[0] is False
+    etat = client.get("/etat/b1_decision").json()
+    assert etat["declarees_maitrisees"] == (["C05"] if decisions[-1] else [])
+
+
+def test_apprenant_neuf_aucune_decision():
+    assert client.get("/etat/b1_inconnu").json()["declarees_maitrisees"] == []

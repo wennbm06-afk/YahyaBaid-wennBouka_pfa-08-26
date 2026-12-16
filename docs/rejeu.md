@@ -20,7 +20,7 @@ sensibilité (b), empreintes. Chaque étape écrit son journal dans `reports/rej
 |---|---|
 | `data/raw/...csv` | SHA-256 `f22e3fb7…dbdc` (contrôlé par le script) |
 | `data/processed/interactions.csv`, `data/splits/*.csv` | Empreintes identiques à `reports/rejeu/empreintes.csv` |
-| Tests | Tous les tests passent : 246 au 16/12/2026, plus 12 tests PostgreSQL ignorés sans serveur, qui passent avec `backend/scripts/pg_local.sh` (40 tests au rejeu du 23/11) |
+| Tests | Tous les tests passent : 248 au 16/12/2026, plus 12 tests PostgreSQL ignorés sans serveur, qui passent avec `backend/scripts/pg_local.sh` (40 tests au rejeu du 23/11) |
 | Métriques K0a, K0b, BKT, DKT | Identiques à 10⁻⁴ près avec les versions de `backend/requirements.txt` |
 | Noms dans `empreintes.csv` | Depuis le 11/12/2026, les fichiers de configuration y figurent sous `backend/configs/` et `backend/domain_model/` ; le rejeu du 23/11 les liste sous `configs/` et `domain_model/`. Comparer les empreintes fichier par fichier, selon la table de correspondance du journal |
 

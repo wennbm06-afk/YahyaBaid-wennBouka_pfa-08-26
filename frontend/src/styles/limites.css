@@ -1,0 +1,57 @@
+/*
+ * Encart des limites (sur tous les écrans) et liste des trois informations affichées après une soumission :
+ * probabilité de réussite prévue, connaissance estimée, décision du tuteur.
+ * Jalon : étape B1 de S8 (16/12/2026). Séparé de composants.css, qui approchait 300 lignes.
+ */
+
+.limites {
+  margin: 2rem auto 1.5rem;
+  max-width: 72rem;
+  padding: 0.9rem 1.2rem;
+  border: 1px dashed var(--trait);
+  border-radius: var(--rayon-petit);
+  background: var(--papier-fonce);
+  color: var(--encre-douce);
+  font-size: 0.9rem;
+}
+
+.limites summary {
+  cursor: pointer;
+}
+
+.limites__plus {
+  color: var(--lavande);
+  text-decoration: underline;
+  white-space: nowrap;
+}
+
+.limites ul {
+  margin: 0.6rem 0 0;
+  padding-left: 1.2rem;
+}
+
+.limites li + li {
+  margin-top: 0.3rem;
+}
+
+/* Trois informations distinctes après une soumission : prévision, estimation, décision */
+.mesures {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0.6rem 0 0;
+}
+
+.mesures div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.mesures dt {
+  color: var(--encre-douce);
+}
+
+.mesures dd {
+  margin: 0;
+  font-weight: 700;
+}

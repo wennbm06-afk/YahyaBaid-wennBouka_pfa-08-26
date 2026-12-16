@@ -47,8 +47,8 @@ export function CarteJustification({ recommandation, nomCompetence, maitrisesExa
 
   if (recommandation.statut !== "ok") {
     const messages: Record<Exclude<Recommandation["statut"], "ok">, string> = {
-      termine: "Toutes les compétences du noyau sont maîtrisées : le parcours est terminé. Bravo !",
-      objectif_atteint: `Votre objectif ${recommandation.objectif ?? ""} est maîtrisé. Choisissez-en un autre sur la carte, ou laissez le tuteur choisir.`,
+      termine: "Le tuteur déclare maîtrisées toutes les compétences du noyau : le parcours est terminé. Bravo !",
+      objectif_atteint: `Le tuteur déclare votre objectif ${recommandation.objectif ?? ""} maîtrisé. Choisissez-en un autre sur la carte, ou laissez le tuteur choisir.`,
       aucun_candidat: "Aucun exercice n'est accessible pour le moment : la banque d'exercices est encore en cours de constitution.",
     };
     return (
@@ -67,13 +67,13 @@ export function CarteJustification({ recommandation, nomCompetence, maitrisesExa
         {j.competence && (
           <li>
             Compétence travaillée : <strong>{j.competence} · {nomCompetence(j.competence)}</strong>
-            {j.maitrise !== undefined && <> — maîtrise estimée {pourcentage(maitriseAffichee(j.competence, j.maitrise))}</>}
+            {j.maitrise !== undefined && <> — connaissance estimée {pourcentage(maitriseAffichee(j.competence, j.maitrise))}</>}
           </li>
         )}
         {j.difficulte !== undefined && (
           <li>
             Difficulté {j.difficulte}
-            {j.difficulte_cible !== undefined && <> (difficulté visée pour ce niveau de maîtrise : {j.difficulte_cible})</>}
+            {j.difficulte_cible !== undefined && <> (difficulté visée pour ce niveau estimé : {j.difficulte_cible})</>}
           </li>
         )}
         {j.prerequis && j.prerequis.length > 0 && (
@@ -82,7 +82,7 @@ export function CarteJustification({ recommandation, nomCompetence, maitrisesExa
             {j.prerequis.map((p) => `${p.source} (${LIBELLES_ARC[p.type]}, ${pourcentage(maitriseAffichee(p.source, p.maitrise))})`).join(", ")}
           </li>
         )}
-        {j.score === undefined && j.besoin !== undefined && <li>Besoin (1 − maîtrise) : {decimal(j.besoin)}</li>}
+        {j.score === undefined && j.besoin !== undefined && <li>Besoin (1 − connaissance estimée) : {decimal(j.besoin)}</li>}
         {j.nb_candidats !== undefined && <li>Tirage au hasard parmi {j.nb_candidats} exercices accessibles</li>}
       </ul>
       {j.score !== undefined && j.besoin !== undefined && j.preparation !== undefined && j.diversite !== undefined && (

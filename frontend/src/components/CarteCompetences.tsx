@@ -1,8 +1,9 @@
 /**
  * Composant CarteCompetences : le noyau de compétences dessiné comme une carte, reliée par les prérequis.
  *
- * Chaque nœud porte un anneau rempli selon la maîtrise estimée (BKT) ; sa couleur dit l'état : maîtrisée
- * (au-delà du seuil), en cours (déjà travaillée), ou non travaillée (valeur a priori L0). La compétence de la
+ * Chaque nœud porte un anneau rempli selon la connaissance estimée (BKT) ; sa couleur dit l'état : déclarée
+ * maîtrisée (décision du tuteur, lue dans GET /etat depuis B1, 16/12/2026), en cours (déjà travaillée), ou non
+ * travaillée (valeur a priori L0). La compétence de la
  * prochaine recommandation est signalée. Un clic (ou Entrée) sur un nœud affiche sa fiche sous la carte.
  * Depuis le 13/12/2026, la fiche permet de choisir la compétence comme objectif (ou de rendre la main au
  * tuteur) ; l'objectif et les prérequis que le tuteur propose de consolider sont marqués sur la carte.
@@ -20,8 +21,9 @@ interface ProprietesCarteCompetences {
   competences: CompetencePublique[];
   /** Maîtrises observées (GET /etat) ; une compétence absente vaut L0. */
   maitrise: Record<string, number>;
-  /** Seuil de maîtrise et L0 (GET /competences). */
-  seuil: number;
+  /** Compétences que le tuteur déclare maîtrisées (GET /etat). */
+  declarees: string[];
+  /** L0 (GET /competences). */
   maitriseInitiale: number;
   /** Compétence de la prochaine recommandation, ou null. */
   competenceVisee: string | null;
@@ -37,7 +39,7 @@ interface ProprietesCarteCompetences {
 type EtatCompetence = "maitrisee" | "en-cours" | "a-priori";
 
 const LIBELLES_ETAT: Record<EtatCompetence, string> = {
-  maitrisee: "maîtrisée",
+  maitrisee: "déclarée maîtrisée",
   "en-cours": "en cours",
   "a-priori": "pas encore travaillée",
 };
@@ -51,7 +53,7 @@ function etiquette(nom: string): string {
 export function CarteCompetences({
   competences,
   maitrise,
-  seuil,
+  declarees,
   maitriseInitiale,
   competenceVisee,
   objectif,
@@ -65,7 +67,7 @@ export function CarteCompetences({
 
   const valeur = (id: string) => maitrise[id] ?? maitriseInitiale;
   const etat = (id: string): EtatCompetence =>
-    !(id in maitrise) ? "a-priori" : valeur(id) >= seuil ? "maitrisee" : "en-cours";
+    !(id in maitrise) ? "a-priori" : declarees.includes(id) ? "maitrisee" : "en-cours";
   const choisie = competences.find((c) => c.id === selection) ?? null;
 
   return (
@@ -125,7 +127,7 @@ export function CarteCompetences({
                 <title>{`${c.nom} — ${pourcentage(valeur(c.id))}`}</title>
                 {visee && <circle className="noeud__halo" r={rayon + 9} />}
                 <circle className="noeud__fond" r={rayon} />
-                {/* Anneau de maîtrise : arc proportionnel à la maîtrise, départ en haut (rotation de −90°). */}
+                {/* Anneau : arc proportionnel à la connaissance estimée, départ en haut (rotation de −90°). */}
                 <circle
                   className="noeud__anneau"
                   r={rayon}

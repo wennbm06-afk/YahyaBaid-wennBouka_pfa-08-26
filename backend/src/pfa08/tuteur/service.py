@@ -160,13 +160,20 @@ class Tuteur:
             MODELE)
 
     def etat(self, apprenant_id: str) -> dict[str, Any]:
-        """Maîtrise par compétence observée et historique de l'apprenant.
+        """Estimation BKT par compétence observée, historique et décision du tuteur.
 
-        Renvoie : {"maitrise": {competence: prior}, "historique": [(exercice_id, correct), ...]} ; une
-        compétence jamais observée n'apparaît pas dans "maitrise".
+        Renvoie : {"maitrise": {competence: prior}, "historique": [(exercice_id, correct), ...],
+        "declarees_maitrisees": [competence, ...]} ; une compétence jamais observée n'apparaît pas dans
+        "maitrise". La décision vient de la règle du recommandeur (B1, 16/12/2026), pour que l'interface ne
+        la recalcule pas elle-même : elle diffère du seuil seul dès qu'une règle de preuve est configurée.
         """
         return {"maitrise": self.stockage.maitrises(apprenant_id),
-                "historique": self.stockage.historique(apprenant_id)}
+                "historique": self.stockage.historique(apprenant_id),
+                "declarees_maitrisees": self.declarees_maitrisees(apprenant_id)}
+
+    def declarees_maitrisees(self, apprenant_id: str) -> list[str]:
+        """Compétences que le tuteur déclare maîtrisées (règle du recommandeur, valeurs exactes), triées."""
+        return sorted(self.recommandeur.maitrisees(self._contexte(apprenant_id)))
 
     def recommander(self, apprenant_id: str, politique: str, enregistrer: bool = True) -> Recommandation:
         """Choisit l'exercice suivant avec la politique demandée (P0, P1 ou P2) et, par défaut, l'enregistre.

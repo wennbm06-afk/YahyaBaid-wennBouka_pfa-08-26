@@ -324,6 +324,11 @@
       "title": "Correct",
       "type": "boolean"
      },
+     "declaree_maitrisee": {
+      "description": "Le tuteur déclare la compétence maîtrisée après cette réponse (règle de décision du tuteur, calculée au moment de la réponse)",
+      "title": "Declaree Maitrisee",
+      "type": "boolean"
+     },
      "interaction_id": {
       "title": "Interaction Id",
       "type": "integer"
@@ -346,7 +351,8 @@
      "interaction_id",
      "correct",
      "statut_execution",
-     "maitrise"
+     "maitrise",
+     "declaree_maitrisee"
     ],
     "title": "ResultatInteraction",
     "type": "object"
@@ -457,7 +463,7 @@
   },
   "/etat/{apprenant_id}": {
    "get": {
-    "description": "Renvoie {\"apprenant_id\", \"maitrise\": {competence: prior}, \"historique\": [[exercice_id, correct], ...]}.\n\nUn apprenant inconnu obtient une maîtrise et un historique vides (200, pas 404).",
+    "description": "Renvoie {\"apprenant_id\", \"maitrise\": {competence: prior}, \"historique\": [[exercice_id, correct], ...],\n\"declarees_maitrisees\": [competence, ...]} (décision du tuteur, ajoutée le 16/12/2026, étape B1).\n\nUn apprenant inconnu obtient une maîtrise et un historique vides (200, pas 404).",
     "operationId": "etat_etat__apprenant_id__get",
     "parameters": [
      {

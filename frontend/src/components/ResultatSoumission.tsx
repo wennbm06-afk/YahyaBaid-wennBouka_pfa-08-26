@@ -1,9 +1,13 @@
 /**
- * Composant ResultatSoumission : verdict des tests et évolution de la maîtrise après une soumission.
+ * Composant ResultatSoumission : verdict des tests, puis trois informations DISTINCTES sur la compétence.
  *
- * La barre part de la maîtrise d'avant la réponse et glisse jusqu'à la nouvelle (l_prior_suivant : la valeur
- * qui servira à la prochaine réponse sur cette compétence), pour rendre visible l'effet de la mise à jour BKT.
- * Jalons : étape 4 (journal du 11/12/2026) ; refonte « carnet de progression » (12/12/2026).
+ *   1. probabilité de réussite prévue AVANT la réponse (p_predite) : une prévision du modèle, pas un jugement ;
+ *   2. connaissance estimée APRÈS la réponse (l_prior_suivant, estimation BKT qui servira à la prochaine réponse) ;
+ *   3. décision du tuteur (declaree_maitrisee), calculée par le backend avec sa règle et les valeurs exactes.
+ * Les pourcentages sont arrondis à l'affichage seulement ; aucune décision n'est prise ici.
+ * La barre part de l'estimation d'avant et glisse jusqu'à la nouvelle, pour rendre visible la mise à jour BKT.
+ * Jalons : étape 4 (journal du 11/12/2026) ; refonte « carnet de progression » (12/12/2026) ;
+ * séparation prévision / estimation / décision (B1, 16/12/2026).
  */
 import { useEffect, useState } from "react";
 
@@ -12,15 +16,15 @@ import type { ResultatInteraction } from "../types/api";
 
 interface ProprietesResultatSoumission {
   resultat: ResultatInteraction;
-  /** Maîtrise de la compétence juste avant cette réponse (0 à 1). */
+  /** Connaissance estimée de la compétence juste avant cette réponse (0 à 1). */
   maitriseAvant: number;
-  /** Seuil de maîtrise (GET /competences), marqué sur la barre. */
+  /** Seuil de décision du tuteur (GET /competences), marqué sur la barre. */
   seuil: number;
   /** Nom lisible de la compétence travaillée. */
   nomCompetence: string;
 }
 
-/** Bandeau « Réussi ! » ou « Pas encore », avec la maîtrise avant -> après. */
+/** Bandeau « Réussi ! » ou « Pas encore », estimation avant -> après, puis prévision, estimation et décision. */
 export function ResultatSoumission({ resultat, maitriseAvant, seuil, nomCompetence }: ProprietesResultatSoumission) {
   const m = resultat.maitrise;
   const apres = m.l_prior_suivant;
@@ -47,7 +51,7 @@ export function ResultatSoumission({ resultat, maitriseAvant, seuil, nomCompeten
         <div className="evolution">
           <div className="evolution__libelle">
             <span>
-              Maîtrise de {m.competence_id} · {nomCompetence}
+              Connaissance estimée de {m.competence_id} · {nomCompetence}
             </span>
             <span className="evolution__valeurs">
               {pourcentage(maitriseAvant)} <span aria-hidden="true">→</span>
@@ -57,18 +61,28 @@ export function ResultatSoumission({ resultat, maitriseAvant, seuil, nomCompeten
           <div
             className="evolution__piste"
             role="meter"
-            aria-label={`Maîtrise estimée de ${m.competence_id}`}
+            aria-label={`Connaissance estimée de ${m.competence_id}`}
             aria-valuemin={0}
             aria-valuemax={1}
             aria-valuenow={apres}
           >
             <div className={`evolution__remplissage${hausse ? "" : " evolution__remplissage--baisse"}`} style={{ width: `${largeur * 100}%` }} />
-            <div className="evolution__seuil" style={{ left: `${seuil * 100}%` }} title={`Seuil de maîtrise ${pourcentage(seuil)}`} />
+            <div className="evolution__seuil" style={{ left: `${seuil * 100}%` }} title={`Seuil de décision ${pourcentage(seuil)}`} />
           </div>
-          <p className="note">
-            Maîtrise estimée de {m.competence_id} : {pourcentage(apres)} (seuil de maîtrise {pourcentage(seuil)}). Probabilité de
-            réussite prévue avant cette réponse : {pourcentage(m.p_predite)}.
-          </p>
+          <dl className="mesures">
+            <div>
+              <dt>Probabilité de réussite prévue avant cette réponse</dt>
+              <dd>{pourcentage(m.p_predite)}</dd>
+            </div>
+            <div>
+              <dt>Connaissance estimée après cette réponse (modèle BKT)</dt>
+              <dd>{pourcentage(apres)}</dd>
+            </div>
+            <div>
+              <dt>Décision du tuteur (seuil de décision {pourcentage(seuil)})</dt>
+              <dd>{resultat.declaree_maitrisee ? "déclarée maîtrisée" : "pas encore déclarée maîtrisée"}</dd>
+            </div>
+          </dl>
         </div>
         {resultat.statut_execution === "timeout" && (
           <p className="note">Le code a dépassé le temps autorisé : vérifiez qu'aucune boucle ne tourne sans fin.</p>

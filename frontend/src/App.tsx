@@ -4,11 +4,12 @@
  * Les écrans « exercice » et « progression » exigent un pseudonyme : sans lui, retour à l'accueil.
  * L'objectif choisi par l'apprenant (ou null : le tuteur choisit) est tenu ici et partagé par les deux écrans.
  * Jalons : étape 4 (journal du 11/12/2026) ; refonte « carnet de progression », sans pied de page (12/12/2026) ;
- * objectif choisi par l'apprenant (13/12/2026).
+ * objectif choisi par l'apprenant (13/12/2026) ; encart des limites sur tous les écrans (B1, 16/12/2026).
  */
 import type { ReactElement } from "react";
 import { Link, Navigate, NavLink, Route, Routes } from "react-router";
 
+import { EncartLimites } from "./components/EncartLimites";
 import { Logo } from "./components/Logo";
 import { Accueil } from "./pages/Accueil";
 import { Exercice } from "./pages/Exercice";
@@ -67,6 +68,7 @@ export function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
+      <EncartLimites />
     </div>
   );
 }

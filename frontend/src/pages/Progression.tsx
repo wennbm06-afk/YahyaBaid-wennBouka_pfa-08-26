@@ -7,7 +7,8 @@
  * La recommandation est lue par l'aperçu, qui n'enregistre rien (journal du 12/12/2026).
  * C'est aussi là que l'apprenant choisit son objectif : la fiche d'une compétence de la carte propose
  * « Travailler cette compétence », qui mène à l'exercice de cette compétence (journal du 13/12/2026).
- * Jalons : étape 4 (journal du 11/12/2026) ; refonte « carnet de progression » (12/12/2026) ; objectif (13/12/2026).
+ * Jalons : étape 4 (journal du 11/12/2026) ; refonte « carnet de progression » (12/12/2026) ; objectif (13/12/2026) ;
+ * décision du tuteur lue dans l'API, distincte de l'estimation (B1, 16/12/2026).
  */
 import { Link, useNavigate } from "react-router";
 
@@ -59,7 +60,9 @@ export function Progression({ apprenantId, objectif, choisirObjectif }: Propriet
   const { referentiel, etat, recommandation } = donnees;
   const noyau = referentiel.competences.filter((c) => c.noyau);
   const valeur = (id: string) => etat.maitrise[id] ?? referentiel.maitrise_initiale;
-  const maitrisees = noyau.filter((c) => valeur(c.id) >= referentiel.seuil_maitrise);
+  // Décision du tuteur lue dans l'API (B1, 16/12/2026) : l'interface ne compare plus elle-même l'estimation au seuil.
+  const declarees = new Set(etat.declarees_maitrisees);
+  const maitrisees = noyau.filter((c) => declarees.has(c.id));
   const travaillees = noyau.filter((c) => c.id in etat.maitrise);
   const reussites = etat.historique.filter(([, correct]) => correct).length;
   const nomCompetence = (id: string) => referentiel.competences.find((c) => c.id === id)?.nom ?? id;
@@ -79,7 +82,7 @@ export function Progression({ apprenantId, objectif, choisirObjectif }: Propriet
           <h2 className="titre-affiche">Votre progression</h2>
         </div>
         <div className="chiffres">
-          <Chiffre valeur={`${maitrisees.length} / ${noyau.length}`} libelle="compétences maîtrisées" />
+          <Chiffre valeur={`${maitrisees.length} / ${noyau.length}`} libelle="déclarées maîtrisées par le tuteur" />
           <Chiffre valeur={`${travaillees.length}`} libelle="compétences travaillées" />
           <Chiffre valeur={`${etat.historique.length}`} libelle="réponses soumises" />
           <Chiffre valeur={etat.historique.length ? pourcentage(reussites / etat.historique.length) : "—"} libelle="réponses justes" />
@@ -91,13 +94,14 @@ export function Progression({ apprenantId, objectif, choisirObjectif }: Propriet
       <section className="carte">
         <h3 className="carte__titre">Votre carte des compétences</h3>
         <p className="note">
-          Chaque anneau se remplit avec la maîtrise estimée ; une compétence est maîtrisée au-delà de {pourcentage(referentiel.seuil_maitrise)}.
+          Chaque anneau se remplit avec la connaissance estimée (modèle BKT) ; le tuteur déclare une compétence maîtrisée quand
+          l'estimation atteint son seuil de décision ({pourcentage(referentiel.seuil_maitrise)}). C'est une estimation, pas une mesure.
           Touchez une compétence pour voir sa fiche et, si vous le souhaitez, en faire votre objectif.
         </p>
         <CarteCompetences
           competences={noyau}
           maitrise={etat.maitrise}
-          seuil={referentiel.seuil_maitrise}
+          declarees={etat.declarees_maitrisees}
           maitriseInitiale={referentiel.maitrise_initiale}
           competenceVisee={competenceVisee}
           objectif={objectif}
@@ -123,7 +127,7 @@ export function Progression({ apprenantId, objectif, choisirObjectif }: Propriet
 
         <section className="carte detail">
           <h3 className="carte__titre">Détail par compétence</h3>
-          <p className="note">Le trait vertical marque le seuil de maîtrise.</p>
+          <p className="note">Pourcentage : connaissance estimée. Le trait vertical marque le seuil de décision du tuteur.</p>
           {noyau.map((c) => (
             <BarreMaitrise
               key={c.id}
@@ -131,6 +135,7 @@ export function Progression({ apprenantId, objectif, choisirObjectif }: Propriet
               valeur={valeur(c.id)}
               seuil={referentiel.seuil_maitrise}
               observee={c.id in etat.maitrise}
+              declaree={declarees.has(c.id)}
             />
           ))}
         </section>

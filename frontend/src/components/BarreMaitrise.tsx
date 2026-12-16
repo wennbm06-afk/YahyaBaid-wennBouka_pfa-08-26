@@ -1,45 +1,49 @@
 /**
- * Composant BarreMaitrise : maîtrise estimée d'une compétence, en barre horizontale avec le seuil marqué.
- * Jalon : construction de l'application, étape 4 (journal du 11/12/2026).
+ * Composant BarreMaitrise : connaissance estimée d'une compétence (BKT), en barre horizontale avec le seuil de
+ * décision marqué, et décision du tuteur.
+ * La décision vient de l'API (GET /etat, declarees_maitrisees) : elle n'est plus recalculée ici en comparant la
+ * valeur au seuil (B1, 16/12/2026), car la règle du tuteur peut exiger plus que le seuil.
+ * Jalons : construction de l'application, étape 4 (journal du 11/12/2026) ; B1 (16/12/2026).
  */
 import { pourcentage } from "../format";
 
 interface ProprietesBarreMaitrise {
   /** Libellé de la compétence (ex. « C05 · Conditions »). */
   libelle: string;
-  /** Maîtrise estimée par BKT, entre 0 et 1. */
+  /** Connaissance estimée par BKT, entre 0 et 1 (valeur exacte ; arrondie à l'affichage seulement). */
   valeur: number;
-  /** Seuil de maîtrise renvoyé par l'API (GET /competences), entre 0 et 1. */
+  /** Seuil de décision renvoyé par l'API (GET /competences), entre 0 et 1. */
   seuil: number;
   /** Faux si la compétence n'a jamais été travaillée : la valeur affichée est alors L0, l'a priori. */
   observee: boolean;
+  /** Décision du tuteur (GET /etat). */
+  declaree: boolean;
 }
 
-/** Barre de maîtrise : remplie jusqu'à la valeur, trait vertical au seuil, mention si maîtrisée ou non travaillée. */
-export function BarreMaitrise({ libelle, valeur, seuil, observee }: ProprietesBarreMaitrise) {
-  const maitrisee = valeur >= seuil;
-  const etat = !observee ? "non travaillée (valeur a priori)" : maitrisee ? "maîtrisée" : "en cours";
+/** Barre : remplie jusqu'à l'estimation, trait vertical au seuil, mention de la décision ou « non travaillée ». */
+export function BarreMaitrise({ libelle, valeur, seuil, observee, declaree }: ProprietesBarreMaitrise) {
+  const etat = !observee ? "non travaillée (valeur a priori)" : declaree ? "déclarée maîtrisée" : "en cours";
   return (
     <div className="barre-maitrise">
       <div className="barre-maitrise__entete">
         <span>{libelle}</span>
-        <span className={`barre-maitrise__etat${maitrisee ? " barre-maitrise__etat--ok" : ""}`}>
-          {pourcentage(valeur)} · {etat}
+        <span className={`barre-maitrise__etat${declaree ? " barre-maitrise__etat--ok" : ""}`}>
+          {pourcentage(valeur)} estimé · {etat}
         </span>
       </div>
       <div
         className="barre-maitrise__piste"
         role="meter"
-        aria-label={libelle}
+        aria-label={`${libelle} : connaissance estimée`}
         aria-valuemin={0}
         aria-valuemax={1}
         aria-valuenow={valeur}
       >
         <div
           className={`barre-maitrise__remplissage${observee ? "" : " barre-maitrise__remplissage--apriori"}`}
-          style={{ width: pourcentage(valeur).replace(" ", "") }}
+          style={{ width: `${valeur * 100}%` }}
         />
-        <div className="barre-maitrise__seuil" style={{ left: pourcentage(seuil).replace(" ", "") }} title={`Seuil ${pourcentage(seuil)}`} />
+        <div className="barre-maitrise__seuil" style={{ left: `${seuil * 100}%` }} title={`Seuil de décision ${pourcentage(seuil)}`} />
       </div>
     </div>
   );

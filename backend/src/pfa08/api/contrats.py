@@ -34,6 +34,9 @@ class ResultatInteraction(BaseModel):
     correct: bool
     statut_execution: Literal["ok", "echec_test", "erreur", "timeout"]
     maitrise: EtatMaitrise
+    # B1 (16/12/2026) : décision du tuteur, distincte de l'estimation BKT (maitrise.l_prior_suivant).
+    declaree_maitrisee: bool = Field(description="Le tuteur déclare la compétence maîtrisée après cette réponse "
+                                                 "(règle de décision du tuteur, calculée au moment de la réponse)")
 
 
 class PrerequisPropose(BaseModel):          # objectif choisi par l'apprenant (13/12/2026)

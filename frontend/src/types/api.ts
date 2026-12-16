@@ -24,9 +24,9 @@ export interface EtatMaitrise {
   competence_id: string;
   /** p_t : probabilité de réussite calculée AVANT la réponse. */
   p_predite: number;
-  /** L_t^+ : maîtrise après la réponse. */
+  /** L_t^+ : estimation BKT après la réponse. */
   l_posterior: number;
-  /** L_{t+1}^- : maîtrise après transition, utilisée pour la prochaine réponse (valeur affichée). */
+  /** L_{t+1}^- : estimation BKT après transition, utilisée pour la prochaine réponse (« connaissance estimée » affichée). */
   l_prior_suivant: number;
   modele: string;
 }
@@ -40,6 +40,8 @@ export interface ResultatInteraction {
   correct: boolean;
   statut_execution: StatutExecution;
   maitrise: EtatMaitrise;
+  /** Décision du tuteur après cette réponse (règle du backend, valeurs exactes) ; ajoutée à l'étape B1 (16/12/2026). */
+  declaree_maitrisee: boolean;
 }
 
 /** Prérequis d'une compétence dans la justification d'une recommandation. */
@@ -101,6 +103,8 @@ export interface EtatApprenant {
   maitrise: Record<string, number>;
   /** Paires [exercice_id, correct]. */
   historique: [string, boolean][];
+  /** Compétences que le tuteur déclare maîtrisées (règle du backend) ; ajoutée à l'étape B1 (16/12/2026). */
+  declarees_maitrisees: string[];
 }
 
 /** Types d'arc du graphe de prérequis. */

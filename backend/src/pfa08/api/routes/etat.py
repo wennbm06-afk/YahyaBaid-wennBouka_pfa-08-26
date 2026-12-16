@@ -17,7 +17,8 @@ router = APIRouter()
 # response_model=None : réponse non typée, comme avant le découpage (schéma OpenAPI inchangé).
 @router.get("/etat/{apprenant_id}", response_model=None)
 def etat(apprenant_id: str, tuteur: Tuteur = Depends(obtenir_tuteur)) -> dict[str, Any]:
-    """Renvoie {"apprenant_id", "maitrise": {competence: prior}, "historique": [[exercice_id, correct], ...]}.
+    """Renvoie {"apprenant_id", "maitrise": {competence: prior}, "historique": [[exercice_id, correct], ...],
+    "declarees_maitrisees": [competence, ...]} (décision du tuteur, ajoutée le 16/12/2026, étape B1).
 
     Un apprenant inconnu obtient une maîtrise et un historique vides (200, pas 404).
     """

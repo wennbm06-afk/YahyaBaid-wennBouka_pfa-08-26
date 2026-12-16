@@ -18,10 +18,10 @@ interface ProprietesAccueil {
 const ETAPES = [
   {
     titre: "Un défi à votre mesure",
-    texte: "Choisissez la compétence à travailler, ou laissez le tuteur choisir : l'exercice suit votre maîtrise, et il dit pourquoi.",
+    texte: "Choisissez la compétence à travailler, ou laissez le tuteur choisir : l'exercice suit votre connaissance estimée, et il dit pourquoi.",
   },
   { titre: "Du vrai code", texte: "Vous écrivez du Python ; il est exécuté et testé sur le serveur, dans un bac à sable." },
-  { titre: "Une carte qui se remplit", texte: "Chaque réponse met à jour votre maîtrise estimée, compétence par compétence." },
+  { titre: "Une carte qui se remplit", texte: "Chaque réponse met à jour votre connaissance estimée, compétence par compétence." },
 ];
 
 /** Illustration décorative : quelques compétences reliées, à différents degrés de maîtrise. */
@@ -81,7 +81,7 @@ export function Accueil({ pseudonyme, definirPseudonyme }: ProprietesAccueil) {
             Apprendre Python, <em>une compétence</em> après l'autre.
           </h2>
           <p className="accueil__chapo">
-            Un carnet qui suit vos progrès et vous propose, à chaque pas, un exercice choisi selon votre maîtrise estimée.
+            Un carnet qui suit vos progrès et vous propose, à chaque pas, un exercice choisi selon votre connaissance estimée.
           </p>
 
           <form className="formulaire-pseudonyme" onSubmit={valider} noValidate>

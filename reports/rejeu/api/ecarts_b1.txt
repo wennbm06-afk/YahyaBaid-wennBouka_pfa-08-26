@@ -1,0 +1,18 @@
+# Écarts de l'instantané de l'API avant sa reprise — S8, étape B1 (16/12/2026)
+Commande : python backend/scripts/instantane_api.py comparer (avant reprise), puis prendre, puis comparer (0 écart).
+Changement voulu : champ declaree_maitrisee (POST /interactions) et declarees_maitrisees (GET /etat), plus le schéma OpenAPI.
+Constat : 14 écarts, tous des AJOUTS de ces deux champs (13 réponses) et le schéma ; aucune valeur existante modifiée ni retirée.
+
+appel 9 : champ ajouté
+appel 15 : champ ajouté
+appel 16 : champ ajouté
+appel 17 : champ ajouté
+appel 18 : champ ajouté
+appel 19 : champ ajouté
+appel 22 : champ ajouté
+appel 29 : champ ajouté
+appel 30 : champ ajouté
+appel 31 : champ ajouté
+appel 32 : champ ajouté
+appel 33 : champ ajouté
+appel 37 : champ ajouté
