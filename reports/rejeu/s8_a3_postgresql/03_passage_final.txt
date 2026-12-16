@@ -1,0 +1,42 @@
+# Tests PostgreSQL — serveur temporaire (backend/scripts/pg_local.sh)
+date (UTC) : 2026-12-16 15:52:42
+révision : 0d871df5e8f3e91563dfaf56a0dad43b75d5d179 ; fichiers modifiés non commités : 0
+système : MINGW64_NT-10.0-26300 3.6.5-22c95533.x86_64 x86_64
+python : 3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]
+psycopg : 3.3.9
+serveur : PostgreSQL 18.6 on x86_64-windows, compiled by msvc-19.44.35229, 64-bit
+commande : PFA08_TEST_DSN=postgresql://postgres@localhost:55432/postgres /c/Users/pemej/AppData/Local/Temp/claude/s/101692383552/scratchpad/venv/Scripts/python -m pytest -v -rs tests/test_persistance.py tests/test_persistance_s8.py
+
+============================= test session starts =============================
+platform win32 -- Python 3.14.5, pytest-9.1.1, pluggy-1.7.0 -- C:\Users\pemej\AppData\Local\Temp\claude\s\101692383552\scratchpad\venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\pemej\YahyaBaid-wennBouka_pfa-08-26\backend
+configfile: pytest.ini
+plugins: anyio-4.16.0
+collecting ... collected 12 items
+
+tests/test_persistance.py::test_initialisation_idempotente PASSED        [  8%]
+tests/test_persistance.py::test_reprise_apres_redemarrage PASSED         [ 16%]
+tests/test_persistance.py::test_requete_rejouee_comptee_une_seule_fois PASSED [ 25%]
+tests/test_persistance.py::test_soumissions_simultanees_sans_mise_a_jour_perdue PASSED [ 33%]
+tests/test_persistance.py::test_exercice_inconnu_n_ecrit_rien PASSED     [ 41%]
+tests/test_persistance.py::test_recommandation_persistee_avec_justification PASSED [ 50%]
+tests/test_persistance.py::test_migration_s6_convertit_une_base_s5 PASSED [ 58%]
+tests/test_persistance_s8.py::test_migration_appliquee_plusieurs_fois PASSED [ 66%]
+tests/test_persistance_s8.py::test_soumissions_identiques_simultanees PASSED [ 75%]
+tests/test_persistance_s8.py::test_soumissions_distinctes_simultanees PASSED [ 83%]
+tests/test_persistance_s8.py::test_reprise_apres_coupure_des_connexions PASSED [ 91%]
+tests/test_persistance_s8.py::test_annulation_apres_echec_partiel PASSED [100%]
+
+============================== warnings summary ===============================
+tests/test_persistance.py::test_reprise_apres_redemarrage
+  C:\Users\pemej\AppData\Local\Temp\claude\s\101692383552\scratchpad\venv\Lib\site-packages\fastapi\telemetry\_api.py:10: DeprecationWarning: The opentelemetry._logs module is deprecated since version 1.46.0 and will be removed in a future release. Use opentelemetry.logs instead.
+    from opentelemetry._logs import Logger, LoggerProvider, SeverityNumber
+
+tests/test_persistance.py::test_reprise_apres_redemarrage
+  C:\Users\pemej\AppData\Local\Temp\claude\s\101692383552\scratchpad\venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================== 12 passed, 2 warnings in 86.72s (0:01:26) ==================
+code de sortie de pytest : 0
