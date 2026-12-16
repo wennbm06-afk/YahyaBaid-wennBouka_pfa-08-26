@@ -9,7 +9,9 @@ Garanties de StockagePostgres :
      sans nouvelle mise à jour (contrainte UNIQUE + lecture préalable) ;
   3. sérialisation : un verrou transactionnel par (apprenant, compétence) empêche deux soumissions
      simultanées de partir du même prior (pas de mise à jour perdue) ;
-  4. historique : etat_maitrise est ajouté, jamais écrasé.
+  4. historique : etat_maitrise est ajouté, jamais écrasé ;
+  5. incidents (S8, B2, 16/12/2026) : un incident de correction est ajouté à incident_correction, horodaté par
+     la base, sans aucune écriture dans interaction ni etat_maitrise.
 """
 from __future__ import annotations
 
@@ -17,6 +19,7 @@ import json
 import threading
 import uuid
 from dataclasses import dataclass
+from datetime import datetime, timezone
 from typing import Callable
 
 import yaml
@@ -24,6 +27,7 @@ import yaml
 from pfa08.chemins import RACINE_BACKEND
 from pfa08.knowledge_tracing.etat import MiseAJour
 from pfa08.tuteur.banque import CLE_VERSION, charger_banque_demonstrateur
+from pfa08.tuteur.incidents import IncidentCorrection
 
 ESPACE_PSEUDO = uuid.UUID("6f1c2a52-6a0e-4f4c-9a39-08d1c0d2f3a1")
 
@@ -50,6 +54,7 @@ class StockageMemoire:
         self._par_requete: dict[uuid.UUID, Enregistrement] = {}
         self._historique: dict[str, list[tuple[str, bool]]] = {}
         self._n = 0
+        self._incidents: list[tuple[IncidentCorrection, str]] = []      # (incident, code soumis)
 
     def traiter(self, apprenant: str, exercice_id: str, competence: str, requete_id: uuid.UUID, reponse: str,
                 correct: bool, statut: str, l0: float, calcul: Callable[[float], MiseAJour], modele: str) -> Enregistrement:
@@ -73,6 +78,28 @@ class StockageMemoire:
 
     def enregistrer_recommandation(self, apprenant: str, exercice_id: str, politique: str, score: float, justification: dict):
         pass
+
+    def interaction_existante(self, requete_id: uuid.UUID) -> Enregistrement | None:
+        with self._verrou:
+            e = self._par_requete.get(requete_id)
+            return None if e is None else Enregistrement(**{**e.__dict__, "rejoue": True})
+
+    def reponses_incidents(self, requete_id: uuid.UUID) -> list[str]:
+        with self._verrou:
+            return [code for i, code in self._incidents if i.requete_id == requete_id]
+
+    def enregistrer_incident(self, apprenant: str, exercice_id: str, competence: str, requete_id: uuid.UUID,
+                             reponse: str, verdict: str, detail: str, version_correcteur: str) -> IncidentCorrection:
+        with self._verrou:
+            i = IncidentCorrection(len(self._incidents) + 1, requete_id, competence, verdict,
+                                   datetime.now(timezone.utc), detail, version_correcteur)
+            self._incidents.append((i, reponse))
+            return i
+
+    def incidents(self) -> list[IncidentCorrection]:
+        """Incidents enregistrés, dans l'ordre (contrôle et tests ; pas de route publique)."""
+        with self._verrou:
+            return [i for i, _ in self._incidents]
 
 
 class StockagePostgres:
@@ -143,6 +170,28 @@ class StockagePostgres:
         except self.psycopg.errors.UniqueViolation:     # même requete_id envoyée en parallèle sur une autre compétence
             with self._cx() as cx, cx.cursor() as cur:
                 return self._existant(cur, requete_id)
+
+    def interaction_existante(self, requete_id: uuid.UUID) -> Enregistrement | None:
+        with self._cx() as cx, cx.cursor() as cur:
+            return self._existant(cur, requete_id)
+
+    def reponses_incidents(self, requete_id: uuid.UUID) -> list[str]:
+        with self._cx() as cx, cx.cursor() as cur:
+            cur.execute("SELECT reponse FROM incident_correction WHERE requete_id=%s ORDER BY incident_id", (requete_id,))
+            return [r[0] for r in cur.fetchall()]
+
+    def enregistrer_incident(self, apprenant: str, exercice_id: str, competence: str, requete_id: uuid.UUID,
+                             reponse: str, verdict: str, detail: str, version_correcteur: str) -> IncidentCorrection:
+        aid = uuid_apprenant(apprenant)
+        with self._cx() as cx, cx.cursor() as cur:
+            cur.execute("INSERT INTO apprenant (apprenant_id, pseudonyme) VALUES (%s,%s) ON CONFLICT DO NOTHING",
+                        (aid, apprenant))
+            cur.execute("""INSERT INTO incident_correction (requete_id, apprenant_id, exercice_id, reponse, verdict,
+                                                              detail, version_correcteur)
+                           VALUES (%s,%s,%s,%s,%s,%s,%s) RETURNING incident_id, horodatage""",
+                        (requete_id, aid, exercice_id, reponse, verdict, detail, version_correcteur))
+            iid, horodatage = cur.fetchone()
+            return IncidentCorrection(iid, requete_id, competence, verdict, horodatage, detail, version_correcteur)
 
     def maitrises(self, apprenant: str) -> dict[str, float]:
         with self._cx() as cx, cx.cursor() as cur:

@@ -20,6 +20,8 @@ export const LIBELLES_STATUT: Record<StatutExecution, string> = {
   echec_test: "Au moins un test échoue",
   erreur: "Le code produit une erreur",
   timeout: "Temps d'exécution dépassé",
+  erreur_correcteur: "Le correcteur de cet exercice est en défaut",
+  incident_technique: "Incident technique pendant la correction",
 };
 
 /** Libellé lisible du type d'arc de prérequis. */

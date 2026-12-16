@@ -5,10 +5,13 @@ Les routes HTTP (api/routes/) ne font plus que valider la requête, appeler ce s
 la réponse ; ce module n'importe rien de api/ ni de FastAPI.
 Contenu : Tuteur (soumettre, etat, recommander, recommander_objectif depuis le 13/12/2026 ; vues publiques
 du référentiel et des exercices, étape 3),
-LimitesBacASable, ExerciceInconnu, CompetenceInconnue, les protocoles Stockage et EnregistrementInteraction
-(contrat attendu de api/stockage.py), et charger_tuteur (lecture des fichiers).
+LimitesBacASable, ExerciceInconnu, CompetenceInconnue et charger_tuteur ; les protocoles Stockage et
+EnregistrementInteraction sont dans tuteur/contrat_stockage.py depuis le 16/12/2026 (réexportés ici).
 Jalons : S5 (démonstrateur, persistance), S6 (noms de politiques P0-P2) ; découpage de l'étape 2 de la
 construction de l'application (journal du 11/12/2026), à comportement identique.
+
+S8, B2 (16/12/2026) : une soumission dont le verdict ne porte pas sur l'apprenant (erreur du correcteur,
+incident technique) ne met pas l'estimation BKT à jour ; elle est enregistrée comme incident (tuteur/incidents.py).
 
 Configuration : K_ref, c'est-à-dire les a priori Python de S5 lus dans configs/recommandation.yaml
 (bkt_apriori), sans règle de preuve. Passer à une autre configuration de S6 est une décision de l'encadrant
@@ -18,17 +21,19 @@ from __future__ import annotations
 
 import uuid
 from dataclasses import dataclass
-from typing import Any, Callable, Protocol
+from typing import Any
 
 import yaml
 
 from pfa08.chemins import RACINE_BACKEND
 from pfa08.domain_model.graph import Referentiel, charger_referentiel
-from pfa08.domain_model.sandbox import executer
+from pfa08.domain_model.sandbox import VERSION_CORRECTEUR, executer
 from pfa08.knowledge_tracing.bkt import ParametresBKT
-from pfa08.knowledge_tracing.etat import MiseAJour, mettre_a_jour
+from pfa08.knowledge_tracing.etat import mettre_a_jour
 from pfa08.recommendation.politiques import Contexte, Exercice, Recommandation, Recommandeur
 from pfa08.tuteur.banque import charger_banque_demonstrateur
+from pfa08.tuteur.contrat_stockage import EnregistrementInteraction, Stockage
+from pfa08.tuteur.incidents import IncidentCorrection, controler_rejeu
 from pfa08.tuteur.catalogue import referentiel_public, vue_publique_exercice
 from pfa08.tuteur.objectif import ParametresObjectif, RecommandationObjectif, recommander_vers_objectif
 
@@ -52,51 +57,17 @@ class CompetenceInconnue(LookupError):
 class LimitesBacASable:
     """Limites de l'exécution isolée d'une soumission (section bac_a_sable de configs/demonstrateur.yaml).
 
-    delai_s : temps réel maximal (s) ; cpu_s : temps processeur maximal (s, Linux) ;
-    memoire_mo : mémoire maximale (Mo, Linux). Sous Windows, seul le délai s'applique (sandbox.py).
+    limite_temps_s : limite pédagogique par défaut (s), temps laissé au code de l'apprenant et aux tests ; un
+        exercice peut la remplacer par sa propre clé limite_temps_s ;
+    marge_technique_s : temps laissé à l'interpréteur pour démarrer (s) ; au-delà, incident technique ;
+    cpu_s : temps processeur maximal (s, Linux) ; memoire_mo : mémoire maximale (Mo, Linux).
+    Sous Windows, seuls les deux délais s'appliquent (sandbox.py).
     """
 
-    delai_s: float
+    limite_temps_s: float
+    marge_technique_s: float
     cpu_s: int
     memoire_mo: int
-
-
-class EnregistrementInteraction(Protocol):
-    """Résultat d'une interaction traitée par le stockage (api.stockage.Enregistrement le satisfait)."""
-
-    interaction_id: int
-    correct: bool
-    statut_execution: str
-    competence_id: str
-    maj: MiseAJour
-    modele: str
-
-
-class Stockage(Protocol):
-    """Contrat de persistance attendu par le tuteur (StockageMemoire et StockagePostgres le satisfont).
-
-    Défini ici, et non importé de api/, pour que la logique métier ne dépende pas de la couche web :
-    le typage est structurel (aucun héritage requis).
-    """
-
-    def traiter(self, apprenant: str, exercice_id: str, competence: str, requete_id: uuid.UUID, reponse: str,
-                correct: bool, statut: str, l0: float, calcul: Callable[[float], MiseAJour],
-                modele: str) -> EnregistrementInteraction:
-        """Applique calcul au prior courant (L0 si la compétence n'a jamais été vue) et l'enregistre."""
-        ...
-
-    def maitrises(self, apprenant: str) -> dict[str, float]:
-        """Prior courant de chaque compétence déjà observée pour cet apprenant."""
-        ...
-
-    def historique(self, apprenant: str) -> list[tuple[str, bool]]:
-        """Suite chronologique des (exercice_id, correct) de l'apprenant."""
-        ...
-
-    def enregistrer_recommandation(self, apprenant: str, exercice_id: str, politique: str, score: float,
-                                   justification: dict) -> None:
-        """Garde la trace d'une recommandation émise (sans effet en mémoire)."""
-        ...
 
 
 class Tuteur:
@@ -134,20 +105,34 @@ class Tuteur:
         return len(self.exercices)
 
     def soumettre(self, apprenant_id: str, exercice_id: str, code: str,
-                  requete_id: uuid.UUID | None = None) -> EnregistrementInteraction:
-        """Corrige le code de l'apprenant puis met à jour et enregistre sa maîtrise de la compétence.
+                  requete_id: uuid.UUID | None = None) -> EnregistrementInteraction | IncidentCorrection:
+        """Corrige le code de l'apprenant puis, si le verdict porte sur sa réponse, met à jour sa maîtrise.
 
         Paramètres : apprenant_id (pseudonyme), exercice_id, code soumis, requete_id (clé d'idempotence ;
-            une requête rejouée avec la même clé renvoie l'enregistrement déjà fait, sans nouvelle mise à jour).
-        Renvoie : l'enregistrement du stockage (correction, statut d'exécution, mise à jour BKT).
-        Lève : ExerciceInconnu si l'exercice n'existe pas (avant toute exécution ou écriture).
+            une requête déjà comptée renvoie l'enregistrement fait, sans nouvelle correction ni mise à jour).
+        Renvoie : l'enregistrement du stockage (verdict pédagogique : correction, statut, mise à jour BKT), ou
+            l'incident enregistré (erreur du correcteur, incident technique : aucune mise à jour BKT).
+        Lève : ExerciceInconnu si l'exercice n'existe pas (avant toute exécution ou écriture) ;
+            RejeuNonConforme si la requête a déjà un incident avec un autre code.
         """
         exercice = self.exercices.get(exercice_id)
         if exercice is None:
             raise ExerciceInconnu(exercice_id)
-        # Correction isolée (aucun état lu ni écrit), avec les limites fixées en configuration.
-        resultat = executer(code, exercice["tests"], timeout_s=self.limites.delai_s, cpu_s=self.limites.cpu_s,
-                            mem_mo=self.limites.memoire_mo)
+        requete_id = requete_id or uuid.uuid4()
+        deja = self.stockage.interaction_existante(requete_id)
+        if deja is not None:
+            return deja
+        controler_rejeu(requete_id, code, self.stockage.reponses_incidents(requete_id))
+        # Correction isolée (aucun état lu ni écrit). Limite pédagogique : celle de l'exercice s'il en déclare
+        # une (clé limite_temps_s), sinon celle de la configuration.
+        resultat = executer(code, exercice["tests"],
+                            timeout_s=float(exercice.get("limite_temps_s", self.limites.limite_temps_s)),
+                            cpu_s=self.limites.cpu_s, mem_mo=self.limites.memoire_mo,
+                            marge_s=self.limites.marge_technique_s)
+        if not resultat.pedagogique:
+            return self.stockage.enregistrer_incident(
+                apprenant_id, exercice["id"], exercice["competence"], requete_id, code, resultat.verdict,
+                resultat.detail, VERSION_CORRECTEUR)
         correct = resultat.reussi
         # Mise à jour BKT (knowledge_tracing/etat.py, même convention que bkt.py) :
         #   p_t = L^- (1 - S) + (1 - L^-) G                     calculée AVANT d'utiliser la réponse
@@ -155,7 +140,7 @@ class Tuteur:
         #   L_{t+1}^- = L^+ + (1 - L^+) T                        transition, sans oubli
         # Le stockage fournit L^- (sous verrou en PostgreSQL) : le calcul lui est passé en fonction.
         return self.stockage.traiter(
-            apprenant_id, exercice["id"], exercice["competence"], requete_id or uuid.uuid4(), code, correct,
+            apprenant_id, exercice["id"], exercice["competence"], requete_id, code, correct,
             resultat.statut, self.parametres.L0, lambda prior: mettre_a_jour(prior, correct, self.parametres),
             MODELE)
 

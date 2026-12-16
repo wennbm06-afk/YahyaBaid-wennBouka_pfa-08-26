@@ -26,7 +26,9 @@
 
 1. `POST /interactions` reçoit `SoumissionReponse` (apprenant, exercice, code).
 2. Le module de suivi lit L_t^- et calcule **p_t avant correction**.
-3. `sandbox.executer` corrige le code contre les tests de l'exercice → `correct`, `statut_execution`.
+3. `sandbox.executer` corrige le code contre les tests de l'exercice → `statut_execution` et verdict (S8, B2) :
+   correct, incorrect ou temps dépassé (suite du flux) ; erreur du correcteur ou incident technique : incident
+   horodaté dans `incident_correction`, **aucune** mise à jour BKT, rejeu possible avec la même requête et le même code.
 4. Posterior L_t^+ puis transition L_{t+1}^- ; une ligne est **ajoutée** à `etat_maitrise` (jamais écrasée).
 5. (S5) Le moteur de recommandation lit les états de maîtrise + graphe → `Recommandation` avec justification.
 6. (S7) Sur demande, `DemandeAide` → RAG → `ReponseAide` (citations, abstention).

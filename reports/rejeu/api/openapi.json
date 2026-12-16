@@ -142,6 +142,32 @@
     "title": "HTTPValidationError",
     "type": "object"
    },
+   "IncidentPublic": {
+    "description": "Incident de correction tel que l'apprenant le voit : sans la cause détaillée (qui peut citer les tests).",
+    "properties": {
+     "horodatage": {
+      "format": "date-time",
+      "title": "Horodatage",
+      "type": "string"
+     },
+     "incident_id": {
+      "title": "Incident Id",
+      "type": "integer"
+     },
+     "rejouable": {
+      "description": "La même requête (même requete_id, même code) peut être renvoyée",
+      "title": "Rejouable",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "incident_id",
+     "horodatage",
+     "rejouable"
+    ],
+    "title": "IncidentPublic",
+    "type": "object"
+   },
    "Prerequis": {
     "description": "Arc du graphe vers une compétence ; bloquant = vrai seulement s'il bloque dans le mode du démonstrateur.",
     "properties": {
@@ -321,29 +347,76 @@
    "ResultatInteraction": {
     "properties": {
      "correct": {
-      "title": "Correct",
-      "type": "boolean"
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Réponse juste ou non ; None si le verdict ne porte pas sur l'apprenant",
+      "title": "Correct"
      },
      "declaree_maitrisee": {
       "description": "Le tuteur déclare la compétence maîtrisée après cette réponse (règle de décision du tuteur, calculée au moment de la réponse)",
       "title": "Declaree Maitrisee",
       "type": "boolean"
      },
+     "incident": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/IncidentPublic"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
      "interaction_id": {
-      "title": "Interaction Id",
-      "type": "integer"
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Interaction comptée ; None pour un incident",
+      "title": "Interaction Id"
      },
      "maitrise": {
-      "$ref": "#/components/schemas/EtatMaitrise"
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/EtatMaitrise"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Mise à jour BKT ; None pour un incident (aucune mise à jour)"
      },
      "statut_execution": {
       "enum": [
        "ok",
        "echec_test",
        "erreur",
-       "timeout"
+       "timeout",
+       "erreur_correcteur",
+       "incident_technique"
       ],
       "title": "Statut Execution",
+      "type": "string"
+     },
+     "verdict": {
+      "enum": [
+       "correct",
+       "incorrect",
+       "temps_depasse",
+       "erreur_correcteur",
+       "incident_technique"
+      ],
+      "title": "Verdict",
       "type": "string"
      }
     },
@@ -351,6 +424,7 @@
      "interaction_id",
      "correct",
      "statut_execution",
+     "verdict",
      "maitrise",
      "declaree_maitrisee"
     ],
@@ -592,7 +666,7 @@
   },
   "/interactions": {
    "post": {
-    "description": "Corrige la soumission et renvoie la correction et la mise à jour de la maîtrise.\n\nRéponses : 200 avec ResultatInteraction ; 404 si l'exercice est inconnu ; 422 si l'entrée est invalide\n(validation Pydantic : champ manquant, code de plus de 20 000 caractères, requete_id non UUID).",
+    "description": "Corrige la soumission et renvoie le verdict et, s'il porte sur la réponse, la mise à jour de la maîtrise.\n\nRéponses : 200 avec ResultatInteraction (verdict pédagogique, ou incident : maitrise et interaction_id à None) ;\n404 si l'exercice est inconnu ; 409 si la requête rejouée après un incident porte un autre code ;\n422 si l'entrée est invalide (champ manquant, code de plus de 20 000 caractères, requete_id non UUID).",
     "operationId": "soumettre_interactions_post",
     "requestBody": {
      "content": {

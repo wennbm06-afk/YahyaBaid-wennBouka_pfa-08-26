@@ -74,14 +74,16 @@ def test_cors_autorise_le_frontend_seulement():
 def test_titre_version_et_limites_lus_en_configuration():
     assert APP.title == CONFIG["application"]["titre"] and APP.version == CONFIG["application"]["version"]
     limites = APP.state.tuteur.limites
-    assert (limites.delai_s, limites.cpu_s, limites.memoire_mo) == tuple(CONFIG["bac_a_sable"].values())
+    # B2 (16/12/2026) : le délai unique delai_s est séparé en limite pédagogique et marge technique.
+    assert (limites.limite_temps_s, limites.marge_technique_s, limites.cpu_s, limites.memoire_mo) == \
+        tuple(CONFIG["bac_a_sable"].values())
 
 
 def test_limites_du_bac_a_sable_transmises_a_l_execution(monkeypatch):
     vus = {}
 
-    def executer_espion(code, tests, timeout_s, cpu_s, mem_mo):
-        vus.update(timeout_s=timeout_s, cpu_s=cpu_s, mem_mo=mem_mo)
+    def executer_espion(code, tests, timeout_s, cpu_s, mem_mo, marge_s):
+        vus.update(timeout_s=timeout_s, cpu_s=cpu_s, mem_mo=mem_mo, marge_s=marge_s)
         from pfa08.domain_model.sandbox import ResultatExecution
         return ResultatExecution(True, "ok", "")
 
@@ -89,7 +91,8 @@ def test_limites_du_bac_a_sable_transmises_a_l_execution(monkeypatch):
     r = client.post("/interactions", json={"apprenant_id": "espion", "exercice_id": "EX-C05-01", "code": "x = 1"})
     assert r.status_code == 200
     b = CONFIG["bac_a_sable"]
-    assert vus == {"timeout_s": b["delai_s"], "cpu_s": b["cpu_s"], "mem_mo": b["memoire_mo"]}
+    assert vus == {"timeout_s": b["limite_temps_s"], "cpu_s": b["cpu_s"], "mem_mo": b["memoire_mo"],
+                   "marge_s": b["marge_technique_s"]}
 
 
 class _StockageEspion(StockageMemoire):

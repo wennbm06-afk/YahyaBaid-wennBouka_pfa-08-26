@@ -1,7 +1,8 @@
--- Schéma PostgreSQL du démonstrateur PFA 08 — v3
+-- Schéma PostgreSQL du démonstrateur PFA 08 — v4
 --   v2 (S5) : clé d'idempotence requete_id, persistance branchée ;
 --   v3 (S6) : politiques renommées P0, P1, P2 (R0-R2 en S5) ; une base v2 existante est convertie par
---             backend/sql/migration_s6_politiques.sql, que StockagePostgres.initialiser() applique après ce fichier.
+--             backend/sql/migration_s6_politiques.sql, que StockagePostgres.initialiser() applique après ce fichier ;
+--   v4 (S8, B2, 16/12/2026) : table incident_correction (ajout seul : une base v3 la reçoit au prochain démarrage).
 -- Les traces publiques ASSISTments ne sont PAS chargées dans cette base : elles restent des
 -- fichiers versionnés (data/), utilisés uniquement pour l'évaluation des modèles de suivi.
 
@@ -63,6 +64,22 @@ CREATE TABLE IF NOT EXISTS etat_maitrise (                        -- historique 
     modele           TEXT NOT NULL,                  -- 'bkt-v1', 'dkt-v1', ...
     PRIMARY KEY (apprenant_id, competence_id, interaction_id)
 );
+
+-- Incident de correction (S8, B2) : soumission dont le verdict ne porte pas sur l'apprenant. Aucune ligne dans
+-- interaction ni etat_maitrise : l'estimation BKT n'est pas mise à jour. requete_id n'est pas unique ici : la même
+-- requête peut être rejouée (même code) après un incident, chaque tentative ratée est gardée.
+CREATE TABLE IF NOT EXISTS incident_correction (
+    incident_id        BIGSERIAL PRIMARY KEY,
+    requete_id         UUID NOT NULL,
+    apprenant_id       UUID NOT NULL REFERENCES apprenant,
+    exercice_id        TEXT NOT NULL REFERENCES exercice,
+    horodatage         TIMESTAMPTZ NOT NULL DEFAULT now(),
+    reponse            TEXT NOT NULL,
+    verdict            TEXT NOT NULL CHECK (verdict IN ('erreur_correcteur','incident_technique')),
+    detail             TEXT NOT NULL,                -- cause attribuée ; jamais renvoyée par l'API
+    version_correcteur TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS incident_requete_idx ON incident_correction (requete_id);
 
 CREATE TABLE IF NOT EXISTS recommandation (
     recommandation_id BIGSERIAL PRIMARY KEY,

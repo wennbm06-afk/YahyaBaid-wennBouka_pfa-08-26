@@ -1,6 +1,7 @@
 """Contrats d'échange entre modules (R11). Toute donnée qui traverse l'API est validée ici."""
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Literal
 from uuid import UUID
 
@@ -12,6 +13,9 @@ NiveauAide = Literal["rappel", "indice", "explication", "correction"]
 # Noms de politiques acceptés (P0, P1, P2 depuis S6) : dérivés de politiques.POLITIQUES pour n'avoir qu'une source.
 # Literal[tuple] équivaut à Literal["P0", "P1", "P2"] ; les anciens noms R0-R2 sont refusés (422).
 NomPolitique = Literal[POLITIQUES]
+# Verdict de correction (S8, B2, 16/12/2026 ; domain_model/sandbox.py). Les trois premiers portent sur la réponse
+# de l'apprenant et mettent l'estimation BKT à jour ; les deux derniers sont des incidents, sans mise à jour.
+Verdict = Literal["correct", "incorrect", "temps_depasse", "erreur_correcteur", "incident_technique"]
 
 
 class SoumissionReponse(BaseModel):
@@ -29,14 +33,23 @@ class EtatMaitrise(BaseModel):
     modele: str
 
 
+class IncidentPublic(BaseModel):            # S8, B2 (16/12/2026)
+    """Incident de correction tel que l'apprenant le voit : sans la cause détaillée (qui peut citer les tests)."""
+    incident_id: int
+    horodatage: datetime
+    rejouable: bool = Field(description="La même requête (même requete_id, même code) peut être renvoyée")
+
+
 class ResultatInteraction(BaseModel):
-    interaction_id: int
-    correct: bool
-    statut_execution: Literal["ok", "echec_test", "erreur", "timeout"]
-    maitrise: EtatMaitrise
+    interaction_id: int | None = Field(description="Interaction comptée ; None pour un incident")
+    correct: bool | None = Field(description="Réponse juste ou non ; None si le verdict ne porte pas sur l'apprenant")
+    statut_execution: Literal["ok", "echec_test", "erreur", "timeout", "erreur_correcteur", "incident_technique"]
+    verdict: Verdict
+    maitrise: EtatMaitrise | None = Field(description="Mise à jour BKT ; None pour un incident (aucune mise à jour)")
     # B1 (16/12/2026) : décision du tuteur, distincte de l'estimation BKT (maitrise.l_prior_suivant).
     declaree_maitrisee: bool = Field(description="Le tuteur déclare la compétence maîtrisée après cette réponse "
                                                  "(règle de décision du tuteur, calculée au moment de la réponse)")
+    incident: IncidentPublic | None = None
 
 
 class PrerequisPropose(BaseModel):          # objectif choisi par l'apprenant (13/12/2026)

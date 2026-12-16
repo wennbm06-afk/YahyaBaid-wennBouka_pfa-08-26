@@ -238,3 +238,13 @@
     flex-wrap: wrap;
   }
 }
+
+/* Incident de correction (étape B2) : ni réussite ni échec, ton neutre. */
+.resultat--incident {
+  background: var(--lavande-pale);
+  border-color: var(--lavande);
+}
+
+.resultat--incident .resultat__icone {
+  background: var(--lavande);
+}

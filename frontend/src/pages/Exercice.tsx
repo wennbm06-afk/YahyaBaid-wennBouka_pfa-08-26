@@ -7,6 +7,8 @@
  * propose des prérequis à consolider. « Faire cet exercice » ouvre un détour par l'exercice d'un prérequis
  * (lu par l'aperçu : la recommandation de l'objectif, déjà enregistrée, ne l'est pas une deuxième fois), puis
  * « Revenir à l'objectif » relance la recommandation.
+ * Incident de correction (B2, 16/12/2026) : la réponse n'est pas jugée, l'estimation ne bouge pas ; la clé de
+ * requête est gardée pour renvoyer la même réponse (rejeu contrôlé), et renouvelée si le code a changé.
  * Jalons : étape 4 (journal du 11/12/2026) ; refonte « carnet de progression » (12/12/2026) ; objectif (13/12/2026).
  */
 import { useState } from "react";
@@ -18,11 +20,17 @@ import { CarteJustification } from "../components/CarteJustification";
 import { Difficulte } from "../components/Difficulte";
 import { EditeurCode } from "../components/EditeurCode";
 import { Chargement, MessageErreur } from "../components/Etat";
+import { IncidentSoumission } from "../components/IncidentSoumission";
 import { PrerequisProposes } from "../components/PrerequisProposes";
 import { ResultatSoumission } from "../components/ResultatSoumission";
 import { CODE_INITIAL } from "../config";
 import { useAppel } from "../hooks/useAppel";
-import type { EtatApprenant, ExercicePublic, PrerequisPropose, Recommandation, ReferentielPublic, ResultatInteraction } from "../types/api";
+import type { EtatApprenant, EtatMaitrise, ExercicePublic, PrerequisPropose, Recommandation, ReferentielPublic, ResultatInteraction } from "../types/api";
+
+/** Vrai si la réponse a été jugée (verdict pédagogique) : correction et mise à jour BKT sont alors présentes. */
+function estJugee(r: ResultatInteraction): r is ResultatInteraction & { maitrise: EtatMaitrise; correct: boolean } {
+  return r.maitrise !== null && r.correct !== null;
+}
 
 /**
  * Données nécessaires à l'écran : recommandation, exercice affiché (s'il y en a un), référentiel, et état de
@@ -73,6 +81,8 @@ export function Exercice({ apprenantId, objectif, choisirObjectif }: ProprietesE
   // Clé d'idempotence de la soumission en cours : gardée si l'envoi échoue, pour qu'une nouvelle tentative
   // ne soit pas comptée deux fois par le backend ; renouvelée après une réponse reçue.
   const [requeteId, setRequeteId] = useState(() => crypto.randomUUID());
+  // Code de la soumission qui a fini en incident (B2) : seul ce code peut être renvoyé sous la même clé.
+  const [codeIncident, setCodeIncident] = useState<string | null>(null);
   // Maîtrise de la compétence avant la dernière soumission, et après (null : pas encore de soumission sur
   // cet exercice ; on part alors de la valeur de la justification). Sert à animer « avant -> après ».
   const [maitriseAvant, setMaitriseAvant] = useState<number | null>(null);
@@ -91,6 +101,8 @@ export function Exercice({ apprenantId, objectif, choisirObjectif }: ProprietesE
     setCode(CODE_INITIAL);
     setMaitriseAvant(null);
     setMaitriseCourante(null);
+    setCodeIncident(null);
+    setRequeteId(crypto.randomUUID());
   }
 
   function exerciceSuivant(): void {
@@ -150,16 +162,24 @@ export function Exercice({ apprenantId, objectif, choisirObjectif }: ProprietesE
   const maitriseDepart =
     maitriseCourante ?? etat.maitrise[exercice.competence] ?? (j.competence === exercice.competence ? j.maitrise : undefined) ?? referentiel.maitrise_initiale;
 
-  async function soumettre(): Promise<void> {
+  async function soumettre(codeEnvoye: string = code): Promise<void> {
     if (!exercice) return;
     setEnvoi(true);
     setErreurEnvoi(null);
+    // Après un incident, la même clé ne vaut que pour le même code : un code modifié est une nouvelle requête.
+    const id = codeIncident !== null && codeEnvoye !== codeIncident ? crypto.randomUUID() : requeteId;
     try {
-      const reponse = await soumettreReponse({ apprenant_id: apprenantId, exercice_id: exercice.id, code, requete_id: requeteId });
-      setMaitriseAvant(maitriseDepart);
-      setMaitriseCourante(reponse.maitrise.l_prior_suivant);
+      const reponse = await soumettreReponse({ apprenant_id: apprenantId, exercice_id: exercice.id, code: codeEnvoye, requete_id: id });
       setResultat(reponse);
-      setRequeteId(crypto.randomUUID());
+      if (estJugee(reponse)) {
+        setMaitriseAvant(maitriseDepart);
+        setMaitriseCourante(reponse.maitrise.l_prior_suivant);
+        setCodeIncident(null);
+        setRequeteId(crypto.randomUUID());
+      } else {
+        setCodeIncident(codeEnvoye);
+        setRequeteId(id);
+      }
     } catch (e) {
       setErreurEnvoi(e instanceof Error ? e.message : String(e));
     } finally {
@@ -215,14 +235,23 @@ export function Exercice({ apprenantId, objectif, choisirObjectif }: ProprietesE
                   {detour ? "Revenir à l'objectif" : "Exercice suivant"}
                 </button>
               )}
-              <button type="button" onClick={soumettre} disabled={envoi || code.trim() === ""}>
+              <button type="button" onClick={() => soumettre()} disabled={envoi || code.trim() === ""}>
                 {envoi ? "Correction en cours…" : "Soumettre"}
               </button>
             </div>
           </section>
 
           {erreurEnvoi && <MessageErreur message={erreurEnvoi} />}
-          {resultat && maitriseAvant !== null && (
+          {resultat && !estJugee(resultat) && resultat.incident && (resultat.verdict === "erreur_correcteur" || resultat.verdict === "incident_technique") && (
+            <IncidentSoumission
+              key={resultat.incident.incident_id}
+              verdict={resultat.verdict}
+              incident={resultat.incident}
+              renvoyer={codeIncident !== null ? () => soumettre(codeIncident) : undefined}
+              envoi={envoi}
+            />
+          )}
+          {resultat && estJugee(resultat) && maitriseAvant !== null && (
             <ResultatSoumission
               key={resultat.interaction_id} // nouvelle soumission : l'animation repart de la valeur d'avant
               resultat={resultat}

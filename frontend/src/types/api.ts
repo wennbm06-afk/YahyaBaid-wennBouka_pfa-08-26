@@ -31,17 +31,38 @@ export interface EtatMaitrise {
   modele: string;
 }
 
-/** Statuts possibles de l'exécution isolée du code. */
-export type StatutExecution = "ok" | "echec_test" | "erreur" | "timeout";
+/** Statuts possibles de l'exécution isolée du code (les deux derniers depuis l'étape B2, 16/12/2026). */
+export type StatutExecution = "ok" | "echec_test" | "erreur" | "timeout" | "erreur_correcteur" | "incident_technique";
+
+/**
+ * Verdict de correction (B2) : les trois premiers portent sur la réponse et mettent l'estimation BKT à jour ;
+ * erreur_correcteur et incident_technique sont des incidents, sans mise à jour.
+ */
+export type Verdict = "correct" | "incorrect" | "temps_depasse" | "erreur_correcteur" | "incident_technique";
+
+/** Incident de correction (IncidentPublic) : la cause détaillée reste côté serveur. */
+export interface IncidentPublic {
+  incident_id: number;
+  /** Date et heure de l'incident (ISO 8601, UTC). */
+  horodatage: string;
+  /** Vrai si la même requête (même requete_id, même code) peut être renvoyée. */
+  rejouable: boolean;
+}
 
 /** Réponse de POST /interactions (ResultatInteraction). */
 export interface ResultatInteraction {
-  interaction_id: number;
-  correct: boolean;
+  /** null pour un incident : rien n'a été compté. */
+  interaction_id: number | null;
+  /** null si le verdict ne porte pas sur l'apprenant (incident). */
+  correct: boolean | null;
   statut_execution: StatutExecution;
-  maitrise: EtatMaitrise;
+  verdict: Verdict;
+  /** Mise à jour BKT ; null pour un incident (aucune mise à jour). */
+  maitrise: EtatMaitrise | null;
   /** Décision du tuteur après cette réponse (règle du backend, valeurs exactes) ; ajoutée à l'étape B1 (16/12/2026). */
   declaree_maitrisee: boolean;
+  /** Présent seulement pour un incident (B2). */
+  incident?: IncidentPublic | null;
 }
 
 /** Prérequis d'une compétence dans la justification d'une recommandation. */

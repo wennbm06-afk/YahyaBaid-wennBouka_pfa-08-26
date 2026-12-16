@@ -10,12 +10,16 @@ application:
 cors:
   origines_autorisees: ["http://localhost:5173", "http://127.0.0.1:5173"]
 
-# Limites de l'exécution isolée du code des apprenants (domain_model/sandbox.py).
-# Valeurs identiques aux défauts de sandbox.executer depuis S2 : aucun changement de comportement.
-# delai_s peut être dépassé sur une machine très chargée (journal du 11/12/2026) : une réponse juste est alors
-# comptée « timeout ». Le relever est un réglage du poste, pas une décision de méthode.
+# Limites de l'exécution isolée du code des apprenants (domain_model/sandbox.py), identiques aux défauts de
+# sandbox.executer. S8, B2 (16/12/2026) : l'ancien délai unique delai_s (5 s, démarrage de l'interpréteur compris)
+# est séparé en deux (journal du 16/12/2026) :
+#   limite_temps_s : limite pédagogique par défaut, temps laissé au code de l'apprenant et aux tests ; même valeur
+#     que l'ancien délai ; un exercice peut déclarer la sienne (clé limite_temps_s), aucun ne le fait encore ;
+#   marge_technique_s : temps laissé à l'interpréteur pour démarrer ; au-delà, incident technique (aucune mise à
+#     jour BKT) au lieu d'un « timeout » compté à l'apprenant (constat du 11/12/2026). Réglage du poste.
 bac_a_sable:
-  delai_s: 5.0
+  limite_temps_s: 5.0
+  marge_technique_s: 5.0
   cpu_s: 3
   memoire_mo: 256
 

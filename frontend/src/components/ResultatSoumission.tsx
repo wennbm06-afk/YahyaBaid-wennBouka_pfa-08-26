@@ -12,10 +12,11 @@
 import { useEffect, useState } from "react";
 
 import { LIBELLES_STATUT, pourcentage } from "../format";
-import type { ResultatInteraction } from "../types/api";
+import type { EtatMaitrise, ResultatInteraction } from "../types/api";
 
 interface ProprietesResultatSoumission {
-  resultat: ResultatInteraction;
+  /** Résultat d'un verdict pédagogique : maitrise et correct sont renseignés (les incidents ont leur composant). */
+  resultat: ResultatInteraction & { maitrise: EtatMaitrise; correct: boolean };
   /** Connaissance estimée de la compétence juste avant cette réponse (0 à 1). */
   maitriseAvant: number;
   /** Seuil de décision du tuteur (GET /competences), marqué sur la barre. */

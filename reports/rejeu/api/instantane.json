@@ -1124,6 +1124,7 @@
   "reponse": {
    "correct": true,
    "declaree_maitrisee": false,
+   "incident": null,
    "interaction_id": 1,
    "maitrise": {
     "competence_id": "C05",
@@ -1132,7 +1133,8 @@
     "modele": "bkt-v1-apriori",
     "p_predite": 0.30000000000000004
    },
-   "statut_execution": "ok"
+   "statut_execution": "ok",
+   "verdict": "correct"
   },
   "statut_http": 200
  },
@@ -1149,6 +1151,7 @@
   "reponse": {
    "correct": true,
    "declaree_maitrisee": false,
+   "incident": null,
    "interaction_id": 1,
    "maitrise": {
     "competence_id": "C05",
@@ -1157,7 +1160,8 @@
     "modele": "bkt-v1-apriori",
     "p_predite": 0.30000000000000004
    },
-   "statut_execution": "ok"
+   "statut_execution": "ok",
+   "verdict": "correct"
   },
   "statut_http": 200
  },
@@ -1173,6 +1177,7 @@
   "reponse": {
    "correct": false,
    "declaree_maitrisee": false,
+   "incident": null,
    "interaction_id": 2,
    "maitrise": {
     "competence_id": "C05",
@@ -1181,7 +1186,8 @@
     "modele": "bkt-v1-apriori",
     "p_predite": 0.645
    },
-   "statut_execution": "echec_test"
+   "statut_execution": "echec_test",
+   "verdict": "incorrect"
   },
   "statut_http": 200
  },
@@ -1197,6 +1203,7 @@
   "reponse": {
    "correct": true,
    "declaree_maitrisee": false,
+   "incident": null,
    "interaction_id": 3,
    "maitrise": {
     "competence_id": "C07",
@@ -1205,7 +1212,8 @@
     "modele": "bkt-v1-apriori",
     "p_predite": 0.30000000000000004
    },
-   "statut_execution": "ok"
+   "statut_execution": "ok",
+   "verdict": "correct"
   },
   "statut_http": 200
  },
@@ -1221,6 +1229,7 @@
   "reponse": {
    "correct": false,
    "declaree_maitrisee": false,
+   "incident": null,
    "interaction_id": 4,
    "maitrise": {
     "competence_id": "C07",
@@ -1229,7 +1238,8 @@
     "modele": "bkt-v1-apriori",
     "p_predite": 0.645
    },
-   "statut_execution": "erreur"
+   "statut_execution": "erreur",
+   "verdict": "incorrect"
   },
   "statut_http": 200
  },
@@ -1509,6 +1519,7 @@
   "reponse": {
    "correct": true,
    "declaree_maitrisee": false,
+   "incident": null,
    "interaction_id": 5,
    "maitrise": {
     "competence_id": "C01",
@@ -1517,7 +1528,8 @@
     "modele": "bkt-v1-apriori",
     "p_predite": 0.30000000000000004
    },
-   "statut_execution": "ok"
+   "statut_execution": "ok",
+   "verdict": "correct"
   },
   "statut_http": 200
  },
@@ -1533,6 +1545,7 @@
   "reponse": {
    "correct": true,
    "declaree_maitrisee": false,
+   "incident": null,
    "interaction_id": 6,
    "maitrise": {
     "competence_id": "C12",
@@ -1541,7 +1554,8 @@
     "modele": "bkt-v1-apriori",
     "p_predite": 0.30000000000000004
    },
-   "statut_execution": "ok"
+   "statut_execution": "ok",
+   "verdict": "correct"
   },
   "statut_http": 200
  },
@@ -1557,6 +1571,7 @@
   "reponse": {
    "correct": false,
    "declaree_maitrisee": false,
+   "incident": null,
    "interaction_id": 7,
    "maitrise": {
     "competence_id": "C16",
@@ -1565,7 +1580,8 @@
     "modele": "bkt-v1-apriori",
     "p_predite": 0.30000000000000004
    },
-   "statut_execution": "erreur"
+   "statut_execution": "erreur",
+   "verdict": "incorrect"
   },
   "statut_http": 200
  },
@@ -1581,6 +1597,7 @@
   "reponse": {
    "correct": false,
    "declaree_maitrisee": false,
+   "incident": null,
    "interaction_id": 8,
    "maitrise": {
     "competence_id": "C06",
@@ -1589,7 +1606,8 @@
     "modele": "bkt-v1-apriori",
     "p_predite": 0.30000000000000004
    },
-   "statut_execution": "timeout"
+   "statut_execution": "timeout",
+   "verdict": "temps_depasse"
   },
   "statut_http": 200
  },

@@ -1,0 +1,18 @@
+# Écarts de l'instantané de l'API avant sa reprise — S8, étape B2 (16/12/2026)
+Commande : python backend/scripts/instantane_api.py comparer (avant reprise), puis prendre, puis comparer (0 écart).
+Changement voulu : champs verdict et incident ajoutés à la réponse de POST /interactions ; schéma OpenAPI
+(ResultatInteraction : interaction_id, correct et maitrise acceptent null pour un incident ; statut_execution
+accepte erreur_correcteur et incident_technique ; nouveau schéma IncidentPublic).
+Constat : 10 écarts, 9 réponses et le schéma. Dans les 9 réponses, seulement deux AJOUTS (incident = null, verdict) ;
+aucune valeur existante modifiée ni retirée ; aucun appel du jeu ne produit d'incident.
+
+appel 15 : ajout incident=null, verdict="correct"
+appel 16 : ajout incident=null, verdict="correct"
+appel 17 : ajout incident=null, verdict="incorrect"
+appel 18 : ajout incident=null, verdict="correct"
+appel 19 : ajout incident=null, verdict="incorrect"
+appel 29 : ajout incident=null, verdict="correct"
+appel 30 : ajout incident=null, verdict="correct"
+appel 31 : ajout incident=null, verdict="incorrect"
+appel 32 : ajout incident=null, verdict="temps_depasse"
+schéma OpenAPI : différent (changement voulu ci-dessus)
