@@ -1,0 +1,59 @@
+# Contrôle du rejeu à deux niveaux — S8, étape A4 (action critique E1 de l'expertise S7).
+# Écrit le 16/12/2026 AVANT toute régénération : ces règles ne doivent pas être ajustées après avoir vu un
+# résultat. Toute modification ultérieure est datée et justifiée dans docs/journal_decisions.md.
+# Lu par backend/scripts/archiver.py (pfa08/rejeu/archive.py et comparaison.py).
+
+# ---------- Niveau 1 : empreintes SHA-256
+niveau_1:
+  # Empreintes historiques versionnées (dernière écriture : commit 6656bf6 du 30/11/2026, fin de S5).
+  historique: reports/rejeu/empreintes.csv
+  # Chemins déplacés le 11/12/2026 (séparation backend / frontend ; table du journal).
+  correspondance_chemins:
+    "configs/": "backend/configs/"
+    "domain_model/": "backend/domain_model/"
+
+# ---------- Niveau 2 : régénération dans une copie de l'archive, puis comparaison à l'archive
+regeneration:
+  # Commande de régénération (Linux : rejeu.sh crée un environnement neuf avec bin/pip et bin/python).
+  commande: "bash backend/scripts/rejeu.sh"
+  duree_annoncee: "≈ 35 min sur 2 cœurs CPU, plus l'installation (docs/rejeu.md)"
+  perimetre: ["reports/", "data/"]
+  # Clés propres à une exécution, jamais comparées (constat : premier passage contre rejeu du 23/11).
+  cles_ignorees: [date_execution_utc, duree_s]
+  # Règles, la première qui correspond s'applique. Les fichiers des règles autres que « exclu » sont SUPPRIMÉS
+  # de la copie avant la régénération : un fichier que rien ne réécrit apparaît alors comme absent, au lieu
+  # d'être déclaré identique à lui-même.
+  regles:
+    # Exclus, avec leur motif
+    - {motif: "reports/rejeu/*", mode: exclu, motif_exclusion: "journaux et empreintes du rejeu lui-même, horodatés"}
+    - {motif: "reports/s6/*", mode: exclu, motif_exclusion: "campagne S6 hors de rejeu.sh (evaluer_s6.py, ≈ 50 min, scellée)"}
+    - {motif: "reports/dkt/graines*", mode: exclu, motif_exclusion: "régénéré seulement avec COMPLET=1 (≈ 25 min de plus)"}
+    - {motif: "reports/s5/fenetres/entrainement_*", mode: exclu, motif_exclusion: "régénéré seulement avec COMPLET=1"}
+    - {motif: "reports/bkt/bootstrap_ic95.json", mode: exclu, motif_exclusion: "produit par bootstrap_ci.py (S3), hors de rejeu.sh"}
+    - {motif: "reports/figures/*", mode: exclu, motif_exclusion: "images PNG : octets dépendants de matplotlib ; les données qui les produisent sont comparées"}
+    - {motif: "reports/dkt/*.pt", mode: exclu, motif_exclusion: "poids du modèle (sérialisation PyTorch) ; ses prédictions sont comparées"}
+    - {motif: "data/raw/*", mode: exclu, motif_exclusion: "données brutes téléchargées, non versionnées ; empreinte contrôlée par le script d'audit"}
+    # Données : mêmes octets
+    - {motif: "data/splits/*", mode: identique}
+    - {motif: "reports/audit/*.csv", mode: identique}
+    - {motif: "reports/graph/*", mode: identique}
+    # Audit : mêmes valeurs, date d'exécution ignorée
+    - {motif: "reports/audit/*.json", mode: numerique, tolerance_abs: 0}
+    # Métriques et prédictions des modèles : 10⁻⁴ (docs/rejeu.md, « identiques à 10⁻⁴ près »)
+    - {motif: "reports/resultats_s3.json", mode: numerique, tolerance_abs: 1.0e-4}
+    - {motif: "reports/resultats_s4.json", mode: numerique, tolerance_abs: 1.0e-4}
+    - {motif: "reports/k0/*", mode: numerique, tolerance_abs: 1.0e-4}
+    - {motif: "reports/bkt/*", mode: numerique, tolerance_abs: 1.0e-4}
+    - {motif: "reports/dkt/*", mode: numerique, tolerance_abs: 1.0e-4}
+    - {motif: "reports/s4/*", mode: numerique, tolerance_abs: 1.0e-4}
+    - {motif: "reports/s5/audit_ordre.json", mode: numerique, tolerance_abs: 1.0e-4}
+    - {motif: "reports/s5/fenetres*", mode: numerique, tolerance_abs: 1.0e-4}
+    - {motif: "reports/s5/metriques_secondaires.json", mode: numerique, tolerance_abs: 1.0e-4}
+    # Recommandation et simulation S5 : calcul en Python pur, graines fixées
+    - {motif: "reports/s5/*", mode: numerique, tolerance_abs: 1.0e-9}
+
+# ---------- Instantané de non-régression de l'API
+api:
+  appels: backend/configs/instantane_api.yaml
+  instantane: reports/rejeu/api/instantane.json
+  openapi: reports/rejeu/api/openapi.json

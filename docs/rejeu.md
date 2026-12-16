@@ -20,7 +20,7 @@ sensibilité (b), empreintes. Chaque étape écrit son journal dans `reports/rej
 |---|---|
 | `data/raw/...csv` | SHA-256 `f22e3fb7…dbdc` (contrôlé par le script) |
 | `data/processed/interactions.csv`, `data/splits/*.csv` | Empreintes identiques à `reports/rejeu/empreintes.csv` |
-| Tests | Tous les tests passent : 236 au 16/12/2026, plus 12 tests PostgreSQL ignorés sans serveur, qui passent avec `backend/scripts/pg_local.sh` (40 tests au rejeu du 23/11) |
+| Tests | Tous les tests passent : 246 au 16/12/2026, plus 12 tests PostgreSQL ignorés sans serveur, qui passent avec `backend/scripts/pg_local.sh` (40 tests au rejeu du 23/11) |
 | Métriques K0a, K0b, BKT, DKT | Identiques à 10⁻⁴ près avec les versions de `backend/requirements.txt` |
 | Noms dans `empreintes.csv` | Depuis le 11/12/2026, les fichiers de configuration y figurent sous `backend/configs/` et `backend/domain_model/` ; le rejeu du 23/11 les liste sous `configs/` et `domain_model/`. Comparer les empreintes fichier par fichier, selon la table de correspondance du journal |
 
@@ -54,3 +54,17 @@ Sur 23 artefacts comparés, 21 sont identiques octet pour octet au premier passa
 
 `backend/requirements-lock.txt` contient le `pip freeze` complet de cet environnement, dépendances indirectes
 comprises (par exemple starlette 1.10.0, à l'origine d'un avertissement de dépréciation sans effet sur les tests).
+
+## Archive autonome et contrôle à deux niveaux (S8, 16/12/2026)
+
+`backend/scripts/archiver.py` produit une archive ZIP d'un commit complet (fichiers versionnés, inventaire
+SHA-256, versions de la machine, `LISEZMOI_ARCHIVE.md`) et la contrôle à deux niveaux :
+
+1. **empreintes** (`verifier`) : intégrité de chaque fichier par rapport à l'inventaire, puis comparaison avec
+   `reports/rejeu/empreintes.csv`, chemins déplacés traduits ;
+2. **régénération** (`preparer`, rejeu, `comparer`) : les sorties sont supprimées de la copie avant le rejeu,
+   puis comparées à l'archive avec les tolérances de `backend/configs/rejeu.yaml`, fixées avant toute
+   régénération.
+
+Non-régression de l'API : `python backend/scripts/instantane_api.py comparer` (38 appels et schéma OpenAPI,
+instantané dans `reports/rejeu/api/`). Procès-verbal : `docs/pv_rejeu.md` (non signé).

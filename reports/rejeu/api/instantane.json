@@ -1,0 +1,1810 @@
+[
+ {
+  "chemin": "/sante",
+  "corps": null,
+  "methode": "GET",
+  "n": 1,
+  "reponse": {
+   "exercices_charges": 45,
+   "statut": "ok",
+   "stockage": "StockageMemoire"
+  },
+  "statut_http": 200
+ },
+ {
+  "chemin": "/competences",
+  "corps": null,
+  "methode": "GET",
+  "n": 2,
+  "reponse": {
+   "competences": [
+    {
+     "description": "Nommer une valeur, affecter et réaffecter une variable.",
+     "id": "C01",
+     "niveau": 1,
+     "nom": "Variables et affectation",
+     "noyau": true,
+     "prerequis": []
+    },
+    {
+     "description": "Identifier le type d'une valeur et effectuer des conversions explicites.",
+     "id": "C02",
+     "niveau": 1,
+     "nom": "Types de base (int, float, str, bool)",
+     "noyau": true,
+     "prerequis": [
+      {
+       "bloquant": false,
+       "source": "C01",
+       "statut": "propose",
+       "type": "obligatoire"
+      }
+     ]
+    },
+    {
+     "description": "Évaluer des expressions arithmétiques, de comparaison et logiques.",
+     "id": "C03",
+     "niveau": 1,
+     "nom": "Expressions et opérateurs",
+     "noyau": true,
+     "prerequis": [
+      {
+       "bloquant": false,
+       "source": "C02",
+       "statut": "propose",
+       "type": "obligatoire"
+      }
+     ]
+    },
+    {
+     "description": "Lire une saisie utilisateur et afficher un résultat formaté.",
+     "id": "C04",
+     "niveau": 1,
+     "nom": "Entrées / sorties (input, print)",
+     "noyau": true,
+     "prerequis": [
+      {
+       "bloquant": false,
+       "source": "C01",
+       "statut": "propose",
+       "type": "obligatoire"
+      },
+      {
+       "bloquant": false,
+       "source": "C02",
+       "statut": "propose",
+       "type": "recommandee"
+      }
+     ]
+    },
+    {
+     "description": "Exécuter un bloc selon une condition (if / elif / else).",
+     "id": "C05",
+     "niveau": 2,
+     "nom": "Structures conditionnelles",
+     "noyau": true,
+     "prerequis": [
+      {
+       "bloquant": false,
+       "source": "C03",
+       "statut": "propose",
+       "type": "obligatoire"
+      }
+     ]
+    },
+    {
+     "description": "Répéter un bloc tant qu'une condition est vraie.",
+     "id": "C06",
+     "niveau": 2,
+     "nom": "Boucle while",
+     "noyau": true,
+     "prerequis": [
+      {
+       "bloquant": false,
+       "source": "C05",
+       "statut": "propose",
+       "type": "obligatoire"
+      }
+     ]
+    },
+    {
+     "description": "Itérer sur une séquence ou un intervalle d'entiers.",
+     "id": "C07",
+     "niveau": 2,
+     "nom": "Boucle for et range",
+     "noyau": true,
+     "prerequis": [
+      {
+       "bloquant": false,
+       "source": "C03",
+       "statut": "propose",
+       "type": "obligatoire"
+      },
+      {
+       "bloquant": false,
+       "source": "C05",
+       "statut": "propose",
+       "type": "recommandee"
+      }
+     ]
+    },
+    {
+     "description": "Indexer, découper et transformer des chaînes.",
+     "id": "C08",
+     "niveau": 2,
+     "nom": "Chaînes de caractères",
+     "noyau": true,
+     "prerequis": [
+      {
+       "bloquant": false,
+       "source": "C02",
+       "statut": "propose",
+       "type": "obligatoire"
+      },
+      {
+       "bloquant": false,
+       "source": "C07",
+       "statut": "propose",
+       "type": "recommandee"
+      }
+     ]
+    },
+    {
+     "description": "Créer, modifier et parcourir des listes.",
+     "id": "C09",
+     "niveau": 2,
+     "nom": "Listes",
+     "noyau": true,
+     "prerequis": [
+      {
+       "bloquant": false,
+       "source": "C01",
+       "statut": "propose",
+       "type": "obligatoire"
+      },
+      {
+       "bloquant": false,
+       "source": "C07",
+       "statut": "propose",
+       "type": "recommandee"
+      }
+     ]
+    },
+    {
+     "description": "Utiliser des séquences immuables et le dépaquetage.",
+     "id": "C10",
+     "niveau": 3,
+     "nom": "Tuples",
+     "noyau": false,
+     "prerequis": [
+      {
+       "bloquant": false,
+       "source": "C09",
+       "statut": "propose",
+       "type": "obligatoire"
+      }
+     ]
+    },
+    {
+     "description": "Associer des clés à des valeurs et les parcourir.",
+     "id": "C11",
+     "niveau": 3,
+     "nom": "Dictionnaires",
+     "noyau": true,
+     "prerequis": [
+      {
+       "bloquant": false,
+       "source": "C09",
+       "statut": "propose",
+       "type": "obligatoire"
+      },
+      {
+       "bloquant": false,
+       "source": "C07",
+       "statut": "propose",
+       "type": "recommandee"
+      }
+     ]
+    },
+    {
+     "description": "Définir une fonction, l'appeler et retourner une valeur.",
+     "id": "C12",
+     "niveau": 3,
+     "nom": "Fonctions : définition, appel, return",
+     "noyau": true,
+     "prerequis": [
+      {
+       "bloquant": false,
+       "source": "C05",
+       "statut": "propose",
+       "type": "obligatoire"
+      }
+     ]
+    },
+    {
+     "description": "Utiliser paramètres positionnels, nommés et par défaut.",
+     "id": "C13",
+     "niveau": 3,
+     "nom": "Paramètres et valeurs par défaut",
+     "noyau": true,
+     "prerequis": [
+      {
+       "bloquant": false,
+       "source": "C12",
+       "statut": "propose",
+       "type": "obligatoire"
+      }
+     ]
+    },
+    {
+     "description": "Distinguer variables locales et globales.",
+     "id": "C14",
+     "niveau": 3,
+     "nom": "Portée des variables",
+     "noyau": false,
+     "prerequis": [
+      {
+       "bloquant": false,
+       "source": "C12",
+       "statut": "propose",
+       "type": "obligatoire"
+      }
+     ]
+    },
+    {
+     "description": "Écrire une fonction qui s'appelle elle-même avec un cas de base.",
+     "id": "C15",
+     "niveau": 4,
+     "nom": "Récursivité élémentaire",
+     "noyau": false,
+     "prerequis": [
+      {
+       "bloquant": false,
+       "source": "C13",
+       "statut": "propose",
+       "type": "obligatoire"
+      },
+      {
+       "bloquant": false,
+       "source": "C05",
+       "statut": "propose",
+       "type": "obligatoire"
+      }
+     ]
+    },
+    {
+     "description": "Intercepter et traiter une exception.",
+     "id": "C16",
+     "niveau": 3,
+     "nom": "Traitement des erreurs (try / except)",
+     "noyau": true,
+     "prerequis": [
+      {
+       "bloquant": false,
+       "source": "C05",
+       "statut": "propose",
+       "type": "obligatoire"
+      },
+      {
+       "bloquant": false,
+       "source": "C12",
+       "statut": "propose",
+       "type": "recommandee"
+      }
+     ]
+    },
+    {
+     "description": "Construire une liste par compréhension avec filtre.",
+     "id": "C17",
+     "niveau": 4,
+     "nom": "Compréhensions de listes",
+     "noyau": false,
+     "prerequis": [
+      {
+       "bloquant": false,
+       "source": "C09",
+       "statut": "propose",
+       "type": "obligatoire"
+      },
+      {
+       "bloquant": false,
+       "source": "C07",
+       "statut": "propose",
+       "type": "obligatoire"
+      }
+     ]
+    },
+    {
+     "description": "Lire et écrire un fichier texte avec with open.",
+     "id": "C18",
+     "niveau": 4,
+     "nom": "Fichiers texte",
+     "noyau": false,
+     "prerequis": [
+      {
+       "bloquant": false,
+       "source": "C08",
+       "statut": "propose",
+       "type": "obligatoire"
+      },
+      {
+       "bloquant": false,
+       "source": "C07",
+       "statut": "propose",
+       "type": "obligatoire"
+      },
+      {
+       "bloquant": false,
+       "source": "C16",
+       "statut": "propose",
+       "type": "recommandee"
+      }
+     ]
+    },
+    {
+     "description": "Découper un problème en sous-fonctions testables.",
+     "id": "C19",
+     "niveau": 4,
+     "nom": "Décomposition de problèmes",
+     "noyau": true,
+     "prerequis": [
+      {
+       "bloquant": false,
+       "source": "C12",
+       "statut": "propose",
+       "type": "obligatoire"
+      },
+      {
+       "bloquant": false,
+       "source": "C13",
+       "statut": "propose",
+       "type": "recommandee"
+      },
+      {
+       "bloquant": false,
+       "source": "C09",
+       "statut": "propose",
+       "type": "approfondissement"
+      }
+     ]
+    },
+    {
+     "description": "Vérifier le comportement d'une fonction avec assert.",
+     "id": "C20",
+     "niveau": 4,
+     "nom": "Tests simples (assert)",
+     "noyau": true,
+     "prerequis": [
+      {
+       "bloquant": false,
+       "source": "C12",
+       "statut": "propose",
+       "type": "obligatoire"
+      },
+      {
+       "bloquant": false,
+       "source": "C19",
+       "statut": "propose",
+       "type": "approfondissement"
+      }
+     ]
+    }
+   ],
+   "maitrise_initiale": 0.2,
+   "seuil_maitrise": 0.95
+  },
+  "statut_http": 200
+ },
+ {
+  "chemin": "/exercices",
+  "corps": null,
+  "methode": "GET",
+  "n": 3,
+  "reponse": [
+   {
+    "competence": "C05",
+    "difficulte": 1,
+    "enonce": "Écrire signe(n) qui renvoie 'positif', 'negatif' ou 'nul'.",
+    "id": "EX-C05-01",
+    "prerequis_mobilises": [
+     "C03"
+    ],
+    "type": "fonction"
+   },
+   {
+    "competence": "C07",
+    "difficulte": 1,
+    "enonce": "Écrire somme_jusqua(n) qui renvoie 1 + 2 + ... + n avec une boucle for (0 si n <= 0).",
+    "id": "EX-C07-01",
+    "prerequis_mobilises": [
+     "C03"
+    ],
+    "type": "fonction"
+   },
+   {
+    "competence": "C08",
+    "difficulte": 2,
+    "enonce": "Écrire initiales(nom_complet) qui renvoie les initiales en majuscules, ex. 'ada lovelace' -> 'AL'.",
+    "id": "EX-C08-01",
+    "prerequis_mobilises": [
+     "C02"
+    ],
+    "type": "fonction"
+   },
+   {
+    "competence": "C09",
+    "difficulte": 2,
+    "enonce": "Écrire maximum(liste) sans utiliser max() ; renvoyer None pour une liste vide.",
+    "id": "EX-C09-01",
+    "prerequis_mobilises": [
+     "C01",
+     "C07"
+    ],
+    "type": "fonction"
+   },
+   {
+    "competence": "C12",
+    "difficulte": 2,
+    "enonce": "Écrire est_bissextile(annee) qui renvoie True si l'année est bissextile.",
+    "id": "EX-C12-01",
+    "prerequis_mobilises": [
+     "C05"
+    ],
+    "type": "fonction"
+   },
+   {
+    "competence": "C16",
+    "difficulte": 2,
+    "enonce": "Écrire lire_entier(texte) qui renvoie l'entier correspondant, ou None si la conversion échoue.",
+    "id": "EX-C16-01",
+    "prerequis_mobilises": [
+     "C02",
+     "C05"
+    ],
+    "type": "fonction"
+   },
+   {
+    "competence": "C01",
+    "difficulte": 1,
+    "enonce": "Créez une variable prenom qui contient le texte 'Ada' et une variable age qui contient le nombre entier 36.",
+    "id": "EX-C01-01",
+    "prerequis_mobilises": [],
+    "type": "script"
+   },
+   {
+    "competence": "C01",
+    "difficulte": 2,
+    "enonce": "Créez prix_ht valant 50 et taux valant 0.2, puis prix_ttc = prix_ht × (1 + taux). Le prix hors taxe augmente ensuite de 10 : réaffectez prix_ht à partir de sa valeur actuelle, puis calculez nouveau_ttc avec la même formule.",
+    "id": "EX-C01-02",
+    "prerequis_mobilises": [],
+    "type": "script"
+   },
+   {
+    "competence": "C01",
+    "difficulte": 3,
+    "enonce": "Écrivez x = 1, y = 2 et z = 3. Faites ensuite « tourner » les valeurs sans réécrire de nombre : x prend l'ancienne valeur de y, y celle de z, et z l'ancienne valeur de x. Utilisez une variable intermédiaire.",
+    "id": "EX-C01-03",
+    "prerequis_mobilises": [],
+    "type": "script"
+   },
+   {
+    "competence": "C02",
+    "difficulte": 1,
+    "enonce": "Créez texte = '42' (une chaîne). Créez nombre, l'entier correspondant (conversion avec int), double, qui vaut deux fois nombre, et message, la chaîne 'Le double vaut 84' construite avec str(double).",
+    "id": "EX-C02-01",
+    "prerequis_mobilises": [
+     "C01"
+    ],
+    "type": "script"
+   },
+   {
+    "competence": "C02",
+    "difficulte": 2,
+    "enonce": "Écrire moyenne_texte(a, b) qui reçoit deux nombres écrits sous forme de chaînes (ex. '12' et '15.5') et renvoie leur moyenne sous forme de nombre décimal (float).",
+    "id": "EX-C02-02",
+    "prerequis_mobilises": [
+     "C01"
+    ],
+    "type": "fonction"
+   },
+   {
+    "competence": "C02",
+    "difficulte": 3,
+    "enonce": "Écrire est_vide(valeur) qui renvoie True si valeur est « vide » au sens de Python ('' , 0, 0.0, None, False) et False sinon, en utilisant la conversion bool(). Attention : la chaîne '0' n'est pas vide.",
+    "id": "EX-C02-03",
+    "prerequis_mobilises": [
+     "C01"
+    ],
+    "type": "fonction"
+   },
+   {
+    "competence": "C03",
+    "difficulte": 1,
+    "enonce": "Un rectangle mesure 7 de long et 4 de large. Créez longueur et largeur, puis perimetre et aire calculés à partir de ces deux variables.",
+    "id": "EX-C03-01",
+    "prerequis_mobilises": [
+     "C02"
+    ],
+    "type": "script"
+   },
+   {
+    "competence": "C03",
+    "difficulte": 2,
+    "enonce": "Écrire convertir_duree(secondes) qui renvoie le triplet (heures, minutes, secondes) correspondant à un nombre total de secondes, ex. 3725 -> (1, 2, 5). Utilisez // et %.",
+    "id": "EX-C03-02",
+    "prerequis_mobilises": [
+     "C02"
+    ],
+    "type": "fonction"
+   },
+   {
+    "competence": "C03",
+    "difficulte": 3,
+    "enonce": "Écrire est_entre(x, a, b) qui renvoie True si x est compris entre a et b (bornes incluses), quel que soit l'ordre de a et b, en une seule expression booléenne (sans if).",
+    "id": "EX-C03-03",
+    "prerequis_mobilises": [
+     "C02"
+    ],
+    "type": "fonction"
+   },
+   {
+    "competence": "C04",
+    "difficulte": 1,
+    "enonce": "Écrire saluer(prenom) qui AFFICHE avec print le message 'Bonjour, <prenom> !' (par exemple 'Bonjour, Ada !') et ne renvoie rien.",
+    "id": "EX-C04-01",
+    "prerequis_mobilises": [
+     "C01",
+     "C02"
+    ],
+    "type": "fonction"
+   },
+   {
+    "competence": "C04",
+    "difficulte": 2,
+    "enonce": "Écrire age_l_an_prochain() qui demande l'âge avec input('Votre âge ? ') et renvoie, sous forme d'entier, l'âge qu'aura la personne l'an prochain.",
+    "id": "EX-C04-02",
+    "prerequis_mobilises": [
+     "C01",
+     "C02"
+    ],
+    "type": "fonction"
+   },
+   {
+    "competence": "C04",
+    "difficulte": 3,
+    "enonce": "Écrire afficher_ligne(article, quantite, prix_unitaire) qui affiche 'article x quantite = total €', le total ayant deux décimales : afficher_ligne('stylo', 3, 1.5) affiche 'stylo x 3 = 4.50 €'.",
+    "id": "EX-C04-03",
+    "prerequis_mobilises": [
+     "C01",
+     "C02"
+    ],
+    "type": "fonction"
+   },
+   {
+    "competence": "C05",
+    "difficulte": 2,
+    "enonce": "Écrire mention(note) qui renvoie la mention d'une note sur 20 : 'très bien' (16 ou plus), 'bien' (14 ou plus), 'assez bien' (12 ou plus), 'passable' (10 ou plus), 'insuffisant' sinon.",
+    "id": "EX-C05-02",
+    "prerequis_mobilises": [
+     "C03"
+    ],
+    "type": "fonction"
+   },
+   {
+    "competence": "C05",
+    "difficulte": 3,
+    "enonce": "Écrire type_triangle(a, b, c) qui renvoie 'impossible' si ces longueurs ne forment pas un triangle (une longueur supérieure ou égale à la somme des deux autres), sinon 'équilatéral', 'isocèle' ou 'quelconque'.",
+    "id": "EX-C05-03",
+    "prerequis_mobilises": [
+     "C03"
+    ],
+    "type": "fonction"
+   },
+   {
+    "competence": "C06",
+    "difficulte": 1,
+    "enonce": "Écrire nombre_de_chiffres(n) qui renvoie le nombre de chiffres d'un entier n positif ou nul, avec une boucle while (divisions entières par 10). nombre_de_chiffres(0) vaut 1.",
+    "id": "EX-C06-01",
+    "prerequis_mobilises": [
+     "C05"
+    ],
+    "type": "fonction"
+   },
+   {
+    "competence": "C06",
+    "difficulte": 2,
+    "enonce": "Écrire doublements(depart, objectif) qui renvoie combien de fois il faut doubler depart (strictement positif) pour atteindre ou dépasser objectif. Ex. doublements(3, 20) vaut 3 (3 -> 6 -> 12 -> 24).",
+    "id": "EX-C06-02",
+    "prerequis_mobilises": [
+     "C05"
+    ],
+    "type": "fonction"
+   },
+   {
+    "competence": "C06",
+    "difficulte": 3,
+    "enonce": "Écrire syracuse(n) qui renvoie le nombre d'étapes pour atteindre 1 depuis n (n >= 1) en appliquant la règle : si n est pair, n devient n // 2 ; sinon n devient 3n + 1.",
+    "id": "EX-C06-03",
+    "prerequis_mobilises": [
+     "C05"
+    ],
+    "type": "fonction"
+   },
+   {
+    "competence": "C07",
+    "difficulte": 2,
+    "enonce": "Écrire factorielle(n) qui renvoie n! = 1 × 2 × … × n avec une boucle for ; factorielle(0) vaut 1.",
+    "id": "EX-C07-02",
+    "prerequis_mobilises": [
+     "C03",
+     "C05"
+    ],
+    "type": "fonction"
+   },
+   {
+    "competence": "C07",
+    "difficulte": 3,
+    "enonce": "Écrire somme_multiples(n) qui renvoie la somme des entiers de 1 à n - 1 qui sont multiples de 3 ou de 5. Ex. somme_multiples(10) vaut 23 (3 + 5 + 6 + 9).",
+    "id": "EX-C07-03",
+    "prerequis_mobilises": [
+     "C03",
+     "C05"
+    ],
+    "type": "fonction"
+   },
+   {
+    "competence": "C08",
+    "difficulte": 1,
+    "enonce": "Écrire compter_voyelles(texte) qui renvoie le nombre de voyelles (a, e, i, o, u, y), en minuscules comme en majuscules.",
+    "id": "EX-C08-02",
+    "prerequis_mobilises": [
+     "C02",
+     "C07"
+    ],
+    "type": "fonction"
+   },
+   {
+    "competence": "C08",
+    "difficulte": 3,
+    "enonce": "Écrire est_palindrome(texte) qui renvoie True si texte se lit de la même façon dans les deux sens, sans tenir compte des espaces ni des majuscules (ex. 'Esope reste ici et se repose').",
+    "id": "EX-C08-03",
+    "prerequis_mobilises": [
+     "C02",
+     "C07"
+    ],
+    "type": "fonction"
+   },
+   {
+    "competence": "C09",
+    "difficulte": 1,
+    "enonce": "Écrire somme_liste(liste) qui renvoie la somme des nombres de la liste sans utiliser sum() ; la somme d'une liste vide vaut 0.",
+    "id": "EX-C09-02",
+    "prerequis_mobilises": [
+     "C01",
+     "C07"
+    ],
+    "type": "fonction"
+   },
+   {
+    "competence": "C09",
+    "difficulte": 3,
+    "enonce": "Écrire sans_doublons(liste) qui renvoie une NOUVELLE liste sans doublons, dans l'ordre de première apparition ; la liste reçue ne doit pas être modifiée.",
+    "id": "EX-C09-03",
+    "prerequis_mobilises": [
+     "C01",
+     "C07"
+    ],
+    "type": "fonction"
+   },
+   {
+    "competence": "C11",
+    "difficulte": 1,
+    "enonce": "Écrire age_de(annuaire, nom) qui renvoie l'âge associé à nom dans le dictionnaire annuaire (ex. {'Ada': 36}), ou None si le nom n'y figure pas.",
+    "id": "EX-C11-01",
+    "prerequis_mobilises": [
+     "C09"
+    ],
+    "type": "fonction"
+   },
+   {
+    "competence": "C11",
+    "difficulte": 2,
+    "enonce": "Écrire compter_mots(phrase) qui renvoie un dictionnaire {mot: nombre d'occurrences}. Les mots sont séparés par des espaces et comptés en minuscules.",
+    "id": "EX-C11-02",
+    "prerequis_mobilises": [
+     "C09",
+     "C07"
+    ],
+    "type": "fonction"
+   },
+   {
+    "competence": "C11",
+    "difficulte": 3,
+    "enonce": "Écrire inverser(dico) qui renvoie le dictionnaire inverse : à chaque valeur de dico, associer la liste triée des clés qui ont cette valeur. Ex. {'a': 1, 'b': 2, 'c': 1} -> {1: ['a', 'c'], 2: ['b']}.",
+    "id": "EX-C11-03",
+    "prerequis_mobilises": [
+     "C09",
+     "C07"
+    ],
+    "type": "fonction"
+   },
+   {
+    "competence": "C12",
+    "difficulte": 1,
+    "enonce": "Écrire carre(x) qui renvoie le carré de x, puis cube(x) qui renvoie le cube de x en appelant carre.",
+    "id": "EX-C12-02",
+    "prerequis_mobilises": [
+     "C05"
+    ],
+    "type": "fonction"
+   },
+   {
+    "competence": "C12",
+    "difficulte": 3,
+    "enonce": "Écrire est_bissextile(annee), puis jours_dans_mois(mois, annee) qui renvoie le nombre de jours du mois (1 à 12) de cette année, en appelant est_bissextile pour février.",
+    "id": "EX-C12-03",
+    "prerequis_mobilises": [
+     "C05"
+    ],
+    "type": "fonction"
+   },
+   {
+    "competence": "C13",
+    "difficulte": 1,
+    "enonce": "Écrire salutation(nom, formule='Bonjour') qui renvoie la chaîne '<formule>, <nom> !'. Ex. salutation('Ada') renvoie 'Bonjour, Ada !'.",
+    "id": "EX-C13-01",
+    "prerequis_mobilises": [
+     "C12"
+    ],
+    "type": "fonction"
+   },
+   {
+    "competence": "C13",
+    "difficulte": 2,
+    "enonce": "Écrire prix_final(prix, remise=0, tva=0.2) qui applique d'abord la remise (en pourcentage, ex. 10 pour 10 %) puis la TVA, et renvoie le résultat arrondi à 2 décimales.",
+    "id": "EX-C13-02",
+    "prerequis_mobilises": [
+     "C12"
+    ],
+    "type": "fonction"
+   },
+   {
+    "competence": "C13",
+    "difficulte": 3,
+    "enonce": "Écrire ajouter(element, liste=None) qui ajoute element à la fin de liste et renvoie cette liste. Sans liste fournie, elle doit partir d'une liste vide NEUVE à chaque appel (piège : une valeur par défaut [] serait partagée entre les appels).",
+    "id": "EX-C13-03",
+    "prerequis_mobilises": [
+     "C12",
+     "C09"
+    ],
+    "type": "fonction"
+   },
+   {
+    "competence": "C16",
+    "difficulte": 1,
+    "enonce": "Écrire division_sure(a, b) qui renvoie a / b, ou None si b vaut zéro, en interceptant l'erreur ZeroDivisionError avec try / except.",
+    "id": "EX-C16-02",
+    "prerequis_mobilises": [
+     "C05",
+     "C12"
+    ],
+    "type": "fonction"
+   },
+   {
+    "competence": "C16",
+    "difficulte": 3,
+    "enonce": "Écrire moyenne_valide(textes) qui reçoit une liste de chaînes, ignore celles qui ne représentent pas un nombre, et renvoie la moyenne des autres. Si aucune n'est valide, elle lève ValueError avec le message 'aucune valeur'.",
+    "id": "EX-C16-03",
+    "prerequis_mobilises": [
+     "C05",
+     "C12",
+     "C09"
+    ],
+    "type": "fonction"
+   },
+   {
+    "competence": "C19",
+    "difficulte": 1,
+    "enonce": "Écrire est_premier(n), puis premiers_jusqua(n) qui renvoie la liste des nombres premiers inférieurs ou égaux à n, en appelant est_premier.",
+    "id": "EX-C19-01",
+    "prerequis_mobilises": [
+     "C12",
+     "C09"
+    ],
+    "type": "fonction"
+   },
+   {
+    "competence": "C19",
+    "difficulte": 2,
+    "enonce": "Écrire statistiques(notes) qui renvoie le dictionnaire {'min': …, 'max': …, 'moyenne': …} d'une liste non vide de notes, la moyenne étant arrondie à 2 décimales. Écrivez une petite fonction par calcul, appelée par statistiques.",
+    "id": "EX-C19-02",
+    "prerequis_mobilises": [
+     "C12",
+     "C13",
+     "C09"
+    ],
+    "type": "fonction"
+   },
+   {
+    "competence": "C19",
+    "difficulte": 3,
+    "enonce": "Chiffre de César : écrire chiffrer(texte, decalage) qui décale chaque lettre minuscule a–z de decalage positions dans l'alphabet (après z on repart à a) et laisse les autres caractères inchangés ; puis dechiffrer(texte, decalage) qui annule ce chiffrement en appelant chiffrer.",
+    "id": "EX-C19-03",
+    "prerequis_mobilises": [
+     "C12",
+     "C13",
+     "C08"
+    ],
+    "type": "fonction"
+   },
+   {
+    "competence": "C20",
+    "difficulte": 1,
+    "enonce": "Écrire tester_carre(f) qui vérifie avec trois assert qu'une fonction f calcule bien le carré : f(0) vaut 0, f(3) vaut 9 et f(-2) vaut 4. Elle ne renvoie rien ; une fonction fausse doit faire échouer un assert.",
+    "id": "EX-C20-01",
+    "prerequis_mobilises": [
+     "C12"
+    ],
+    "type": "fonction"
+   },
+   {
+    "competence": "C20",
+    "difficulte": 2,
+    "enonce": "Écrire tester_maximum(f) qui vérifie avec des assert qu'une fonction f(liste) renvoie le plus grand élément, au moins sur ces cas : [3, 9, 2] -> 9 ; [-5, -1, -7] -> -1 ; [4] -> 4 ; [] -> None.",
+    "id": "EX-C20-02",
+    "prerequis_mobilises": [
+     "C12",
+     "C09"
+    ],
+    "type": "fonction"
+   },
+   {
+    "competence": "C20",
+    "difficulte": 3,
+    "enonce": "Écrire tester_tri(f) qui vérifie avec des assert qu'une fonction f(liste) renvoie une NOUVELLE liste triée par ordre croissant, sans modifier la liste reçue. Prévoyez au moins : une liste vide, une liste déjà triée, une liste à l'envers, une liste avec doublons.",
+    "id": "EX-C20-03",
+    "prerequis_mobilises": [
+     "C12",
+     "C19",
+     "C09"
+    ],
+    "type": "fonction"
+   }
+  ],
+  "statut_http": 200
+ },
+ {
+  "chemin": "/exercices?competence=C05",
+  "corps": null,
+  "methode": "GET",
+  "n": 4,
+  "reponse": [
+   {
+    "competence": "C05",
+    "difficulte": 1,
+    "enonce": "Écrire signe(n) qui renvoie 'positif', 'negatif' ou 'nul'.",
+    "id": "EX-C05-01",
+    "prerequis_mobilises": [
+     "C03"
+    ],
+    "type": "fonction"
+   },
+   {
+    "competence": "C05",
+    "difficulte": 2,
+    "enonce": "Écrire mention(note) qui renvoie la mention d'une note sur 20 : 'très bien' (16 ou plus), 'bien' (14 ou plus), 'assez bien' (12 ou plus), 'passable' (10 ou plus), 'insuffisant' sinon.",
+    "id": "EX-C05-02",
+    "prerequis_mobilises": [
+     "C03"
+    ],
+    "type": "fonction"
+   },
+   {
+    "competence": "C05",
+    "difficulte": 3,
+    "enonce": "Écrire type_triangle(a, b, c) qui renvoie 'impossible' si ces longueurs ne forment pas un triangle (une longueur supérieure ou égale à la somme des deux autres), sinon 'équilatéral', 'isocèle' ou 'quelconque'.",
+    "id": "EX-C05-03",
+    "prerequis_mobilises": [
+     "C03"
+    ],
+    "type": "fonction"
+   }
+  ],
+  "statut_http": 200
+ },
+ {
+  "chemin": "/exercices?competence=C14",
+  "corps": null,
+  "methode": "GET",
+  "n": 5,
+  "reponse": [],
+  "statut_http": 200
+ },
+ {
+  "chemin": "/exercices?competence=C99",
+  "corps": null,
+  "methode": "GET",
+  "n": 6,
+  "reponse": {
+   "detail": "compétence inconnue"
+  },
+  "statut_http": 404
+ },
+ {
+  "chemin": "/exercices/EX-C05-01",
+  "corps": null,
+  "methode": "GET",
+  "n": 7,
+  "reponse": {
+   "competence": "C05",
+   "difficulte": 1,
+   "enonce": "Écrire signe(n) qui renvoie 'positif', 'negatif' ou 'nul'.",
+   "id": "EX-C05-01",
+   "prerequis_mobilises": [
+    "C03"
+   ],
+   "type": "fonction"
+  },
+  "statut_http": 200
+ },
+ {
+  "chemin": "/exercices/INCONNU",
+  "corps": null,
+  "methode": "GET",
+  "n": 8,
+  "reponse": {
+   "detail": "exercice inconnu"
+  },
+  "statut_http": 404
+ },
+ {
+  "chemin": "/etat/alice",
+  "corps": null,
+  "methode": "GET",
+  "n": 9,
+  "reponse": {
+   "apprenant_id": "alice",
+   "historique": [],
+   "maitrise": {}
+  },
+  "statut_http": 200
+ },
+ {
+  "chemin": "/recommandations/alice/apercu?politique=P2",
+  "corps": null,
+  "methode": "GET",
+  "n": 10,
+  "reponse": {
+   "exercice_id": "EX-C01-01",
+   "justification": {
+    "besoin": 0.8,
+    "competence": "C01",
+    "difficulte": 1,
+    "difficulte_cible": 1,
+    "diversite": 1.0,
+    "maitrise": 0.2,
+    "mode_graphe": "livre",
+    "preparation": 1.0,
+    "prerequis": [],
+    "score": 0.8
+   },
+   "objectif": null,
+   "politique": "P2",
+   "prerequis_proposes": [],
+   "score": 0.8,
+   "statut": "ok"
+  },
+  "statut_http": 200
+ },
+ {
+  "chemin": "/recommandations/alice?politique=P0",
+  "corps": null,
+  "methode": "GET",
+  "n": 11,
+  "reponse": {
+   "exercice_id": "EX-C19-02",
+   "justification": {
+    "competence": "C19",
+    "difficulte": 2,
+    "difficulte_cible": 1,
+    "maitrise": 0.2,
+    "mode_graphe": "livre",
+    "nb_candidats": 45,
+    "prerequis": [
+     {
+      "maitrise": 0.2,
+      "source": "C09",
+      "type": "approfondissement"
+     },
+     {
+      "maitrise": 0.2,
+      "source": "C12",
+      "type": "obligatoire"
+     },
+     {
+      "maitrise": 0.2,
+      "source": "C13",
+      "type": "recommandee"
+     }
+    ]
+   },
+   "objectif": null,
+   "politique": "P0",
+   "prerequis_proposes": [],
+   "score": null,
+   "statut": "ok"
+  },
+  "statut_http": 200
+ },
+ {
+  "chemin": "/recommandations/alice?politique=P1",
+  "corps": null,
+  "methode": "GET",
+  "n": 12,
+  "reponse": {
+   "exercice_id": "EX-C01-01",
+   "justification": {
+    "besoin": 0.8,
+    "competence": "C01",
+    "difficulte": 1,
+    "difficulte_cible": 1,
+    "maitrise": 0.2,
+    "mode_graphe": "livre",
+    "prerequis": []
+   },
+   "objectif": null,
+   "politique": "P1",
+   "prerequis_proposes": [],
+   "score": 0.8,
+   "statut": "ok"
+  },
+  "statut_http": 200
+ },
+ {
+  "chemin": "/recommandations/alice?politique=P2",
+  "corps": null,
+  "methode": "GET",
+  "n": 13,
+  "reponse": {
+   "exercice_id": "EX-C01-01",
+   "justification": {
+    "besoin": 0.8,
+    "competence": "C01",
+    "difficulte": 1,
+    "difficulte_cible": 1,
+    "diversite": 1.0,
+    "maitrise": 0.2,
+    "mode_graphe": "livre",
+    "preparation": 1.0,
+    "prerequis": [],
+    "score": 0.8
+   },
+   "objectif": null,
+   "politique": "P2",
+   "prerequis_proposes": [],
+   "score": 0.8,
+   "statut": "ok"
+  },
+  "statut_http": 200
+ },
+ {
+  "chemin": "/recommandations/alice?politique=R2",
+  "corps": null,
+  "methode": "GET",
+  "n": 14,
+  "reponse": {
+   "detail": [
+    {
+     "ctx": {
+      "expected": "'P0', 'P1' or 'P2'"
+     },
+     "input": "R2",
+     "loc": [
+      "query",
+      "politique"
+     ],
+     "msg": "Input should be 'P0', 'P1' or 'P2'",
+     "type": "literal_error"
+    }
+   ]
+  },
+  "statut_http": 422
+ },
+ {
+  "chemin": "/interactions",
+  "corps": {
+   "apprenant_id": "alice",
+   "exercice_id": "EX-C05-01",
+   "requete_id": "00000000-0000-4000-8000-000000000001",
+   "solution_de": "EX-C05-01"
+  },
+  "methode": "POST",
+  "n": 15,
+  "reponse": {
+   "correct": true,
+   "interaction_id": 1,
+   "maitrise": {
+    "competence_id": "C05",
+    "l_posterior": 0.6,
+    "l_prior_suivant": 0.6599999999999999,
+    "modele": "bkt-v1-apriori",
+    "p_predite": 0.30000000000000004
+   },
+   "statut_execution": "ok"
+  },
+  "statut_http": 200
+ },
+ {
+  "chemin": "/interactions",
+  "corps": {
+   "apprenant_id": "alice",
+   "exercice_id": "EX-C05-01",
+   "requete_id": "00000000-0000-4000-8000-000000000001",
+   "solution_de": "EX-C05-01"
+  },
+  "methode": "POST",
+  "n": 16,
+  "reponse": {
+   "correct": true,
+   "interaction_id": 1,
+   "maitrise": {
+    "competence_id": "C05",
+    "l_posterior": 0.6,
+    "l_prior_suivant": 0.6599999999999999,
+    "modele": "bkt-v1-apriori",
+    "p_predite": 0.30000000000000004
+   },
+   "statut_execution": "ok"
+  },
+  "statut_http": 200
+ },
+ {
+  "chemin": "/interactions",
+  "corps": {
+   "apprenant_id": "alice",
+   "code": "def signe(n):\n    return 1",
+   "exercice_id": "EX-C05-01"
+  },
+  "methode": "POST",
+  "n": 17,
+  "reponse": {
+   "correct": false,
+   "interaction_id": 2,
+   "maitrise": {
+    "competence_id": "C05",
+    "l_posterior": 0.18591549295774643,
+    "l_prior_suivant": 0.3080281690140845,
+    "modele": "bkt-v1-apriori",
+    "p_predite": 0.645
+   },
+   "statut_execution": "echec_test"
+  },
+  "statut_http": 200
+ },
+ {
+  "chemin": "/interactions",
+  "corps": {
+   "apprenant_id": "alice",
+   "exercice_id": "EX-C07-01",
+   "solution_de": "EX-C07-01"
+  },
+  "methode": "POST",
+  "n": 18,
+  "reponse": {
+   "correct": true,
+   "interaction_id": 3,
+   "maitrise": {
+    "competence_id": "C07",
+    "l_posterior": 0.6,
+    "l_prior_suivant": 0.6599999999999999,
+    "modele": "bkt-v1-apriori",
+    "p_predite": 0.30000000000000004
+   },
+   "statut_execution": "ok"
+  },
+  "statut_http": 200
+ },
+ {
+  "chemin": "/interactions",
+  "corps": {
+   "apprenant_id": "alice",
+   "code": "def somme_jusqua(n)\n    return 0",
+   "exercice_id": "EX-C07-01"
+  },
+  "methode": "POST",
+  "n": 19,
+  "reponse": {
+   "correct": false,
+   "interaction_id": 4,
+   "maitrise": {
+    "competence_id": "C07",
+    "l_posterior": 0.18591549295774643,
+    "l_prior_suivant": 0.3080281690140845,
+    "modele": "bkt-v1-apriori",
+    "p_predite": 0.645
+   },
+   "statut_execution": "erreur"
+  },
+  "statut_http": 200
+ },
+ {
+  "chemin": "/interactions",
+  "corps": {
+   "apprenant_id": "alice",
+   "code": "",
+   "exercice_id": "INCONNU"
+  },
+  "methode": "POST",
+  "n": 20,
+  "reponse": {
+   "detail": "exercice inconnu"
+  },
+  "statut_http": 404
+ },
+ {
+  "chemin": "/interactions",
+  "corps": {
+   "apprenant_id": "alice",
+   "exercice_id": "EX-C05-01"
+  },
+  "methode": "POST",
+  "n": 21,
+  "reponse": {
+   "detail": [
+    {
+     "input": {
+      "apprenant_id": "alice",
+      "exercice_id": "EX-C05-01"
+     },
+     "loc": [
+      "body",
+      "code"
+     ],
+     "msg": "Field required",
+     "type": "missing"
+    }
+   ]
+  },
+  "statut_http": 422
+ },
+ {
+  "chemin": "/etat/alice",
+  "corps": null,
+  "methode": "GET",
+  "n": 22,
+  "reponse": {
+   "apprenant_id": "alice",
+   "historique": [
+    [
+     "EX-C05-01",
+     true
+    ],
+    [
+     "EX-C05-01",
+     false
+    ],
+    [
+     "EX-C07-01",
+     true
+    ],
+    [
+     "EX-C07-01",
+     false
+    ]
+   ],
+   "maitrise": {
+    "C05": 0.3080281690140845,
+    "C07": 0.3080281690140845
+   }
+  },
+  "statut_http": 200
+ },
+ {
+  "chemin": "/recommandations/alice/apercu?politique=P2",
+  "corps": null,
+  "methode": "GET",
+  "n": 23,
+  "reponse": {
+   "exercice_id": "EX-C01-01",
+   "justification": {
+    "besoin": 0.8,
+    "competence": "C01",
+    "difficulte": 1,
+    "difficulte_cible": 1,
+    "diversite": 1.0,
+    "maitrise": 0.2,
+    "mode_graphe": "livre",
+    "preparation": 1.0,
+    "prerequis": [],
+    "score": 0.8
+   },
+   "objectif": null,
+   "politique": "P2",
+   "prerequis_proposes": [],
+   "score": 0.8,
+   "statut": "ok"
+  },
+  "statut_http": 200
+ },
+ {
+  "chemin": "/recommandations/alice?politique=P2",
+  "corps": null,
+  "methode": "GET",
+  "n": 24,
+  "reponse": {
+   "exercice_id": "EX-C01-01",
+   "justification": {
+    "besoin": 0.8,
+    "competence": "C01",
+    "difficulte": 1,
+    "difficulte_cible": 1,
+    "diversite": 1.0,
+    "maitrise": 0.2,
+    "mode_graphe": "livre",
+    "preparation": 1.0,
+    "prerequis": [],
+    "score": 0.8
+   },
+   "objectif": null,
+   "politique": "P2",
+   "prerequis_proposes": [],
+   "score": 0.8,
+   "statut": "ok"
+  },
+  "statut_http": 200
+ },
+ {
+  "chemin": "/recommandations/alice?politique=P2&objectif=C19",
+  "corps": null,
+  "methode": "GET",
+  "n": 25,
+  "reponse": {
+   "exercice_id": "EX-C19-01",
+   "justification": {
+    "besoin": 0.8,
+    "competence": "C19",
+    "difficulte": 1,
+    "difficulte_cible": 1,
+    "diversite": 1.0,
+    "maitrise": 0.2,
+    "mode_graphe": "livre",
+    "preparation": 0.0598,
+    "prerequis": [
+     {
+      "maitrise": 0.2,
+      "source": "C09",
+      "type": "approfondissement"
+     },
+     {
+      "maitrise": 0.2,
+      "source": "C12",
+      "type": "obligatoire"
+     },
+     {
+      "maitrise": 0.2,
+      "source": "C13",
+      "type": "recommandee"
+     }
+    ],
+    "score": 0.0479
+   },
+   "objectif": "C19",
+   "politique": "P2",
+   "prerequis_proposes": [
+    {
+     "competence": "C01",
+     "direct": false,
+     "exercice_id": "EX-C01-01",
+     "maitrise": 0.2,
+     "score": 0.8
+    },
+    {
+     "competence": "C12",
+     "direct": true,
+     "exercice_id": "EX-C12-02",
+     "maitrise": 0.2,
+     "score": 0.24642253521126758
+    },
+    {
+     "competence": "C02",
+     "direct": false,
+     "exercice_id": "EX-C02-01",
+     "maitrise": 0.2,
+     "score": 0.16000000000000003
+    }
+   ],
+   "score": 0.04785116099907906,
+   "statut": "ok"
+  },
+  "statut_http": 200
+ },
+ {
+  "chemin": "/recommandations/alice/apercu?politique=P1&objectif=C05",
+  "corps": null,
+  "methode": "GET",
+  "n": 26,
+  "reponse": {
+   "exercice_id": "EX-C05-01",
+   "justification": {
+    "besoin": 0.692,
+    "competence": "C05",
+    "difficulte": 1,
+    "difficulte_cible": 1,
+    "maitrise": 0.308,
+    "mode_graphe": "livre",
+    "prerequis": [
+     {
+      "maitrise": 0.2,
+      "source": "C03",
+      "type": "obligatoire"
+     }
+    ]
+   },
+   "objectif": "C05",
+   "politique": "P1",
+   "prerequis_proposes": [
+    {
+     "competence": "C01",
+     "direct": false,
+     "exercice_id": "EX-C01-01",
+     "maitrise": 0.2,
+     "score": 0.8
+    },
+    {
+     "competence": "C02",
+     "direct": false,
+     "exercice_id": "EX-C02-01",
+     "maitrise": 0.2,
+     "score": 0.16000000000000003
+    },
+    {
+     "competence": "C03",
+     "direct": true,
+     "exercice_id": "EX-C03-01",
+     "maitrise": 0.2,
+     "score": 0.16000000000000003
+    }
+   ],
+   "score": 0.6919718309859155,
+   "statut": "ok"
+  },
+  "statut_http": 200
+ },
+ {
+  "chemin": "/recommandations/alice?objectif=C14",
+  "corps": null,
+  "methode": "GET",
+  "n": 27,
+  "reponse": {
+   "detail": "objectif hors du noyau travaillé par le tuteur"
+  },
+  "statut_http": 422
+ },
+ {
+  "chemin": "/recommandations/alice?objectif=C99",
+  "corps": null,
+  "methode": "GET",
+  "n": 28,
+  "reponse": {
+   "detail": "compétence inconnue"
+  },
+  "statut_http": 404
+ },
+ {
+  "chemin": "/interactions",
+  "corps": {
+   "apprenant_id": "bob",
+   "exercice_id": "EX-C01-01",
+   "solution_de": "EX-C01-01"
+  },
+  "methode": "POST",
+  "n": 29,
+  "reponse": {
+   "correct": true,
+   "interaction_id": 5,
+   "maitrise": {
+    "competence_id": "C01",
+    "l_posterior": 0.6,
+    "l_prior_suivant": 0.6599999999999999,
+    "modele": "bkt-v1-apriori",
+    "p_predite": 0.30000000000000004
+   },
+   "statut_execution": "ok"
+  },
+  "statut_http": 200
+ },
+ {
+  "chemin": "/interactions",
+  "corps": {
+   "apprenant_id": "bob",
+   "exercice_id": "EX-C12-01",
+   "solution_de": "EX-C12-01"
+  },
+  "methode": "POST",
+  "n": 30,
+  "reponse": {
+   "correct": true,
+   "interaction_id": 6,
+   "maitrise": {
+    "competence_id": "C12",
+    "l_posterior": 0.6,
+    "l_prior_suivant": 0.6599999999999999,
+    "modele": "bkt-v1-apriori",
+    "p_predite": 0.30000000000000004
+   },
+   "statut_execution": "ok"
+  },
+  "statut_http": 200
+ },
+ {
+  "chemin": "/interactions",
+  "corps": {
+   "apprenant_id": "bob",
+   "code": "def lire_entier(texte):\n    return int(texte)",
+   "exercice_id": "EX-C16-01"
+  },
+  "methode": "POST",
+  "n": 31,
+  "reponse": {
+   "correct": false,
+   "interaction_id": 7,
+   "maitrise": {
+    "competence_id": "C16",
+    "l_posterior": 0.028571428571428574,
+    "l_prior_suivant": 0.1742857142857143,
+    "modele": "bkt-v1-apriori",
+    "p_predite": 0.30000000000000004
+   },
+   "statut_execution": "erreur"
+  },
+  "statut_http": 200
+ },
+ {
+  "chemin": "/interactions",
+  "corps": {
+   "apprenant_id": "bob",
+   "code": "def nombre_de_chiffres(n):\n    while True:\n        pass",
+   "exercice_id": "EX-C06-01"
+  },
+  "methode": "POST",
+  "n": 32,
+  "reponse": {
+   "correct": false,
+   "interaction_id": 8,
+   "maitrise": {
+    "competence_id": "C06",
+    "l_posterior": 0.028571428571428574,
+    "l_prior_suivant": 0.1742857142857143,
+    "modele": "bkt-v1-apriori",
+    "p_predite": 0.30000000000000004
+   },
+   "statut_execution": "timeout"
+  },
+  "statut_http": 200
+ },
+ {
+  "chemin": "/etat/bob",
+  "corps": null,
+  "methode": "GET",
+  "n": 33,
+  "reponse": {
+   "apprenant_id": "bob",
+   "historique": [
+    [
+     "EX-C01-01",
+     true
+    ],
+    [
+     "EX-C12-01",
+     true
+    ],
+    [
+     "EX-C16-01",
+     false
+    ],
+    [
+     "EX-C06-01",
+     false
+    ]
+   ],
+   "maitrise": {
+    "C01": 0.6599999999999999,
+    "C06": 0.1742857142857143,
+    "C12": 0.6599999999999999,
+    "C16": 0.1742857142857143
+   }
+  },
+  "statut_http": 200
+ },
+ {
+  "chemin": "/recommandations/bob?politique=P1",
+  "corps": null,
+  "methode": "GET",
+  "n": 34,
+  "reponse": {
+   "exercice_id": "EX-C06-02",
+   "justification": {
+    "besoin": 0.8257,
+    "competence": "C06",
+    "difficulte": 2,
+    "difficulte_cible": 1,
+    "maitrise": 0.1743,
+    "mode_graphe": "livre",
+    "prerequis": [
+     {
+      "maitrise": 0.2,
+      "source": "C05",
+      "type": "obligatoire"
+     }
+    ]
+   },
+   "objectif": null,
+   "politique": "P1",
+   "prerequis_proposes": [],
+   "score": 0.8257142857142857,
+   "statut": "ok"
+  },
+  "statut_http": 200
+ },
+ {
+  "chemin": "/recommandations/bob?politique=P0",
+  "corps": null,
+  "methode": "GET",
+  "n": 35,
+  "reponse": {
+   "exercice_id": "EX-C19-03",
+   "justification": {
+    "competence": "C19",
+    "difficulte": 3,
+    "difficulte_cible": 1,
+    "maitrise": 0.2,
+    "mode_graphe": "livre",
+    "nb_candidats": 44,
+    "prerequis": [
+     {
+      "maitrise": 0.2,
+      "source": "C09",
+      "type": "approfondissement"
+     },
+     {
+      "maitrise": 0.66,
+      "source": "C12",
+      "type": "obligatoire"
+     },
+     {
+      "maitrise": 0.2,
+      "source": "C13",
+      "type": "recommandee"
+     }
+    ]
+   },
+   "objectif": null,
+   "politique": "P0",
+   "prerequis_proposes": [],
+   "score": null,
+   "statut": "ok"
+  },
+  "statut_http": 200
+ },
+ {
+  "chemin": "/recommandations/bob/apercu?politique=P2&objectif=C20",
+  "corps": null,
+  "methode": "GET",
+  "n": 36,
+  "reponse": {
+   "exercice_id": "EX-C20-01",
+   "justification": {
+    "besoin": 0.8,
+    "competence": "C20",
+    "difficulte": 1,
+    "difficulte_cible": 1,
+    "diversite": 1.0,
+    "maitrise": 0.2,
+    "mode_graphe": "livre",
+    "preparation": 0.4414,
+    "prerequis": [
+     {
+      "maitrise": 0.66,
+      "source": "C12",
+      "type": "obligatoire"
+     },
+     {
+      "maitrise": 0.2,
+      "source": "C19",
+      "type": "approfondissement"
+     }
+    ],
+    "score": 0.3531
+   },
+   "objectif": "C20",
+   "politique": "P2",
+   "prerequis_proposes": [
+    {
+     "competence": "C02",
+     "direct": false,
+     "exercice_id": "EX-C02-01",
+     "maitrise": 0.2,
+     "score": 0.5279999999999999
+    },
+    {
+     "competence": "C01",
+     "direct": false,
+     "exercice_id": "EX-C01-02",
+     "maitrise": 0.6599999999999999,
+     "score": 0.3400000000000001
+    },
+    {
+     "competence": "C03",
+     "direct": false,
+     "exercice_id": "EX-C03-01",
+     "maitrise": 0.2,
+     "score": 0.16000000000000003
+    }
+   ],
+   "score": 0.35309488102755077,
+   "statut": "ok"
+  },
+  "statut_http": 200
+ },
+ {
+  "chemin": "/etat/bob",
+  "corps": null,
+  "methode": "GET",
+  "n": 37,
+  "reponse": {
+   "apprenant_id": "bob",
+   "historique": [
+    [
+     "EX-C01-01",
+     true
+    ],
+    [
+     "EX-C12-01",
+     true
+    ],
+    [
+     "EX-C16-01",
+     false
+    ],
+    [
+     "EX-C06-01",
+     false
+    ]
+   ],
+   "maitrise": {
+    "C01": 0.6599999999999999,
+    "C06": 0.1742857142857143,
+    "C12": 0.6599999999999999,
+    "C16": 0.1742857142857143
+   }
+  },
+  "statut_http": 200
+ },
+ {
+  "chemin": "/recommandations/carol",
+  "corps": null,
+  "methode": "GET",
+  "n": 38,
+  "reponse": {
+   "exercice_id": "EX-C01-01",
+   "justification": {
+    "besoin": 0.8,
+    "competence": "C01",
+    "difficulte": 1,
+    "difficulte_cible": 1,
+    "diversite": 1.0,
+    "maitrise": 0.2,
+    "mode_graphe": "livre",
+    "preparation": 1.0,
+    "prerequis": [],
+    "score": 0.8
+   },
+   "objectif": null,
+   "politique": "P2",
+   "prerequis_proposes": [],
+   "score": 0.8,
+   "statut": "ok"
+  },
+  "statut_http": 200
+ }
+]

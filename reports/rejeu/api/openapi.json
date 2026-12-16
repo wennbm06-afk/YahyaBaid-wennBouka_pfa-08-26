@@ -1,0 +1,786 @@
+{
+ "components": {
+  "schemas": {
+   "CompetencePublique": {
+    "description": "Compétence du référentiel telle que l'interface apprenant l'affiche.",
+    "properties": {
+     "description": {
+      "title": "Description",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "niveau": {
+      "title": "Niveau",
+      "type": "integer"
+     },
+     "nom": {
+      "title": "Nom",
+      "type": "string"
+     },
+     "noyau": {
+      "description": "Vrai si la compétence fait partie du noyau de 15 utilisé par le démonstrateur",
+      "title": "Noyau",
+      "type": "boolean"
+     },
+     "prerequis": {
+      "items": {
+       "$ref": "#/components/schemas/Prerequis"
+      },
+      "title": "Prerequis",
+      "type": "array"
+     }
+    },
+    "required": [
+     "id",
+     "nom",
+     "niveau",
+     "noyau",
+     "description",
+     "prerequis"
+    ],
+    "title": "CompetencePublique",
+    "type": "object"
+   },
+   "EtatMaitrise": {
+    "properties": {
+     "competence_id": {
+      "title": "Competence Id",
+      "type": "string"
+     },
+     "l_posterior": {
+      "description": "L_t^+ après la réponse",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "L Posterior",
+      "type": "number"
+     },
+     "l_prior_suivant": {
+      "description": "L_{t+1}^- après transition",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "L Prior Suivant",
+      "type": "number"
+     },
+     "modele": {
+      "title": "Modele",
+      "type": "string"
+     },
+     "p_predite": {
+      "description": "p_t calculée AVANT la réponse",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "P Predite",
+      "type": "number"
+     }
+    },
+    "required": [
+     "competence_id",
+     "p_predite",
+     "l_posterior",
+     "l_prior_suivant",
+     "modele"
+    ],
+    "title": "EtatMaitrise",
+    "type": "object"
+   },
+   "ExercicePublic": {
+    "description": "Exercice renvoyé à l'apprenant : énoncé et métadonnées, JAMAIS les tests ni la solution.\n\nDouble protection : la vue est construite par liste blanche (tuteur/catalogue.py) et ce modèle n'a pas de\nchamp tests ni solution (Pydantic ignore tout champ non déclaré).",
+    "properties": {
+     "competence": {
+      "title": "Competence",
+      "type": "string"
+     },
+     "difficulte": {
+      "maximum": 3.0,
+      "minimum": 1.0,
+      "title": "Difficulte",
+      "type": "integer"
+     },
+     "enonce": {
+      "title": "Enonce",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "prerequis_mobilises": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Prerequis Mobilises",
+      "type": "array"
+     },
+     "type": {
+      "title": "Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "competence",
+     "difficulte",
+     "type",
+     "enonce"
+    ],
+    "title": "ExercicePublic",
+    "type": "object"
+   },
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "title": "Detail",
+      "type": "array"
+     }
+    },
+    "title": "HTTPValidationError",
+    "type": "object"
+   },
+   "Prerequis": {
+    "description": "Arc du graphe vers une compétence ; bloquant = vrai seulement s'il bloque dans le mode du démonstrateur.",
+    "properties": {
+     "bloquant": {
+      "title": "Bloquant",
+      "type": "boolean"
+     },
+     "source": {
+      "title": "Source",
+      "type": "string"
+     },
+     "statut": {
+      "title": "Statut",
+      "type": "string"
+     },
+     "type": {
+      "enum": [
+       "obligatoire",
+       "recommandee",
+       "approfondissement"
+      ],
+      "title": "Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "source",
+     "type",
+     "statut",
+     "bloquant"
+    ],
+    "title": "Prerequis",
+    "type": "object"
+   },
+   "PrerequisPropose": {
+    "description": "Prérequis du chemin vers l'objectif que le tuteur propose de consolider (sans l'imposer).",
+    "properties": {
+     "competence": {
+      "title": "Competence",
+      "type": "string"
+     },
+     "direct": {
+      "title": "Direct",
+      "type": "boolean"
+     },
+     "exercice_id": {
+      "title": "Exercice Id",
+      "type": "string"
+     },
+     "maitrise": {
+      "title": "Maitrise",
+      "type": "number"
+     },
+     "score": {
+      "title": "Score",
+      "type": "number"
+     }
+    },
+    "required": [
+     "competence",
+     "maitrise",
+     "exercice_id",
+     "score",
+     "direct"
+    ],
+    "title": "PrerequisPropose",
+    "type": "object"
+   },
+   "Recommandation": {
+    "description": "Recommandation du tuteur. Sans objectif : comportement S5. Avec objectif : exercice de l'objectif,\nstatut \"objectif_atteint\" s'il est déjà maîtrisé, et prérequis proposés (vide sinon).",
+    "properties": {
+     "exercice_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Exercice Id"
+     },
+     "justification": {
+      "additionalProperties": true,
+      "title": "Justification",
+      "type": "object"
+     },
+     "objectif": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Objectif"
+     },
+     "politique": {
+      "enum": [
+       "P0",
+       "P1",
+       "P2"
+      ],
+      "title": "Politique",
+      "type": "string"
+     },
+     "prerequis_proposes": {
+      "items": {
+       "$ref": "#/components/schemas/PrerequisPropose"
+      },
+      "title": "Prerequis Proposes",
+      "type": "array"
+     },
+     "score": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Score"
+     },
+     "statut": {
+      "enum": [
+       "ok",
+       "termine",
+       "aucun_candidat",
+       "objectif_atteint"
+      ],
+      "title": "Statut",
+      "type": "string"
+     }
+    },
+    "required": [
+     "statut",
+     "politique"
+    ],
+    "title": "Recommandation",
+    "type": "object"
+   },
+   "ReferentielPublic": {
+    "description": "Réponse de GET /competences : référentiel et paramètres d'affichage de la maîtrise.",
+    "properties": {
+     "competences": {
+      "items": {
+       "$ref": "#/components/schemas/CompetencePublique"
+      },
+      "title": "Competences",
+      "type": "array"
+     },
+     "maitrise_initiale": {
+      "description": "L0 : maîtrise supposée d'une compétence jamais travaillée",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Maitrise Initiale",
+      "type": "number"
+     },
+     "seuil_maitrise": {
+      "description": "Seuil de maîtrise (K_ref : 0,95)",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Seuil Maitrise",
+      "type": "number"
+     }
+    },
+    "required": [
+     "seuil_maitrise",
+     "maitrise_initiale",
+     "competences"
+    ],
+    "title": "ReferentielPublic",
+    "type": "object"
+   },
+   "ResultatInteraction": {
+    "properties": {
+     "correct": {
+      "title": "Correct",
+      "type": "boolean"
+     },
+     "interaction_id": {
+      "title": "Interaction Id",
+      "type": "integer"
+     },
+     "maitrise": {
+      "$ref": "#/components/schemas/EtatMaitrise"
+     },
+     "statut_execution": {
+      "enum": [
+       "ok",
+       "echec_test",
+       "erreur",
+       "timeout"
+      ],
+      "title": "Statut Execution",
+      "type": "string"
+     }
+    },
+    "required": [
+     "interaction_id",
+     "correct",
+     "statut_execution",
+     "maitrise"
+    ],
+    "title": "ResultatInteraction",
+    "type": "object"
+   },
+   "SoumissionReponse": {
+    "properties": {
+     "apprenant_id": {
+      "title": "Apprenant Id",
+      "type": "string"
+     },
+     "code": {
+      "maxLength": 20000,
+      "title": "Code",
+      "type": "string"
+     },
+     "exercice_id": {
+      "title": "Exercice Id",
+      "type": "string"
+     },
+     "requete_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Clé d'idempotence : la même requête rejouée n'est comptée qu'une fois",
+      "title": "Requete Id"
+     }
+    },
+    "required": [
+     "apprenant_id",
+     "exercice_id",
+     "code"
+    ],
+    "title": "SoumissionReponse",
+    "type": "object"
+   },
+   "ValidationError": {
+    "properties": {
+     "ctx": {
+      "title": "Context",
+      "type": "object"
+     },
+     "input": {
+      "title": "Input"
+     },
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "title": "Location",
+      "type": "array"
+     },
+     "msg": {
+      "title": "Message",
+      "type": "string"
+     },
+     "type": {
+      "title": "Error Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError",
+    "type": "object"
+   }
+  }
+ },
+ "info": {
+  "title": "PFA 08 — Tuteur pédagogique intelligent",
+  "version": "0.6.0"
+ },
+ "openapi": "3.1.0",
+ "paths": {
+  "/competences": {
+   "get": {
+    "description": "Renvoie les 20 compétences avec leurs prérequis, le seuil de maîtrise et L0 (configuration K_ref).",
+    "operationId": "lister_competences_competences_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ReferentielPublic"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Lister Competences"
+   }
+  },
+  "/etat/{apprenant_id}": {
+   "get": {
+    "description": "Renvoie {\"apprenant_id\", \"maitrise\": {competence: prior}, \"historique\": [[exercice_id, correct], ...]}.\n\nUn apprenant inconnu obtient une maîtrise et un historique vides (200, pas 404).",
+    "operationId": "etat_etat__apprenant_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "apprenant_id",
+      "required": true,
+      "schema": {
+       "title": "Apprenant Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Etat"
+   }
+  },
+  "/exercices": {
+   "get": {
+    "description": "Renvoie les exercices de la banque, ou ceux d'une compétence (?competence=C05).\n\nRéponses : 200 (liste, vide si la compétence n'a pas d'exercice) ; 404 si la compétence est inconnue.",
+    "operationId": "lister_exercices_exercices_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "competence",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Competence"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/ExercicePublic"
+         },
+         "title": "Response Lister Exercices Exercices Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Lister Exercices"
+   }
+  },
+  "/exercices/{exercice_id}": {
+   "get": {
+    "description": "Renvoie l'énoncé, la compétence et la difficulté d'un exercice. Réponses : 200 ; 404 si inconnu.",
+    "operationId": "lire_exercice_exercices__exercice_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "exercice_id",
+      "required": true,
+      "schema": {
+       "title": "Exercice Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ExercicePublic"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Lire Exercice"
+   }
+  },
+  "/interactions": {
+   "post": {
+    "description": "Corrige la soumission et renvoie la correction et la mise à jour de la maîtrise.\n\nRéponses : 200 avec ResultatInteraction ; 404 si l'exercice est inconnu ; 422 si l'entrée est invalide\n(validation Pydantic : champ manquant, code de plus de 20 000 caractères, requete_id non UUID).",
+    "operationId": "soumettre_interactions_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SoumissionReponse"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultatInteraction"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Soumettre"
+   }
+  },
+  "/recommandations/{apprenant_id}": {
+   "get": {
+    "description": "Renvoie la recommandation de la politique demandée (P2 par défaut) et l'enregistre.\n\nLa validation du nom (P0, P1, P2 ; R0-R2 refusés, sans alias) est faite par FastAPI via NomPolitique :\nun nom invalide donne 422. objectif : compétence choisie par l'apprenant (404 si inconnue, 422 si hors noyau).",
+    "operationId": "recommander_recommandations__apprenant_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "apprenant_id",
+      "required": true,
+      "schema": {
+       "title": "Apprenant Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "politique",
+      "required": false,
+      "schema": {
+       "default": "P2",
+       "enum": [
+        "P0",
+        "P1",
+        "P2"
+       ],
+       "title": "Politique",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "objectif",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Objectif"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Recommandation"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Recommander"
+   }
+  },
+  "/recommandations/{apprenant_id}/apercu": {
+   "get": {
+    "description": "Renvoie la même recommandation que GET /recommandations/{apprenant_id}, sans l'enregistrer.\n\nSert à afficher la justification sur l'écran de progression : consulter sa progression ne doit pas\najouter une recommandation à l'historique (PostgreSQL, table recommandation).",
+    "operationId": "apercu_recommandation_recommandations__apprenant_id__apercu_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "apprenant_id",
+      "required": true,
+      "schema": {
+       "title": "Apprenant Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "politique",
+      "required": false,
+      "schema": {
+       "default": "P2",
+       "enum": [
+        "P0",
+        "P1",
+        "P2"
+       ],
+       "title": "Politique",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "objectif",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Objectif"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Recommandation"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Apercu Recommandation"
+   }
+  },
+  "/sante": {
+   "get": {
+    "description": "Renvoie {\"statut\": \"ok\", \"exercices_charges\": n, \"stockage\": nom de la classe de stockage}.",
+    "operationId": "sante_sante_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Sante"
+   }
+  }
+ }
+}

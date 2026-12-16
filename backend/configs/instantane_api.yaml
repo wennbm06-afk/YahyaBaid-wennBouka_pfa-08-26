@@ -1,0 +1,54 @@
+# Instantané de non-régression de l'API — entrées (S8, étape A4 ; écrit le 16/12/2026).
+# 38 appels joués dans cet ordre sur une application neuve en mémoire (StockageMemoire) : l'état d'un appel
+# dépend des précédents. Les réponses et le schéma OpenAPI sont enregistrés dans reports/rejeu/api/ par
+# backend/scripts/instantane_api.py ; la commande `comparer` rejoue les appels et signale tout écart.
+# Ce n'est PAS le jeu de l'étape 2 (11/12/2026 : 19 appels x 2 applications), qui n'a pas été versionné :
+# ce jeu-ci couvre toutes les routes actuelles, cas d'erreur compris.
+# Champs : methode, chemin, corps (POST) ; dans un corps, solution_de: EX-... remplace code par la solution
+# de référence de cet exercice (lue dans la banque), pour ne pas recopier de code ici.
+# Limite connue : sur une machine très chargée, une bonne réponse peut dépasser le délai du bac à sable
+# (journal du 11/12/2026) : l'écart apparaît alors sur statut_execution.
+appels:
+  # ---------- lecture seule
+  - {methode: GET, chemin: /sante}
+  - {methode: GET, chemin: /competences}
+  - {methode: GET, chemin: /exercices}
+  - {methode: GET, chemin: "/exercices?competence=C05"}
+  - {methode: GET, chemin: "/exercices?competence=C14"}
+  - {methode: GET, chemin: "/exercices?competence=C99"}
+  - {methode: GET, chemin: /exercices/EX-C05-01}
+  - {methode: GET, chemin: /exercices/INCONNU}
+  # ---------- apprenant neuf
+  - {methode: GET, chemin: /etat/alice}
+  - {methode: GET, chemin: "/recommandations/alice/apercu?politique=P2"}
+  - {methode: GET, chemin: "/recommandations/alice?politique=P0"}
+  - {methode: GET, chemin: "/recommandations/alice?politique=P1"}
+  - {methode: GET, chemin: "/recommandations/alice?politique=P2"}
+  - {methode: GET, chemin: "/recommandations/alice?politique=R2"}
+  # ---------- soumissions : bonne, rejouée, fausse, autre compétence, erreur de syntaxe, exercice inconnu, corps invalide
+  - {methode: POST, chemin: /interactions, corps: {apprenant_id: alice, exercice_id: EX-C05-01, solution_de: EX-C05-01, requete_id: "00000000-0000-4000-8000-000000000001"}}
+  - {methode: POST, chemin: /interactions, corps: {apprenant_id: alice, exercice_id: EX-C05-01, solution_de: EX-C05-01, requete_id: "00000000-0000-4000-8000-000000000001"}}
+  - {methode: POST, chemin: /interactions, corps: {apprenant_id: alice, exercice_id: EX-C05-01, code: "def signe(n):\n    return 1"}}
+  - {methode: POST, chemin: /interactions, corps: {apprenant_id: alice, exercice_id: EX-C07-01, solution_de: EX-C07-01}}
+  - {methode: POST, chemin: /interactions, corps: {apprenant_id: alice, exercice_id: EX-C07-01, code: "def somme_jusqua(n)\n    return 0"}}
+  - {methode: POST, chemin: /interactions, corps: {apprenant_id: alice, exercice_id: INCONNU, code: ""}}
+  - {methode: POST, chemin: /interactions, corps: {apprenant_id: alice, exercice_id: EX-C05-01}}
+  - {methode: GET, chemin: /etat/alice}
+  # ---------- recommandations après soumissions, avec et sans objectif
+  - {methode: GET, chemin: "/recommandations/alice/apercu?politique=P2"}
+  - {methode: GET, chemin: "/recommandations/alice?politique=P2"}
+  - {methode: GET, chemin: "/recommandations/alice?politique=P2&objectif=C19"}
+  - {methode: GET, chemin: "/recommandations/alice/apercu?politique=P1&objectif=C05"}
+  - {methode: GET, chemin: "/recommandations/alice?objectif=C14"}
+  - {methode: GET, chemin: "/recommandations/alice?objectif=C99"}
+  # ---------- second apprenant : script, fonction, exception, boucle infinie
+  - {methode: POST, chemin: /interactions, corps: {apprenant_id: bob, exercice_id: EX-C01-01, solution_de: EX-C01-01}}
+  - {methode: POST, chemin: /interactions, corps: {apprenant_id: bob, exercice_id: EX-C12-01, solution_de: EX-C12-01}}
+  - {methode: POST, chemin: /interactions, corps: {apprenant_id: bob, exercice_id: EX-C16-01, code: "def lire_entier(texte):\n    return int(texte)"}}
+  - {methode: POST, chemin: /interactions, corps: {apprenant_id: bob, exercice_id: EX-C06-01, code: "def nombre_de_chiffres(n):\n    while True:\n        pass"}}
+  - {methode: GET, chemin: /etat/bob}
+  - {methode: GET, chemin: "/recommandations/bob?politique=P1"}
+  - {methode: GET, chemin: "/recommandations/bob?politique=P0"}
+  - {methode: GET, chemin: "/recommandations/bob/apercu?politique=P2&objectif=C20"}
+  - {methode: GET, chemin: /etat/bob}
+  - {methode: GET, chemin: /recommandations/carol}
