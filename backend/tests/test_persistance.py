@@ -3,59 +3,16 @@
 Nécessitent un serveur : PFA08_TEST_DSN=postgresql://user@hôte:port/postgres (base d'administration).
 Une base neuve est créée pour la session de tests puis supprimée. Sans cette variable, les tests sont ignorés.
 Lancement local clé en main (depuis la racine du dépôt) : bash backend/scripts/pg_local.sh
+S8, étape A3 (16/12/2026) : le test de migration reçoit sa propre base (il échouait en suite complète, la base du
+module contenant déjà une ligne P2) ; ajout des tests de migration répétée, de soumissions concurrentes identiques
+et distinctes, de reprise après coupure des connexions et d'annulation après échec partiel.
 """
-import os
 import threading
 import uuid
 
 import pytest
 
-DSN_ADMIN = os.environ.get("PFA08_TEST_DSN")
-pytestmark = pytest.mark.skipif(not DSN_ADMIN, reason="PFA08_TEST_DSN non défini (pas de serveur PostgreSQL)")
-
-BONNE = 'def signe(n):\n    if n > 0:\n        return "positif"\n    elif n < 0:\n        return "negatif"\n    return "nul"'
-FAUSSE = "def signe(n):\n    return 1"
-
-
-@pytest.fixture(scope="module")
-def dsn():
-    import psycopg
-    import psycopg.conninfo
-    nom = f"pfa08_test_{uuid.uuid4().hex[:8]}"
-    with psycopg.connect(DSN_ADMIN, autocommit=True) as cx:
-        cx.execute(f"CREATE DATABASE {nom}")
-    base = psycopg.conninfo.make_conninfo(DSN_ADMIN, dbname=nom)
-    from pfa08.api.stockage import StockagePostgres
-    StockagePostgres(base).initialiser()
-    yield base
-    with psycopg.connect(DSN_ADMIN, autocommit=True) as cx:
-        cx.execute(f"DROP DATABASE {nom} WITH (FORCE)")
-
-
-def client(dsn):
-    from fastapi.testclient import TestClient
-    from pfa08.api.app import creer_app
-    from pfa08.api.stockage import StockagePostgres
-    return TestClient(creer_app(StockagePostgres(dsn)))
-
-
-def compter(dsn, table, apprenant=None):
-    import psycopg
-    from pfa08.api.stockage import uuid_apprenant
-    with psycopg.connect(dsn) as cx:
-        if apprenant:
-            return cx.execute(f"SELECT count(*) FROM {table} WHERE apprenant_id=%s", (uuid_apprenant(apprenant),)).fetchone()[0]
-        return cx.execute(f"SELECT count(*) FROM {table}").fetchone()[0]
-
-
-def soumettre(c, apprenant, code, requete_id=None):
-    corps = {"apprenant_id": apprenant, "exercice_id": "EX-C05-01", "code": code}
-    if requete_id:
-        corps["requete_id"] = str(requete_id)
-    r = c.post("/interactions", json=corps)
-    assert r.status_code == 200, r.text
-    return r.json()
-
+from outils_postgres import BONNE, FAUSSE, base_neuve, client, compter, dsn, pytestmark, soumettre  # noqa: F401
 
 def test_initialisation_idempotente(dsn):
     from pfa08.api.stockage import StockagePostgres
@@ -123,8 +80,12 @@ def test_recommandation_persistee_avec_justification(dsn):
     assert compter(dsn, "recommandation", a) == 1 and r["politique"] == "P2"
 
 
-def test_migration_s6_convertit_une_base_s5(dsn):
-    """Une base créée en S5 (contrainte R0-R2, lignes 'R2') est convertie par initialiser() : P2, et R2 refusé."""
+def test_migration_s6_convertit_une_base_s5(base_neuve):
+    """Une base créée en S5 (contrainte R0-R2, lignes 'R2') est convertie par initialiser() : P2, et R2 refusé.
+
+    Base réservée (16/12/2026) : remettre la contrainte S5 échoue si la table contient déjà une ligne P2.
+    """
+    dsn = base_neuve
     import psycopg
     from pfa08.api.stockage import StockagePostgres, uuid_apprenant
     a = "migration"
