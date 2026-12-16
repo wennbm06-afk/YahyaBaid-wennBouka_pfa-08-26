@@ -1,0 +1,126 @@
+# Dossier de la banque v1 pour la relecture de l'encadrant (S8, étape A2 ; expertise S7, Q1) — contenus rédigés
+# par le binôme le 16/12/2026, lus par scripts/generer_dossier_banque_v1.py (sortie : docs/dossier_banque_v1.md).
+# Rien ici n'est une décision : chaque question présente des options ; le choix appartient à l'encadrant.
+#
+# consignes_methode : les 8 consignes que les tests ne vérifient pas. Pour chacune :
+#   option_retrait  : énoncé proposé si la contrainte est retirée ;
+#   contournement   : solution qui viole la consigne ; le générateur l'EXÉCUTE contre les tests actuels ;
+#   regle_ast       : règle candidate, évaluée par le générateur sur la solution de référence et sur le
+#                     contournement (prototype de démonstration, branché nulle part dans la correction).
+# Vocabulaire des règles : exige_noeuds / interdit_noeuds (types de nœuds ast), interdit_appels (noms appelés),
+# appels_requis (fonction -> fonctions qu'elle doit appeler), max_constantes_numeriques, min_fonctions.
+consignes_methode:
+  EX-C01-03:
+    consigne: "« Utilisez une variable intermédiaire », « sans réécrire de nombre »"
+    option_retrait: "Écrivez x = 1, y = 2 et z = 3. Faites ensuite « tourner » les valeurs : x prend l'ancienne valeur de y, y celle de z, et z l'ancienne valeur de x."
+    contournement: |
+      x, y, z = 1, 2, 3
+      x, y, z = y, z, x
+    regle_ast: {interdit_noeuds: [Tuple], max_constantes_numeriques: 3}
+  EX-C03-03:
+    consigne: "« en une seule expression booléenne (sans if) »"
+    option_retrait: "Écrire est_entre(x, a, b) qui renvoie True si x est compris entre a et b (bornes incluses), quel que soit l'ordre de a et b."
+    contournement: |
+      def est_entre(x, a, b):
+          if a <= b:
+              return a <= x <= b
+          return b <= x <= a
+    regle_ast: {interdit_noeuds: [If, IfExp]}
+  EX-C06-01:
+    consigne: "« avec une boucle while (divisions entières par 10) »"
+    option_retrait: "Écrire nombre_de_chiffres(n) qui renvoie le nombre de chiffres d'un entier n positif ou nul. nombre_de_chiffres(0) vaut 1."
+    contournement: |
+      def nombre_de_chiffres(n):
+          return len(str(n))
+    regle_ast: {exige_noeuds: [While], interdit_appels: [len, str]}
+  EX-C07-02:
+    consigne: "« avec une boucle for »"
+    option_retrait: "Écrire factorielle(n) qui renvoie n! = 1 × 2 × … × n ; factorielle(0) vaut 1."
+    contournement: |
+      import math
+
+      def factorielle(n):
+          return math.factorial(n)
+    regle_ast: {exige_noeuds: [For], interdit_appels: [factorial, prod]}
+  EX-C09-02:
+    consigne: "« sans utiliser sum() »"
+    option_retrait: "Écrire somme_liste(liste) qui renvoie la somme des nombres de la liste ; la somme d'une liste vide vaut 0."
+    contournement: |
+      def somme_liste(liste):
+          return sum(liste)
+    regle_ast: {interdit_appels: [sum]}
+  EX-C12-02:
+    consigne: "cube « en appelant carre »"
+    option_retrait: "Écrire carre(x) qui renvoie le carré de x, et cube(x) qui renvoie le cube de x."
+    contournement: |
+      def carre(x):
+          return x * x
+
+      def cube(x):
+          return x * x * x
+    regle_ast: {appels_requis: {cube: [carre]}}
+  EX-C16-02:
+    consigne: "« en interceptant l'erreur ZeroDivisionError avec try / except »"
+    option_retrait: "Écrire division_sure(a, b) qui renvoie a / b, ou None si b vaut zéro."
+    contournement: |
+      def division_sure(a, b):
+          if b == 0:
+              return None
+          return a / b
+    regle_ast: {exige_noeuds: [Try]}
+  EX-C19-02:
+    consigne: "« une petite fonction par calcul, appelée par statistiques »"
+    option_retrait: "Écrire statistiques(notes) qui renvoie le dictionnaire {'min': …, 'max': …, 'moyenne': …} d'une liste non vide de notes, la moyenne étant arrondie à 2 décimales."
+    contournement: |
+      def statistiques(notes):
+          return {"min": min(notes), "max": max(notes), "moyenne": round(sum(notes) / len(notes), 2)}
+    regle_ast: {min_fonctions: 4, appels_requis: {statistiques: [plus_petite, plus_grande, moyenne]}}
+
+# Limites communes à l'option « vérifier » (constat du binôme, à porter au dossier) :
+limites_verification:
+  - "Un seul contournement (mutant) par consigne a été écrit : une vraie campagne de mutation demanderait plusieurs mutants par règle."
+  - "Une règle AST vérifie la présence d'une construction, pas son rôle : une boucle while inutile suivie de len(str(n)) est refusée par interdit_appels, mais une variante non prévue peut passer."
+  - "appels_requis impose des noms de fonctions : l'énoncé devrait alors les fixer (EX-C19-02 ne nomme aujourd'hui que statistiques)."
+  - "Une consigne violée doit recevoir un statut : échec, ou réussite avec avertissement. Ce choix touche la mise à jour BKT (incidents de correction, étape B2) et relève de l'encadrant."
+  - "L'analyse (ast.parse) n'exécute pas le code soumis : elle peut précéder le bac à sable sans risque d'exécution."
+
+# Points à préciser nommés par l'expertise S7 (Q1). Options seulement.
+points_s7:
+  - sujet: "C08 — accents et « y » (EX-C08-02, EX-C08-03)"
+    constat: "EX-C08-02 compte « y » comme voyelle et ne compte pas é, è, à ; EX-C08-03 ignore espaces et majuscules, pas la ponctuation ni les accents."
+    options:
+      - "Garder les choix actuels et les écrire dans les énoncés (« y compris y », « lettres non accentuées seulement »)."
+      - "Retirer « y » des voyelles (modifier solution et tests de EX-C08-02)."
+      - "Compter aussi les voyelles accentuées (ajouter des tests avec é, è, à)."
+  - sujet: "C11 — découpage des mots (EX-C11-02)"
+    constat: "split() et split(' ') diffèrent sur les espaces multiples et la phrase vide ; seul split() passe le test de la phrase vide."
+    options:
+      - "Écrire dans l'énoncé « séparés par un ou plusieurs espaces » (split() attendu)."
+      - "Garantir dans l'énoncé un seul espace entre deux mots et retirer le test de la phrase vide (les deux découpages passent)."
+  - sujet: "C16 — valeurs non finies (EX-C16-03)"
+    constat: "float('nan') et float('inf') sont acceptés comme nombres par la solution de référence."
+    options:
+      - "Écrire dans l'énoncé que « nan » et « inf » comptent comme des nombres (comportement actuel)."
+      - "Les exclure : la solution teste math.isfinite ; ajouter un test."
+  - sujet: "C19 — difficulté (EX-C19-01)"
+    constat: "EX-C19-01 (difficulté 1) demande deux fonctions et un test de primalité ; sa solution de référence utilise une compréhension de liste (C17, hors noyau)."
+    options:
+      - "Garder la difficulté 1."
+      - "Passer EX-C19-01 en difficulté 2 et EX-C19-02 en difficulté 1 (une difficulté par exercice et par compétence reste respectée)."
+      - "Garder la difficulté 1 et réécrire la solution de référence sans compréhension."
+  - sujet: "C04 — prérequis (EX-C04-01 à EX-C04-03)"
+    constat: "Les 3 exercices déclarent C01 et C02 ; le graphe a C01 -> C04 (obligatoire) et C02 -> C04 (recommandé) ; EX-C04-03 suppose le formatage {:.2f}, absent du référentiel."
+    options:
+      - "Garder le graphe tel quel ; le formatage reste une aide de l'énoncé."
+      - "Requalifier C02 -> C04 (décision d'arc, voir docs/dossier_arcs_r8.md)."
+      - "Retirer le formatage à deux décimales de EX-C04-03 (affichage simple du total)."
+  - sujet: "C20 — format (EX-C20-01 à EX-C20-03)"
+    constat: "La fonction de test reçoit la fonction à tester en paramètre (fonction passée en argument, notion absente du référentiel) ; les tests vérifient qu'elle rejette des versions fausses."
+    options:
+      - "Garder ce format et l'expliquer dans l'énoncé par un exemple d'appel."
+      - "Fournir la fonction à tester dans l'énoncé et demander des assert au niveau du module (les tests ne peuvent plus présenter de versions fausses)."
+
+# Observations relevées en préparant ce dossier (non signalées dans la grille du 13/12/2026).
+observations:
+  EX-C07-02: "Déclare C05 parmi les prérequis mobilisés, mais sa solution n'a aucune condition."
+  EX-C19-01: "La solution de référence utilise une compréhension de liste (C17, hors noyau)."

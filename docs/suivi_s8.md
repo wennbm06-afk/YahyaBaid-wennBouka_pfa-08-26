@@ -12,9 +12,9 @@ indispensables sont autorisés en attendant.
 
 | N° | Objectif | État | Commit | Preuve | Date |
 |---|---|---|---|---|---|
-| 0 | Lecture du dépôt, état des tests, état de E1 à E4, plan de A1 ; création de ce fichier | fait (validé le 16/12) | avec A1 | `pytest` : 218 réussis, 7 ignorés (PostgreSQL) ; `npm test` absent ; `tsc --noEmit` sans erreur ; empreintes de `reports/s5/` et `reports/s6/` identiques avant / après (18 fichiers) | 16/12/2026 |
-| A1 | E2 (1/2) : arbitrages des expertises S6 (§5.3) et S7 (§5.6) au journal ; correction des chiffres de doublons de S2 dans le README | en attente (validation) | — | journal : 3 entrées du 16/12 (S6 §5.3, S7 §5.6 avec rectification de l'entrée du 07/12, README) ; README ligne S2 ; chiffres vérifiés dans `reports/audit/` ; `pytest` : 218 réussis, 7 ignorés ; empreintes de `reports/s5/` et `reports/s6/` identiques | 16/12/2026 |
-| A2 | E2 (2/2) : dossier de relecture des arcs (`docs/dossier_arcs_r8.md`, grille CSV) et test du graphe rejouable ; dossier de la banque v1 (`docs/dossier_banque_v1.md`) | à faire | — | — | — |
+| 0 | Lecture du dépôt, état des tests, état de E1 à E4, plan de A1 ; création de ce fichier | fait (validé le 16/12) | `0dba9bc` | `pytest` : 218 réussis, 7 ignorés (PostgreSQL) ; `npm test` absent ; `tsc --noEmit` sans erreur ; empreintes de `reports/s5/` et `reports/s6/` identiques avant / après (18 fichiers) | 16/12/2026 |
+| A1 | E2 (1/2) : arbitrages des expertises S6 (§5.3) et S7 (§5.6) au journal ; correction des chiffres de doublons de S2 dans le README | fait (validé, poussé le 16/12) | `0dba9bc` | journal : 3 entrées du 16/12 (S6 §5.3, S7 §5.6 avec rectification de l'entrée du 07/12, README) ; README ligne S2 ; chiffres vérifiés dans `reports/audit/` ; `pytest` : 218 réussis, 7 ignorés ; empreintes de `reports/s5/` et `reports/s6/` identiques | 16/12/2026 |
+| A2 | E2 (2/2) : dossier de relecture des arcs (`docs/dossier_arcs_r8.md`, grille CSV) et test du graphe rejouable ; dossier de la banque v1 (`docs/dossier_banque_v1.md`) | en attente (validation du binôme) | — | dossier des 32 arcs + `docs/grille_relecture_arcs_r8.csv` (32 lignes, colonnes de décision vides, conservées si on régénère) ; `backend/tests/test_revue_r8.py` : 18 réussis (acyclicité, noyau accessible, chemins réalisables, repli « aucun_candidat » pour P0, P1, P2) ; dossier banque : 39/39 solutions passent, 8/8 contournements passent les tests actuels, 8/8 règles AST candidates les écartent ; `pytest` : 236 réussis, 7 ignorés ; empreintes de `reports/s5/` et `reports/s6/` identiques ; grilles de S5 et v1 inchangées | 16/12/2026 |
 | A3 | E3 : les 7 tests PostgreSQL exécutés (0 ignoré), tests manquants proposés puis ajoutés, journal complet dans `reports/rejeu/` | à faire | — | — | — |
 | A4 | E1 : `backend/scripts/archiver.py` (archive autonome, inventaire SHA-256, contrôle à deux niveaux), instantanés de l'API, `docs/pv_rejeu.md` non signé | à faire | — | — | — |
 | A5 | E4 : protocole S7 (`docs/protocole_s7.md`, `configs/evaluation_s7.yaml`) montré au binôme, puis scellé ; aucun code de correctif avant | à faire | — | — | — |
@@ -49,6 +49,8 @@ indispensables sont autorisés en attendant.
 ## Points ouverts (questions au binôme)
 
 1. Rapport n° 7 : verser dans le dépôt la version remise (et non le brouillon du 15/12) ? L'entrée du journal du
-   15/12, qui décrit ce brouillon, reste hors commit en attendant (elle n'est plus exacte).
+   15/12, qui décrivait ce brouillon, a été supprimée le 16/12 à la demande du binôme.
 2. Les expertises S6 et S7 ne sont pas dans le dépôt : faut-il les y verser (PDF ou texte), pour que le journal
    puisse citer leurs paragraphes (§5.3, §5.6) ?
+3. Remise des dossiers A2 à l'encadrant : sous quelle forme (dépôt, PDF, impression) et à quelle date ? Les
+   décisions s'inscrivent dans `docs/grille_relecture_arcs_r8.csv` et `docs/grille_relecture_exercices_v1.csv`.
