@@ -1,0 +1,70 @@
+# Paramètres SCELLÉS de l'évaluation S7 — docs/protocole_s7.md (scellé le 16/12/2026, S8, étape A5),
+# dans un commit sans code de la règle D_E. Aucune valeur n'est modifiée au vu des résultats ; toute dérogation :
+# nouveau fichier daté + docs/journal_decisions.md, analyse marquée « post hoc ».
+# Les valeurs proposées par le binôme ont été validées par lui le 16/12/2026, avant le scellement.
+version: "1.0"
+date: "2026-12-16"
+
+# ---------- Vérité (évaluation seulement ; le tuteur ne lit jamais theta) — protocole §2.1
+seuil_theta_maitrise_reelle: 0.9
+
+# ---------- Règles de décision — protocole §2.2
+regles:
+  D_BKT: {type: seuil_bkt, seuil: 0.95}                                   # règle de K_ref (S5, S6)
+  D_E: {type: reussites_espacees, n: 3, difficulte_min: 2, espacement: 5, derniere_tentative_reussie: true}
+reference: D_BKT
+candidate: D_E
+apriori:                                                                    # repris de configs/evaluation_s6.yaml
+  K_ref: {L0: 0.2, T: 0.15, G: 0.15, S: 0.1}
+  K_b: {L0: 0.1, T: 0.05, G: 0.3, S: 0.1}
+
+# ---------- Plan — protocole §4 (une seule campagne, toutes phases)
+phases:
+  1_regle_parametres_fixes:
+    regles: [D_BKT, D_E]
+    apriori: K_ref
+    politique: P2
+    graphe: livre
+    simulateur: principal
+    pas: 400
+    pas_secondaire: 150
+  2_parametres_regle_fixe:                                                  # 18 points
+    grille: {n: [2, 3, 4], difficulte_min: [2, 3], espacement: [1, 5, 10]}
+    stabilite_min_points: 15                                                # sur 18 : IC 95 % de ΔFM < 0
+  3_interactions:
+    regles: [D_BKT, D_E]
+    politiques: [P0, P1, P2]
+    apriori: [K_ref, K_b]
+    simulateurs: [principal, robustesse]
+    par_profil: true
+  4_effet_du_graphe:
+    regles: [D_BKT, D_E]
+    graphes: [livre, strict_historique, arcs_obligatoires_valides]
+    decisions_arcs: docs/grille_relecture_arcs_r8.csv                       # état au scellement
+
+# ---------- Population et graines — protocole §5
+simulateurs:
+  principal: {G_SIM: 0.10, S_SIM: 0.05}
+  robustesse: {G_SIM: 0.20, S_SIM: 0.10}
+profils: [debutant, intermediaire, lacunaire]
+apprenants_par_profil: 100
+graines: {base: 700000, pas_profil: 10000, espacement: 3}                   # disjointes de S5 et S6
+
+# ---------- Inférence et verdicts — protocole §6 et §7
+famille_principale:
+  contraste: [D_E, D_BKT]
+  mesures: [FM, precision, MR]
+  niveau_ic: 0.9833                                                         # Bonferroni 1 - 0,05 / 3
+bootstrap: {tirages: 2000, graine: 2027, strate: profil}                    # graine nouvelle (S6 : 42)
+niveau_ic_secondaire: 0.95
+marge_non_inferiorite_MR: 0.5                                               # compétences sur 15
+veto: {scenarios: [SC07, SC08, SC09, SC10], proprietes: [G1, G2, G3, G4, G5, G6], conformite: 1.0}
+
+# ---------- Contrôles de validité et arrêt — protocole §8
+controles:
+  V1_non_regression: {graines: s6, configuration: K_ref, politique: P2, graphe: livre, pas: 400,
+                      simulateur: principal, reference: reports/s6/simulations.csv,
+                      colonnes: [faux_maitrises_fin, maitrisees_fin], tolerance: 0}
+  V2_invariant_theta: true
+  V3_oracle_noyau_atteint_min: 0.95                                         # à 400 pas
+campagne_unique: true
