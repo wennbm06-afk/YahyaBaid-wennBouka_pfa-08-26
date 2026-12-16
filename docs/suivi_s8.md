@@ -1,0 +1,54 @@
+# Suivi S8 — clôture des actions critiques E1 à E4, puis corrections autorisées
+
+Rôle : point de reprise du travail de S8. Une ligne par étape, mise à jour à la fin de CHAQUE étape (état,
+commit, preuve, date). En cas de perte de contexte, repartir de ce fichier, puis de `docs/journal_decisions.md`.
+Cadre : expertise S7 du 15/12/2026 (validation partielle) : clore de façon vérifiable E1 à E4 AVANT tout
+nouveau développement substantiel de l'interface ou du RAG ; seuls l'affichage des limites et les corrections
+indispensables sont autorisés en attendant.
+
+États possibles : à faire · en cours · en attente (information ou validation du binôme) · fait (validé et commité).
+
+## Étapes
+
+| N° | Objectif | État | Commit | Preuve | Date |
+|---|---|---|---|---|---|
+| 0 | Lecture du dépôt, état des tests, état de E1 à E4, plan de A1 ; création de ce fichier | fait (validé le 16/12) | avec A1 | `pytest` : 218 réussis, 7 ignorés (PostgreSQL) ; `npm test` absent ; `tsc --noEmit` sans erreur ; empreintes de `reports/s5/` et `reports/s6/` identiques avant / après (18 fichiers) | 16/12/2026 |
+| A1 | E2 (1/2) : arbitrages des expertises S6 (§5.3) et S7 (§5.6) au journal ; correction des chiffres de doublons de S2 dans le README | en attente (validation) | — | journal : 3 entrées du 16/12 (S6 §5.3, S7 §5.6 avec rectification de l'entrée du 07/12, README) ; README ligne S2 ; chiffres vérifiés dans `reports/audit/` ; `pytest` : 218 réussis, 7 ignorés ; empreintes de `reports/s5/` et `reports/s6/` identiques | 16/12/2026 |
+| A2 | E2 (2/2) : dossier de relecture des arcs (`docs/dossier_arcs_r8.md`, grille CSV) et test du graphe rejouable ; dossier de la banque v1 (`docs/dossier_banque_v1.md`) | à faire | — | — | — |
+| A3 | E3 : les 7 tests PostgreSQL exécutés (0 ignoré), tests manquants proposés puis ajoutés, journal complet dans `reports/rejeu/` | à faire | — | — | — |
+| A4 | E1 : `backend/scripts/archiver.py` (archive autonome, inventaire SHA-256, contrôle à deux niveaux), instantanés de l'API, `docs/pv_rejeu.md` non signé | à faire | — | — | — |
+| A5 | E4 : protocole S7 (`docs/protocole_s7.md`, `configs/evaluation_s7.yaml`) montré au binôme, puis scellé ; aucun code de correctif avant | à faire | — | — | — |
+| B1 | Encart de limites dans l'interface ; probabilité prévue, connaissance estimée et décision affichées séparément ; arrondi à l'affichage seulement | à faire (après A1, si validé) | — | — | — |
+| B2 | Incidents de correction distingués ; incident technique sans mise à jour BKT, horodaté, rejouable | à faire (après A1, si validé) | — | — | — |
+| B3 | Intégrité de l'état et de l'API : versionnement des états, transaction atomique, aperçu sans effet prouvé, `POST /recommandations` idempotent, liste blanche étendue | à faire (après A1, si validé) | — | — | — |
+| B4 | Tests du correctif (a) : état importé, repli de difficulté, persistance de la preuve, changement de politique, migration | à faire (après A1, si validé) | — | — | — |
+| C1 | E5 : campagne unique du protocole S7 (durée à accorder) | bloqué (E1 à E4) | — | — | — |
+| C2 | Mode « ordre des prérequis » candidat, versionné, comparé (campagne séparée) | bloqué (E1 à E4) | — | — | — |
+| C3 | E6 : protocole R11 préparé, aucun recueil | bloqué (E1 à E4) | — | — | — |
+| D | RAG (E7, S9–S10), nouvelles fonctions d'interface : interdits ; bac à sable renforcé (E8) : plan seulement | interdit pour l'instant | — | — | — |
+
+## État de E1 à E4 dans le dépôt (constaté le 16/12/2026, avant toute modification)
+
+| Action | Constat | Ce qui manque |
+|---|---|---|
+| E1 — archive autonome et PV | `reports/rejeu/` contient le rejeu du 23/11 (journaux 00 à 09, `empreintes.csv`, `comparaison_empreintes.csv`, `environnement.txt`) ; `backend/requirements-lock.txt` et `frontend/package-lock.json` existent. Aucun script d'archive, aucun `docs/pv_rejeu.md`, aucun instantané de l'API versionné (celui des 38 appels de l'étape 2 n'est pas dans le dépôt) | Tout l'objet de A4 |
+| E2 — arbitrages et dossier R8 | Aucun arbitrage des expertises S6 ni S7 au journal ; les colonnes de décision de `docs/grille_relecture_arcs.csv`, `grille_relecture_exercices.csv` et `grille_relecture_exercices_v1.csv` sont vides. La grille des arcs ne couvre que les **22 arcs obligatoires**, alors que le graphe en compte **32** (22 obligatoires, 8 recommandés, 2 d'approfondissement) | A1, puis A2 (dossier pour les 32 arcs) |
+| E3 — tests PostgreSQL | 7 tests dans `backend/tests/test_persistance.py`, ignorés faute de `PFA08_TEST_DSN` ; `backend/scripts/pg_local.sh` démarre un serveur temporaire (bash). **Constat : PostgreSQL 18.6 est installé sur ce poste** (`C:\Program Files\PostgreSQL\18\bin` : `initdb`, `pg_ctl`, `psql`) ; Docker Desktop est installé mais son service ne tournait pas | A3 |
+| E4 — protocole S7 | Aucun `docs/protocole_s7.md` ni `configs/evaluation_s7.yaml` | A5 |
+
+## Décisions et informations reçues de l'équipe
+
+| Date de réception | Information | Source | Où elle est consignée |
+|---|---|---|---|
+| 16/12/2026 | Expertise S6 rendue le 08/12/2026 ; expertise S7 rendue le 15/12/2026, note 14/20, validation **partielle** ; condition : clore E1 à E4 de façon vérifiable avant tout développement substantiel de l'interface ou du RAG | Consigne du binôme (message du 16/12) ; les documents d'expertise ne sont pas dans le dépôt | ce fichier ; journal à l'étape A1 |
+| 16/12/2026 | Arbitrages S6 (Q1 à Q6) et S7 (Q1 à Q5), texte fourni par le binôme | Consigne du binôme (message du 16/12) | à reporter au journal à l'étape A1 |
+| 16/12/2026 | Rejeu du PV : **10/12/2026, révision `4ce845b`**, date retenue par le binôme (« la plus correcte » : `4ce845b` est la révision courante du 07/12, 16:47 UTC, jusqu'au déplacement du 11/12). **Aucun journal de ce rejeu dans le dépôt** : le seul rejeu journalisé est celui du 23/11/2026 (`reports/rejeu/environnement.txt`). À présenter comme tel dans le PV (A4) | Décision du binôme (message du 16/12) | ce fichier ; PV à l'étape A4 |
+| 16/12/2026 | Rapport n° 7 : le binôme a modifié sa version ; la copie de travail `docs/rapport_avancement_7.md` (brouillon du 15/12) n'est pas la version remise et n'est pas commitée | Message du binôme (16/12) | ce fichier |
+| 16/12/2026 | Arbitrages S6 (Q1 à Q6) et S7 (Q1 à Q5) reportés au journal (3 entrées du 16/12) ; l'entrée du 07/12 est rectifiée : aucune décision R8 n'a été rendue | Étape A1 | `docs/journal_decisions.md` |
+
+## Points ouverts (questions au binôme)
+
+1. Rapport n° 7 : verser dans le dépôt la version remise (et non le brouillon du 15/12) ? L'entrée du journal du
+   15/12, qui décrit ce brouillon, reste hors commit en attendant (elle n'est plus exacte).
+2. Les expertises S6 et S7 ne sont pas dans le dépôt : faut-il les y verser (PDF ou texte), pour que le journal
+   puisse citer leurs paragraphes (§5.3, §5.6) ?

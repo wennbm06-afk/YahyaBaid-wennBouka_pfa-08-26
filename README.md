@@ -57,7 +57,7 @@ bloquer un exercice ; aucun ne l'est encore.
 
 | Semaine | Jalon | Résultat principal | Preuves dans le dépôt |
 | --- | --- | --- | --- |
-| S2 | Données et architecture | ASSISTments audité : 525 534 → 312 232 interactions après nettoyage (123 778 doublons) ; partition 70/15/15 **par apprenant** (2 914 / 624 / 625) | `reports/audit/`, `data/splits/`, `reports/graph/` |
+| S2 | Données et architecture | ASSISTments audité : 525 534 → 312 232 interactions après nettoyage (92 373 lignes retirées par les deux filtres antérieurs, compétence manquante et `original` ≠ 1, puis 120 929 au dédoublonnage ; le brut compte 123 778 doublons au sens (commande, compétence)) ; partition 70/15/15 **par apprenant** (2 914 / 624 / 625) | `reports/audit/`, `data/splits/`, `reports/graph/` |
 | S3 | Références K0 et BKT | AUC test : K0a 0,622 · K0b 0,713 · BKT 0,717 | `reports/resultats_s3.json`, `docs/note_bkt.md` |
 | S4 | DKT | AUC test 0,755, soit +0,042 sur K0b [IC 95 % +0,037 ; +0,047] ; stable sur 5 graines (+0,0430 ± 0,0010) ; rejeu à l'identique dans un environnement neuf | `reports/resultats_s4.json`, `reports/dkt/`, `reports/rejeu/` |
 | S5 | Recommandation | P2 respecte 10 scénarios sur 10, P1 8, P0 1 (R2, R1, R0 dans le rapport n° 5) ; **mais face à un apprenant simulé, aucune politique ne mène à la maîtrise** (BKT surestime la maîtrise) ; PostgreSQL branché | `reports/s5/`, `docs/protocole_s5.md` |
