@@ -19,6 +19,15 @@ export interface SoumissionReponse {
   requete_id?: string;
 }
 
+/** Corps de POST /recommandations (DemandeRecommandation, B3, 17/12/2026) : émission idempotente. */
+export interface DemandeRecommandation {
+  apprenant_id: string;
+  politique?: NomPolitique;
+  objectif?: string | null;
+  /** Identifiant choisi par le client : la même émission renvoyée rend la même réponse, sans nouvel enregistrement. */
+  emission_id: string;
+}
+
 /** Mise à jour BKT renvoyée après une soumission (EtatMaitrise). */
 export interface EtatMaitrise {
   competence_id: string;
@@ -29,6 +38,10 @@ export interface EtatMaitrise {
   /** L_{t+1}^- : estimation BKT après transition, utilisée pour la prochaine réponse (« connaissance estimée » affichée). */
   l_prior_suivant: number;
   modele: string;
+  /** Empreinte de la configuration de suivi qui a produit l'état (B3, 17/12/2026) ; null avant le versionnement. */
+  config_bkt?: string | null;
+  /** Version du correcteur qui a jugé la réponse (B3) ; null avant le versionnement. */
+  version_correcteur?: string | null;
 }
 
 /** Statuts possibles de l'exécution isolée du code (les deux derniers depuis l'étape B2, 16/12/2026). */

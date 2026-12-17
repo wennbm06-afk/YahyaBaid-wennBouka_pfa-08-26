@@ -44,11 +44,66 @@
     "title": "CompetencePublique",
     "type": "object"
    },
+   "DemandeRecommandation": {
+    "description": "Demande d'une recommandation, émise une seule fois par identifiant (idempotente).",
+    "properties": {
+     "apprenant_id": {
+      "title": "Apprenant Id",
+      "type": "string"
+     },
+     "emission_id": {
+      "description": "Identifiant choisi par le client : la même émission renvoyée rend la même réponse, sans nouvel enregistrement",
+      "format": "uuid",
+      "title": "Emission Id",
+      "type": "string"
+     },
+     "objectif": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Compétence choisie par l'apprenant ; absente : le tuteur choisit",
+      "title": "Objectif"
+     },
+     "politique": {
+      "default": "P2",
+      "enum": [
+       "P0",
+       "P1",
+       "P2"
+      ],
+      "title": "Politique",
+      "type": "string"
+     }
+    },
+    "required": [
+     "apprenant_id",
+     "emission_id"
+    ],
+    "title": "DemandeRecommandation",
+    "type": "object"
+   },
    "EtatMaitrise": {
     "properties": {
      "competence_id": {
       "title": "Competence Id",
       "type": "string"
+     },
+     "config_bkt": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Empreinte de la configuration de suivi qui a produit l'état",
+      "title": "Config Bkt"
      },
      "l_posterior": {
       "description": "L_t^+ après la réponse",
@@ -74,6 +129,18 @@
       "minimum": 0.0,
       "title": "P Predite",
       "type": "number"
+     },
+     "version_correcteur": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Version du correcteur qui a jugé la réponse",
+      "title": "Version Correcteur"
      }
     },
     "required": [
@@ -703,9 +770,49 @@
     "summary": "Soumettre"
    }
   },
+  "/recommandations": {
+   "post": {
+    "description": "Émet la recommandation demandée et l'enregistre, une seule fois par emission_id.\n\nRéponses : 200 avec la recommandation (la même, à l'identique, si l'émission est renvoyée) ; 404 si l'objectif\nest inconnu ; 409 si emission_id a déjà servi pour une autre demande ; 422 si l'entrée est invalide (politique\nhors P0-P2, objectif hors noyau, emission_id absent ou non UUID).",
+    "operationId": "emettre_recommandations_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DemandeRecommandation"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Recommandation"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Emettre"
+   }
+  },
   "/recommandations/{apprenant_id}": {
    "get": {
-    "description": "Renvoie la recommandation de la politique demandée (P2 par défaut) et l'enregistre.\n\nLa validation du nom (P0, P1, P2 ; R0-R2 refusés, sans alias) est faite par FastAPI via NomPolitique :\nun nom invalide donne 422. objectif : compétence choisie par l'apprenant (404 si inconnue, 422 si hors noyau).",
+    "deprecated": true,
+    "description": "DÉPRÉCIÉE (B3, 17/12/2026) : utiliser POST /recommandations. Recommande et enregistre à chaque appel.\n\nLa validation du nom (P0, P1, P2 ; R0-R2 refusés, sans alias) est faite par FastAPI via NomPolitique :\nun nom invalide donne 422. objectif : compétence choisie par l'apprenant (404 si inconnue, 422 si hors noyau).",
     "operationId": "recommander_recommandations__apprenant_id__get",
     "parameters": [
      {

@@ -20,7 +20,7 @@ sensibilité (b), empreintes. Chaque étape écrit son journal dans `reports/rej
 |---|---|
 | `data/raw/...csv` | SHA-256 `f22e3fb7…dbdc` (contrôlé par le script) |
 | `data/processed/interactions.csv`, `data/splits/*.csv` | Empreintes identiques à `reports/rejeu/empreintes.csv` |
-| Tests | Tous les tests passent : 270 au 16/12/2026, plus 14 tests PostgreSQL ignorés sans serveur, qui passent avec `backend/scripts/pg_local.sh` (40 tests au rejeu du 23/11) |
+| Tests | Tous les tests passent : 283 au 17/12/2026, plus 18 tests PostgreSQL ignorés sans serveur, qui passent avec `backend/scripts/pg_local.sh` (40 tests au rejeu du 23/11) |
 | Métriques K0a, K0b, BKT, DKT | Identiques à 10⁻⁴ près avec les versions de `backend/requirements.txt` |
 | Noms dans `empreintes.csv` | Depuis le 11/12/2026, les fichiers de configuration y figurent sous `backend/configs/` et `backend/domain_model/` ; le rejeu du 23/11 les liste sous `configs/` et `domain_model/`. Comparer les empreintes fichier par fichier, selon la table de correspondance du journal |
 
@@ -66,5 +66,5 @@ SHA-256, versions de la machine, `LISEZMOI_ARCHIVE.md`) et la contrôle à deux 
    puis comparées à l'archive avec les tolérances de `backend/configs/rejeu.yaml`, fixées avant toute
    régénération.
 
-Non-régression de l'API : `python backend/scripts/instantane_api.py comparer` (38 appels et schéma OpenAPI,
+Non-régression de l'API : `python backend/scripts/instantane_api.py comparer` (42 appels depuis le 17/12/2026, 38 avant ; et schéma OpenAPI,
 instantané dans `reports/rejeu/api/`). Procès-verbal : `docs/pv_rejeu.md` (non signé).

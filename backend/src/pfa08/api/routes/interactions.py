@@ -41,5 +41,7 @@ def soumettre(s: SoumissionReponse, tuteur: Tuteur = Depends(obtenir_tuteur)) ->
         interaction_id=e.interaction_id, correct=e.correct, statut_execution=e.statut_execution,
         verdict=VERDICTS[e.statut_execution],
         maitrise=EtatMaitrise(competence_id=e.competence_id, p_predite=e.maj.p_predite, l_posterior=e.maj.l_posterior,
-                              l_prior_suivant=e.maj.l_prior_suivant, modele=e.modele),
+                              l_prior_suivant=e.maj.l_prior_suivant, modele=e.modele,
+                              config_bkt=e.version.config_bkt if e.version else None,
+                              version_correcteur=e.version.version_correcteur if e.version else None),
         declaree_maitrisee=declaree)

@@ -2,7 +2,7 @@
 
 Usage (depuis la racine du dépôt) :
   python backend/scripts/instantane_api.py prendre     écrit reports/rejeu/api/instantane.json et openapi.json
-  python backend/scripts/instantane_api.py comparer    rejoue les 38 appels ; code de sortie 0 si tout est
+  python backend/scripts/instantane_api.py comparer    rejoue les 42 appels ; code de sortie 0 si tout est
                                                        identique à l'instantané versionné, 1 sinon (écarts listés)
 Entrées : backend/configs/instantane_api.yaml (appels) ; chemins de sortie : section api de backend/configs/rejeu.yaml.
 Logique : pfa08/rejeu/instantane.py. Reprendre l'instantané n'est légitime qu'après un changement VOULU de l'API,

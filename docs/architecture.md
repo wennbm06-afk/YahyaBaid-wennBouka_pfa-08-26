@@ -44,9 +44,10 @@ Voir `backend/sql/schema.sql` (8 tables, validé sur PostgreSQL). Les traces ASS
 | Route | Entrée | Sortie | État |
 |---|---|---|---|
 | `GET /sante` | — | statut, nb d'exercices | Réalisé |
-| `POST /interactions` | `SoumissionReponse` (+ `requete_id` d'idempotence) | `ResultatInteraction` (correct, statut, `EtatMaitrise`) | Réalisé, persisté (S5) |
+| `POST /interactions` | `SoumissionReponse` (+ `requete_id` d'idempotence) | `ResultatInteraction` (correct, statut, verdict, `EtatMaitrise` avec `config_bkt` et `version_correcteur`, ou incident) | Réalisé, persisté (S5) ; verdicts et incidents (B2) ; état versionné (B3) |
 | `GET /etat/{apprenant}` | — | maîtrise par compétence, historique | Réalisé (S5) |
-| `GET /recommandations/{apprenant}?politique=P2` (P0, P1, P2 ; R0–R2 refusés : 422) | — | `Recommandation` (statut, exercice, score, justification) | Réalisé, persisté (S5) |
+| `POST /recommandations` | `DemandeRecommandation` (apprenant, politique, objectif, `emission_id`) | `Recommandation` ; même émission : même réponse, une seule ligne enregistrée ; identifiant réutilisé pour une autre demande : 409 | 17/12/2026 (S8, B3) |
+| `GET /recommandations/{apprenant}?politique=P2` (P0, P1, P2 ; R0–R2 refusés : 422) | — | `Recommandation` (statut, exercice, score, justification) | Réalisé, persisté (S5) ; **déprécié** le 17/12/2026 : enregistre à chaque appel |
 | `GET /recommandations/{apprenant}/apercu?politique=P2` | — | `Recommandation`, identique à la route ci-dessus, **non enregistrée** | 12/12/2026 (écran de progression) |
 | `…?objectif=C05` (les deux routes ci-dessus) | — | `Recommandation` avec `objectif`, `prerequis_proposes`, statut `objectif_atteint` ; 404 compétence inconnue, 422 hors noyau | 13/12/2026 |
 | `GET /competences` | — | `ReferentielPublic` (compétences, noyau, prérequis, seuil, L0) | Étape 3, 11/12/2026 |

@@ -31,6 +31,9 @@ class EtatMaitrise(BaseModel):
     l_posterior: float = Field(ge=0, le=1, description="L_t^+ après la réponse")
     l_prior_suivant: float = Field(ge=0, le=1, description="L_{t+1}^- après transition")
     modele: str
+    # B3 (17/12/2026) : version de l'état ; None pour un état enregistré avant le versionnement.
+    config_bkt: str | None = Field(None, description="Empreinte de la configuration de suivi qui a produit l'état")
+    version_correcteur: str | None = Field(None, description="Version du correcteur qui a jugé la réponse")
 
 
 class IncidentPublic(BaseModel):            # S8, B2 (16/12/2026)
@@ -50,6 +53,15 @@ class ResultatInteraction(BaseModel):
     declaree_maitrisee: bool = Field(description="Le tuteur déclare la compétence maîtrisée après cette réponse "
                                                  "(règle de décision du tuteur, calculée au moment de la réponse)")
     incident: IncidentPublic | None = None
+
+
+class DemandeRecommandation(BaseModel):      # S8, B3 (17/12/2026) : POST /recommandations
+    """Demande d'une recommandation, émise une seule fois par identifiant (idempotente)."""
+    apprenant_id: str
+    politique: NomPolitique = "P2"
+    objectif: str | None = Field(None, description="Compétence choisie par l'apprenant ; absente : le tuteur choisit")
+    emission_id: UUID = Field(description="Identifiant choisi par le client : la même émission renvoyée rend la même "
+                                          "réponse, sans nouvel enregistrement")
 
 
 class PrerequisPropose(BaseModel):          # objectif choisi par l'apprenant (13/12/2026)

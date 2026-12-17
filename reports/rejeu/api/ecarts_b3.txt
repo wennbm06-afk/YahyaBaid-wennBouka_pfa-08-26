@@ -1,0 +1,18 @@
+# Écarts de l'instantané de l'API avant sa reprise — S8, étape B3 (17/12/2026)
+Commande : comparaison détaillée des 38 réponses gardées avec celles du code B3, puis instantane_api.py prendre et
+comparer (0 écart). Jeu d'appels : 38 -> 42 ; les 4 appels ajoutés sont à la FIN (POST /recommandations), pour que
+l'état vu par les 38 premiers ne change pas.
+Changements voulus : version de l'état dans la réponse de POST /interactions (maitrise.config_bkt,
+maitrise.version_correcteur) ; route POST /recommandations ; GET /recommandations/{apprenant_id} marquée dépréciée.
+Constat sur les 38 premiers appels : 9 réponses diffèrent, uniquement par l'AJOUT de ces deux champs ; aucune
+valeur existante modifiée ni retirée.
+
+appels 15, 16, 17, 18, 19, 29, 30, 31, 32 : ajout maitrise.config_bkt="bkt-v1-apriori:ffe6e91759c5",
+                                           maitrise.version_correcteur="correcteur-v2"
+appel 39 (nouveau) : POST /recommandations, 200, EX-C02-01 (P2)
+appel 40 (nouveau) : même émission renvoyée, 200, réponse identique à l'appel 39
+appel 41 (nouveau) : même emission_id, autre politique (P1), 409
+appel 42 (nouveau) : emission_id absent, 422
+schéma OpenAPI : 6 différences — ajouts (schéma DemandeRecommandation, champs config_bkt et version_correcteur
+  de EtatMaitrise, chemin POST /recommandations, deprecated=true sur le GET) et une modification : la description
+  du GET (sa docstring dit désormais qu'il est déprécié).

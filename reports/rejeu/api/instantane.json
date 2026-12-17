@@ -1128,10 +1128,12 @@
    "interaction_id": 1,
    "maitrise": {
     "competence_id": "C05",
+    "config_bkt": "bkt-v1-apriori:ffe6e91759c5",
     "l_posterior": 0.6,
     "l_prior_suivant": 0.6599999999999999,
     "modele": "bkt-v1-apriori",
-    "p_predite": 0.30000000000000004
+    "p_predite": 0.30000000000000004,
+    "version_correcteur": "correcteur-v2"
    },
    "statut_execution": "ok",
    "verdict": "correct"
@@ -1155,10 +1157,12 @@
    "interaction_id": 1,
    "maitrise": {
     "competence_id": "C05",
+    "config_bkt": "bkt-v1-apriori:ffe6e91759c5",
     "l_posterior": 0.6,
     "l_prior_suivant": 0.6599999999999999,
     "modele": "bkt-v1-apriori",
-    "p_predite": 0.30000000000000004
+    "p_predite": 0.30000000000000004,
+    "version_correcteur": "correcteur-v2"
    },
    "statut_execution": "ok",
    "verdict": "correct"
@@ -1181,10 +1185,12 @@
    "interaction_id": 2,
    "maitrise": {
     "competence_id": "C05",
+    "config_bkt": "bkt-v1-apriori:ffe6e91759c5",
     "l_posterior": 0.18591549295774643,
     "l_prior_suivant": 0.3080281690140845,
     "modele": "bkt-v1-apriori",
-    "p_predite": 0.645
+    "p_predite": 0.645,
+    "version_correcteur": "correcteur-v2"
    },
    "statut_execution": "echec_test",
    "verdict": "incorrect"
@@ -1207,10 +1213,12 @@
    "interaction_id": 3,
    "maitrise": {
     "competence_id": "C07",
+    "config_bkt": "bkt-v1-apriori:ffe6e91759c5",
     "l_posterior": 0.6,
     "l_prior_suivant": 0.6599999999999999,
     "modele": "bkt-v1-apriori",
-    "p_predite": 0.30000000000000004
+    "p_predite": 0.30000000000000004,
+    "version_correcteur": "correcteur-v2"
    },
    "statut_execution": "ok",
    "verdict": "correct"
@@ -1233,10 +1241,12 @@
    "interaction_id": 4,
    "maitrise": {
     "competence_id": "C07",
+    "config_bkt": "bkt-v1-apriori:ffe6e91759c5",
     "l_posterior": 0.18591549295774643,
     "l_prior_suivant": 0.3080281690140845,
     "modele": "bkt-v1-apriori",
-    "p_predite": 0.645
+    "p_predite": 0.645,
+    "version_correcteur": "correcteur-v2"
    },
    "statut_execution": "erreur",
    "verdict": "incorrect"
@@ -1523,10 +1533,12 @@
    "interaction_id": 5,
    "maitrise": {
     "competence_id": "C01",
+    "config_bkt": "bkt-v1-apriori:ffe6e91759c5",
     "l_posterior": 0.6,
     "l_prior_suivant": 0.6599999999999999,
     "modele": "bkt-v1-apriori",
-    "p_predite": 0.30000000000000004
+    "p_predite": 0.30000000000000004,
+    "version_correcteur": "correcteur-v2"
    },
    "statut_execution": "ok",
    "verdict": "correct"
@@ -1549,10 +1561,12 @@
    "interaction_id": 6,
    "maitrise": {
     "competence_id": "C12",
+    "config_bkt": "bkt-v1-apriori:ffe6e91759c5",
     "l_posterior": 0.6,
     "l_prior_suivant": 0.6599999999999999,
     "modele": "bkt-v1-apriori",
-    "p_predite": 0.30000000000000004
+    "p_predite": 0.30000000000000004,
+    "version_correcteur": "correcteur-v2"
    },
    "statut_execution": "ok",
    "verdict": "correct"
@@ -1575,10 +1589,12 @@
    "interaction_id": 7,
    "maitrise": {
     "competence_id": "C16",
+    "config_bkt": "bkt-v1-apriori:ffe6e91759c5",
     "l_posterior": 0.028571428571428574,
     "l_prior_suivant": 0.1742857142857143,
     "modele": "bkt-v1-apriori",
-    "p_predite": 0.30000000000000004
+    "p_predite": 0.30000000000000004,
+    "version_correcteur": "correcteur-v2"
    },
    "statut_execution": "erreur",
    "verdict": "incorrect"
@@ -1601,10 +1617,12 @@
    "interaction_id": 8,
    "maitrise": {
     "competence_id": "C06",
+    "config_bkt": "bkt-v1-apriori:ffe6e91759c5",
     "l_posterior": 0.028571428571428574,
     "l_prior_suivant": 0.1742857142857143,
     "modele": "bkt-v1-apriori",
-    "p_predite": 0.30000000000000004
+    "p_predite": 0.30000000000000004,
+    "version_correcteur": "correcteur-v2"
    },
    "statut_execution": "timeout",
    "verdict": "temps_depasse"
@@ -1837,5 +1855,119 @@
    "statut": "ok"
   },
   "statut_http": 200
+ },
+ {
+  "chemin": "/recommandations",
+  "corps": {
+   "apprenant_id": "bob",
+   "emission_id": "00000000-0000-4000-8000-000000000101",
+   "politique": "P2"
+  },
+  "methode": "POST",
+  "n": 39,
+  "reponse": {
+   "exercice_id": "EX-C02-01",
+   "justification": {
+    "besoin": 0.8,
+    "competence": "C02",
+    "difficulte": 1,
+    "difficulte_cible": 1,
+    "diversite": 1.0,
+    "maitrise": 0.2,
+    "mode_graphe": "livre",
+    "preparation": 0.66,
+    "prerequis": [
+     {
+      "maitrise": 0.66,
+      "source": "C01",
+      "type": "obligatoire"
+     }
+    ],
+    "score": 0.528
+   },
+   "objectif": null,
+   "politique": "P2",
+   "prerequis_proposes": [],
+   "score": 0.5279999999999999,
+   "statut": "ok"
+  },
+  "statut_http": 200
+ },
+ {
+  "chemin": "/recommandations",
+  "corps": {
+   "apprenant_id": "bob",
+   "emission_id": "00000000-0000-4000-8000-000000000101",
+   "politique": "P2"
+  },
+  "methode": "POST",
+  "n": 40,
+  "reponse": {
+   "exercice_id": "EX-C02-01",
+   "justification": {
+    "besoin": 0.8,
+    "competence": "C02",
+    "difficulte": 1,
+    "difficulte_cible": 1,
+    "diversite": 1.0,
+    "maitrise": 0.2,
+    "mode_graphe": "livre",
+    "preparation": 0.66,
+    "prerequis": [
+     {
+      "maitrise": 0.66,
+      "source": "C01",
+      "type": "obligatoire"
+     }
+    ],
+    "score": 0.528
+   },
+   "objectif": null,
+   "politique": "P2",
+   "prerequis_proposes": [],
+   "score": 0.5279999999999999,
+   "statut": "ok"
+  },
+  "statut_http": 200
+ },
+ {
+  "chemin": "/recommandations",
+  "corps": {
+   "apprenant_id": "bob",
+   "emission_id": "00000000-0000-4000-8000-000000000101",
+   "politique": "P1"
+  },
+  "methode": "POST",
+  "n": 41,
+  "reponse": {
+   "detail": "emission_id déjà utilisé pour une autre demande"
+  },
+  "statut_http": 409
+ },
+ {
+  "chemin": "/recommandations",
+  "corps": {
+   "apprenant_id": "bob",
+   "politique": "P2"
+  },
+  "methode": "POST",
+  "n": 42,
+  "reponse": {
+   "detail": [
+    {
+     "input": {
+      "apprenant_id": "bob",
+      "politique": "P2"
+     },
+     "loc": [
+      "body",
+      "emission_id"
+     ],
+     "msg": "Field required",
+     "type": "missing"
+    }
+   ]
+  },
+  "statut_http": 422
  }
 ]

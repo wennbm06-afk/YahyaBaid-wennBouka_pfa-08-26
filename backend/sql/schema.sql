@@ -1,8 +1,10 @@
--- Schéma PostgreSQL du démonstrateur PFA 08 — v4
+-- Schéma PostgreSQL du démonstrateur PFA 08 — v5
 --   v2 (S5) : clé d'idempotence requete_id, persistance branchée ;
 --   v3 (S6) : politiques renommées P0, P1, P2 (R0-R2 en S5) ; une base v2 existante est convertie par
 --             backend/sql/migration_s6_politiques.sql, que StockagePostgres.initialiser() applique après ce fichier ;
---   v4 (S8, B2, 16/12/2026) : table incident_correction (ajout seul : une base v3 la reçoit au prochain démarrage).
+--   v4 (S8, B2, 16/12/2026) : table incident_correction (ajout seul : une base v3 la reçoit au prochain démarrage) ;
+--   v5 (S8, B3, 17/12/2026) : table emission_recommandation ; colonnes de version de etat_maitrise ajoutées par
+--             backend/sql/migration_s8_versions.sql (appliquée après ce fichier, comme la migration S6).
 -- Les traces publiques ASSISTments ne sont PAS chargées dans cette base : elles restent des
 -- fichiers versionnés (data/), utilisés uniquement pour l'évaluation des modèles de suivi.
 
@@ -63,6 +65,7 @@ CREATE TABLE IF NOT EXISTS etat_maitrise (                        -- historique 
     l_prior_suivant  DOUBLE PRECISION NOT NULL,                  -- L_{t+1}^-
     modele           TEXT NOT NULL,                  -- 'bkt-v1', 'dkt-v1', ...
     PRIMARY KEY (apprenant_id, competence_id, interaction_id)
+    -- + requete_id, config_bkt, verdict, version_correcteur : migration_s8_versions.sql (B3)
 );
 
 -- Incident de correction (S8, B2) : soumission dont le verdict ne porte pas sur l'apprenant. Aucune ligne dans
@@ -89,6 +92,17 @@ CREATE TABLE IF NOT EXISTS recommandation (
     score            DOUBLE PRECISION NOT NULL,
     justification    JSONB NOT NULL,                 -- maîtrise, prérequis, difficulté, diversité
     cree_le          TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- Émission idempotente d'une recommandation (S8, B3) : POST /recommandations. La réponse envoyée est gardée telle
+-- quelle et renvoyée si la même émission revient ; demande sert à refuser un identifiant réutilisé pour autre chose.
+CREATE TABLE IF NOT EXISTS emission_recommandation (
+    emission_id       UUID PRIMARY KEY,
+    apprenant_id      UUID NOT NULL REFERENCES apprenant,
+    recommandation_id BIGINT REFERENCES recommandation,   -- NULL si aucun exercice recommandé (termine, ...)
+    demande           JSONB NOT NULL,                      -- {apprenant_id, politique, objectif}
+    reponse           JSONB NOT NULL,                      -- corps de la réponse envoyée
+    cree_le           TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
 CREATE TABLE IF NOT EXISTS reponse_rag (

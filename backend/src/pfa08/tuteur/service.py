@@ -12,6 +12,8 @@ construction de l'application (journal du 11/12/2026), à comportement identique
 
 S8, B2 (16/12/2026) : une soumission dont le verdict ne porte pas sur l'apprenant (erreur du correcteur,
 incident technique) ne met pas l'estimation BKT à jour ; elle est enregistrée comme incident (tuteur/incidents.py).
+S8, B3 (17/12/2026) : chaque état est versionné (tuteur/version_etat.py) ; emettre_recommandation sert
+POST /recommandations, idempotent par identifiant d'émission (tuteur/emission.py).
 
 Configuration : K_ref, c'est-à-dire les a priori Python de S5 lus dans configs/recommandation.yaml
 (bkt_apriori), sans règle de preuve. Passer à une autre configuration de S6 est une décision de l'encadrant
@@ -21,7 +23,7 @@ from __future__ import annotations
 
 import uuid
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Callable
 
 import yaml
 
@@ -33,9 +35,11 @@ from pfa08.knowledge_tracing.etat import mettre_a_jour
 from pfa08.recommendation.politiques import Contexte, Exercice, Recommandation, Recommandeur
 from pfa08.tuteur.banque import charger_banque_demonstrateur
 from pfa08.tuteur.contrat_stockage import EnregistrementInteraction, Stockage
+from pfa08.tuteur.emission import LigneRecommandation, demande
 from pfa08.tuteur.incidents import IncidentCorrection, controler_rejeu
 from pfa08.tuteur.catalogue import referentiel_public, vue_publique_exercice
 from pfa08.tuteur.objectif import ParametresObjectif, RecommandationObjectif, recommander_vers_objectif
+from pfa08.tuteur.version_etat import VersionEtat, empreinte_bkt
 
 # Fichiers lus par le démonstrateur, relatifs à backend/ (pfa08.chemins).
 FICHIER_CONFIGURATION = "configs/recommandation.yaml"
@@ -95,6 +99,8 @@ class Tuteur:
         self.referentiel = referentiel
         # A priori Python : aucun paramètre ASSISTments transféré (expertise S1 §2.2).
         self.parametres = ParametresBKT(**configuration["bkt_apriori"])
+        # Empreinte de la configuration de suivi, enregistrée avec chaque état (B3).
+        self.config_bkt = empreinte_bkt(MODELE, configuration["bkt_apriori"])
         self.recommandeur = Recommandeur(
             referentiel, [Exercice(e["id"], e["competence"], e["difficulte"]) for e in exercices.values()],
             configuration)
@@ -134,6 +140,7 @@ class Tuteur:
                 apprenant_id, exercice["id"], exercice["competence"], requete_id, code, resultat.verdict,
                 resultat.detail, VERSION_CORRECTEUR)
         correct = resultat.reussi
+        version = VersionEtat(requete_id, self.config_bkt, resultat.verdict, VERSION_CORRECTEUR)
         # Mise à jour BKT (knowledge_tracing/etat.py, même convention que bkt.py) :
         #   p_t = L^- (1 - S) + (1 - L^-) G                     calculée AVANT d'utiliser la réponse
         #   L^+ = L^- (1 - S) / p_t  si correct,  L^- S / (L^- S + (1 - L^-)(1 - G))  sinon
@@ -142,7 +149,7 @@ class Tuteur:
         return self.stockage.traiter(
             apprenant_id, exercice["id"], exercice["competence"], requete_id, code, correct,
             resultat.statut, self.parametres.L0, lambda prior: mettre_a_jour(prior, correct, self.parametres),
-            MODELE)
+            MODELE, version)
 
     def etat(self, apprenant_id: str) -> dict[str, Any]:
         """Estimation BKT par compétence observée, historique et décision du tuteur.
@@ -197,6 +204,30 @@ class Tuteur:
             self.stockage.enregistrer_recommandation(apprenant_id, rec.exercice.id, politique, rec.score or 0.0,
                                                      rec.justification | {"objectif": objectif})
         return resultat
+
+    def emettre_recommandation(self, emission_id: uuid.UUID, apprenant_id: str, politique: str, objectif: str | None,
+                               mettre_en_forme: Callable[[Any], dict[str, Any]]) -> tuple[dict[str, Any], bool]:
+        """Recommandation émise une seule fois par identifiant (POST /recommandations, B3).
+
+        Paramètres : emission_id (choisi par le client), apprenant, politique, objectif (None : le tuteur choisit),
+            mettre_en_forme (fourni par la route : résultat du moteur -> corps de réponse, gardé tel quel).
+        Renvoie : (réponse, rejouée) ; rejouée = vrai si l'émission était déjà connue (rien recalculé ni écrit).
+        Lève : EmissionNonConforme (identifiant déjà servi pour une autre demande) ; CompetenceInconnue et
+            ObjectifHorsNoyau comme recommander_objectif (rien n'est alors écrit).
+        """
+        def calcul() -> tuple[dict[str, Any], LigneRecommandation | None]:
+            if objectif is None:
+                resultat = self.recommander(apprenant_id, politique, enregistrer=False)
+                rec, justification = resultat, resultat.justification
+            else:
+                resultat = self.recommander_objectif(apprenant_id, objectif, politique, enregistrer=False)
+                rec = resultat.recommandation
+                justification = rec.justification | {"objectif": objectif}
+            ligne = (LigneRecommandation(rec.exercice.id, politique, rec.score or 0.0, justification)
+                     if rec.exercice else None)
+            return mettre_en_forme(resultat), ligne
+
+        return self.stockage.emettre(emission_id, apprenant_id, demande(apprenant_id, politique, objectif), calcul)
 
     def _contexte(self, apprenant_id: str) -> Contexte:
         """Contexte du moteur : maîtrises (L0 pour une compétence jamais observée), historique, mode du graphe."""

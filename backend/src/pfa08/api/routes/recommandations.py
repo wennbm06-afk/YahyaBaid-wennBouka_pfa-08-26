@@ -1,6 +1,9 @@
-"""Routes GET /recommandations/{apprenant_id} et GET /recommandations/{apprenant_id}/apercu.
+"""Routes POST /recommandations, GET /recommandations/{apprenant_id} (dépréciée) et GET .../apercu.
 
-La première choisit l'exercice suivant et enregistre la recommandation (comportement S5) ; la seconde fait le
+POST /recommandations (S8, B3, 17/12/2026) : émission idempotente, identifiée par le client (emission_id) ; c'est la
+route à utiliser pour obtenir ET enregistrer une recommandation. Le GET qui enregistre reste servi pour la
+compatibilité, marqué « déprécié » : un GET répété ajoutait une ligne à l'historique à chaque appel.
+GET /recommandations/{apprenant_id} choisit l'exercice suivant et enregistre la recommandation (comportement S5) ; la seconde fait le
 même calcul sans rien enregistrer, pour l'écran de progression. Le paramètre facultatif objectif (Cxx) demande
 un exercice de la compétence choisie par l'apprenant, avec les prérequis proposés (tuteur/objectif.py).
 Jalons : S5 (politiques), S6 (noms P0-P2, anciens noms R0-R2 refusés) ; découpage de api/app.py
@@ -10,9 +13,10 @@ from __future__ import annotations
 
 from fastapi import APIRouter, Depends, HTTPException
 
-from pfa08.api.contrats import NomPolitique, PrerequisPropose, Recommandation
+from pfa08.api.contrats import DemandeRecommandation, NomPolitique, PrerequisPropose, Recommandation
 from pfa08.api.dependances import obtenir_tuteur
 from pfa08.recommendation.politiques import Recommandation as RecommandationMoteur
+from pfa08.tuteur.emission import EmissionNonConforme
 from pfa08.tuteur.objectif import ObjectifHorsNoyau, RecommandationObjectif
 from pfa08.tuteur.service import CompetenceInconnue, Tuteur
 
@@ -48,10 +52,33 @@ def _repondre(tuteur: Tuteur, apprenant_id: str, politique: str, objectif: str |
         raise HTTPException(422, "objectif hors du noyau travaillé par le tuteur") from None
 
 
-@router.get("/recommandations/{apprenant_id}", response_model=Recommandation)
+@router.post("/recommandations", response_model=Recommandation)
+def emettre(d: DemandeRecommandation, tuteur: Tuteur = Depends(obtenir_tuteur)) -> Recommandation:
+    """Émet la recommandation demandée et l'enregistre, une seule fois par emission_id.
+
+    Réponses : 200 avec la recommandation (la même, à l'identique, si l'émission est renvoyée) ; 404 si l'objectif
+    est inconnu ; 409 si emission_id a déjà servi pour une autre demande ; 422 si l'entrée est invalide (politique
+    hors P0-P2, objectif hors noyau, emission_id absent ou non UUID).
+    """
+    def mettre_en_forme(resultat) -> dict:
+        contrat = _contrat(resultat, d.politique) if d.objectif is None else _contrat_objectif(resultat, d.politique)
+        return contrat.model_dump(mode="json")
+
+    try:
+        reponse, _ = tuteur.emettre_recommandation(d.emission_id, d.apprenant_id, d.politique, d.objectif, mettre_en_forme)
+    except EmissionNonConforme:
+        raise HTTPException(409, "emission_id déjà utilisé pour une autre demande") from None
+    except CompetenceInconnue:
+        raise HTTPException(404, "compétence inconnue") from None
+    except ObjectifHorsNoyau:
+        raise HTTPException(422, "objectif hors du noyau travaillé par le tuteur") from None
+    return Recommandation(**reponse)
+
+
+@router.get("/recommandations/{apprenant_id}", response_model=Recommandation, deprecated=True)
 def recommander(apprenant_id: str, politique: NomPolitique = "P2", objectif: str | None = None,
                 tuteur: Tuteur = Depends(obtenir_tuteur)) -> Recommandation:
-    """Renvoie la recommandation de la politique demandée (P2 par défaut) et l'enregistre.
+    """DÉPRÉCIÉE (B3, 17/12/2026) : utiliser POST /recommandations. Recommande et enregistre à chaque appel.
 
     La validation du nom (P0, P1, P2 ; R0-R2 refusés, sans alias) est faite par FastAPI via NomPolitique :
     un nom invalide donne 422. objectif : compétence choisie par l'apprenant (404 si inconnue, 422 si hors noyau).

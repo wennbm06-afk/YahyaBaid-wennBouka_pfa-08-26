@@ -6,6 +6,7 @@
  * Jalon : construction de l'application, étape 4 (journal du 11/12/2026).
  */
 import type {
+  DemandeRecommandation,
   EtatApprenant,
   ExercicePublic,
   NomPolitique,
@@ -48,7 +49,17 @@ function parametresRecommandation(objectif?: string | null, politique?: NomPolit
 }
 
 /**
- * GET /recommandations/{apprenant} : exercice suivant et justification.
+ * POST /recommandations : exercice suivant et justification, enregistrés UNE fois par emission_id (B3, 17/12/2026).
+ * Générer emission_id une fois par recommandation voulue et le réutiliser si l'appel est refait (double rendu de
+ * React en développement, nouvelle tentative) : le backend rend alors la même réponse sans l'enregistrer à nouveau.
+ */
+export function emettreRecommandation(demande: DemandeRecommandation): Promise<Recommandation> {
+  return requete<Recommandation>("/recommandations", { methode: "POST", corps: demande });
+}
+
+/**
+ * GET /recommandations/{apprenant} : DÉPRÉCIÉE côté backend (B3), plus utilisée par l'interface ; gardée pour mémoire.
+ * Exercice suivant et justification, enregistrés à CHAQUE appel.
  * @param objectif compétence choisie par l'apprenant ; omise ou null : le tuteur choisit (journal du 13/12/2026).
  * @param politique omise : le backend applique sa politique par défaut (P2), aucune valeur fixée ici.
  */

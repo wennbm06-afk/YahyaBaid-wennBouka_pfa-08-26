@@ -1,7 +1,8 @@
 /**
  * Écran « exercice recommandé » : énoncé et note du tuteur à gauche, éditeur, « Soumettre » et résultat à droite.
  *
- * Parcours : GET /recommandations (exercice choisi par le tuteur, enregistré) -> GET /exercices/{id} (énoncé,
+ * Parcours : POST /recommandations (exercice choisi par le tuteur, enregistré une fois par émission, B3 du
+ * 17/12/2026 ; GET jusque-là) -> GET /exercices/{id} (énoncé,
  * sans tests) -> POST /interactions (correction isolée et mise à jour de la maîtrise) -> « Exercice suivant ».
  * Avec un objectif (journal du 13/12/2026) : la recommandation porte sur la compétence choisie et le tuteur
  * propose des prérequis à consolider. « Faire cet exercice » ouvre un détour par l'exercice d'un prérequis
@@ -11,10 +12,10 @@
  * requête est gardée pour renvoyer la même réponse (rejeu contrôlé), et renouvelée si le code a changé.
  * Jalons : étape 4 (journal du 11/12/2026) ; refonte « carnet de progression » (12/12/2026) ; objectif (13/12/2026).
  */
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "react-router";
 
-import { lireApercuRecommandation, lireEtat, lireExercice, lireRecommandation, lireReferentiel, soumettreReponse } from "../api/tuteur";
+import { emettreRecommandation, lireApercuRecommandation, lireEtat, lireExercice, lireReferentiel, soumettreReponse } from "../api/tuteur";
 import { BandeauObjectif } from "../components/BandeauObjectif";
 import { CarteJustification } from "../components/CarteJustification";
 import { Difficulte } from "../components/Difficulte";
@@ -47,9 +48,16 @@ interface DonneesExercice {
  * Charge la recommandation puis l'exercice à afficher ; référentiel et état sont chargés en parallèle.
  * En détour, l'exercice est celui du prérequis et la recommandation est lue sans être enregistrée.
  */
-async function chargerExercice(apprenantId: string, objectif: string | null, detour: PrerequisPropose | null): Promise<DonneesExercice> {
+async function chargerExercice(
+  apprenantId: string,
+  objectif: string | null,
+  detour: PrerequisPropose | null,
+  emissionId: string,
+): Promise<DonneesExercice> {
   const [recommandation, referentiel, etat] = await Promise.all([
-    detour ? lireApercuRecommandation(apprenantId, objectif) : lireRecommandation(apprenantId, objectif),
+    detour
+      ? lireApercuRecommandation(apprenantId, objectif)
+      : emettreRecommandation({ apprenant_id: apprenantId, objectif, emission_id: emissionId }),
     lireReferentiel(),
     lireEtat(apprenantId),
   ]);
@@ -70,8 +78,11 @@ interface ProprietesExercice {
 export function Exercice({ apprenantId, objectif, choisirObjectif }: ProprietesExercice) {
   const [tour, setTour] = useState(0); // incrémenté par « Exercice suivant » : relance la recommandation
   const [detour, setDetour] = useState<PrerequisPropose | null>(null);
+  // Un identifiant d'émission par recommandation voulue (apprenant, objectif, tour) : un appel refait pour la
+  // même recommandation (double rendu, « Réessayer ») la retrouve au lieu d'en enregistrer une autre (B3).
+  const emissionId = useMemo(() => crypto.randomUUID(), [apprenantId, objectif, tour]);
   const { chargement, donnees, erreur, relancer } = useAppel(
-    () => chargerExercice(apprenantId, objectif, detour),
+    () => chargerExercice(apprenantId, objectif, detour, emissionId),
     [apprenantId, objectif, tour, detour],
   );
   const [code, setCode] = useState(CODE_INITIAL);

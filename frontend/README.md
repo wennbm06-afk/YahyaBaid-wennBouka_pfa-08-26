@@ -85,7 +85,10 @@ arcs vont vers la droite. Rien n'y est codé en dur : elle se construit à parti
 L'éditeur Monaco est inclus dans l'application (pas de CDN) : l'interface fonctionne sans accès à Internet.
 Chaque soumission porte une clé d'idempotence (`requete_id`) : un envoi retenté n'est compté qu'une fois.
 
-`GET /recommandations/{id}` enregistre la recommandation émise (PostgreSQL) : seul l'écran d'exercice l'appelle.
+`POST /recommandations` enregistre la recommandation émise (PostgreSQL), une seule fois par `emission_id` : seul
+l'écran d'exercice l'appelle, avec un identifiant par recommandation voulue, pour qu'un appel refait (double rendu
+de React en développement, « Réessayer ») ne l'enregistre pas deux fois (S8, B3 ; `GET /recommandations/{id}`
+jusqu'au 16/12/2026, désormais déprécié).
 L'écran de progression appelle `GET /recommandations/{id}/apercu`, même calcul sans enregistrement : consulter sa
 progression n'ajoute rien à l'historique des recommandations.
 
