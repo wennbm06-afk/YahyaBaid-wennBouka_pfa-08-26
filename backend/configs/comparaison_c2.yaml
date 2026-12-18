@@ -1,0 +1,28 @@
+# Comparaison DESCRIPTIVE des ordres de prérequis du mode objectif (S8, étape C2) — fixée le 18/12/2026, avant
+# toute exécution (docs/journal_decisions.md). Aucun verdict : on décrit en quoi les ordres diffèrent sur les mêmes
+# états ; le choix d'un ordre pour le démonstrateur reste une décision du binôme et de l'encadrant.
+version: "1.0"
+date: "2026-12-18"
+
+# États comparés : estimations de maîtrise synthétiques, tirées avec les profils du simulateur (débutant,
+# intermédiaire, lacunaire), historique vide ; les mêmes états servent aux trois ordres. Graines nouvelles,
+# disjointes de S5 (0 à 2 100), S6 (600 000 à 620 299) et S7 (700 000 à 720 299).
+etats:
+  profils: [debutant, intermediaire, lacunaire]
+  par_profil: 100
+  graines: {base: 800000, pas_profil: 10000, espacement: 3}
+
+# Ordres comparés (pfa08/tuteur/ordre_prerequis.py) ; la référence est l'ordre P2 historique.
+ordres: [p2_historique, direct_simple, candidat_s7q3]
+reference: p2_historique
+politique: P2                      # politique de l'exercice de l'objectif (n'influe pas sur l'ordre des prérequis)
+
+# Mesures, pour chaque couple (état, objectif du noyau) ayant au moins un prérequis proposable :
+#   premier_direct     : le premier prérequis proposé est un prérequis direct de l'objectif ;
+#   premier_obligatoire: il est la source d'un arc obligatoire vers l'objectif (validé ou non) ;
+#   premier_accessible : ses propres prérequis obligatoires sont tous maîtrisés (règle du tuteur) ;
+#   accord_premier     : même premier prérequis que la référence ;
+#   accord_k_premiers  : mêmes k premiers prérequis que la référence, dans le même ordre (k : nb_prerequis_proposes
+#                        de configs/demonstrateur.yaml) ;
+#   signale            : l'ordre a rendu un signalement (aucun arc obligatoire validé vers l'objectif).
+mesures: [premier_direct, premier_obligatoire, premier_accessible, accord_premier, accord_k_premiers, signale]

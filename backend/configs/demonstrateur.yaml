@@ -37,3 +37,6 @@ banques_exercices:
 objectif:
   types_arcs_chemin: [obligatoire, recommandee]
   nb_prerequis_proposes: 3
+  # Ordre des prérequis proposés (pfa08/tuteur/ordre_prerequis.py, S8 C2, 18/12/2026) : p2_historique (ordre du
+  # 13/12/2026, gardé par le démonstrateur), direct_simple, candidat_s7q3 (arbitrage S7-Q3 de l'encadrant).
+  ordre_prerequis: p2_historique

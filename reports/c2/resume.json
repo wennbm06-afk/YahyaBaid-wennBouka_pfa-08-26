@@ -1,0 +1,123 @@
+{
+  "statut": "comparaison descriptive, plan configs/comparaison_c2.yaml (18/12/2026), aucun verdict",
+  "couples_total": 4500,
+  "couples_avec_prerequis": 4200,
+  "tous": {
+    "candidat_s7q3": {
+      "couples": 4200,
+      "premier_direct": 0.9988,
+      "premier_obligatoire": 0.7705,
+      "premier_accessible": 0.175,
+      "accord_premier": 0.3381,
+      "accord_k_premiers": 0.2436,
+      "signale": 1.0
+    },
+    "direct_simple": {
+      "couples": 4200,
+      "premier_direct": 0.9988,
+      "premier_obligatoire": 0.9262,
+      "premier_accessible": 0.2186,
+      "accord_premier": 0.2864,
+      "accord_k_premiers": 0.1698,
+      "signale": 0.0
+    },
+    "p2_historique": {
+      "couples": 4200,
+      "premier_direct": 0.3369,
+      "premier_obligatoire": 0.2845,
+      "premier_accessible": 0.5719,
+      "accord_premier": 1.0,
+      "accord_k_premiers": 1.0,
+      "signale": 0.0
+    }
+  },
+  "par_profil": {
+    "debutant": {
+      "candidat_s7q3": {
+        "couples": 1400,
+        "premier_direct": 1.0,
+        "premier_obligatoire": 0.8357,
+        "premier_accessible": 0.2143,
+        "accord_premier": 0.2143,
+        "accord_k_premiers": 0.1429,
+        "signale": 1.0
+      },
+      "direct_simple": {
+        "couples": 1400,
+        "premier_direct": 1.0,
+        "premier_obligatoire": 0.9286,
+        "premier_accessible": 0.2143,
+        "accord_premier": 0.2143,
+        "accord_k_premiers": 0.1429,
+        "signale": 0.0
+      },
+      "p2_historique": {
+        "couples": 1400,
+        "premier_direct": 0.2143,
+        "premier_obligatoire": 0.2143,
+        "premier_accessible": 1.0,
+        "accord_premier": 1.0,
+        "accord_k_premiers": 1.0,
+        "signale": 0.0
+      }
+    },
+    "intermediaire": {
+      "candidat_s7q3": {
+        "couples": 1400,
+        "premier_direct": 0.9964,
+        "premier_obligatoire": 0.705,
+        "premier_accessible": 0.1407,
+        "accord_premier": 0.475,
+        "accord_k_premiers": 0.355,
+        "signale": 1.0
+      },
+      "direct_simple": {
+        "couples": 1400,
+        "premier_direct": 0.9964,
+        "premier_obligatoire": 0.9214,
+        "premier_accessible": 0.2271,
+        "accord_premier": 0.3807,
+        "accord_k_premiers": 0.205,
+        "signale": 0.0
+      },
+      "p2_historique": {
+        "couples": 1400,
+        "premier_direct": 0.4714,
+        "premier_obligatoire": 0.3764,
+        "premier_accessible": 0.2114,
+        "accord_premier": 1.0,
+        "accord_k_premiers": 1.0,
+        "signale": 0.0
+      }
+    },
+    "lacunaire": {
+      "candidat_s7q3": {
+        "couples": 1400,
+        "premier_direct": 1.0,
+        "premier_obligatoire": 0.7707,
+        "premier_accessible": 0.17,
+        "accord_premier": 0.325,
+        "accord_k_premiers": 0.2329,
+        "signale": 1.0
+      },
+      "direct_simple": {
+        "couples": 1400,
+        "premier_direct": 1.0,
+        "premier_obligatoire": 0.9286,
+        "premier_accessible": 0.2143,
+        "accord_premier": 0.2643,
+        "accord_k_premiers": 0.1614,
+        "signale": 0.0
+      },
+      "p2_historique": {
+        "couples": 1400,
+        "premier_direct": 0.325,
+        "premier_obligatoire": 0.2629,
+        "premier_accessible": 0.5043,
+        "accord_premier": 1.0,
+        "accord_k_premiers": 1.0,
+        "signale": 0.0
+      }
+    }
+  }
+}

@@ -283,5 +283,6 @@ def charger_tuteur(stockage: Stockage, regle: RegleMaitrise | None = None) -> Tu
     objectif = demonstrateur["objectif"]
     return Tuteur(stockage, configuration, exercices, charger_referentiel(RACINE_BACKEND / DOSSIER_REFERENTIEL),
                   LimitesBacASable(**demonstrateur["bac_a_sable"]),
-                  ParametresObjectif(tuple(objectif["types_arcs_chemin"]), int(objectif["nb_prerequis_proposes"])),
+                  ParametresObjectif(tuple(objectif["types_arcs_chemin"]), int(objectif["nb_prerequis_proposes"]),
+                                     str(objectif["ordre_prerequis"])),
                   regle)

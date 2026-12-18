@@ -14,6 +14,8 @@ non modifié) de deux façons.
      (difficulté visée selon la maîtrise, dernier exercice fait exclu). Les plus hauts scores d'abord :
      les bases les plus utiles et les plus accessibles sont proposées en premier.
 Jalon : objectif choisi par l'apprenant (journal du 13/12/2026).
+S8, C2 (18/12/2026) : l'ordre des prérequis proposés est délégué à tuteur/ordre_prerequis.py (trois ordres
+versionnés) ; l'ordre par défaut, p2_historique, est exactement celui d'avant.
 """
 from __future__ import annotations
 
@@ -21,6 +23,7 @@ from dataclasses import dataclass, field
 
 from pfa08.domain_model.graph import Referentiel
 from pfa08.recommendation.politiques import Contexte, Exercice, Recommandation, Recommandeur
+from pfa08.tuteur.ordre_prerequis import ordonner
 
 
 class ObjectifHorsNoyau(ValueError):
@@ -32,11 +35,13 @@ class ParametresObjectif:
     """Section objectif de configs/demonstrateur.yaml.
 
     types_arcs_chemin : types d'arcs suivis pour remonter le chemin vers l'objectif ;
-    nb_prerequis_proposes : nombre maximal de prérequis proposés à l'apprenant.
+    nb_prerequis_proposes : nombre maximal de prérequis proposés à l'apprenant ;
+    ordre_prerequis : ordre des prérequis proposés (tuteur/ordre_prerequis.py ; C2, 18/12/2026).
     """
 
     types_arcs_chemin: tuple[str, ...]
     nb_prerequis_proposes: int
+    ordre_prerequis: str
 
 
 @dataclass(frozen=True)
@@ -52,12 +57,18 @@ class PrerequisPropose:
 
 @dataclass(frozen=True)
 class RecommandationObjectif:
-    """Recommandation sur l'objectif, état de l'objectif et prérequis proposés."""
+    """Recommandation sur l'objectif, état de l'objectif et prérequis proposés.
+
+    ordre_version : version de l'ordre appliqué aux prérequis ; signalement : avertissement de l'ordre (par
+    exemple, aucun arc validé : ordre indicatif), None sinon. Ni l'un ni l'autre n'est encore renvoyé par l'API.
+    """
 
     recommandation: Recommandation
     objectif: str
     atteint: bool
     prerequis_proposes: list[PrerequisPropose] = field(default_factory=list)
+    ordre_version: str = ""
+    signalement: str | None = None
 
 
 def chemin_vers(referentiel: Referentiel, objectif: str, types: tuple[str, ...]) -> set[str]:
@@ -106,5 +117,6 @@ def recommander_vers_objectif(recommandeur: Recommandeur, referentiel: Referenti
         m = recommandeur.m(contexte, c)
         score = (1 - m) * recommandeur.preparation(contexte, c) * recommandeur.diversite(contexte, c)
         proposes.append(PrerequisPropose(c, m, exercice.id, score, c in directs))
-    proposes.sort(key=lambda p: (-p.score, p.competence))
-    return RecommandationObjectif(recommandation, objectif, atteint, proposes[: parametres.nb_prerequis_proposes])
+    ordonnes, version, signalement = ordonner(proposes, parametres.ordre_prerequis, referentiel, objectif)
+    return RecommandationObjectif(recommandation, objectif, atteint, ordonnes[: parametres.nb_prerequis_proposes],
+                                  version, signalement)
