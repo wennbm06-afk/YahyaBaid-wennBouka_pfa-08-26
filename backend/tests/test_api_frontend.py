@@ -13,6 +13,7 @@ from pfa08.api.app import creer_app  # noqa: E402
 from pfa08.api.stockage import StockageMemoire  # noqa: E402
 from pfa08.chemins import RACINE_BACKEND
 from pfa08.tuteur.banque import charger_banque_demonstrateur  # noqa: E402
+from rejeu_incident import poster_stable  # noqa: E402  (relance après un incident technique du poste)
 
 CONFIG = yaml.safe_load((RACINE_BACKEND / "configs/demonstrateur.yaml").read_text(encoding="utf-8"))
 BANQUE = charger_banque_demonstrateur()  # toute la banque (v0 + v1, 13/12/2026) : aucune solution ne doit fuiter
@@ -128,7 +129,7 @@ def test_decision_du_tuteur_distincte_de_l_estimation():
     solution = next(e["solution"] for e in BANQUE if e["id"] == "EX-C05-01")
     decisions, estimations = [], []
     for _ in range(3):
-        r = client.post("/interactions", json={"apprenant_id": "b1_decision", "exercice_id": "EX-C05-01", "code": solution})
+        r = poster_stable(client, {"apprenant_id": "b1_decision", "exercice_id": "EX-C05-01", "code": solution})
         assert r.status_code == 200
         decisions.append(r.json()["declaree_maitrisee"])
         estimations.append(r.json()["maitrise"]["l_prior_suivant"])

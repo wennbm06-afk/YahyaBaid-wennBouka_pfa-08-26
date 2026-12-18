@@ -21,6 +21,7 @@ from pfa08.chemins import RACINE_BACKEND
 from pfa08.domain_model.sandbox import VERSION_CORRECTEUR
 from pfa08.knowledge_tracing.regle_maitrise import PreuveDifficile, RegleMaitrise
 from pfa08.tuteur.service import Tuteur, charger_tuteur
+from rejeu_incident import soumettre_stable
 
 _EVAL_S6 = yaml.safe_load((RACINE_BACKEND / "configs/evaluation_s6.yaml").read_text(encoding="utf-8"))
 REGLE_A = RegleMaitrise.depuis_config(_EVAL_S6["seuil_maitrise"], _EVAL_S6["configurations"]["K_a"]["preuve_difficile"])
@@ -40,15 +41,10 @@ def _importer(stockage: StockageMemoire, apprenant: str, maitrise: dict[str, flo
     stockage._historique.setdefault(apprenant, []).extend(historique)
 
 
-def _soumettre_solution(tuteur: Tuteur, apprenant: str, exercice_id: str, requete_id: uuid.UUID | None = None,
-                        essais: int = 3):
-    """Soumet la solution de référence ; sur incident technique (poste saturé), rejoue la MÊME requête avec le
-    même code, comme le prévoit B2 (rejeu contrôlé) : un incident ne touche pas l'état, la preuve reste exacte."""
-    requete_id = requete_id or uuid.uuid4()
-    for _ in range(essais):
-        e = tuteur.soumettre(apprenant, exercice_id, tuteur.exercices[exercice_id]["solution"], requete_id)
-        if getattr(e, "verdict", None) != "incident_technique":
-            break
+def _soumettre_solution(tuteur: Tuteur, apprenant: str, exercice_id: str, requete_id: uuid.UUID | None = None):
+    """Soumet la solution de référence ; rejouée après un incident technique du poste (rejeu_incident.py) :
+    un incident ne touche pas l'état, la preuve reste exacte."""
+    e = soumettre_stable(tuteur, apprenant, exercice_id, tuteur.exercices[exercice_id]["solution"], requete_id)
     assert getattr(e, "correct", None) is True, e
     return e
 

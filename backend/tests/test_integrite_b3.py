@@ -18,6 +18,7 @@ from pfa08.api.stockage import StockageMemoire
 from pfa08.domain_model.sandbox import VERSION_CORRECTEUR
 from pfa08.tuteur.service import MODELE, charger_tuteur
 from pfa08.tuteur.version_etat import empreinte_bkt
+from rejeu_incident import poster_stable, soumettre_stable   # relance après un incident technique du poste
 
 pytest.importorskip("httpx")
 from fastapi.testclient import TestClient  # noqa: E402
@@ -56,14 +57,13 @@ def test_empreinte_stable_et_sensible():
 def test_chaque_etat_porte_sa_version():
     client, stockage, tuteur = _client()
     rid = uuid.uuid4()
-    e = tuteur.soumettre("ana", EXERCICE, _solution(tuteur), rid)
+    e = soumettre_stable(tuteur, "ana", EXERCICE, _solution(tuteur), rid)
     assert (e.version.requete_id, e.version.config_bkt, e.version.verdict, e.version.version_correcteur) == \
         (rid, tuteur.config_bkt, "correct", VERSION_CORRECTEUR)
-    f = tuteur.soumettre("ana", EXERCICE, "def x(): pass")
+    f = soumettre_stable(tuteur, "ana", EXERCICE, "def x(): pass")
     assert f.version.verdict == "incorrect" and f.version.requete_id != rid
     assert tuteur.config_bkt == empreinte_bkt(MODELE, tuteur.configuration["bkt_apriori"])
-    d = client.post("/interactions", json={"apprenant_id": "bob", "exercice_id": EXERCICE,
-                                           "code": _solution(tuteur)}).json()
+    d = poster_stable(client, {"apprenant_id": "bob", "exercice_id": EXERCICE, "code": _solution(tuteur)}).json()
     assert d["maitrise"]["config_bkt"] == tuteur.config_bkt and d["maitrise"]["version_correcteur"] == VERSION_CORRECTEUR
 
 
@@ -77,7 +77,7 @@ def test_calcul_en_echec_n_ecrit_rien():
     with pytest.raises(RuntimeError):
         stockage.traiter("cyr", EXERCICE, "C05", rid, "x", True, "ok", 0.2, en_panne, MODELE, None)
     assert _etat_complet(stockage) == avant
-    assert tuteur.soumettre("cyr", EXERCICE, _solution(tuteur), rid).rejoue is False   # la requête reste libre
+    assert soumettre_stable(tuteur, "cyr", EXERCICE, _solution(tuteur), rid).rejoue is False   # la requête reste libre
 
 
 # ---------------------------------------------------------------- aperçu sans effet

@@ -32,7 +32,7 @@ flowchart LR
     D --> E[Exercice suivant<br/>+ justification]
     C -.-> F[(PostgreSQL<br/>historique des états)]
     D -.-> F
-    G[Assistant RAG<br/>S7-S8, à venir] -.-> A
+    G[Assistant RAG<br/>S9-S10, à venir] -.-> A
 ```
 
 Le tuteur repose sur trois briques, construites et évaluées séparément :
@@ -41,7 +41,7 @@ Le tuteur repose sur trois briques, construites et évaluées séparément :
 | --- | --- | --- | --- |
 | Suivi des connaissances | « Quelle est la probabilité que l'élève maîtrise cette compétence ? » | K0a, K0b (références), BKT, DKT | Prédire la réponse suivante d'élèves jamais vus (AUC, log-loss, calibration) |
 | Recommandation | « Quel exercice lui donner maintenant ? » | P0 (hasard), P1, P2 | Scénarios écrits avant le code + apprenant simulé indépendant de BKT |
-| Assistant RAG (S7–S8) | « Explique-moi mon erreur » | à cadrer | Fidélité aux sources, abstention hors corpus |
+| Assistant RAG (S9–S10) | « Explique-moi mon erreur » | à cadrer | Fidélité aux sources, abstention hors corpus |
 
 > **Noms des politiques.** Depuis S6, les politiques de recommandation s'appellent **P0, P1, P2** ; le
 > protocole, les scénarios et les sorties de S5 (`reports/s5/`) les nomment R0, R1, R2 (P0 = R0, P1 = R1,
@@ -62,12 +62,15 @@ bloquer un exercice ; aucun ne l'est encore.
 | S4 | DKT | AUC test 0,755, soit +0,042 sur K0b [IC 95 % +0,037 ; +0,047] ; stable sur 5 graines (+0,0430 ± 0,0010) ; rejeu à l'identique dans un environnement neuf | `reports/resultats_s4.json`, `reports/dkt/`, `reports/rejeu/` |
 | S5 | Recommandation | P2 respecte 10 scénarios sur 10, P1 8, P0 1 (R2, R1, R0 dans le rapport n° 5) ; **mais face à un apprenant simulé, aucune politique ne mène à la maîtrise** (BKT surestime la maîtrise) ; PostgreSQL branché | `reports/s5/`, `docs/protocole_s5.md` |
 | S6 | Correctifs du suivi | Protocole scellé avant les correctifs ; évaluation unique : (a) preuve sur un exercice difficile **inefficace** (redondante avec les paliers de difficulté de P1 et P2, diagnostic post hoc) ; (b) a priori prudents (L0, T et G modifiés, plus large que la « transition plus faible » annoncée au rapport n° 5) **partiel** : fausses maîtrises −28 % (50 % visés), compétences maîtrisées +0,07 sur 15 ; l'apprenant simulé ne maîtrise toujours presque rien (0,82 sur 15 ; oracle 15) | `reports/s6/`, `docs/protocole_s6.md` |
-| S7 → S12 | Suite du diagnostic (nouveau protocole), traces Python, RAG, intégration | à venir | — |
+| S7 | Démonstrateur | Python passé sous `backend/`, API découpée (routes / service métier), interface apprenant React + TypeScript, banque v1 (39 exercices, 3 par compétence du noyau, **à valider**), mode objectif ; expertise S7 : validation partielle, sous condition de clore E1 à E4 | `backend/`, `frontend/`, `docs/captures/` |
+| S8 | Intégrité avant toute nouvelle fonction | E3 et E4 clos (tests PostgreSQL exécutés ; protocole S7 scellé) ; E1 et E2 encore ouverts (rejeu de niveau 2 et PV non signé ; décisions de l'encadrant attendues sur les dossiers R8). Corrections autorisées faites : limites affichées (B1), incidents de correction sans mise à jour BKT (B2), états versionnés, aperçu sans effet et `POST /recommandations` idempotent (B3), correctif (a) testé comme garde-fou configurable (B4) | `docs/suivi_s8.md`, `docs/journal_decisions.md`, `reports/rejeu/` |
+| S9 → S12 | Campagne unique du protocole S7 (après clôture de E1 à E4), traces Python (R11), RAG (S9–S10), intégration | à venir | — |
 
 Le résultat négatif de S5 est assumé : le protocole était scellé avant l'expérience, et les correctifs
 sont reportés en S6, à évaluer sur des scénarios nouveaux. Le résultat de S6 l'est aussi : la surestimation
 par BKT n'explique pas à elle seule l'échec en simulation. Le démonstrateur reste sur la configuration de S5,
-aucun correctif n'ayant obtenu le verdict « efficace » fixé à l'avance.
+aucun correctif n'ayant obtenu le verdict « efficace » fixé à l'avance. Depuis S8 (B4), le correctif (a) peut être
+passé au tuteur comme garde-fou configurable, à la demande de l'encadrant ; le démonstrateur ne l'active pas.
 
 ## 3. Démarrer en 5 minutes (sans télécharger de données)
 
@@ -87,7 +90,10 @@ eux-mêmes : on peut les lancer depuis `backend/` comme depuis la racine (`pytho
 
 Python 3.11 ou plus récent. Les tests couvrent le graphe, le nettoyage, la partition, BKT (exemples
 calculés à la main), DKT (causalité au niveau de la commande), la recommandation, l'exécution isolée
-et l'API.
+(cinq verdicts, incidents de correction), l'API (états versionnés, aperçu sans effet, émissions idempotentes,
+aucune fuite de tests ni de solutions) et le correctif (a). Sur un poste très chargé, l'interpréteur peut ne pas
+démarrer à temps : la soumission est alors un « incident technique », que les tests rejouent avec la même
+requête, comme le ferait l'interface (`backend/tests/rejeu_incident.py`).
 
 ## 4. Reproduire tous les résultats
 
@@ -269,6 +275,11 @@ notebooks/            notebook Colab de rejeu
 | `59cc427` | S6 : protocole, scénarios et paramètres scellés, sans code de correctif |
 | `67c1812` | S6 : code de l'évaluation, état exécuté une seule fois |
 | `01f0852` | S6 : résultats et diagnostic post hoc |
+| `72648b2` | S7 : déplacement du Python sous `backend/` (aucun contenu modifié) |
+| `8632cdd` | S8, A5 : protocole S7 scellé, sans code de règle |
+| `ad8fef2` | S8, B2 : incidents de correction, sans mise à jour BKT |
+| `f7a5f95` | S8, B3 : états versionnés, `POST /recommandations` idempotent |
+| `d196394` | S8, B4 : tests du correctif (a) |
 
 ## Données
 

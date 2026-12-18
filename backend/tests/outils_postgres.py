@@ -2,7 +2,9 @@
 
 Rôle : bases de test (une partagée par module, une réservée par test), client de l'API branché sur PostgreSQL,
 décomptes et soumission d'une réponse. Séparé le 16/12/2026 (S8, étape A3), quand les tests ajoutés auraient
-porté test_persistance.py à près de 300 lignes. Sans PFA08_TEST_DSN, les tests qui importent `pytestmark`
+porté test_persistance.py à près de 300 lignes.
+18/12/2026 : `soumettre` rejoue la même requête après un incident technique du poste (rejeu_incident.py) ; les
+tests qui provoquent un incident passent rejouer_incidents=False. Sans PFA08_TEST_DSN, les tests qui importent `pytestmark`
 sont ignorés.
 """
 import os
@@ -68,10 +70,16 @@ def compter(dsn, table, apprenant=None):
         return cx.execute(f"SELECT count(*) FROM {table}").fetchone()[0]
 
 
-def soumettre(c, apprenant, code, requete_id=None, exercice="EX-C05-01"):
+def soumettre(c, apprenant, code, requete_id=None, exercice="EX-C05-01", rejouer_incidents=True):
+    """Soumet une réponse par l'API ; renvoie le corps JSON (statut 200 exigé).
+
+    rejouer_incidents : si vrai, un incident technique du poste est suivi d'un rejeu contrôlé (rejeu_incident.py) ;
+    si faux, la première réponse est renvoyée telle quelle.
+    """
+    from rejeu_incident import poster_stable
     corps = {"apprenant_id": apprenant, "exercice_id": exercice, "code": code}
     if requete_id:
         corps["requete_id"] = str(requete_id)
-    r = c.post("/interactions", json=corps)
+    r = poster_stable(c, corps, rejouer_incidents)
     assert r.status_code == 200, r.text
     return r.json()

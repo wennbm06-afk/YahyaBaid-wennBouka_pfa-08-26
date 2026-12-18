@@ -21,7 +21,7 @@ def test_incident_enregistre_sans_mise_a_jour(dsn, monkeypatch):
     from pfa08.api.stockage import uuid_apprenant
     c = client(dsn)
     monkeypatch.setattr("pfa08.tuteur.service.executer", _incident)
-    d = soumettre(c, "pg_b2_a", BONNE)
+    d = soumettre(c, "pg_b2_a", BONNE, rejouer_incidents=False)
     assert d["verdict"] == "incident_technique" and d["maitrise"] is None
     assert compter(dsn, "interaction", "pg_b2_a") == 0 and compter(dsn, "etat_maitrise", "pg_b2_a") == 0
     with psycopg.connect(dsn) as cx:
@@ -39,8 +39,8 @@ def test_rejeu_controle(base_neuve, monkeypatch):
     c = client(base_neuve)
     rid = uuid.uuid4()
     monkeypatch.setattr("pfa08.tuteur.service.executer", _incident)
-    soumettre(c, "pg_b2_b", BONNE, rid)
-    soumettre(c, "pg_b2_b", BONNE, rid)
+    soumettre(c, "pg_b2_b", BONNE, rid, rejouer_incidents=False)
+    soumettre(c, "pg_b2_b", BONNE, rid, rejouer_incidents=False)
     refus = c.post("/interactions", json={"apprenant_id": "pg_b2_b", "exercice_id": "EX-C05-01", "code": "x = 1",
                                           "requete_id": str(rid)})
     assert refus.status_code == 409

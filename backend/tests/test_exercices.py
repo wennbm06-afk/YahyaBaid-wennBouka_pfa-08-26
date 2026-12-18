@@ -9,7 +9,7 @@ import pytest
 
 from pfa08.chemins import RACINE_BACKEND
 from pfa08.domain_model.graph import charger_referentiel
-from pfa08.domain_model.sandbox import executer
+from rejeu_incident import executer_stable as executer   # relance après un incident technique du poste
 from pfa08.tuteur.banque import BanqueIncoherente, charger_banque, charger_banque_demonstrateur
 
 BANQUE = charger_banque_demonstrateur()
