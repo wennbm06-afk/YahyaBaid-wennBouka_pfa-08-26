@@ -18,6 +18,8 @@ POST /recommandations, idempotent par identifiant d'émission (tuteur/emission.p
 Configuration : K_ref, c'est-à-dire les a priori Python de S5 lus dans configs/recommandation.yaml
 (bkt_apriori), sans règle de preuve. Passer à une autre configuration de S6 est une décision de l'encadrant
 (rapport n° 6, §9, question 2), pas un choix de ce module.
+S8, B4 (17/12/2026) : le correctif (a) peut être passé en paramètre (regle), comme garde-fou configurable
+(expertise S6, Q1) ; le démonstrateur ne le passe pas et reste sur K_ref.
 """
 from __future__ import annotations
 
@@ -32,6 +34,7 @@ from pfa08.domain_model.graph import Referentiel, charger_referentiel
 from pfa08.domain_model.sandbox import VERSION_CORRECTEUR, executer
 from pfa08.knowledge_tracing.bkt import ParametresBKT
 from pfa08.knowledge_tracing.etat import mettre_a_jour
+from pfa08.knowledge_tracing.regle_maitrise import RegleMaitrise
 from pfa08.recommendation.politiques import Contexte, Exercice, Recommandation, Recommandeur
 from pfa08.tuteur.banque import charger_banque_demonstrateur
 from pfa08.tuteur.contrat_stockage import EnregistrementInteraction, Stockage
@@ -86,11 +89,13 @@ class Tuteur:
         referentiel : compétences et graphe de prérequis.
         limites : limites du bac à sable pour la correction des soumissions.
         parametres_objectif : section objectif de configs/demonstrateur.yaml (chemin, nombre de prérequis proposés).
+        regle : décision « maîtrisée » ; None = seuil seul (K_ref, démonstrateur) ; RegleMaitrise avec preuve
+            difficile = correctif (a) de S6, testé en B4 (la probabilité BKT n'en dépend pas).
     """
 
     def __init__(self, stockage: Stockage, configuration: dict[str, Any], exercices: dict[str, dict[str, Any]],
                  referentiel: Referentiel, limites: LimitesBacASable,
-                 parametres_objectif: ParametresObjectif) -> None:
+                 parametres_objectif: ParametresObjectif, regle: RegleMaitrise | None = None) -> None:
         self.stockage = stockage
         self.limites = limites
         self.parametres_objectif = parametres_objectif
@@ -103,7 +108,7 @@ class Tuteur:
         self.config_bkt = empreinte_bkt(MODELE, configuration["bkt_apriori"])
         self.recommandeur = Recommandeur(
             referentiel, [Exercice(e["id"], e["competence"], e["difficulte"]) for e in exercices.values()],
-            configuration)
+            configuration, regle=regle)
 
     @property
     def nombre_exercices(self) -> int:
@@ -264,10 +269,11 @@ class Tuteur:
                 if competence is None or e["competence"] == competence]
 
 
-def charger_tuteur(stockage: Stockage) -> Tuteur:
+def charger_tuteur(stockage: Stockage, regle: RegleMaitrise | None = None) -> Tuteur:
     """Construit le tuteur du démonstrateur à partir des fichiers de backend/ (configuration K_ref).
 
-    Paramètre : stockage, déjà initialisé (schéma créé pour PostgreSQL).
+    Paramètres : stockage, déjà initialisé (schéma créé pour PostgreSQL) ; regle, None pour le démonstrateur
+        (seuil seul), ou la règle du correctif (a) pour les tests de B4.
     Renvoie : un Tuteur prêt à servir les routes de l'API.
     """
     configuration = yaml.safe_load((RACINE_BACKEND / FICHIER_CONFIGURATION).read_text(encoding="utf-8"))
@@ -277,4 +283,5 @@ def charger_tuteur(stockage: Stockage) -> Tuteur:
     objectif = demonstrateur["objectif"]
     return Tuteur(stockage, configuration, exercices, charger_referentiel(RACINE_BACKEND / DOSSIER_REFERENTIEL),
                   LimitesBacASable(**demonstrateur["bac_a_sable"]),
-                  ParametresObjectif(tuple(objectif["types_arcs_chemin"]), int(objectif["nb_prerequis_proposes"])))
+                  ParametresObjectif(tuple(objectif["types_arcs_chemin"]), int(objectif["nb_prerequis_proposes"])),
+                  regle)

@@ -11,7 +11,7 @@
 | `knowledge_tracing/baselines.py` | K0a statique, K0b régression logistique causale | Réalisé, testé |
 | `knowledge_tracing/bkt.py` | K1 BKT (convention prior/posterior unique) | Réalisé, testé |
 | `knowledge_tracing/dkt.py` | K2 DKT compact (PyTorch) | S4 |
-| `knowledge_tracing/regle_maitrise.py` | Décision « maîtrisée » : seuil, plus preuve sur un exercice difficile (correctif (a)) | S6, testé ; non activé dans l'API |
+| `knowledge_tracing/regle_maitrise.py` | Décision « maîtrisée » : seuil, plus preuve sur un exercice difficile (correctif (a)) | S6, testé ; paramètre facultatif du tuteur depuis B4 (17/12/2026), non activé par le démonstrateur (K_ref) |
 | `knowledge_tracing/configurations.py` | Configurations du suivi S6 (a priori BKT + règle), lues dans `backend/configs/evaluation_s6.yaml` | S6, testé ; non activé dans l'API |
 | `recommendation/` | Politiques P0–P2 (R0–R2 en S5, renommées en S6), scénarios de contrôle, simulateur indépendant | Réalisé en S5, testé |
 | `tutoring/` | Assistant RAG | S7–S8 |

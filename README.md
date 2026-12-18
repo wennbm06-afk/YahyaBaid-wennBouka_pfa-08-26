@@ -78,7 +78,7 @@ python -m venv .venv
 source .venv/bin/activate          # Windows : .venv\Scripts\activate
 pip install -r backend/requirements.txt
 cd backend
-python -m pytest -q                # 283 tests passent ; 18 tests PostgreSQL sont ignorés sans serveur
+python -m pytest -q                # 301 tests passent ; 21 tests PostgreSQL sont ignorés sans serveur
 python scripts/run_recommandation.py   # P0, P1, P2 sur les 10 scénarios (étiquetés R0-R2, comme en S5)
 ```
 
@@ -119,7 +119,7 @@ Les étapes peuvent aussi être lancées une à une, depuis la racine du dépôt
 | S5 · simulation | `python backend/scripts/run_simulation.py 150` (400 : exploratoire) | `reports/s5/simulation*.json` |
 | S5 · ordre et fenêtres | `python backend/scripts/audit_ordre_fenetres.py ordre` (puis `evaluation`, `resume`) | `reports/s5/audit_ordre.json`, `fenetres.json` |
 | S5 · par commande / apprenant | `python backend/scripts/metriques_secondaires.py` | `reports/s5/metriques_secondaires.json` |
-| S5 · persistance | `bash backend/scripts/pg_local.sh` (PostgreSQL temporaire ; Linux ou Windows avec Git Bash) | 18 tests de bout en bout |
+| S5 · persistance | `bash backend/scripts/pg_local.sh` (PostgreSQL temporaire ; Linux ou Windows avec Git Bash) | 21 tests de bout en bout |
 | S6 · évaluation des correctifs | `python -u backend/scripts/evaluer_s6.py --processus 2` (≈ 50 min ; `--essai` : contrôle de la chaîne hors protocole) | `reports/s6/` |
 | S6 · diagnostic (post hoc) | `python backend/scripts/diagnostic_s6_post_hoc.py` | `reports/s6/diagnostic_post_hoc.json` |
 
@@ -215,7 +215,7 @@ backend/                tout le Python
     tuteur/             service du démonstrateur : correction → mise à jour BKT → recommandation ; banque, objectif
     api/                couche web seule : app.py, routes/ (un fichier par groupe), contrats, persistance
   scripts/              un script par expérience (voir §4) ; rejeu.sh enchaîne S2 → S5 (S6 : evaluer_s6.py)
-  tests/                301 tests (dont 18 PostgreSQL)
+  tests/                322 tests (dont 21 PostgreSQL)
   sql/schema.sql        schéma PostgreSQL (8 tables)
   requirements.txt      versions figées (requirements-lock.txt : environnement complet du rejeu) ; pytest.ini
 frontend/               interface apprenant (React + Vite + TypeScript) ; parle au backend uniquement par l'API

@@ -50,10 +50,10 @@ echo "système : $(uname -srm)"
 echo "python : $("$PY" -c 'import sys; print(sys.version)')"
 echo "psycopg : $("$PY" -c 'import psycopg; print(psycopg.__version__)')"
 echo "serveur : $("$BIN/psql" "$DSN" -Atc 'select version()')"
-echo "commande : PFA08_TEST_DSN=$DSN $PY -m pytest -v -rs tests/test_persistance.py tests/test_persistance_s8.py tests/test_persistance_b2.py tests/test_persistance_b3.py"
+echo "commande : PFA08_TEST_DSN=$DSN $PY -m pytest -v -rs tests/test_persistance.py tests/test_persistance_s8.py tests/test_persistance_b2.py tests/test_persistance_b3.py tests/test_persistance_b4.py"
 echo
 set +e
-PFA08_TEST_DSN="$DSN" "$PY" -m pytest -v -rs tests/test_persistance.py tests/test_persistance_s8.py tests/test_persistance_b2.py tests/test_persistance_b3.py
+PFA08_TEST_DSN="$DSN" "$PY" -m pytest -v -rs tests/test_persistance.py tests/test_persistance_s8.py tests/test_persistance_b2.py tests/test_persistance_b3.py tests/test_persistance_b4.py
 CODE=$?
 set -e
 echo "code de sortie de pytest : $CODE"
