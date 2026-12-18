@@ -1,0 +1,88 @@
+{
+  "statut": "campagne unique, protocole S7 (8632cdd)",
+  "scellement": {
+    "ok": true,
+    "commit": "8632cdd",
+    "ecarts": []
+  },
+  "plan": {
+    "combinaisons": 45,
+    "decisions_r8_au_scellement": 0,
+    "non_applicables": [
+      "arcs_obligatoires_valides"
+    ]
+  },
+  "V1": {
+    "ok": true,
+    "apprenants": 300,
+    "ecarts": [],
+    "nombre_ecarts": 0
+  },
+  "V2": {
+    "ok": true,
+    "verifications": 135,
+    "echecs": []
+  },
+  "V3": {
+    "ok": true,
+    "simulateur": "principal",
+    "part": 1.0,
+    "seuil": 0.95,
+    "apprenants": 300
+  },
+  "V3_autres_simulateurs": {
+    "robustesse": {
+      "ok": true,
+      "simulateur": "robustesse",
+      "part": 1.0,
+      "seuil": 0.95,
+      "apprenants": 300
+    }
+  },
+  "veto": {
+    "ok": true,
+    "part": 1.0,
+    "detail": [
+      {
+        "scenario": "SC07",
+        "politique": "P1",
+        "ecarts_G": []
+      },
+      {
+        "scenario": "SC07",
+        "politique": "P2",
+        "ecarts_G": []
+      },
+      {
+        "scenario": "SC08",
+        "politique": "P1",
+        "ecarts_G": []
+      },
+      {
+        "scenario": "SC08",
+        "politique": "P2",
+        "ecarts_G": []
+      },
+      {
+        "scenario": "SC09",
+        "politique": "P1",
+        "ecarts_G": []
+      },
+      {
+        "scenario": "SC09",
+        "politique": "P2",
+        "ecarts_G": []
+      },
+      {
+        "scenario": "SC10",
+        "politique": "P1",
+        "ecarts_G": []
+      },
+      {
+        "scenario": "SC10",
+        "politique": "P2",
+        "ecarts_G": []
+      }
+    ]
+  }
+}
