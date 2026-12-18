@@ -22,6 +22,8 @@ Chaque recommandation porte une justification (maîtrise, prérequis, difficult�
 « Maîtrisée » est décidé par une RegleMaitrise (knowledge_tracing/regle_maitrise.py). Par défaut, c'est la règle
 de S5 (seuil seul) ; le correctif (a) de S6 (protocole S6 §3.1) y ajoute une preuve sur un exercice difficile.
 La décision sert au filtrage des candidats, au blocage par les prérequis et au statut « termine ».
+S8, C1 (18/12/2026) : la règle peut aussi être RegleReussitesEspacees (D_E, protocole S7 §2.2), qui ne lit pas
+l'estimation BKT ; le contrôle du seuil ne s'applique qu'aux règles à seuil. Rien ne change pour S5 et S6.
 """
 from __future__ import annotations
 
@@ -30,6 +32,7 @@ from dataclasses import dataclass, field
 
 from pfa08.domain_model.graph import Referentiel, prerequis_bloquants
 from pfa08.knowledge_tracing.bkt import ParametresBKT
+from pfa08.knowledge_tracing.regle_espacee import RegleReussitesEspacees
 from pfa08.knowledge_tracing.regle_maitrise import RegleMaitrise
 
 # Noms officiels des politiques depuis S6 : seule source de vérité (API, contrats, tests s'y réfèrent).
@@ -90,13 +93,14 @@ class Recommandeur:
     """
 
     def __init__(self, ref: Referentiel, banque: list[Exercice], config: dict,
-                 regle: RegleMaitrise | None = None, apriori: ParametresBKT | None = None) -> None:
+                 regle: RegleMaitrise | RegleReussitesEspacees | None = None,
+                 apriori: ParametresBKT | None = None) -> None:
         self.ref, self.banque, self.cfg = ref, banque, config
         # Sans ce paramètre, une compétence jamais observée recevrait le L0 de S5 même sous les a priori prudents.
         self.l0 = float(apriori.L0 if apriori is not None else config["bkt_apriori"]["L0"])
         self.seuil = config["seuil_maitrise"]
         self.regle = regle if regle is not None else RegleMaitrise(self.seuil)
-        if self.regle.seuil != self.seuil:
+        if isinstance(self.regle, RegleMaitrise) and self.regle.seuil != self.seuil:
             # Deux seuils différents rendraient la justification et la décision incohérentes.
             raise ValueError("le seuil de la règle de maîtrise doit être celui de la configuration")
         self.par_id = {e.id: e for e in banque}
