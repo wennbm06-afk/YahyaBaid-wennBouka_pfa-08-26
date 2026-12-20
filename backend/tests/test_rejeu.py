@@ -110,5 +110,5 @@ def test_comparaison_d_instantanes_detecte_un_ecart():
 def test_instantane_versionne_complet():
     instantane = json.loads((RACINE_PROJET / CONFIG["api"]["instantane"]).read_text(encoding="utf-8"))
     appels = yaml.safe_load((RACINE_PROJET / CONFIG["api"]["appels"]).read_text(encoding="utf-8"))["appels"]
-    assert len(instantane) == len(appels) == 42          # 38 jusqu'au 16/12/2026 ; + 4 POST /recommandations (B3)
+    assert len(instantane) == len(appels) == 46          # 38 jusqu'au 16/12/2026 ; + 4 POST /recommandations (B3) ; + 4 POST /aide (RAG-4)
     assert (RACINE_PROJET / CONFIG["api"]["openapi"]).is_file()

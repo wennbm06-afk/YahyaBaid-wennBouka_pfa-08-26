@@ -1,6 +1,29 @@
 {
  "components": {
   "schemas": {
+   "Citation": {
+    "properties": {
+     "document": {
+      "title": "Document",
+      "type": "string"
+     },
+     "passage_id": {
+      "title": "Passage Id",
+      "type": "string"
+     },
+     "version": {
+      "title": "Version",
+      "type": "string"
+     }
+    },
+    "required": [
+     "document",
+     "version",
+     "passage_id"
+    ],
+    "title": "Citation",
+    "type": "object"
+   },
    "CompetencePublique": {
     "description": "Compétence du référentiel telle que l'interface apprenant l'affiche.",
     "properties": {
@@ -42,6 +65,46 @@
      "prerequis"
     ],
     "title": "CompetencePublique",
+    "type": "object"
+   },
+   "DemandeAide": {
+    "properties": {
+     "apprenant_id": {
+      "title": "Apprenant Id",
+      "type": "string"
+     },
+     "exercice_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Exercice Id"
+     },
+     "niveau_aide": {
+      "enum": [
+       "rappel",
+       "indice",
+       "explication",
+       "correction"
+      ],
+      "title": "Niveau Aide",
+      "type": "string"
+     },
+     "question": {
+      "title": "Question",
+      "type": "string"
+     }
+    },
+    "required": [
+     "apprenant_id",
+     "question",
+     "niveau_aide"
+    ],
+    "title": "DemandeAide",
     "type": "object"
    },
    "DemandeRecommandation": {
@@ -411,6 +474,32 @@
     "title": "ReferentielPublic",
     "type": "object"
    },
+   "ReponseAide": {
+    "properties": {
+     "abstention": {
+      "title": "Abstention",
+      "type": "boolean"
+     },
+     "citations": {
+      "items": {
+       "$ref": "#/components/schemas/Citation"
+      },
+      "title": "Citations",
+      "type": "array"
+     },
+     "reponse": {
+      "title": "Reponse",
+      "type": "string"
+     }
+    },
+    "required": [
+     "reponse",
+     "citations",
+     "abstention"
+    ],
+    "title": "ReponseAide",
+    "type": "object"
+   },
    "ResultatInteraction": {
     "properties": {
      "correct": {
@@ -583,6 +672,45 @@
  },
  "openapi": "3.1.0",
  "paths": {
+  "/aide": {
+   "post": {
+    "description": "Renvoie des extraits cités du tutoriel, ou une abstention.\n\nRéponses : 200 (abstention=true si aucun passage ne couvre assez la question, ou si le garde-fou refuse) ;\n404 si exercice_id est donné et inconnu ; 422 si l'entrée est invalide (niveau_aide hors des quatre niveaux,\nquestion plus longue que la limite de configs/rag.yaml).",
+    "operationId": "demander_aide_aide_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DemandeAide"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ReponseAide"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Demander Aide"
+   }
+  },
   "/competences": {
    "get": {
     "description": "Renvoie les 20 compétences avec leurs prérequis, le seuil de maîtrise et L0 (configuration K_ref).",

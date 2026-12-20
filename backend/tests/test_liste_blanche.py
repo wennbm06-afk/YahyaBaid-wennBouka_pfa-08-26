@@ -1,7 +1,7 @@
 """Liste blanche : aucun test ni aucune solution d'exercice ne sort du serveur (S8, étape B3, 17/12/2026).
 
 Contrôlé partout où l'on peut les trouver :
-  * réponses : les 42 appels de l'instantané (configs/instantane_api.yaml, toutes les routes), plus des
+  * réponses : les 46 appels de l'instantané (configs/instantane_api.yaml, toutes les routes), plus des
     soumissions fausses, un incident et l'émission de recommandations ;
   * erreurs : 404, 409, 422, et une erreur interne (500) provoquée avec un message qui contient des tests ;
   * traces : tous les journaux (logging) émis pendant ces appels, niveau DEBUG compris ;

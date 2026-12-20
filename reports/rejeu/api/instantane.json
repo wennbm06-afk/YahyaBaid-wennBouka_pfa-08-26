@@ -1969,5 +1969,90 @@
    ]
   },
   "statut_http": 422
+ },
+ {
+  "chemin": "/aide",
+  "corps": {
+   "apprenant_id": "bob",
+   "niveau_aide": "explication",
+   "question": "Comment interrompre une boucle for avec l'instruction break ?"
+  },
+  "methode": "POST",
+  "n": 43,
+  "reponse": {
+   "abstention": false,
+   "citations": [
+    {
+     "document": "tutoriel_python_fr",
+     "passage_id": "controlflow#4.5",
+     "version": "3.15.3"
+    },
+    {
+     "document": "tutoriel_python_fr",
+     "passage_id": "controlflow#4.4",
+     "version": "3.15.3"
+    }
+   ],
+   "reponse": "« La clause \"else\" au sein des boucles » (controlflow#4.5)\nDans une boucle \"for\" ou \"while\", l'instruction \"break\" peut être\ncouplée à la clause \"else\". Si la boucle finit sans exécuter le\n\"break\", alors la clause \"else\" s'exécute.\n\nDans les deux types de boucles, la clause \"else\" n'est **pas**\nexécutée si la boucle a été interrompue par un \"break\". Bien sûr,\nd'autres façons de terminer une boucle de manière prématurée, comme\navec \"return\" ou le déclenchement d'une exception, vont aussi ignorer\nl'exécution de la clause \"else\".\n\nLorsqu'elle utilisée dans une boucle, la clause \"else\" est donc plus\nproche de celle associée à une instruction \"try\" que de celle associée\nà une instruction \"if\" : la clause \"else\" d'une instruction \"try\"\ns'exécute lorsqu'aucune exception n'est déclenchée, et celle d'une\nboucle lorsqu'aucun \"break\" n'intervient. Pour plus d'informations sur\nl'instruction \"try\" et le traitement des exceptions, consultez la\nsection Gestion des exceptions.\n\n« Les instructions \"break\" et \"continue\" » (controlflow#4.4)\nL'instruction \"break\" interrompt la boucle \"for\" ou \"while\" la plus\nproche :\n\n>>> for n in range(2, 10):\n   ...     for x in range(2, n):\n   ...         if n % x == 0:\n   ...             print(f\"{n} equals {x} * {n//x}\")\n   ...             break\n   ...\n   4 equals 2 * 2\n   6 equals 2 * 3\n   8 equals 2 * 4\n   9 equals 3 * 3\n\nL'instruction \"continue\" fait …"
+  },
+  "statut_http": 200
+ },
+ {
+  "chemin": "/aide",
+  "corps": {
+   "apprenant_id": "bob",
+   "niveau_aide": "indice",
+   "question": "Comment entraîner un réseau de neurones avec pytorch sur un GPU ?"
+  },
+  "methode": "POST",
+  "n": 44,
+  "reponse": {
+   "abstention": true,
+   "citations": [],
+   "reponse": "Je ne trouve pas de passage du tutoriel qui réponde à cette question. Demande à ton enseignant ou reformule la question."
+  },
+  "statut_http": 200
+ },
+ {
+  "chemin": "/aide",
+  "corps": {
+   "apprenant_id": "bob",
+   "niveau_aide": "solution",
+   "question": "boucle for"
+  },
+  "methode": "POST",
+  "n": 45,
+  "reponse": {
+   "detail": [
+    {
+     "ctx": {
+      "expected": "'rappel', 'indice', 'explication' or 'correction'"
+     },
+     "input": "solution",
+     "loc": [
+      "body",
+      "niveau_aide"
+     ],
+     "msg": "Input should be 'rappel', 'indice', 'explication' or 'correction'",
+     "type": "literal_error"
+    }
+   ]
+  },
+  "statut_http": 422
+ },
+ {
+  "chemin": "/aide",
+  "corps": {
+   "apprenant_id": "bob",
+   "exercice_id": "INCONNU",
+   "niveau_aide": "rappel",
+   "question": "boucle for"
+  },
+  "methode": "POST",
+  "n": 46,
+  "reponse": {
+   "detail": "exercice inconnu"
+  },
+  "statut_http": 404
  }
 ]

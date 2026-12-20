@@ -66,5 +66,5 @@ SHA-256, versions de la machine, `LISEZMOI_ARCHIVE.md`) et la contrôle à deux 
    puis comparées à l'archive avec les tolérances de `backend/configs/rejeu.yaml`, fixées avant toute
    régénération.
 
-Non-régression de l'API : `python backend/scripts/instantane_api.py comparer` (42 appels depuis le 17/12/2026, 38 avant ; et schéma OpenAPI,
+Non-régression de l'API : `python backend/scripts/instantane_api.py comparer` (46 appels depuis le 20/12/2026, 42 du 17/12/2026, 38 avant ; et schéma OpenAPI,
 instantané dans `reports/rejeu/api/`). Procès-verbal : `docs/pv_rejeu.md` (non signé).

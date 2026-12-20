@@ -64,3 +64,8 @@ garde_fou:
   # Une réponse est refusée (abstention) si elle contient une ligne non triviale d'une solution ou d'un test de la
   # banque : ligne d'au moins `longueur_min_ligne` caractères après suppression des espaces de début et de fin.
   longueur_min_ligne: 12
+
+api:
+  # Route POST /aide (RAG-4, 20/12/2026) : une question plus longue est refusée (422). Limite de protection
+  # (temps de calcul), sans lien avec la qualité ; la plus longue question du jeu v1 en compte bien moins.
+  question_longueur_max: 1000

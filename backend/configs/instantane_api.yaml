@@ -1,5 +1,5 @@
 # Instantané de non-régression de l'API — entrées (S8, étape A4 ; écrit le 16/12/2026).
-# 42 appels joués dans cet ordre (38 jusqu'au 16/12/2026 ; 4 ajoutés à la fin en S8, B3) sur une application neuve en mémoire (StockageMemoire) : l'état d'un appel
+# 46 appels joués dans cet ordre (38 jusqu'au 16/12/2026 ; 4 ajoutés à la fin en S8, B3 ; 4 en RAG-4, 20/12/2026) sur une application neuve en mémoire (StockageMemoire) : l'état d'un appel
 # dépend des précédents. Les réponses et le schéma OpenAPI sont enregistrés dans reports/rejeu/api/ par
 # backend/scripts/instantane_api.py ; la commande `comparer` rejoue les appels et signale tout écart.
 # Ce n'est PAS le jeu de l'étape 2 (11/12/2026 : 19 appels x 2 applications), qui n'a pas été versionné :
@@ -57,3 +57,8 @@ appels:
   - {methode: POST, chemin: /recommandations, corps: {apprenant_id: bob, politique: P2, emission_id: "00000000-0000-4000-8000-000000000101"}}
   - {methode: POST, chemin: /recommandations, corps: {apprenant_id: bob, politique: P1, emission_id: "00000000-0000-4000-8000-000000000101"}}
   - {methode: POST, chemin: /recommandations, corps: {apprenant_id: bob, politique: P2}}
+  # ---------- RAG-4 (20/12/2026) : POST /aide, ajoutés à la fin pour ne rien changer aux 42 premiers
+  - {methode: POST, chemin: /aide, corps: {apprenant_id: bob, question: "Comment interrompre une boucle for avec l'instruction break ?", niveau_aide: explication}}
+  - {methode: POST, chemin: /aide, corps: {apprenant_id: bob, question: "Comment entraîner un réseau de neurones avec pytorch sur un GPU ?", niveau_aide: indice}}
+  - {methode: POST, chemin: /aide, corps: {apprenant_id: bob, question: "boucle for", niveau_aide: solution}}
+  - {methode: POST, chemin: /aide, corps: {apprenant_id: bob, question: "boucle for", niveau_aide: rappel, exercice_id: INCONNU}}
