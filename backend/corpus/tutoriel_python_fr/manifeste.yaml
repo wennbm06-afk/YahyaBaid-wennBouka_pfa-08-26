@@ -1,0 +1,108 @@
+# Manifeste du corpus « tutoriel Python (fr) » du RAG — étape RAG-1, 20/12/2026.
+# Inventaire des documents que le RAG a le droit de citer : chaque fichier de textes/ est repris SANS modification
+# de l'archive officielle, avec sa taille et son empreinte SHA-256. Les fichiers de licence/ accompagnent le corpus
+# (mention de copyright exigée par la licence PSF) et ne sont PAS indexés.
+# Lu par pfa08/tutoring/corpus.py (étape RAG-3) ; contrôlé par tests/test_corpus_manifeste.py.
+
+document: tutoriel_python_fr
+titre: "Le tutoriel Python"
+version: "3.15.3"                 # version affichée par la documentation au téléchargement
+langue: fr
+source:
+  page: https://docs.python.org/fr/3/tutorial/index.html
+  archive: https://docs.python.org/fr/3/archives/python-3.15-docs-text.zip
+  archive_sha256: 25104e58cbd53d66e357acd6e610d5a727036ff39cd8bb6c238c09f002eba352
+  archive_derniere_modification: "2026-12-10T16:36:46Z"   # en-tête Last-Modified du serveur
+  telechargement: "2026-12-20"
+  extraction: "python-3.15-docs-text/tutorial/*.txt (17 fichiers), format texte de Sphinx"
+licence:
+  documentation: "PSF License Version 2 (Copyright © 2001 Python Software Foundation) ; voir licence/"
+  exemples_de_code: "Zero-Clause BSD (double licence avec la PSF License, depuis Python 3.8.6)"
+  traduction: "contributions cédées à la PSF sous CC0 (README de python/python-docs-fr)"
+  redistribution: "autorisée, mention de copyright conservée (licence/copyright.txt et licence/license.txt)"
+approbation:
+  choix_du_support: "binôme, 20/12/2026 (« le support sera le tutoriel officiel »)"
+  encadrant: "en attente"           # S6 Q6 : corpus approuvé ; rien n'est présumé approuvé
+limites_connues:
+  - "traduction française de la documentation 3.15 : quelques paragraphes peuvent rester en anglais"
+  - "les exemples de code gardent des chaînes en anglais (ex. 'Please enter an integer')"
+
+textes:
+  - fichier: textes/appendix.txt
+    titre: "16. Annexe"
+    octets: 5537
+    sha256: bebfbabc90ee26b2f7f76fdb19633b46954c95b9c6800dd35cae626173d433a1
+  - fichier: textes/appetite.txt
+    titre: "1. Mise en bouche"
+    octets: 5467
+    sha256: ddfb1d81d35c6ab628e16904883402855a161c0f33886174d5458a0208681e84
+  - fichier: textes/classes.txt
+    titre: "9. Classes"
+    octets: 41121
+    sha256: 1bcd1f04c7ad736fde0c97416e77c1ca256f336b4f0aaa76bc54ad571e07a22c
+  - fichier: textes/controlflow.txt
+    titre: "4. D'autres outils de contrôle de flux"
+    octets: 43803
+    sha256: e9aa80cba76f9b7877425b0758a7b0b90a8215d66deb63767574e6e69c0bdb95
+  - fichier: textes/datastructures.txt
+    titre: "5. Structures de données"
+    octets: 30414
+    sha256: 47e3ddbd3ea243f82be0dbfde0420617c3b50ff1e654630db70de0cf5ecdd3c6
+  - fichier: textes/errors.txt
+    titre: "8. Erreurs et exceptions"
+    octets: 25591
+    sha256: 6a3539c27060cd5bc576b43b50e702d20fd4ddf096fad4dd460751bf2a6fbd40
+  - fichier: textes/floatingpoint.txt
+    titre: "15. Floating-Point Arithmetic:  Issues and Limitations"
+    octets: 12655
+    sha256: e27f736133aa55edfb3e321342fbac43f3b7dbedac9a2c9addfdb115ed483102
+  - fichier: textes/index.txt
+    titre: "Le tutoriel Python"
+    octets: 8039
+    sha256: a587f9c26d0251bdfc479fdc659827beb9a629070ef36ccb30ebe0813cc5da48
+  - fichier: textes/inputoutput.txt
+    titre: "7. Input and output"
+    octets: 21080
+    sha256: 77e91aff331f253d6648a0a09ba7e7529e362c49674fa230c1f20f7aea7ae2d9
+  - fichier: textes/interactive.txt
+    titre: "14. Édition interactive des entrées et substitution d'historique"
+    octets: 2280
+    sha256: 5a95c815eeb564a8034fe6b2682ed1b16954da41516cffecfa0214903eb61de8
+  - fichier: textes/interpreter.txt
+    titre: "2. Mode d'emploi de l'interpréteur Python"
+    octets: 6801
+    sha256: 4df724cd796128501f744c91e5c93329015fc625135747f10ffb5ef8807945fa
+  - fichier: textes/introduction.txt
+    titre: "3. Introduction informelle à Python"
+    octets: 20613
+    sha256: 5092715b5ca9b7a3da918b5bdfe07e234a8b454d0584b2e4565d39288ba18806
+  - fichier: textes/modules.txt
+    titre: "6. Modules"
+    octets: 25663
+    sha256: 76c0e717181c0e25f9a2c0359b9a5c38eecde8d390935f8790b1e498ec7265cd
+  - fichier: textes/stdlib.txt
+    titre: "10. Brief tour of the standard library"
+    octets: 11454
+    sha256: f5433a00cd8df8e95fd5d6bd789d9bbb6227b70a019b84afa1475bd9d086f951
+  - fichier: textes/stdlib2.txt
+    titre: "11. Brief tour of the standard library --- part II"
+    octets: 16340
+    sha256: 536bb7dcab7fe6f23dfe188e955af7f9462de61d05497133d3fe724e28e4372a
+  - fichier: textes/venv.txt
+    titre: "12. Environnements virtuels et paquets"
+    octets: 7859
+    sha256: cf5a7b8ab89bc2f138a2a724baa8e4681b2821103b3aeb40bbd524a2f6e0b806
+  - fichier: textes/whatnow.txt
+    titre: "13. Pour aller plus loin"
+    octets: 3764
+    sha256: 0c56f5fdf87f51ab3c4dc71daa345d006fa58700f2977e710076a130706b5533
+
+licence_fichiers:
+  - fichier: licence/copyright.txt
+    titre: "Copyright"
+    octets: 539
+    sha256: f9b7fcf57fb9445287094b3542cfde4498d79fe8bafd416f49324abd9f161461
+  - fichier: licence/license.txt
+    titre: "Histoire et licence"
+    octets: 63714
+    sha256: 8832fd6cc63f755031631724b9f8aa6c5b9caa01fe09352f15ee77af41bcb16e
