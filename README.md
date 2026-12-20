@@ -1,6 +1,6 @@
 # PFA 08 : Tuteur pédagogique intelligent
 
-**EMSI Casablanca · Projet de fin d'année 2026–2027**
+**EMSI Moulay Youssef · Projet de fin d'année 2026–2027**
 BAID Yahya · BOUKA WENN / encadrant : Pr. Mohammed MESTARI
 
 [![Ouvrir dans Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/wennbm06-afk/YahyaBaid-wennBouka_pfa-08-26/blob/main/notebooks/PFA08_tester_les_scripts.ipynb)
