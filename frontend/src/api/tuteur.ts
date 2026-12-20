@@ -6,12 +6,14 @@
  * Jalon : construction de l'application, étape 4 (journal du 11/12/2026).
  */
 import type {
+  DemandeAide,
   DemandeRecommandation,
   EtatApprenant,
   ExercicePublic,
   NomPolitique,
   Recommandation,
   ReferentielPublic,
+  ReponseAide,
   ResultatInteraction,
   Sante,
   SoumissionReponse,
@@ -88,4 +90,12 @@ export function lireEtat(apprenantId: string): Promise<EtatApprenant> {
  */
 export function soumettreReponse(soumission: SoumissionReponse): Promise<ResultatInteraction> {
   return requete<ResultatInteraction>("/interactions", { methode: "POST", corps: soumission });
+}
+
+/**
+ * POST /aide : extraits cités du tutoriel officiel de Python, ou abstention (RAG-7, 20/12/2026).
+ * Ne modifie ni l'estimation BKT ni l'historique ; n'exécute aucun code.
+ */
+export function demanderAide(demande: DemandeAide): Promise<ReponseAide> {
+  return requete<ReponseAide>("/aide", { methode: "POST", corps: demande });
 }

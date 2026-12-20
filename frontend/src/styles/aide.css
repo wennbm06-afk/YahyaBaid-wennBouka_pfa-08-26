@@ -1,0 +1,98 @@
+/*
+ * Panneau d'aide de l'écran d'exercice (RAG-7, 20/12/2026) : couleur « tuteur » (lavande), comme la note du tuteur.
+ * La réponse garde les retours à la ligne et l'indentation des extraits (exemples de code du tutoriel).
+ */
+
+.aide {
+  border-top: 4px solid var(--lavande);
+}
+
+.aide__formulaire {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 0.6rem;
+}
+
+.aide__etiquette {
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+
+.aide__question {
+  width: 100%;
+  resize: vertical;
+  font: inherit;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon-petit);
+  background: var(--papier);
+  color: var(--encre);
+}
+
+.aide__question:focus {
+  outline: 2px solid var(--lavande);
+  outline-offset: 1px;
+}
+
+.aide__niveaux {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+
+.aide__niveaux legend {
+  margin-bottom: 0.35rem;
+}
+
+.aide__niveau {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.25rem 0.7rem;
+  border: 1px solid var(--trait);
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.aide__niveau input {
+  accent-color: var(--lavande);
+}
+
+.aide__niveau--choisi {
+  background: var(--lavande-pale);
+  border-color: var(--lavande);
+}
+
+.aide__reponse {
+  margin-top: 0.9rem;
+  padding: 0.8rem 0.9rem;
+  border-radius: var(--rayon-petit);
+  background: var(--lavande-pale);
+}
+
+.aide__reponse--abstention {
+  background: var(--papier-fonce);
+}
+
+.aide__texte {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 0;
+  max-height: 22rem;
+  overflow-y: auto;
+}
+
+.aide__sources {
+  margin: 0.8rem 0 0.2rem;
+  font-size: 0.92rem;
+}
+
+.aide__citations {
+  margin: 0;
+  padding-left: 1.2rem;
+  font-size: 0.9rem;
+}

@@ -37,6 +37,12 @@ export const PREFIXE_STOCKAGE_OBJECTIF = "pfa08.objectif.";
 /** Forme d'un identifiant de compétence du référentiel (C01 à C20) : un objectif gardé d'une autre forme est ignoré. */
 export const MOTIF_COMPETENCE = /^C\d{2}$/;
 
+/**
+ * Longueur maximale d'une question d'aide : même valeur que api.question_longueur_max de backend/configs/rag.yaml
+ * (l'API refuse au-delà, 422) ; ici, elle limite seulement la saisie.
+ */
+export const LONGUEUR_MAX_QUESTION = 1000;
+
 /** Code proposé dans l'éditeur à l'ouverture d'un exercice. */
 export const CODE_INITIAL = "# Écrivez votre code Python ici\n";
 

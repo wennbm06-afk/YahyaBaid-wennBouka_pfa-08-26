@@ -187,3 +187,29 @@ export interface Sante {
   exercices_charges: number;
   stockage: string;
 }
+
+/** Niveaux d'aide acceptés par POST /aide (NiveauAide), du plus léger au plus complet. */
+export type NiveauAide = "rappel" | "indice" | "explication" | "correction";
+
+/** Corps de POST /aide (DemandeAide ; RAG-7, 20/12/2026). */
+export interface DemandeAide {
+  apprenant_id: string;
+  question: string;
+  niveau_aide: NiveauAide;
+  exercice_id?: string | null;
+}
+
+/** Passage du corpus cité par une réponse d'aide (Citation). */
+export interface Citation {
+  document: string;
+  version: string;
+  /** « fichier#section », par exemple controlflow#4.4. */
+  passage_id: string;
+}
+
+/** Réponse de POST /aide (ReponseAide) : extraits cités, ou abstention (citations vides). */
+export interface ReponseAide {
+  reponse: string;
+  citations: Citation[];
+  abstention: boolean;
+}

@@ -21,5 +21,6 @@ export const POINTS_LIMITES: readonly string[] = [
   "La probabilité de réussite prévue est calculée avant votre réponse ; elle ne juge pas votre code.",
   "Les exercices n'ont pas encore été relus par l'encadrant ; une consigne de méthode (« avec une boucle while »…) n'est pas toujours vérifiée par les tests.",
   "Votre code est exécuté sur le serveur avec isolation par processus et limites de temps et de mémoire : ce n'est pas un bac à sable renforcé.",
+  "L'aide cite des extraits du tutoriel officiel de Python choisis par une recherche de mots : un extrait cité peut ne pas répondre à la question, et quelques sections du tutoriel sont restées en anglais.",
   "Aucune efficacité pédagogique n'est revendiquée : les essais ont été faits avec des apprenants simulés.",
 ];

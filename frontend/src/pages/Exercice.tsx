@@ -10,6 +10,7 @@
  * « Revenir à l'objectif » relance la recommandation.
  * Incident de correction (B2, 16/12/2026) : la réponse n'est pas jugée, l'estimation ne bouge pas ; la clé de
  * requête est gardée pour renvoyer la même réponse (rejeu contrôlé), et renouvelée si le code a changé.
+ * Aide (RAG-7, 20/12/2026) : panneau sous la note du tuteur, POST /aide ; sans effet sur la progression.
  * Jalons : étape 4 (journal du 11/12/2026) ; refonte « carnet de progression » (12/12/2026) ; objectif (13/12/2026).
  */
 import { useMemo, useState } from "react";
@@ -22,6 +23,7 @@ import { Difficulte } from "../components/Difficulte";
 import { EditeurCode } from "../components/EditeurCode";
 import { Chargement, MessageErreur } from "../components/Etat";
 import { IncidentSoumission } from "../components/IncidentSoumission";
+import { PanneauAide } from "../components/PanneauAide";
 import { PrerequisProposes } from "../components/PrerequisProposes";
 import { ResultatSoumission } from "../components/ResultatSoumission";
 import { CODE_INITIAL } from "../config";
@@ -230,6 +232,7 @@ export function Exercice({ apprenantId, objectif, choisirObjectif }: ProprietesE
             <CarteJustification recommandation={recommandation} nomCompetence={nomCompetence} maitrisesExactes={etat.maitrise} />
           )}
           {prerequis}
+          <PanneauAide key={exercice.id} apprenantId={apprenantId} exerciceId={exercice.id} />
         </aside>
 
         <div className="exercice__travail">
