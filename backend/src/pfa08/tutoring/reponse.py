@@ -6,6 +6,9 @@ Pour une question et un niveau d'aide :
   3. sinon, pour les `passages` premiers passages du niveau, les `paragraphes` paragraphes qui partagent le plus de
      termes avec la question, dans l'ordre du texte, le tout tronqué à `caracteres_max` (configs/rag.yaml) ;
   4. garde-fou : si la réponse contient une ligne protégée de la banque, abstention (et `refus_garde_fou` vrai).
+Temps 2 (RAG-6) : si un rédacteur (redaction.py, modèle local) est fourni, il rédige la réponse à partir des mêmes
+passages, une fois l'étape 2 passée ; sa réponse passe le garde-fou. S'il est indisponible ou refusé, la réponse
+extractive (étapes 3 et 4) est renvoyée ; `source` et `repli` le disent. Les citations sont les mêmes.
 Chaque passage utilisé est cité (document, version, passage). Le résultat garde aussi les passages classés et la
 couverture : ils servent à l'évaluation (scripts/evaluer_rag.py), pas à l'API.
 """
@@ -16,7 +19,9 @@ from dataclasses import dataclass
 
 from pfa08.tutoring.corpus import Corpus, Passage, charger_corpus, lire_config
 from pfa08.tutoring.garde_fous import contient_protege, lignes_protegees
+from pfa08.tutoring.modele import ModeleIndisponible
 from pfa08.tutoring.recherche import Index
+from pfa08.tutoring.redaction import Redacteur
 from pfa08.tutoring.texte import mots
 
 
@@ -35,6 +40,8 @@ class ReponseInterne:
     refus_garde_fou: bool
     passages_classes: tuple[str, ...]     # identifiants retrouvés par la recherche, du meilleur au moins bon
     couverture: float                     # couverture du meilleur passage (0 si aucun)
+    source: str = "extrait"               # "extrait" (temps 1) ou "modele" (temps 2)
+    repli: str | None = None              # pourquoi le temps 2 n'a pas servi : "indisponible" ou "garde_fou"
 
 
 def _tronquer(texte: str, maximum: int) -> str:
@@ -48,13 +55,15 @@ class AssistantAide:
     """Assistant du temps 1 : corpus contrôlé, index BM25, garde-fou ; aucune dépendance au suivi ni à l'API."""
 
     def __init__(self, config: dict | None = None, corpus: Corpus | None = None,
-                 textes_proteges: Iterable[str] = (), seuil: float | None = None):
+                 textes_proteges: Iterable[str] = (), seuil: float | None = None,
+                 redacteur: Redacteur | None = None):
         self.config = config or lire_config()
         self.corpus = corpus or charger_corpus(self.config)
         self.index = Index(self.corpus, self.config)
         self.seuil = seuil if seuil is not None else self.config["recherche"]["seuil_abstention"]
         if self.seuil is None:
             raise ValueError("seuil_abstention non fixé (configs/rag.yaml) : appliquer d'abord la règle de réglage")
+        self.redacteur = redacteur
         self.protegees = lignes_protegees(textes_proteges, self.config["garde_fou"]["longueur_min_ligne"])
 
     def _extrait(self, passage: Passage, termes: set[str], paragraphes: int) -> str:
@@ -82,4 +91,14 @@ class AssistantAide:
         if contient_protege(texte, self.protegees):
             return self._abstenir(classes, couverture, garde_fou=True)
         citations = tuple(CitationInterne(self.corpus.document, self.corpus.version, p.passage_id) for p in utilises)
-        return ReponseInterne(texte, citations, False, False, classes, couverture)
+        repli = None
+        if self.redacteur is not None:
+            try:
+                redige = self.redacteur.rediger(question, niveau, utilises)
+            except ModeleIndisponible:
+                repli = "indisponible"
+            else:
+                if not contient_protege(redige, self.protegees):
+                    return ReponseInterne(redige, citations, False, False, classes, couverture, "modele")
+                repli = "garde_fou"
+        return ReponseInterne(texte, citations, False, False, classes, couverture, "extrait", repli)

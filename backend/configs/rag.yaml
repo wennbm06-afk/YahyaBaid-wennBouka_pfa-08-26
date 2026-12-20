@@ -69,3 +69,28 @@ api:
   # Route POST /aide (RAG-4, 20/12/2026) : une question plus longue est refusée (422). Limite de protection
   # (temps de calcul), sans lien avec la qualité ; la plus longue question du jeu v1 en compte bien moins.
   question_longueur_max: 1000
+
+modele:
+  # Temps 2 (RAG-6, 20/12/2026) : un modèle local rédige la réponse à partir des SEULS passages retenus. La recherche,
+  # la règle d'abstention et le garde-fou restent ceux du temps 1 ; la réponse du modèle passe le même garde-fou.
+  # Si le modèle est indisponible ou si sa réponse est refusée, la réponse extractive du temps 1 est renvoyée.
+  # Envoyé au modèle : la question et des passages du corpus ; jamais l'identifiant, le code ni l'état de l'apprenant.
+  actif: false                     # interrupteur : false = temps 1 seul (comportement de RAG-4 et RAG-5)
+  fournisseur: ollama
+  url: "http://localhost:11434"    # machine locale seulement (expertise S7, Q4) : toute autre adresse est refusée
+  # Seul modèle de génération présent dans l'Ollama du poste le 20/12/2026 (aucun téléchargement) ; choix à confirmer.
+  nom: "qwen2.5:1.5b"
+  delai_s: 180                     # au-delà, repli sur la réponse extractive
+  options: {temperature: 0, seed: 0}
+  caracteres_par_passage: 2500     # chaque passage envoyé est tronqué à cette longueur
+  jetons_max: {rappel: 120, indice: 200, explication: 400, correction: 400}
+  consigne_systeme: >-
+    Tu es un tuteur de programmation Python pour des élèves débutants. Réponds en français, en t'appuyant
+    uniquement sur les extraits du tutoriel fournis. Si les extraits ne permettent pas de répondre, dis-le
+    simplement. N'écris jamais la solution complète d'un exercice ni un programme complet.
+  # Contenu du niveau « correction » : proposition (question ouverte n° 4 du plan), jamais le code d'un exercice.
+  consignes_niveau:
+    rappel: "Rappelle en une ou deux phrases la notion utile, sans code."
+    indice: "Donne un indice qui oriente l'élève vers la notion à utiliser, sans écrire le code de la réponse."
+    explication: "Explique la notion en quelques phrases, avec au plus un court exemple tiré des extraits."
+    correction: "Explique la notion et montre un exemple tiré des extraits, sans résoudre l'exercice de l'élève."
