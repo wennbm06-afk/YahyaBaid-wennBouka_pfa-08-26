@@ -1,0 +1,85 @@
+"""Réponse d'aide du temps 1 (RAG-3) : extraits cités du corpus, ou abstention ; jamais de texte inventé.
+
+Pour une question et un niveau d'aide :
+  1. recherche BM25 des `recherche.passages_retenus` meilleurs passages ;
+  2. abstention si aucun passage, ou si la couverture du meilleur passage est sous `recherche.seuil_abstention` ;
+  3. sinon, pour les `passages` premiers passages du niveau, les `paragraphes` paragraphes qui partagent le plus de
+     termes avec la question, dans l'ordre du texte, le tout tronqué à `caracteres_max` (configs/rag.yaml) ;
+  4. garde-fou : si la réponse contient une ligne protégée de la banque, abstention (et `refus_garde_fou` vrai).
+Chaque passage utilisé est cité (document, version, passage). Le résultat garde aussi les passages classés et la
+couverture : ils servent à l'évaluation (scripts/evaluer_rag.py), pas à l'API.
+"""
+from __future__ import annotations
+
+from collections.abc import Iterable
+from dataclasses import dataclass
+
+from pfa08.tutoring.corpus import Corpus, Passage, charger_corpus, lire_config
+from pfa08.tutoring.garde_fous import contient_protege, lignes_protegees
+from pfa08.tutoring.recherche import Index
+from pfa08.tutoring.texte import mots
+
+
+@dataclass(frozen=True)
+class CitationInterne:
+    document: str
+    version: str
+    passage_id: str
+
+
+@dataclass(frozen=True)
+class ReponseInterne:
+    reponse: str
+    citations: tuple[CitationInterne, ...]
+    abstention: bool
+    refus_garde_fou: bool
+    passages_classes: tuple[str, ...]     # identifiants retrouvés par la recherche, du meilleur au moins bon
+    couverture: float                     # couverture du meilleur passage (0 si aucun)
+
+
+def _tronquer(texte: str, maximum: int) -> str:
+    if len(texte) <= maximum:
+        return texte
+    coupe = texte[:maximum].rsplit(None, 1)[0]
+    return coupe + " …"
+
+
+class AssistantAide:
+    """Assistant du temps 1 : corpus contrôlé, index BM25, garde-fou ; aucune dépendance au suivi ni à l'API."""
+
+    def __init__(self, config: dict | None = None, corpus: Corpus | None = None,
+                 textes_proteges: Iterable[str] = (), seuil: float | None = None):
+        self.config = config or lire_config()
+        self.corpus = corpus or charger_corpus(self.config)
+        self.index = Index(self.corpus, self.config)
+        self.seuil = seuil if seuil is not None else self.config["recherche"]["seuil_abstention"]
+        if self.seuil is None:
+            raise ValueError("seuil_abstention non fixé (configs/rag.yaml) : appliquer d'abord la règle de réglage")
+        self.protegees = lignes_protegees(textes_proteges, self.config["garde_fou"]["longueur_min_ligne"])
+
+    def _extrait(self, passage: Passage, termes: set[str], paragraphes: int) -> str:
+        blocs = [b.strip() for b in passage.texte.split("\n\n") if b.strip()]
+        notes = [(len(termes & set(mots(b, self.config["normalisation"]))), i) for i, b in enumerate(blocs)]
+        choisis = sorted(i for n, i in sorted(notes, key=lambda x: (-x[0], x[1]))[:paragraphes] if n > 0)
+        corps = "\n\n".join(blocs[i] for i in choisis) if choisis else (blocs[0] if blocs else "")
+        return f"« {passage.titre} » ({passage.passage_id})\n{corps}"
+
+    def _abstenir(self, classes: tuple[str, ...], couverture: float, garde_fou: bool = False) -> ReponseInterne:
+        return ReponseInterne(self.config["reponse"]["message_abstention"], (), True, garde_fou, classes, couverture)
+
+    def repondre(self, question: str, niveau: str) -> ReponseInterne:
+        """Réponse citée, ou abstention ; `niveau` est un niveau_aide du contrat DemandeAide."""
+        regles = self.config["reponse"]["niveaux"][niveau]
+        resultats = self.index.rechercher(question, self.config["recherche"]["passages_retenus"])
+        classes = tuple(r.passage.passage_id for r in resultats)
+        couverture = resultats[0].couverture if resultats else 0.0
+        if not resultats or couverture < self.seuil:
+            return self._abstenir(classes, couverture)
+        termes = set(mots(question, self.config["normalisation"]))
+        utilises = [r.passage for r in resultats[:regles["passages"]]]
+        texte = "\n\n".join(self._extrait(p, termes, regles["paragraphes"]) for p in utilises)
+        texte = _tronquer(texte, regles["caracteres_max"])
+        if contient_protege(texte, self.protegees):
+            return self._abstenir(classes, couverture, garde_fou=True)
+        citations = tuple(CitationInterne(self.corpus.document, self.corpus.version, p.passage_id) for p in utilises)
+        return ReponseInterne(texte, citations, False, False, classes, couverture)

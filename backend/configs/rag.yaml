@@ -1,0 +1,66 @@
+# Configuration du RAG, temps 1 (recherche lexicale BM25 et réponse extractive, sans modèle de langage).
+# Étape RAG-3, 20/12/2026. Lue par pfa08/tutoring/ ; aucune de ces valeurs n'est écrite dans le code.
+# Valeurs choisies AVANT tout essai, sauf seuil_abstention, fixé par la règle « reglage » ci-dessous sur la seule
+# partie « réglage » du jeu figé (evaluation_rag/jeu_v1.yaml) ; la partie « test » n'est utilisée qu'en RAG-5.
+
+corpus:
+  dossier: corpus/tutoriel_python_fr        # relatif à backend/ ; contient manifeste.yaml
+  # Table des matières du tutoriel : elle reprend les titres de tous les chapitres sans en contenir le texte.
+  fichiers_exclus: [index.txt]
+
+decoupage:
+  # Un passage = le texte compris entre un titre numéroté souligné (« 4.9.1. Titre » puis =====, -----, ...) et le
+  # titre numéroté suivant, quel que soit son niveau. Identifiant : « fichier#numéro » (ex. controlflow#4.9.1).
+  caracteres_soulignement: "=-*^~\""
+
+normalisation:
+  # Minuscules, accents retirés, découpage sur tout ce qui n'est ni lettre ni chiffre, mots vides retirés, puis
+  # troncature des mots à `troncature` caractères (racinisation grossière, courante pour le français en recherche
+  # d'information : « définir » et « définition » donnent « defini »).
+  longueur_min: 2
+  troncature: 6
+  # Une seule chaîne, mots séparés par des espaces : en YAML, « on », « y » ou « n » seuls deviendraient des booléens.
+  mots_vides: >-
+    a au aux avec ce ces cet cette comment d dans de des du elle en est et etre il ils je l la le les
+    leur lui ma mais me meme mes moi mon ne nos notre nous on ou par pas pour qu que quel quelle quels
+    quelles qui sa se ses si son sont sur ta te tes toi ton tu un une vos votre vous y c j m n s t quoi
+    peut faut fait faire donne est-ce cela ca comme plus tres aussi entre sans sous chaque tout tous
+    toute toutes quand alors puis donc the and of to in is it for be as with that this are an by or can
+    you
+
+bm25:
+  k1: 1.5
+  b: 0.75
+
+recherche:
+  passages_retenus: 3            # nombre de passages classés renvoyés par la recherche
+  # Abstention : couverture du meilleur passage = somme des idf des mots de la question présents dans le passage
+  # / somme des idf de tous les mots de la question (un mot absent du corpus reçoit l'idf maximal). Sous le seuil,
+  # le RAG s'abstient. Valeur fixée par la règle « reglage » (voir journal du 20/12/2026).
+  # 0.40 : choisi le 20/12/2026 par la règle « reglage » sur la partie réglage (14 questions), sans voir la partie
+  # test ; exactitude équilibrée 0,742 (0.40 et 0.45 à égalité, le plus bas retenu) ; détail : reports/rag/reglage.json.
+  seuil_abstention: 0.40
+
+reglage:
+  partie: reglage
+  grille_seuil: [0.30, 0.35, 0.40, 0.45, 0.50, 0.55, 0.60, 0.65, 0.70, 0.75, 0.80]
+  # Critère : exactitude équilibrée = moyenne de (a) la part des questions « dans le corpus » dont un passage
+  # attendu figure parmi les passages retenus SANS abstention et (b) la part des questions d'abstention (proche et
+  # lointaine) où le RAG s'abstient. En cas d'égalité, le seuil le plus BAS (le moins d'abstentions).
+  critere: exactitude_equilibree
+
+reponse:
+  # Réponse extractive : les paragraphes des passages retenus qui partagent le plus de mots avec la question,
+  # dans l'ordre du texte, tronqués à `caracteres_max`. Le niveau d'aide fixe le volume ; aucun niveau ne donne le
+  # code d'un exercice de la banque (garde-fou appliqué à la réponse complète).
+  niveaux:
+    rappel:      {passages: 1, paragraphes: 1, caracteres_max: 400}
+    indice:      {passages: 1, paragraphes: 2, caracteres_max: 700}
+    explication: {passages: 2, paragraphes: 3, caracteres_max: 1400}
+    correction:  {passages: 2, paragraphes: 3, caracteres_max: 1400}
+  message_abstention: "Je ne trouve pas de passage du tutoriel qui réponde à cette question. Demande à ton enseignant ou reformule la question."
+
+garde_fou:
+  # Une réponse est refusée (abstention) si elle contient une ligne non triviale d'une solution ou d'un test de la
+  # banque : ligne d'au moins `longueur_min_ligne` caractères après suppression des espaces de début et de fin.
+  longueur_min_ligne: 12

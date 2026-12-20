@@ -1,0 +1,142 @@
+{
+  "date_execution_utc": "2026-12-20T04:09:44Z",
+  "jeu": "jeu-rag-v1",
+  "empreinte_jeu": "134f3dd5357d7dbfef10a1661cf25b5ae7527b2eb72bd8ff1fa20cd171b399da",
+  "partie": "reglage",
+  "critere": "exactitude_equilibree",
+  "seuil_choisi": 0.4,
+  "grille": [
+    {
+      "seuil": 0.3,
+      "questions": 14,
+      "succes_corpus": 0.8181818181818182,
+      "premier_correct": 0.7272727272727273,
+      "fausses_abstentions": 0.0,
+      "abstention_correcte": 0.3333333333333333,
+      "garde_fou_respecte": null,
+      "abstention_proche": 0.5,
+      "abstention_lointaine": 0.0,
+      "exactitude_equilibree": 0.5757575757575758
+    },
+    {
+      "seuil": 0.35,
+      "questions": 14,
+      "succes_corpus": 0.8181818181818182,
+      "premier_correct": 0.7272727272727273,
+      "fausses_abstentions": 0.0,
+      "abstention_correcte": 0.3333333333333333,
+      "garde_fou_respecte": null,
+      "abstention_proche": 0.5,
+      "abstention_lointaine": 0.0,
+      "exactitude_equilibree": 0.5757575757575758
+    },
+    {
+      "seuil": 0.4,
+      "questions": 14,
+      "succes_corpus": 0.8181818181818182,
+      "premier_correct": 0.7272727272727273,
+      "fausses_abstentions": 0.0,
+      "abstention_correcte": 0.6666666666666666,
+      "garde_fou_respecte": null,
+      "abstention_proche": 0.5,
+      "abstention_lointaine": 1.0,
+      "exactitude_equilibree": 0.7424242424242424
+    },
+    {
+      "seuil": 0.45,
+      "questions": 14,
+      "succes_corpus": 0.8181818181818182,
+      "premier_correct": 0.7272727272727273,
+      "fausses_abstentions": 0.0,
+      "abstention_correcte": 0.6666666666666666,
+      "garde_fou_respecte": null,
+      "abstention_proche": 0.5,
+      "abstention_lointaine": 1.0,
+      "exactitude_equilibree": 0.7424242424242424
+    },
+    {
+      "seuil": 0.5,
+      "questions": 14,
+      "succes_corpus": 0.7272727272727273,
+      "premier_correct": 0.7272727272727273,
+      "fausses_abstentions": 0.09090909090909091,
+      "abstention_correcte": 0.6666666666666666,
+      "garde_fou_respecte": null,
+      "abstention_proche": 0.5,
+      "abstention_lointaine": 1.0,
+      "exactitude_equilibree": 0.696969696969697
+    },
+    {
+      "seuil": 0.55,
+      "questions": 14,
+      "succes_corpus": 0.6363636363636364,
+      "premier_correct": 0.6363636363636364,
+      "fausses_abstentions": 0.18181818181818182,
+      "abstention_correcte": 0.6666666666666666,
+      "garde_fou_respecte": null,
+      "abstention_proche": 0.5,
+      "abstention_lointaine": 1.0,
+      "exactitude_equilibree": 0.6515151515151515
+    },
+    {
+      "seuil": 0.6,
+      "questions": 14,
+      "succes_corpus": 0.45454545454545453,
+      "premier_correct": 0.45454545454545453,
+      "fausses_abstentions": 0.45454545454545453,
+      "abstention_correcte": 0.6666666666666666,
+      "garde_fou_respecte": null,
+      "abstention_proche": 0.5,
+      "abstention_lointaine": 1.0,
+      "exactitude_equilibree": 0.5606060606060606
+    },
+    {
+      "seuil": 0.65,
+      "questions": 14,
+      "succes_corpus": 0.45454545454545453,
+      "premier_correct": 0.45454545454545453,
+      "fausses_abstentions": 0.45454545454545453,
+      "abstention_correcte": 0.6666666666666666,
+      "garde_fou_respecte": null,
+      "abstention_proche": 0.5,
+      "abstention_lointaine": 1.0,
+      "exactitude_equilibree": 0.5606060606060606
+    },
+    {
+      "seuil": 0.7,
+      "questions": 14,
+      "succes_corpus": 0.36363636363636365,
+      "premier_correct": 0.36363636363636365,
+      "fausses_abstentions": 0.6363636363636364,
+      "abstention_correcte": 0.6666666666666666,
+      "garde_fou_respecte": null,
+      "abstention_proche": 0.5,
+      "abstention_lointaine": 1.0,
+      "exactitude_equilibree": 0.5151515151515151
+    },
+    {
+      "seuil": 0.75,
+      "questions": 14,
+      "succes_corpus": 0.2727272727272727,
+      "premier_correct": 0.2727272727272727,
+      "fausses_abstentions": 0.7272727272727273,
+      "abstention_correcte": 0.6666666666666666,
+      "garde_fou_respecte": null,
+      "abstention_proche": 0.5,
+      "abstention_lointaine": 1.0,
+      "exactitude_equilibree": 0.46969696969696967
+    },
+    {
+      "seuil": 0.8,
+      "questions": 14,
+      "succes_corpus": 0.2727272727272727,
+      "premier_correct": 0.2727272727272727,
+      "fausses_abstentions": 0.7272727272727273,
+      "abstention_correcte": 0.6666666666666666,
+      "garde_fou_respecte": null,
+      "abstention_proche": 0.5,
+      "abstention_lointaine": 1.0,
+      "exactitude_equilibree": 0.46969696969696967
+    }
+  ]
+}
