@@ -1,3 +1,5 @@
 # Corpus du RAG : octets conservés tels quels (aucune conversion de fin de ligne), pour que les empreintes
 # SHA-256 de backend/corpus/*/manifeste.yaml restent vraies sous Windows comme sous Linux (RAG-1, 20/12/2026).
 backend/corpus/** -text
+# Jeu d'évaluation du RAG : même règle, son empreinte est inscrite au journal (RAG-2, 20/12/2026).
+backend/evaluation_rag/** -text

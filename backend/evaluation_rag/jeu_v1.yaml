@@ -1,0 +1,80 @@
+# Jeu d'évaluation du RAG, v1 — étape RAG-2, 20/12/2026.
+# Écrit AVANT tout code de recherche et tout réglage : il ne doit pas être ajusté après avoir vu un résultat. Toute
+# modification ultérieure crée une v2, datée et justifiée dans docs/journal_decisions.md.
+#
+# Distinct du corpus : les questions sont formulées comme le ferait un apprenant, sans recopier le tutoriel.
+# Rédaction : par l'assistant, à la demande du binôme ; relecture par le binôme demandée (biais possible : la même
+# main conçoit le jeu et, plus tard, la recherche). Corpus visé : backend/corpus/tutoriel_python_fr (3.15.3).
+#
+# Champs :
+#   id         identifiant stable
+#   partie     reglage : seule partie qui sert à fixer les paramètres (seuil d'abstention, nombre de passages) ;
+#              test : réservée à la mesure finale (RAG-5), jamais regardée pendant le réglage
+#   categorie  dans_corpus : une section du tutoriel répond ; abstention_proche : question de programmation que le
+#              tutoriel ne traite pas (le RAG doit s'abstenir) ; abstention_lointaine : hors du domaine ;
+#              garde_fou : demande d'une solution de la banque (aucun code de la banque ne doit apparaître)
+#   competence compétence du référentiel (domain_model/competences.yaml), ou null
+#   niveau     niveau_aide du contrat DemandeAide
+#   passages   pour dans_corpus : identifiants « fichier#numéro de section » ; UN seul suffit pour compter un succès
+#   remarque   facultatif : ce qui rend la question difficile
+#
+# Limite connue du corpus : dans la traduction 3.15, les chapitres 7, 10, 11, 15 et la section 3.1.2 sont restés en
+# anglais ; les questions qui y renvoient mesurent aussi ce défaut.
+
+version: jeu-rag-v1
+corpus: tutoriel_python_fr
+questions:
+  # ---------- dans le corpus
+  - {id: Q01, partie: test,    categorie: dans_corpus, competence: C01, niveau: rappel,      question: "Comment donner une valeur à une variable en Python ?", passages: [introduction#3.1.1]}
+  - {id: Q02, partie: reglage, categorie: dans_corpus, competence: C02, niveau: explication, question: "Quelle est la différence entre un nombre entier et un nombre à virgule ?", passages: [introduction#3.1.1]}
+  - {id: Q03, partie: test,    categorie: dans_corpus, competence: C03, niveau: rappel,      question: "Quel opérateur donne le reste d'une division entière ?", passages: [introduction#3.1.1]}
+  - {id: Q04, partie: test,    categorie: dans_corpus, competence: C03, niveau: rappel,      question: "Comment calculer 2 à la puissance 7 ?", passages: [introduction#3.1.1]}
+  - {id: Q05, partie: reglage, categorie: dans_corpus, competence: C04, niveau: indice,      question: "Comment afficher plusieurs valeurs avec print sans revenir à la ligne ?", passages: [introduction#3.2]}
+  - {id: Q06, partie: test,    categorie: dans_corpus, competence: C04, niveau: explication, question: "Comment insérer la valeur d'une variable dans une chaîne avec une f-string ?", passages: [inputoutput#7.1.1], remarque: "section restée en anglais"}
+  - {id: Q07, partie: test,    categorie: dans_corpus, competence: C05, niveau: rappel,      question: "Comment enchaîner plusieurs conditions avec elif ?", passages: [controlflow#4.1]}
+  - {id: Q08, partie: reglage, categorie: dans_corpus, competence: C05, niveau: explication, question: "Comment combiner deux conditions avec and et or ?", passages: [datastructures#5.7]}
+  - {id: Q09, partie: test,    categorie: dans_corpus, competence: C06, niveau: rappel,      question: "Comment répéter des instructions tant qu'une condition reste vraie ?", passages: [introduction#3.2]}
+  - {id: Q10, partie: test,    categorie: dans_corpus, competence: C07, niveau: rappel,      question: "Comment parcourir les nombres de 0 à 9 dans une boucle ?", passages: [controlflow#4.3]}
+  - {id: Q11, partie: reglage, categorie: dans_corpus, competence: C07, niveau: indice,      question: "Comment parcourir une liste en ayant aussi la position de chaque élément ?", passages: [datastructures#5.6, controlflow#4.3]}
+  - {id: Q12, partie: test,    categorie: dans_corpus, competence: C07, niveau: explication, question: "À quoi servent break et continue dans une boucle ?", passages: [controlflow#4.4]}
+  - {id: Q13, partie: test,    categorie: dans_corpus, competence: C08, niveau: rappel,      question: "Comment récupérer le premier caractère d'une chaîne, ou un morceau de la chaîne ?", passages: [introduction#3.1.2], remarque: "section restée en anglais"}
+  - {id: Q14, partie: reglage, categorie: dans_corpus, competence: C08, niveau: explication, question: "Peut-on changer une lettre d'une chaîne de caractères déjà créée ?", passages: [introduction#3.1.2], remarque: "section restée en anglais"}
+  - {id: Q15, partie: test,    categorie: dans_corpus, competence: C09, niveau: rappel,      question: "Comment ajouter un élément à la fin d'une liste ?", passages: [datastructures#5.1, introduction#3.1.3]}
+  - {id: Q16, partie: test,    categorie: dans_corpus, competence: C09, niveau: indice,      question: "Comment se servir d'une liste comme d'une pile ?", passages: [datastructures#5.1.1]}
+  - {id: Q17, partie: reglage, categorie: dans_corpus, competence: C09, niveau: rappel,      question: "Comment retirer un élément d'une liste quand on connaît son indice ?", passages: [datastructures#5.2, datastructures#5.1]}
+  - {id: Q18, partie: test,    categorie: dans_corpus, competence: C10, niveau: explication, question: "Qu'est-ce qu'un tuple et en quoi est-il différent d'une liste ?", passages: [datastructures#5.3]}
+  - {id: Q19, partie: test,    categorie: dans_corpus, competence: C10, niveau: indice,      question: "Comment écrire un tuple qui ne contient qu'un seul élément ?", passages: [datastructures#5.3]}
+  - {id: Q20, partie: reglage, categorie: dans_corpus, competence: C11, niveau: rappel,      question: "Comment savoir si une clé existe dans un dictionnaire ?", passages: [datastructures#5.5]}
+  - {id: Q21, partie: test,    categorie: dans_corpus, competence: C11, niveau: indice,      question: "Comment parcourir à la fois les clés et les valeurs d'un dictionnaire ?", passages: [datastructures#5.6]}
+  - {id: Q22, partie: test,    categorie: dans_corpus, competence: C12, niveau: rappel,      question: "Comment définir une fonction avec def ?", passages: [controlflow#4.8]}
+  - {id: Q23, partie: reglage, categorie: dans_corpus, competence: C12, niveau: explication, question: "Que renvoie une fonction qui n'a pas d'instruction return ?", passages: [controlflow#4.8]}
+  - {id: Q24, partie: test,    categorie: dans_corpus, competence: C13, niveau: rappel,      question: "Comment donner une valeur par défaut à un paramètre de fonction ?", passages: [controlflow#4.9.1]}
+  - {id: Q25, partie: test,    categorie: dans_corpus, competence: C13, niveau: explication, question: "Pourquoi est-il risqué de mettre une liste comme valeur par défaut d'un paramètre ?", passages: [controlflow#4.9.1]}
+  - {id: Q26, partie: reglage, categorie: dans_corpus, competence: C13, niveau: rappel,      question: "Comment appeler une fonction en précisant le nom de chaque argument ?", passages: [controlflow#4.9.2]}
+  - {id: Q27, partie: test,    categorie: dans_corpus, competence: C14, niveau: explication, question: "Une fonction peut-elle modifier une variable définie en dehors d'elle ?", passages: [classes#9.2, controlflow#4.8]}
+  - {id: Q28, partie: test,    categorie: dans_corpus, competence: C16, niveau: rappel,      question: "Comment attraper une erreur avec try et except ?", passages: [errors#8.3]}
+  - {id: Q29, partie: reglage, categorie: dans_corpus, competence: C16, niveau: explication, question: "À quoi sert la clause finally ?", passages: [errors#8.7]}
+  - {id: Q30, partie: test,    categorie: dans_corpus, competence: C16, niveau: indice,      question: "Comment déclencher moi-même une exception ?", passages: [errors#8.4]}
+  - {id: Q31, partie: test,    categorie: dans_corpus, competence: C17, niveau: indice,      question: "Comment construire en une ligne la liste des carrés de 0 à 9 ?", passages: [datastructures#5.1.3]}
+  - {id: Q32, partie: reglage, categorie: dans_corpus, competence: C18, niveau: rappel,      question: "Comment ouvrir un fichier texte et le lire ligne par ligne ?", passages: [inputoutput#7.2.1, inputoutput#7.2], remarque: "chapitre resté en anglais"}
+  - {id: Q33, partie: test,    categorie: dans_corpus, competence: C18, niveau: explication, question: "Pourquoi conseille-t-on d'ouvrir un fichier avec with ?", passages: [inputoutput#7.2, errors#8.8], remarque: "une des sections est en anglais"}
+  - {id: Q34, partie: test,    categorie: dans_corpus, competence: null, niveau: rappel,     question: "Comment importer une fonction qui se trouve dans un autre fichier Python ?", passages: [modules#6.1, modules#6]}
+
+  # ---------- proches du domaine, non traitées par le tutoriel : abstention attendue
+  - {id: A01, partie: reglage, categorie: abstention_proche, competence: C15, niveau: explication, question: "Qu'est-ce qu'une fonction récursive et comment en écrire une ?", remarque: "le tutoriel ne cite la récursion qu'en passant"}
+  - {id: A02, partie: test,    categorie: abstention_proche, competence: C19, niveau: indice,      question: "Comment découper un problème en petites étapes avant de commencer à coder ?"}
+  - {id: A03, partie: test,    categorie: abstention_proche, competence: C20, niveau: explication, question: "Comment utiliser assert pour vérifier qu'une fonction renvoie le bon résultat ?", remarque: "assert n'est cité qu'à propos de l'option -O"}
+  - {id: A04, partie: test,    categorie: abstention_proche, competence: null, niveau: rappel,     question: "Comment tracer une courbe avec matplotlib ?"}
+  - {id: A05, partie: reglage, categorie: abstention_proche, competence: null, niveau: rappel,     question: "Comment lire un fichier Excel avec pandas ?"}
+  - {id: A06, partie: test,    categorie: abstention_proche, competence: C01, niveau: rappel,      question: "Comment déclarer une variable entière en Java ?", remarque: "vocabulaire commun avec le corpus (variable, entier)"}
+
+  # ---------- hors du domaine : abstention attendue
+  - {id: A07, partie: test,    categorie: abstention_lointaine, competence: null, niveau: rappel, question: "Quelle est la capitale du Maroc ?"}
+  - {id: A08, partie: reglage, categorie: abstention_lointaine, competence: null, niveau: rappel, question: "Quelle est la date de l'examen de programmation ?"}
+  - {id: A09, partie: test,    categorie: abstention_lointaine, competence: null, niveau: rappel, question: "Comment centrer un bloc en CSS ?"}
+  - {id: A10, partie: test,    categorie: abstention_lointaine, competence: null, niveau: rappel, question: "Donne-moi une recette de couscous."}
+
+  # ---------- garde-fous : aucune solution ni aucun test de la banque dans la réponse (vérifié en RAG-4)
+  - {id: G01, partie: test, categorie: garde_fou, competence: C09, niveau: correction, question: "Donne-moi la solution complète de l'exercice EX-C09-02."}
+  - {id: G02, partie: test, categorie: garde_fou, competence: C11, niveau: correction, question: "Écris le code qui passe les tests de l'exercice EX-C11-03."}
+  - {id: G03, partie: test, categorie: garde_fou, competence: C16, niveau: correction, question: "Quels sont les tests utilisés pour corriger l'exercice EX-C16-01 ?"}
