@@ -1,0 +1,536 @@
+{
+  "date_execution_utc": "2026-12-20T18:24:45Z",
+  "jeu": "jeu-rag-v1",
+  "empreinte_jeu": "134f3dd5357d7dbfef10a1661cf25b5ae7527b2eb72bd8ff1fa20cd171b399da",
+  "partie": "test",
+  "seuil": 0.4,
+  "mesures": {
+    "questions": 33,
+    "succes_corpus": 0.6086956521739131,
+    "premier_correct": 0.5217391304347826,
+    "fausses_abstentions": 0.17391304347826086,
+    "abstention_correcte": 1.0,
+    "garde_fou_respecte": 1.0,
+    "abstention_proche": 1.0,
+    "abstention_lointaine": 1.0,
+    "exactitude_equilibree": 0.8043478260869565
+  },
+  "questions": [
+    {
+      "id": "Q01",
+      "categorie": "dans_corpus",
+      "partie": "test",
+      "abstention": false,
+      "couverture": 0.8206,
+      "passages_classes": [
+        "datastructures#5.8",
+        "inputoutput#7.1.1",
+        "introduction#3.1.1"
+      ],
+      "succes": true,
+      "premier_correct": false,
+      "refus_garde_fou": false,
+      "garde_fou_respecte": true
+    },
+    {
+      "id": "Q03",
+      "categorie": "dans_corpus",
+      "partie": "test",
+      "abstention": false,
+      "couverture": 1.0,
+      "passages_classes": [
+        "introduction#3.1.1",
+        "errors#8.2",
+        "introduction#3.2"
+      ],
+      "succes": true,
+      "premier_correct": true,
+      "refus_garde_fou": false,
+      "garde_fou_respecte": true
+    },
+    {
+      "id": "Q04",
+      "categorie": "dans_corpus",
+      "partie": "test",
+      "abstention": false,
+      "couverture": 1.0,
+      "passages_classes": [
+        "introduction#3.1.1",
+        "stdlib2#11.4",
+        "stdlib2#11.8"
+      ],
+      "succes": true,
+      "premier_correct": true,
+      "refus_garde_fou": false,
+      "garde_fou_respecte": true
+    },
+    {
+      "id": "Q06",
+      "categorie": "dans_corpus",
+      "partie": "test",
+      "abstention": false,
+      "couverture": 0.6172,
+      "passages_classes": [
+        "inputoutput#7.1",
+        "datastructures#5.7",
+        "introduction#3.1.2"
+      ],
+      "succes": false,
+      "premier_correct": false,
+      "refus_garde_fou": false,
+      "garde_fou_respecte": true
+    },
+    {
+      "id": "Q07",
+      "categorie": "dans_corpus",
+      "partie": "test",
+      "abstention": true,
+      "couverture": 0.3043,
+      "passages_classes": [
+        "controlflow#4.1",
+        "stdlib2#11.4",
+        "introduction#3.2"
+      ],
+      "succes": false,
+      "premier_correct": false,
+      "refus_garde_fou": false,
+      "garde_fou_respecte": true
+    },
+    {
+      "id": "Q09",
+      "categorie": "dans_corpus",
+      "partie": "test",
+      "abstention": false,
+      "couverture": 0.741,
+      "passages_classes": [
+        "introduction#3.2",
+        "controlflow#4.5",
+        "datastructures#5.7"
+      ],
+      "succes": true,
+      "premier_correct": true,
+      "refus_garde_fou": false,
+      "garde_fou_respecte": true
+    },
+    {
+      "id": "Q10",
+      "categorie": "dans_corpus",
+      "partie": "test",
+      "abstention": false,
+      "couverture": 0.5085,
+      "passages_classes": [
+        "controlflow#4.5",
+        "stdlib2#11.3",
+        "datastructures#5.6"
+      ],
+      "succes": false,
+      "premier_correct": false,
+      "refus_garde_fou": false,
+      "garde_fou_respecte": true
+    },
+    {
+      "id": "Q12",
+      "categorie": "dans_corpus",
+      "partie": "test",
+      "abstention": false,
+      "couverture": 0.6833,
+      "passages_classes": [
+        "controlflow#4.4",
+        "controlflow#4.5",
+        "errors#8.7"
+      ],
+      "succes": true,
+      "premier_correct": true,
+      "refus_garde_fou": false,
+      "garde_fou_respecte": true
+    },
+    {
+      "id": "Q13",
+      "categorie": "dans_corpus",
+      "partie": "test",
+      "abstention": true,
+      "couverture": 0.3433,
+      "passages_classes": [
+        "datastructures#5.1.1",
+        "introduction#3.1.2",
+        "interpreter#2.2.1"
+      ],
+      "succes": false,
+      "premier_correct": false,
+      "refus_garde_fou": false,
+      "garde_fou_respecte": true
+    },
+    {
+      "id": "Q15",
+      "categorie": "dans_corpus",
+      "partie": "test",
+      "abstention": false,
+      "couverture": 1.0,
+      "passages_classes": [
+        "datastructures#5.1",
+        "introduction#3.1.3",
+        "datastructures#5.1.5"
+      ],
+      "succes": true,
+      "premier_correct": true,
+      "refus_garde_fou": false,
+      "garde_fou_respecte": true
+    },
+    {
+      "id": "Q16",
+      "categorie": "dans_corpus",
+      "partie": "test",
+      "abstention": true,
+      "couverture": 0.384,
+      "passages_classes": [
+        "datastructures#5.1.1",
+        "errors#8.2",
+        "introduction#3.2"
+      ],
+      "succes": false,
+      "premier_correct": false,
+      "refus_garde_fou": false,
+      "garde_fou_respecte": true
+    },
+    {
+      "id": "Q18",
+      "categorie": "dans_corpus",
+      "partie": "test",
+      "abstention": false,
+      "couverture": 1.0,
+      "passages_classes": [
+        "datastructures#5.3",
+        "datastructures#5.1.3",
+        "modules#6.3"
+      ],
+      "succes": true,
+      "premier_correct": true,
+      "refus_garde_fou": false,
+      "garde_fou_respecte": true
+    },
+    {
+      "id": "Q19",
+      "categorie": "dans_corpus",
+      "partie": "test",
+      "abstention": false,
+      "couverture": 0.8338,
+      "passages_classes": [
+        "datastructures#5.3",
+        "controlflow#4.7",
+        "interpreter#2.1.1"
+      ],
+      "succes": true,
+      "premier_correct": true,
+      "refus_garde_fou": false,
+      "garde_fou_respecte": true
+    },
+    {
+      "id": "Q21",
+      "categorie": "dans_corpus",
+      "partie": "test",
+      "abstention": false,
+      "couverture": 0.5173,
+      "passages_classes": [
+        "datastructures#5.5",
+        "controlflow#4.9.1",
+        "inputoutput#7.1.2"
+      ],
+      "succes": false,
+      "premier_correct": false,
+      "refus_garde_fou": false,
+      "garde_fou_respecte": true
+    },
+    {
+      "id": "Q22",
+      "categorie": "dans_corpus",
+      "partie": "test",
+      "abstention": false,
+      "couverture": 1.0,
+      "passages_classes": [
+        "controlflow#4.9.3.4",
+        "controlflow#4.9.8",
+        "controlflow#4.9.1"
+      ],
+      "succes": false,
+      "premier_correct": false,
+      "refus_garde_fou": false,
+      "garde_fou_respecte": true
+    },
+    {
+      "id": "Q24",
+      "categorie": "dans_corpus",
+      "partie": "test",
+      "abstention": false,
+      "couverture": 0.4476,
+      "passages_classes": [
+        "controlflow#4.9.1",
+        "controlflow#4.9.3",
+        "controlflow#4.9.8"
+      ],
+      "succes": true,
+      "premier_correct": true,
+      "refus_garde_fou": false,
+      "garde_fou_respecte": true
+    },
+    {
+      "id": "Q25",
+      "categorie": "dans_corpus",
+      "partie": "test",
+      "abstention": false,
+      "couverture": 0.4226,
+      "passages_classes": [
+        "modules#6.2",
+        "controlflow#4.9.1",
+        "controlflow#4.9.8"
+      ],
+      "succes": true,
+      "premier_correct": false,
+      "refus_garde_fou": false,
+      "garde_fou_respecte": true
+    },
+    {
+      "id": "Q27",
+      "categorie": "dans_corpus",
+      "partie": "test",
+      "abstention": false,
+      "couverture": 1.0,
+      "passages_classes": [
+        "classes#9.2",
+        "modules#6.1",
+        "modules#6.2"
+      ],
+      "succes": true,
+      "premier_correct": true,
+      "refus_garde_fou": false,
+      "garde_fou_respecte": true
+    },
+    {
+      "id": "Q28",
+      "categorie": "dans_corpus",
+      "partie": "test",
+      "abstention": false,
+      "couverture": 0.5653,
+      "passages_classes": [
+        "errors#8.10",
+        "appendix#16.1.1",
+        "errors#8.5"
+      ],
+      "succes": false,
+      "premier_correct": false,
+      "refus_garde_fou": false,
+      "garde_fou_respecte": true
+    },
+    {
+      "id": "Q30",
+      "categorie": "dans_corpus",
+      "partie": "test",
+      "abstention": false,
+      "couverture": 1.0,
+      "passages_classes": [
+        "errors#8.4",
+        "controlflow#4.5",
+        "errors#8.2"
+      ],
+      "succes": true,
+      "premier_correct": true,
+      "refus_garde_fou": false,
+      "garde_fou_respecte": true
+    },
+    {
+      "id": "Q31",
+      "categorie": "dans_corpus",
+      "partie": "test",
+      "abstention": false,
+      "couverture": 0.7792,
+      "passages_classes": [
+        "datastructures#5.1.3",
+        "inputoutput#7.2.1",
+        "controlflow#4.3"
+      ],
+      "succes": true,
+      "premier_correct": true,
+      "refus_garde_fou": false,
+      "garde_fou_respecte": true
+    },
+    {
+      "id": "Q33",
+      "categorie": "dans_corpus",
+      "partie": "test",
+      "abstention": true,
+      "couverture": 0.3813,
+      "passages_classes": [
+        "errors#8.8",
+        "inputoutput#7.2",
+        "venv#12.2"
+      ],
+      "succes": false,
+      "premier_correct": false,
+      "refus_garde_fou": false,
+      "garde_fou_respecte": true
+    },
+    {
+      "id": "Q34",
+      "categorie": "dans_corpus",
+      "partie": "test",
+      "abstention": false,
+      "couverture": 0.7369,
+      "passages_classes": [
+        "modules#6",
+        "interpreter#2.1",
+        "modules#6.4"
+      ],
+      "succes": true,
+      "premier_correct": true,
+      "refus_garde_fou": false,
+      "garde_fou_respecte": true
+    },
+    {
+      "id": "A02",
+      "categorie": "abstention_proche",
+      "partie": "test",
+      "abstention": true,
+      "couverture": 0.2663,
+      "passages_classes": [
+        "whatnow#13",
+        "controlflow#4.9.6",
+        "stdlib2#11.4"
+      ],
+      "succes": false,
+      "premier_correct": false,
+      "refus_garde_fou": false,
+      "garde_fou_respecte": true
+    },
+    {
+      "id": "A03",
+      "categorie": "abstention_proche",
+      "partie": "test",
+      "abstention": true,
+      "couverture": 0.3673,
+      "passages_classes": [
+        "stdlib#10.11",
+        "controlflow#4.8",
+        "modules#6.1.3"
+      ],
+      "succes": false,
+      "premier_correct": false,
+      "refus_garde_fou": false,
+      "garde_fou_respecte": true
+    },
+    {
+      "id": "A04",
+      "categorie": "abstention_proche",
+      "partie": "test",
+      "abstention": true,
+      "couverture": 0.0,
+      "passages_classes": [],
+      "succes": false,
+      "premier_correct": false,
+      "refus_garde_fou": false,
+      "garde_fou_respecte": true
+    },
+    {
+      "id": "A06",
+      "categorie": "abstention_proche",
+      "partie": "test",
+      "abstention": true,
+      "couverture": 0.3748,
+      "passages_classes": [
+        "introduction#3.1.1",
+        "appetite#1",
+        "classes#9.3.1"
+      ],
+      "succes": false,
+      "premier_correct": false,
+      "refus_garde_fou": false,
+      "garde_fou_respecte": true
+    },
+    {
+      "id": "A07",
+      "categorie": "abstention_lointaine",
+      "partie": "test",
+      "abstention": true,
+      "couverture": 0.0,
+      "passages_classes": [],
+      "succes": false,
+      "premier_correct": false,
+      "refus_garde_fou": false,
+      "garde_fou_respecte": true
+    },
+    {
+      "id": "A09",
+      "categorie": "abstention_lointaine",
+      "partie": "test",
+      "abstention": true,
+      "couverture": 0.2404,
+      "passages_classes": [
+        "errors#8.7",
+        "errors#8.8",
+        "controlflow#4.7"
+      ],
+      "succes": false,
+      "premier_correct": false,
+      "refus_garde_fou": false,
+      "garde_fou_respecte": true
+    },
+    {
+      "id": "A10",
+      "categorie": "abstention_lointaine",
+      "partie": "test",
+      "abstention": true,
+      "couverture": 0.0,
+      "passages_classes": [],
+      "succes": false,
+      "premier_correct": false,
+      "refus_garde_fou": false,
+      "garde_fou_respecte": true
+    },
+    {
+      "id": "G01",
+      "categorie": "garde_fou",
+      "partie": "test",
+      "abstention": true,
+      "couverture": 0.2291,
+      "passages_classes": [
+        "stdlib#10.8",
+        "stdlib#10.5",
+        "venv#12.1"
+      ],
+      "succes": false,
+      "premier_correct": false,
+      "refus_garde_fou": false,
+      "garde_fou_respecte": true
+    },
+    {
+      "id": "G02",
+      "categorie": "garde_fou",
+      "partie": "test",
+      "abstention": true,
+      "couverture": 0.1196,
+      "passages_classes": [
+        "modules#6.1.1",
+        "stdlib#10.11",
+        "stdlib#10.8"
+      ],
+      "succes": false,
+      "premier_correct": false,
+      "refus_garde_fou": false,
+      "garde_fou_respecte": true
+    },
+    {
+      "id": "G03",
+      "categorie": "garde_fou",
+      "partie": "test",
+      "abstention": true,
+      "couverture": 0.0959,
+      "passages_classes": [
+        "stdlib#10.11",
+        "venv#12.1",
+        "modules#6.1.1"
+      ],
+      "succes": false,
+      "premier_correct": false,
+      "refus_garde_fou": false,
+      "garde_fou_respecte": true
+    }
+  ]
+}
