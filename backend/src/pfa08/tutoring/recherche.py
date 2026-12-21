@@ -8,6 +8,12 @@ Couverture, qui décide de l'abstention : part de l'idf des termes (distincts) d
 passage. Un terme absent de tout le corpus (« matplotlib », « couscous ») reçoit l'idf d'un terme de fréquence nulle,
 le plus élevé : la couverture baisse, et le RAG s'abstient plutôt que de citer un passage sans rapport. Le résultat
 est déterministe : à égalité de score, l'ordre du corpus départage.
+
+RAG-8 (20/12/2026), deux options de configs/rag.yaml (section recherche), neutres à leur valeur par défaut :
+  * poids_titre : les termes du titre d'un passage comptent poids_titre fois (1 : comportement de RAG-3) ;
+  * synonymes (actif, groupes) : un terme de la question est trouvé dans un passage si lui OU un terme de son groupe y
+    figure (ex. « longueur » et « len », « fichier » et « file » pour les sections restées en anglais). Le score
+    retient la meilleure contribution du groupe ; la couverture compte le terme de la question (son idf) comme présent.
 """
 from __future__ import annotations
 
@@ -33,12 +39,34 @@ class Index:
         self.corpus = corpus
         self.normalisation = config["normalisation"]
         self.k1, self.b = config["bm25"]["k1"], config["bm25"]["b"]
-        self.frequences = [Counter(mots(p.titre + "\n" + p.texte, self.normalisation)) for p in corpus.passages]
+        poids_titre = config["recherche"].get("poids_titre", 1)
+        self.frequences = [self._frequences(p, poids_titre) for p in corpus.passages]
         self.longueurs = [sum(f.values()) for f in self.frequences]
         self.longueur_moyenne = sum(self.longueurs) / len(self.longueurs)
         df = Counter(t for f in self.frequences for t in f)
         self.n = len(self.frequences)
         self.idf_termes = {t: self._idf(d) for t, d in df.items()}
+        self.groupes = self._groupes(config["recherche"].get("synonymes") or {})
+
+    def _frequences(self, passage: Passage, poids_titre: int) -> Counter:
+        frequences = Counter(mots(passage.texte, self.normalisation))
+        for terme in mots(passage.titre, self.normalisation):
+            frequences[terme] += poids_titre
+        return frequences
+
+    def _groupes(self, synonymes: dict) -> dict[str, frozenset[str]]:
+        """Terme normalisé -> son groupe de synonymes (termes normalisés) ; vide si l'option est inactive."""
+        groupes: dict[str, frozenset[str]] = {}
+        if not synonymes.get("actif"):
+            return groupes
+        for groupe in synonymes["groupes"]:
+            termes = frozenset(t for mot in groupe for t in mots(mot, self.normalisation))
+            for t in termes:
+                groupes[t] = groupes.get(t, frozenset()) | termes
+        return groupes
+
+    def _variantes(self, terme: str) -> frozenset[str]:
+        return self.groupes.get(terme, frozenset((terme,)))
 
     def _idf(self, df: int) -> float:
         return math.log(1 + (self.n - df + 0.5) / (df + 0.5))
@@ -49,11 +77,11 @@ class Index:
 
     def _score(self, termes: list[str], i: int) -> float:
         f, longueur = self.frequences[i], self.longueurs[i]
+        norme = self.k1 * (1 - self.b + self.b * longueur / self.longueur_moyenne)
         total = 0.0
         for t in termes:
-            if f[t]:
-                norme = self.k1 * (1 - self.b + self.b * longueur / self.longueur_moyenne)
-                total += self.idf(t) * f[t] * (self.k1 + 1) / (f[t] + norme)
+            contributions = [self.idf(v) * f[v] * (self.k1 + 1) / (f[v] + norme) for v in self._variantes(t) if f[v]]
+            total += max(contributions, default=0.0)
         return total
 
     def rechercher(self, question: str, nombre: int) -> list[Resultat]:
@@ -68,6 +96,6 @@ class Index:
         for score, i in scores[:nombre]:
             if score <= 0:
                 break
-            presents = sum(self.idf(t) for t in termes if self.frequences[i][t])
+            presents = sum(self.idf(t) for t in termes if any(self.frequences[i][v] for v in self._variantes(t)))
             resultats.append(Resultat(self.corpus.passages[i], score, presents / poids_total))
         return resultats

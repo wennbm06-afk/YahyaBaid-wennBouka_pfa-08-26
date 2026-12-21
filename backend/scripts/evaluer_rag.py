@@ -1,11 +1,12 @@
-"""Réglage et évaluation du RAG, temps 1, sur le jeu figé evaluation_rag/jeu_v1.yaml.
+"""Réglage et évaluation du RAG, temps 1, sur un jeu figé (evaluation_rag/jeu_v1.yaml ou jeu_v2.yaml).
 
 Usage (depuis backend/) :
-  python scripts/evaluer_rag.py regler     partie « réglage » seulement : seuil d'abstention choisi par la règle de
-                                           configs/rag.yaml ; écrit reports/rag/reglage.json (RAG-3)
-  python scripts/evaluer_rag.py tester     partie « test » : mesure finale avec le seuil inscrit dans configs/rag.yaml ;
-                                           refuse si ce seuil n'est pas fixé ; écrit reports/rag/test.json (RAG-5)
-Le jeu est contrôlé par son empreinte SHA-256 (inscrite au journal du 20/12/2026) : un jeu modifié est refusé.
+  python scripts/evaluer_rag.py regler JEU   partie « réglage » seulement : configuration choisie par la règle de
+                                             configs/rag.yaml ; écrit reports/rag/reglage[_v2].json (RAG-3, RAG-8)
+  python scripts/evaluer_rag.py tester JEU   partie « test » : mesure finale avec la configuration inscrite dans
+                                             configs/rag.yaml ; écrit reports/rag/test[_v2].json (RAG-5, RAG-8) ;
+                                             refuse si ce fichier existe déjà (la partie test ne sert qu'une fois)
+JEU : v1 ou v2. Chaque jeu est contrôlé par son empreinte SHA-256 (inscrite au journal) : un jeu modifié est refusé.
 Les solutions et tests de la banque du démonstrateur servent de textes protégés au garde-fou.
 """
 import hashlib
@@ -23,15 +24,19 @@ from pfa08.tuteur.banque import charger_banque_demonstrateur  # noqa: E402
 from pfa08.tutoring.corpus import lire_config  # noqa: E402
 from pfa08.tutoring.reponse import AssistantAide  # noqa: E402
 
-JEU = RACINE_BACKEND / "evaluation_rag/jeu_v1.yaml"
-EMPREINTE_JEU = "134f3dd5357d7dbfef10a1661cf25b5ae7527b2eb72bd8ff1fa20cd171b399da"
+# Jeu -> (fichier, empreinte inscrite au journal, suffixe des fichiers de résultats). v1 : RAG-2 ; v2 : RAG-8.
+JEUX = {
+    "v1": ("evaluation_rag/jeu_v1.yaml", "134f3dd5357d7dbfef10a1661cf25b5ae7527b2eb72bd8ff1fa20cd171b399da", ""),
+    "v2": ("evaluation_rag/jeu_v2.yaml", "5f587dd27f1d2fd5b39d5642a7ca86e368052bed5cee8cf770cb7d2684c410db", "_v2"),
+}
 SORTIE = RACINE_PROJET / "reports/rag"
 
 
-def _jeu() -> dict:
-    octets = JEU.read_bytes()
-    if hashlib.sha256(octets).hexdigest() != EMPREINTE_JEU:
-        sys.exit("jeu d'évaluation modifié : empreinte différente de celle du journal (créer une v2 datée)")
+def _jeu(nom: str) -> dict:
+    fichier, empreinte, _ = JEUX[nom]
+    octets = (RACINE_BACKEND / fichier).read_bytes()
+    if hashlib.sha256(octets).hexdigest() != empreinte:
+        sys.exit("jeu d'évaluation modifié : empreinte différente de celle du journal (créer une nouvelle version datée)")
     return yaml.safe_load(octets.decode("utf-8"))
 
 
@@ -39,33 +44,41 @@ def _proteges() -> list[str]:
     return [e[c] for e in charger_banque_demonstrateur() for c in ("solution", "tests") if e.get(c)]
 
 
-def _ecrire(nom: str, contenu: dict) -> None:
+def _ecrire(nom: str, jeu: str, contenu: dict) -> None:
     SORTIE.mkdir(parents=True, exist_ok=True)
     contenu = {"date_execution_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-               "jeu": "jeu-rag-v1", "empreinte_jeu": EMPREINTE_JEU, **contenu}
+               "jeu": f"jeu-rag-{jeu}", "empreinte_jeu": JEUX[jeu][1], **contenu}
     (SORTIE / nom).write_text(json.dumps(contenu, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"écrit : {SORTIE / nom}")
 
 
-def principal(commande: str) -> int:
-    config, jeu, proteges = lire_config(), _jeu(), _proteges()
+def principal(commande: str, nom_jeu: str) -> int:
+    if commande not in ("regler", "tester") or nom_jeu not in JEUX:
+        sys.exit(__doc__)
+    config, jeu, proteges, suffixe = lire_config(), _jeu(nom_jeu), _proteges(), JEUX[nom_jeu][2]
     if commande == "regler":
         resultat = regler(config, jeu, proteges)
         for g in resultat["grille"]:
-            print(f"seuil {g['seuil']:.2f} : succès {g['succes_corpus']:.3f}, abstention correcte "
-                  f"{g['abstention_correcte']:.3f}, exactitude équilibrée {g['exactitude_equilibree']:.3f}")
-        print(f"seuil choisi : {resultat['seuil_choisi']}")
-        _ecrire("reglage.json", resultat)
+            print(f"synonymes {g['synonymes']!s:5} titre x{g['poids_titre']} seuil {g['seuil']:.2f} : succès "
+                  f"{g['succes_corpus']:.3f}, abstention correcte {g['abstention_correcte']:.3f}, "
+                  f"exactitude équilibrée {g['exactitude_equilibree']:.3f}")
+        print(f"choisi : synonymes {resultat['synonymes_choisis']}, poids_titre {resultat['poids_titre_choisi']}, "
+              f"seuil {resultat['seuil_choisi']}")
+        _ecrire(f"reglage{suffixe}.json", nom_jeu, resultat)
         return 0
-    if commande == "tester":
-        assistant = AssistantAide(config, textes_proteges=proteges)      # lève si le seuil n'est pas fixé
-        lignes = evaluer_questions(assistant, [q for q in jeu["questions"] if q["partie"] == "test"])
-        resultat = {"partie": "test", "seuil": assistant.seuil, "mesures": mesures(lignes), "questions": lignes}
-        print(json.dumps(resultat["mesures"], ensure_ascii=False, indent=2))
-        _ecrire("test.json", resultat)
-        return 0
-    sys.exit(__doc__)
+    sortie = SORTIE / f"test{suffixe}.json"
+    if sortie.exists():
+        sys.exit(f"{sortie.name} existe déjà : la partie test de ce jeu a déjà servi (une seule exécution)")
+    assistant = AssistantAide(config, textes_proteges=proteges)      # lève si le seuil n'est pas fixé
+    lignes = evaluer_questions(assistant, [q for q in jeu["questions"] if q["partie"] == "test"])
+    recherche = config["recherche"]
+    resultat = {"partie": "test", "seuil": assistant.seuil, "poids_titre": recherche.get("poids_titre", 1),
+                "synonymes": bool((recherche.get("synonymes") or {}).get("actif")),
+                "mesures": mesures(lignes), "questions": lignes}
+    print(json.dumps(resultat["mesures"], ensure_ascii=False, indent=2))
+    _ecrire(sortie.name, nom_jeu, resultat)
+    return 0
 
 
 if __name__ == "__main__":
-    sys.exit(principal(sys.argv[1] if len(sys.argv) == 2 else ""))
+    sys.exit(principal(*sys.argv[1:3]) if len(sys.argv) == 3 else __doc__)

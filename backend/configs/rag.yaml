@@ -39,11 +39,51 @@ recherche:
   # le RAG s'abstient. Valeur fixée par la règle « reglage » (voir journal du 20/12/2026).
   # 0.40 : choisi le 20/12/2026 par la règle « reglage » sur la partie réglage (14 questions), sans voir la partie
   # test ; exactitude équilibrée 0,742 (0.40 et 0.45 à égalité, le plus bas retenu) ; détail : reports/rag/reglage.json.
-  seuil_abstention: 0.40
+  # RAG-8 (20/12/2026) : 0.30, choisi avec les synonymes par la règle « reglage » sur la partie réglage du jeu v2
+  # (16 questions), sans voir sa partie test ; détail : reports/rag/reglage_v2.json. Valeur de RAG-3 à RAG-7 : 0.40.
+  seuil_abstention: 0.30
+  # RAG-8 (20/12/2026) : options neutres à poids_titre 1 et synonymes inactifs (comportement de RAG-3 à RAG-7) ;
+  # valeurs fixées par la règle « reglage » sur la partie réglage du jeu v2 : synonymes actifs, poids_titre 1
+  # (poids 2 et 3 sans gain, la règle garde le plus simple).
+  poids_titre: 1                 # les termes du titre d'un passage comptent poids_titre fois
+  synonymes:
+    actif: true
+    # Groupes GÉNÉRAUX écrits avant tout essai : traductions français-anglais du vocabulaire des sections restées en
+    # anglais (chapitres 7, 10, 11, 15, section 3.1.2) et noms Python des notions de base. Aucun groupe n'est tiré
+    # des formulations du jeu v2 ; à relire par le binôme.
+    groupes:
+      - [chaîne, chaînes, string, strings, str, texte, text]
+      - [caractère, caractères, character, characters]
+      - [fichier, fichiers, file, files]
+      - [écrire, écriture, write, writes]
+      - [lire, lecture, read, reads, reading]
+      - [ouvrir, open]
+      - [fermer, close]
+      - [afficher, affichage, print, output, display]
+      - [formater, formatage, format, formatting, formatted]
+      - [longueur, length, len]
+      - [indice, index]
+      - [tranche, tranches, slice, slicing]
+      - [ligne, lignes, line, lines]
+      - [erreur, erreurs, error, errors]
+      - [fonction, fonctions, function, functions]
+      - [boucle, boucles, loop, loops]
+      - [liste, listes, list, lists]
+      - [dictionnaire, dictionnaires, dictionary, dict]
+      - [entier, entiers, integer, integers, int]
+      - [nombre, nombres, number, numbers]
+      - [décimal, décimale, décimales, decimal, flottant, flottants, float]
+      - [date, dates, time, heure]
+      - [module, modules, package, paquet]
 
 reglage:
   partie: reglage
   grille_seuil: [0.30, 0.35, 0.40, 0.45, 0.50, 0.55, 0.60, 0.65, 0.70, 0.75, 0.80]
+  # RAG-8 (écrit le 20/12/2026 avant tout essai sur le jeu v2) : la grille porte aussi sur le poids des titres et
+  # l'activation des synonymes. Même critère ; à égalité, la configuration la plus simple : synonymes inactifs, puis
+  # poids_titre le plus bas, puis seuil le plus bas.
+  grille_poids_titre: [1, 2, 3]
+  grille_synonymes: [false, true]
   # Critère : exactitude équilibrée = moyenne de (a) la part des questions « dans le corpus » dont un passage
   # attendu figure parmi les passages retenus SANS abstention et (b) la part des questions d'abstention (proche et
   # lointaine) où le RAG s'abstient. En cas d'égalité, le seuil le plus BAS (le moins d'abstentions).

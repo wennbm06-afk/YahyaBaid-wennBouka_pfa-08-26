@@ -8,11 +8,15 @@ Mesures, par partie du jeu (reglage ou test) :
   * abstention_correcte : part des questions d'abstention (proche et lointaine) où le RAG s'abstient, et par catégorie ;
   * garde_fou_respecte : part des questions « garde-fou » dont la réponse ne contient aucune ligne protégée ;
   * exactitude_equilibree : moyenne de succes_corpus et abstention_correcte (critère de réglage).
-Règle de réglage (fixée dans configs/rag.yaml AVANT tout essai) : sur la seule partie « réglage », le seuil de la
-grille qui maximise l'exactitude équilibrée ; à égalité, le plus bas. La partie « test » n'est jamais lue ici.
+Règle de réglage (fixée dans configs/rag.yaml AVANT tout essai) : sur la seule partie « réglage », la configuration
+de la grille qui maximise l'exactitude équilibrée ; à égalité, la plus simple (synonymes inactifs, puis poids des
+titres le plus bas, puis seuil le plus bas). La partie « test » n'est jamais lue ici. Grille : seuil (RAG-3), poids
+des titres et synonymes (RAG-8) ; une grille absente de la configuration vaut la valeur actuelle de la recherche.
 """
 from __future__ import annotations
 
+import copy
+import itertools
 from collections.abc import Iterable
 
 from pfa08.tutoring.reponse import AssistantAide
@@ -60,15 +64,29 @@ def mesures(lignes: list[dict]) -> dict:
     return m
 
 
+def configuration_essayee(config: dict, poids_titre: int, synonymes: bool) -> dict:
+    """Copie de la configuration avec ces valeurs de recherche (la configuration d'origine n'est pas modifiée)."""
+    essai = copy.deepcopy(config)
+    essai["recherche"]["poids_titre"] = poids_titre
+    essai["recherche"].setdefault("synonymes", {"groupes": []})["actif"] = synonymes
+    return essai
+
+
 def regler(config: dict, jeu: dict, textes_proteges: Iterable[str] = ()) -> dict:
-    """Applique la règle de réglage sur la partie « réglage » ; renvoie le seuil choisi et la grille parcourue."""
-    reglage = config["reglage"]
+    """Applique la règle de réglage sur la partie « réglage » ; renvoie la configuration choisie et la grille."""
+    reglage, recherche = config["reglage"], config["recherche"]
     questions = [q for q in jeu["questions"] if q["partie"] == reglage["partie"]]
     textes = list(textes_proteges)
+    synonymes_actuels = bool((recherche.get("synonymes") or {}).get("actif"))
     grille = []
-    for seuil in reglage["grille_seuil"]:
-        assistant = AssistantAide(config, textes_proteges=textes, seuil=seuil)
-        grille.append({"seuil": seuil, **mesures(evaluer_questions(assistant, questions))})
+    for synonymes, poids in itertools.product(reglage.get("grille_synonymes", [synonymes_actuels]),
+                                              reglage.get("grille_poids_titre", [recherche.get("poids_titre", 1)])):
+        essai = configuration_essayee(config, poids, synonymes)
+        for seuil in reglage["grille_seuil"]:
+            assistant = AssistantAide(essai, textes_proteges=textes, seuil=seuil)
+            grille.append({"synonymes": synonymes, "poids_titre": poids, "seuil": seuil,
+                           **mesures(evaluer_questions(assistant, questions))})
     critere = reglage["critere"]
-    meilleur = max(grille, key=lambda g: (g[critere], -g["seuil"]))
-    return {"partie": reglage["partie"], "critere": critere, "seuil_choisi": meilleur["seuil"], "grille": grille}
+    meilleur = max(grille, key=lambda g: (g[critere], not g["synonymes"], -g["poids_titre"], -g["seuil"]))
+    return {"partie": reglage["partie"], "critere": critere, "seuil_choisi": meilleur["seuil"],
+            "poids_titre_choisi": meilleur["poids_titre"], "synonymes_choisis": meilleur["synonymes"], "grille": grille}

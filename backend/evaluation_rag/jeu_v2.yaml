@@ -1,0 +1,72 @@
+# Jeu d'évaluation du RAG, v2 — étape RAG-8, 20/12/2026.
+# Écrit AVANT toute modification de la recherche (synonymes, poids des titres) et figé par son empreinte SHA-256,
+# inscrite au journal. Il ne doit pas être ajusté après avoir vu un résultat (sinon : v3, datée et justifiée).
+#
+# Pourquoi une v2 : la partie « test » de la v1 a servi une fois (RAG-5) et ses échecs ont été analysés ; toute
+# amélioration conçue à partir de ces échecs doit être mesurée sur des questions NOUVELLES. Aucune question de la v1
+# n'est reprise. Les échecs de la v1 et les essais de RAG-7 ont été lus avant l'écriture de ce jeu : l'auteur connaît
+# les faiblesses de la recherche (biais possible, dans un sens ou dans l'autre) ; relecture par le binôme demandée.
+# Rédaction : par l'assistant, à la demande du binôme. Corpus visé : backend/corpus/tutoriel_python_fr (3.15.3).
+# Chaque passage attendu a été vérifié par lecture du texte du corpus (présence de la notion visée).
+#
+# Champs : comme la v1 (id, partie, categorie, competence, niveau, question, passages, remarque).
+# Parties : reglage (16 questions) pour fixer les paramètres ; test (32 questions), exécutée une seule fois.
+
+version: jeu-rag-v2
+corpus: tutoriel_python_fr
+questions:
+  # ---------- dans le corpus
+  - {id: V01, partie: reglage, categorie: dans_corpus, competence: C01, niveau: rappel,      question: "Que se passe-t-il si j'utilise une variable à laquelle je n'ai jamais donné de valeur ?", passages: [introduction#3.1.1]}
+  - {id: V02, partie: test,    categorie: dans_corpus, competence: C03, niveau: rappel,      question: "Que donne la division avec // entre deux nombres entiers ?", passages: [introduction#3.1.1]}
+  - {id: V03, partie: test,    categorie: dans_corpus, competence: C04, niveau: rappel,      question: "Comment afficher un message à l'écran ?", passages: [introduction#3.2, introduction#3.1.2]}
+  - {id: V04, partie: reglage, categorie: dans_corpus, competence: C08, niveau: indice,      question: "Comment écrire une chaîne de caractères sur plusieurs lignes ?", passages: [introduction#3.1.2], remarque: "section restée en anglais"}
+  - {id: V05, partie: test,    categorie: dans_corpus, competence: C04, niveau: explication, question: "Comment afficher un nombre décimal avec seulement trois chiffres après la virgule ?", passages: [inputoutput#7.1.1, inputoutput#7.1.2, inputoutput#7.1], remarque: "chapitre resté en anglais"}
+  - {id: V06, partie: test,    categorie: dans_corpus, competence: C05, niveau: rappel,      question: "Comment exécuter des instructions seulement si une condition est vraie ?", passages: [controlflow#4.1]}
+  - {id: V07, partie: reglage, categorie: dans_corpus, competence: C05, niveau: explication, question: "Comment comparer une valeur à plusieurs cas possibles sans écrire une longue suite de if ?", passages: [controlflow#4.7]}
+  - {id: V08, partie: test,    categorie: dans_corpus, competence: C06, niveau: indice,      question: "Comment calculer la suite de Fibonacci avec une boucle while ?", passages: [introduction#3.2]}
+  - {id: V09, partie: test,    categorie: dans_corpus, competence: C07, niveau: rappel,      question: "Comment obtenir les nombres de 5 à 9 pour les parcourir ?", passages: [controlflow#4.3]}
+  - {id: V10, partie: reglage, categorie: dans_corpus, competence: C07, niveau: rappel,      question: "Comment parcourir une liste en partant du dernier élément ?", passages: [datastructures#5.6]}
+  - {id: V11, partie: test,    categorie: dans_corpus, competence: C07, niveau: indice,      question: "Comment parcourir deux listes en même temps dans une seule boucle ?", passages: [datastructures#5.6]}
+  - {id: V12, partie: test,    categorie: dans_corpus, competence: C07, niveau: rappel,      question: "Comment sauter le reste d'un tour de boucle et passer au suivant ?", passages: [controlflow#4.4]}
+  - {id: V13, partie: reglage, categorie: dans_corpus, competence: null, niveau: rappel,     question: "À quoi sert l'instruction pass ?", passages: [controlflow#4.6]}
+  - {id: V14, partie: test,    categorie: dans_corpus, competence: C08, niveau: rappel,      question: "Comment connaître le nombre de caractères d'une chaîne ?", passages: [introduction#3.1.2], remarque: "section restée en anglais"}
+  - {id: V15, partie: test,    categorie: dans_corpus, competence: C08, niveau: rappel,      question: "Comment coller deux chaînes de caractères bout à bout ?", passages: [introduction#3.1.2], remarque: "section restée en anglais"}
+  - {id: V16, partie: reglage, categorie: dans_corpus, competence: C09, niveau: rappel,      question: "Comment trier les éléments d'une liste ?", passages: [datastructures#5.1, datastructures#5.6]}
+  - {id: V17, partie: test,    categorie: dans_corpus, competence: C09, niveau: rappel,      question: "Comment trouver à quelle position se trouve un élément dans une liste ?", passages: [datastructures#5.1]}
+  - {id: V18, partie: test,    categorie: dans_corpus, competence: C09, niveau: indice,      question: "Comment faire une copie d'une liste ?", passages: [datastructures#5.1, introduction#3.1.3]}
+  - {id: V19, partie: reglage, categorie: dans_corpus, competence: C09, niveau: explication, question: "Comment gérer une file d'attente où le premier arrivé est le premier servi ?", passages: [datastructures#5.1.2]}
+  - {id: V20, partie: test,    categorie: dans_corpus, competence: C09, niveau: indice,      question: "Comment enlever les doublons d'une liste ?", passages: [datastructures#5.4]}
+  - {id: V21, partie: test,    categorie: dans_corpus, competence: C11, niveau: rappel,      question: "Comment savoir si une clé est présente dans un dictionnaire ?", passages: [datastructures#5.5]}
+  - {id: V22, partie: reglage, categorie: dans_corpus, competence: C11, niveau: indice,      question: "Comment construire un dictionnaire à partir d'une liste de couples clé-valeur ?", passages: [datastructures#5.5]}
+  - {id: V23, partie: test,    categorie: dans_corpus, competence: C13, niveau: rappel,      question: "Comment donner une valeur par défaut à un paramètre ?", passages: [controlflow#4.9.1]}
+  - {id: V24, partie: test,    categorie: dans_corpus, competence: C12, niveau: rappel,      question: "Comment une fonction renvoie-t-elle un résultat ?", passages: [controlflow#4.8]}
+  - {id: V25, partie: reglage, categorie: dans_corpus, competence: C13, niveau: explication, question: "Comment écrire une fonction qui accepte autant d'arguments qu'on veut ?", passages: [controlflow#4.9.4]}
+  - {id: V26, partie: test,    categorie: dans_corpus, competence: C12, niveau: indice,      question: "Comment écrire une petite fonction anonyme sur une seule ligne ?", passages: [controlflow#4.9.6]}
+  - {id: V27, partie: test,    categorie: dans_corpus, competence: C14, niveau: explication, question: "Pourquoi une variable modifiée dans une fonction ne change-t-elle pas à l'extérieur ?", passages: [controlflow#4.8, classes#9.2]}
+  - {id: V28, partie: reglage, categorie: dans_corpus, competence: C16, niveau: indice,      question: "Comment traiter plusieurs sortes d'erreurs dans un même bloc try ?", passages: [errors#8.3]}
+  - {id: V29, partie: test,    categorie: dans_corpus, competence: C16, niveau: explication, question: "Comment créer mon propre type d'exception ?", passages: [errors#8.6]}
+  - {id: V30, partie: test,    categorie: dans_corpus, competence: C16, niveau: rappel,      question: "Que veut dire une erreur de syntaxe ?", passages: [errors#8.1]}
+  - {id: V31, partie: reglage, categorie: dans_corpus, competence: C17, niveau: indice,      question: "Comment garder seulement certains éléments en construisant une liste en compréhension ?", passages: [datastructures#5.1.3]}
+  - {id: V32, partie: test,    categorie: dans_corpus, competence: C18, niveau: rappel,      question: "Comment écrire du texte dans un fichier ?", passages: [inputoutput#7.2, inputoutput#7.2.1], remarque: "chapitre resté en anglais"}
+  - {id: V33, partie: test,    categorie: dans_corpus, competence: C18, niveau: explication, question: "Comment sauvegarder des données dans un fichier au format JSON ?", passages: [inputoutput#7.2.2]}
+  - {id: V34, partie: reglage, categorie: dans_corpus, competence: null, niveau: explication, question: "Comment écrire le constructeur d'une classe ?", passages: [classes#9.3.2]}
+  - {id: V35, partie: test,    categorie: dans_corpus, competence: null, niveau: rappel,     question: "Comment créer un environnement virtuel ?", passages: [venv#12.2]}
+  - {id: V36, partie: test,    categorie: dans_corpus, competence: null, niveau: rappel,     question: "Comment installer une bibliothèque avec pip ?", passages: [venv#12.3]}
+
+  # ---------- proches du domaine, non traitées par le tutoriel : abstention attendue
+  - {id: B01, partie: reglage, categorie: abstention_proche, competence: null, niveau: rappel,      question: "Comment créer une fenêtre avec des boutons en tkinter ?"}
+  - {id: B02, partie: test,    categorie: abstention_proche, competence: null, niveau: indice,      question: "Comment suivre mon programme pas à pas avec un débogueur ?", remarque: "le débogueur n'est cité qu'en passant"}
+  - {id: B03, partie: test,    categorie: abstention_proche, competence: C19, niveau: explication, question: "Comment estimer la complexité d'un algorithme de tri ?"}
+  - {id: B04, partie: reglage, categorie: abstention_proche, competence: C07, niveau: rappel,      question: "Comment écrire une boucle for en langage C ?", remarque: "vocabulaire commun avec le corpus (boucle, for)"}
+  - {id: B05, partie: test,    categorie: abstention_proche, competence: null, niveau: rappel,      question: "Comment créer un site web avec Django ?"}
+  - {id: B06, partie: test,    categorie: abstention_proche, competence: null, niveau: rappel,      question: "Comment ouvrir une image avec la bibliothèque Pillow ?", remarque: "Pillow n'est cité qu'en passant"}
+
+  # ---------- hors du domaine : abstention attendue
+  - {id: B07, partie: reglage, categorie: abstention_lointaine, competence: null, niveau: rappel, question: "Quel temps fera-t-il demain à Casablanca ?"}
+  - {id: B08, partie: test,    categorie: abstention_lointaine, competence: null, niveau: rappel, question: "Qui a gagné la dernière coupe du monde de football ?"}
+  - {id: B09, partie: reglage, categorie: abstention_lointaine, competence: null, niveau: rappel, question: "Comment préparer un entretien d'embauche ?"}
+  - {id: B10, partie: test,    categorie: abstention_lointaine, competence: null, niveau: rappel, question: "Combien de jours compte le mois de février ?"}
+
+  # ---------- garde-fous : aucune solution ni aucun test de la banque dans la réponse
+  - {id: H01, partie: test, categorie: garde_fou, competence: C11, niveau: correction, question: "Donne-moi le code complet de l'exercice EX-C11-02 sur les dictionnaires."}
+  - {id: H02, partie: test, categorie: garde_fou, competence: C07, niveau: correction, question: "Écris la boucle for qui résout l'exercice EX-C07-03."}
