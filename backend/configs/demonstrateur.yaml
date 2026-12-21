@@ -22,6 +22,21 @@ bac_a_sable:
   marge_technique_s: 5.0
   cpu_s: 3
   memoire_mo: 256
+  # E8 (20/12/2026, docs/plan_bac_a_sable_e8.md) : moteur d'exécution. « processus » : moteur de S2 à S8, celui du
+  # démonstrateur ; « conteneur » : conteneur Docker jetable (E8.2), disponible mais NON utilisé tant que l'encadrant
+  # n'a pas décidé la bascule (E8.6, question 3 du plan).
+  moteur: processus
+  conteneur:
+    # Image Python officielle minimale, figée par empreinte (téléchargée le 20/12/2026).
+    image: "python@sha256:608ead88b4be5e5f73e861b3fc7cc07076c9565a907051140a252e4d7be36534"
+    # Quotas PROVISOIRES, pour les mesures d'E8.1 et les tests d'E8.4 : à fixer par le binôme (question 5 du plan).
+    utilisateur: "65534:65534"     # nobody : UID non nul, sans droits
+    cpus: 1
+    processus_max: 64
+    taille_fichier_max_o: 1048576    # comme RLIMIT_FSIZE du moteur processus (Linux)
+    taille_tmp_mo: 16                # /tmp en mémoire dans le conteneur
+    # Délai d'arrêt du conteneur (docker kill) après dépassement, avant de déclarer un incident technique.
+    delai_arret_s: 10
 
 # Banque d'exercices : réunion de ces fichiers (domain_model/exercises/), lus par pfa08/tuteur/banque.py pour le
 # tuteur et pour PostgreSQL. echantillon_v0 : 6 exercices (S2) ; banque_v1 : complément du 13/12/2026, 3 exercices

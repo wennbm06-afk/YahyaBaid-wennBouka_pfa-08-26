@@ -76,8 +76,11 @@ def test_titre_version_et_limites_lus_en_configuration():
     assert APP.title == CONFIG["application"]["titre"] and APP.version == CONFIG["application"]["version"]
     limites = APP.state.tuteur.limites
     # B2 (16/12/2026) : le délai unique delai_s est séparé en limite pédagogique et marge technique.
+    # E8 (20/12/2026) : la section porte aussi moteur et conteneur ; les clés sont donc nommées.
+    bac = CONFIG["bac_a_sable"]
     assert (limites.limite_temps_s, limites.marge_technique_s, limites.cpu_s, limites.memoire_mo) == \
-        tuple(CONFIG["bac_a_sable"].values())
+        (bac["limite_temps_s"], bac["marge_technique_s"], bac["cpu_s"], bac["memoire_mo"])
+    assert limites.moteur == bac["moteur"] == "processus"
 
 
 def test_limites_du_bac_a_sable_transmises_a_l_execution(monkeypatch):

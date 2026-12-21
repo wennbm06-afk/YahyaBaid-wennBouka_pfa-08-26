@@ -1,0 +1,60 @@
+{
+  "date_execution_utc": "2026-12-20T19:50:20Z",
+  "poste": {
+    "systeme": "Windows-11-10.0.26300-SP0",
+    "docker": "29.10.1",
+    "python_hote": "3.14.5"
+  },
+  "image": "python@sha256:608ead88b4be5e5f73e861b3fc7cc07076c9565a907051140a252e4d7be36534",
+  "exercice": "EX-C05-01",
+  "marge_mesure_s": 60.0,
+  "marge_technique_configuree_s": 5.0,
+  "demarrage_seul_s": {
+    "n": 10,
+    "min": 2.099,
+    "mediane": 2.332,
+    "max": 3.659
+  },
+  "decalage_horloge_s": {
+    "n": 10,
+    "min": 0.475,
+    "mediane": 0.645,
+    "max": 1.379
+  },
+  "correction_conteneur_s": {
+    "n": 10,
+    "min": 2.984,
+    "mediane": 3.204,
+    "max": 4.915
+  },
+  "correction_processus_s": {
+    "n": 10,
+    "min": 0.458,
+    "mediane": 0.574,
+    "max": 1.004
+  },
+  "verdicts_conteneur": [
+    "correct",
+    "correct",
+    "correct",
+    "correct",
+    "correct",
+    "correct",
+    "correct",
+    "correct",
+    "correct",
+    "correct"
+  ],
+  "verdicts_processus": [
+    "correct",
+    "correct",
+    "correct",
+    "correct",
+    "correct",
+    "correct",
+    "correct",
+    "correct",
+    "correct",
+    "correct"
+  ]
+}

@@ -30,6 +30,7 @@ regeneration:
     - {motif: "reports/s7/*", mode: exclu, motif_exclusion: "campagne S7 hors de rejeu.sh (evaluer_s7.py, ≈ 1 h 30, exécutée une seule fois le 18/12/2026)"}
     - {motif: "reports/c2/*", mode: exclu, motif_exclusion: "comparaison C2 hors de rejeu.sh (comparer_ordres_c2.py, ≈ 20 s, déterministe)"}
     - {motif: "reports/rag/*", mode: exclu, motif_exclusion: "réglage et évaluation du RAG hors de rejeu.sh (evaluer_rag.py, quelques secondes, déterministe ; règle ajoutée le 20/12/2026, RAG-3)"}
+    - {motif: "reports/e8/*", mode: exclu, motif_exclusion: "mesures du bac à sable E8.1 hors de rejeu.sh (mesurer_conteneur_e8.py, dépendent du poste et de Docker ; règle ajoutée le 20/12/2026)"}
     - {motif: "reports/dkt/graines*", mode: exclu, motif_exclusion: "régénéré seulement avec COMPLET=1 (≈ 25 min de plus)"}
     - {motif: "reports/s5/fenetres/entrainement_*", mode: exclu, motif_exclusion: "régénéré seulement avec COMPLET=1"}
     - {motif: "reports/bkt/bootstrap_ic95.json", mode: exclu, motif_exclusion: "produit par bootstrap_ci.py (S3), hors de rejeu.sh"}

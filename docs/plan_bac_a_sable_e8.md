@@ -134,3 +134,30 @@ hors du périmètre d'un PFA.
    `docs/protocole_r11.md`)
 4. Sur quelle machine le recueil aura-t-il lieu, et Docker y est-il autorisé ?
 5. Quels quotas viser ? À fixer après E8.1 ; aucune valeur n'est proposée ici.
+
+## 9. État au 20/12/2026 (demande du binôme : « fais tout »)
+
+| Étape | État |
+|---|---|
+| E8.1 | Faite : `backend/scripts/mesurer_conteneur_e8.py`, résultats dans `reports/e8/mesures_e8_1.json` (10 répétitions sur ce poste) |
+| E8.2 | Faite : moteur `conteneur` (`backend/src/pfa08/domain_model/sandbox_conteneur.py`), choisi par `bac_a_sable.moteur` ; **le démonstrateur reste sur `processus`** |
+| E8.3 | Non faite : elle change un verdict (constat B), ce qui demande l'accord du binôme (question 1) |
+| E8.4 | Faite pour le moteur `conteneur` (`backend/tests/test_evasion_e8.py`) ; avec le moteur `processus`, seuls les tests sans effet sur l'hôte sont joués, et leur échec attendu est marqué comme tel |
+| E8.5 | Faite : suite complète, PostgreSQL, instantané de l'API, empreintes (voir le journal) |
+| E8.6 | Non faite : bascule soumise à la décision de l'encadrant (question 3) |
+
+Ce que les mesures d'E8.1 apprennent :
+- **Coût** : une correction dure 3,2 s en médiane avec le conteneur (maximum 4,9 s), contre 0,57 s avec un processus.
+  Avec la marge technique actuelle de 5 s, une bascule produirait des incidents techniques sur ce poste : la marge
+  est à revoir avec les quotas (question 5).
+- **Horloges** : l'heure lue dans le conteneur diffère de celle de l'hôte de 0,5 à 1,4 s pendant un appel. Ce chiffre
+  mêle un décalage d'horloge et la durée du démarrage. Le moteur ne compare donc jamais les deux horloges : il compte
+  le début à l'heure de l'hôte où le fichier « debut » apparaît.
+
+Choix faits sans attendre les réponses, à confirmer :
+- les valeurs **provisoires** de `bac_a_sable.conteneur` (utilisateur 65534, 1 processeur, 64 processus, fichiers de
+  1 Mio au plus, `/tmp` de 16 Mo) ;
+- le dossier de travail est **monté** (un dossier temporaire neuf, jamais un dossier du dépôt) au lieu d'un `tmpfs`,
+  pour que l'hôte voie le fichier « debut » ; sa taille est bornée par la limite de taille des fichiers.
+
+Restent ouverts : H (sortie massive lue en entier par l'hôte, avec les deux moteurs ; E8.3), F et G (question 2).

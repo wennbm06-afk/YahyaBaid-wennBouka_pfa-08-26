@@ -24,7 +24,6 @@ S8, B4 (17/12/2026) : le correctif (a) peut être passé en paramètre (regle), 
 from __future__ import annotations
 
 import uuid
-from dataclasses import dataclass
 from typing import Any, Callable
 
 import yaml
@@ -32,6 +31,7 @@ import yaml
 from pfa08.chemins import RACINE_BACKEND
 from pfa08.domain_model.graph import Referentiel, charger_referentiel
 from pfa08.domain_model.sandbox import VERSION_CORRECTEUR, executer
+from pfa08.domain_model.sandbox_conteneur import executer_conteneur
 from pfa08.knowledge_tracing.bkt import ParametresBKT
 from pfa08.knowledge_tracing.etat import mettre_a_jour
 from pfa08.knowledge_tracing.regle_maitrise import RegleMaitrise
@@ -43,6 +43,7 @@ from pfa08.tuteur.incidents import IncidentCorrection, controler_rejeu
 from pfa08.tuteur.catalogue import referentiel_public, vue_publique_exercice
 from pfa08.tuteur.objectif import ParametresObjectif, RecommandationObjectif, recommander_vers_objectif
 from pfa08.tuteur.version_etat import VersionEtat, empreinte_bkt
+from pfa08.tuteur.limites_bac_a_sable import LimitesBacASable  # noqa: F401 (réexportée)
 
 # Fichiers lus par le démonstrateur, relatifs à backend/ (pfa08.chemins).
 FICHIER_CONFIGURATION = "configs/recommandation.yaml"
@@ -58,23 +59,6 @@ class ExerciceInconnu(LookupError):
 
 class CompetenceInconnue(LookupError):
     """L'identifiant de compétence demandé n'existe pas dans le référentiel."""
-
-
-@dataclass(frozen=True)
-class LimitesBacASable:
-    """Limites de l'exécution isolée d'une soumission (section bac_a_sable de configs/demonstrateur.yaml).
-
-    limite_temps_s : limite pédagogique par défaut (s), temps laissé au code de l'apprenant et aux tests ; un
-        exercice peut la remplacer par sa propre clé limite_temps_s ;
-    marge_technique_s : temps laissé à l'interpréteur pour démarrer (s) ; au-delà, incident technique ;
-    cpu_s : temps processeur maximal (s, Linux) ; memoire_mo : mémoire maximale (Mo, Linux).
-    Sous Windows, seuls les deux délais s'appliquent (sandbox.py).
-    """
-
-    limite_temps_s: float
-    marge_technique_s: float
-    cpu_s: int
-    memoire_mo: int
 
 
 class Tuteur:
@@ -136,10 +120,13 @@ class Tuteur:
         controler_rejeu(requete_id, code, self.stockage.reponses_incidents(requete_id))
         # Correction isolée (aucun état lu ni écrit). Limite pédagogique : celle de l'exercice s'il en déclare
         # une (clé limite_temps_s), sinon celle de la configuration.
-        resultat = executer(code, exercice["tests"],
-                            timeout_s=float(exercice.get("limite_temps_s", self.limites.limite_temps_s)),
-                            cpu_s=self.limites.cpu_s, mem_mo=self.limites.memoire_mo,
-                            marge_s=self.limites.marge_technique_s)
+        limites = {"timeout_s": float(exercice.get("limite_temps_s", self.limites.limite_temps_s)),
+                   "cpu_s": self.limites.cpu_s, "mem_mo": self.limites.memoire_mo,
+                   "marge_s": self.limites.marge_technique_s}
+        if self.limites.moteur == "conteneur":           # E8.2 : même contrat, conteneur jetable
+            resultat = executer_conteneur(code, exercice["tests"], self.limites.conteneur, **limites)
+        else:
+            resultat = executer(code, exercice["tests"], **limites)
         if not resultat.pedagogique:
             return self.stockage.enregistrer_incident(
                 apprenant_id, exercice["id"], exercice["competence"], requete_id, code, resultat.verdict,
