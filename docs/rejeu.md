@@ -53,7 +53,7 @@ Sur 23 artefacts comparés, 21 sont identiques octet pour octet au premier passa
 (`provenance.json`) et une durée (`resultats_s3.json`). Les métriques sont toutes identiques.
 
 `backend/requirements-lock.txt` contient le `pip freeze` complet de cet environnement, dépendances indirectes
-comprises (par exemple starlette 1.10.0, à l'origine d'un avertissement de dépréciation sans effet sur les tests).
+comprises (par exemple starlette 1.10.0, à l'origine d'un avertissement de dépréciation sans effet sur les tests). Ajout du 20/12/2026 : `psycopg==3.3.9` et `psycopg-binary==3.3.9`, déjà demandés par `requirements.txt` mais absents de ce relevé ; sans eux, un environnement neuf installé depuis le verrou ne peut pas lancer les tests PostgreSQL (`pg_local.sh`). Aucune autre ligne n'a changé.
 
 ## Archive autonome et contrôle à deux niveaux (S8, 16/12/2026)
 
