@@ -55,3 +55,15 @@ objectif:
   # Ordre des prérequis proposés (pfa08/tuteur/ordre_prerequis.py, S8 C2, 18/12/2026) : p2_historique (ordre du
   # 13/12/2026, gardé par le démonstrateur), direct_simple, candidat_s7q3 (arbitrage S7-Q3 de l'encadrant).
   ordre_prerequis: p2_historique
+
+# Comptes des apprenants (pfa08/comptes/, étape UI-1, 22/12/2026) : pseudonyme unique à la casse près et mot de passe ;
+# aucune donnée personnelle. Les données d'un compte ne sont lisibles qu'avec sa session (api/acces.py).
+comptes:
+  motif_pseudonyme: "[A-Za-z0-9_-]{3,32}"   # même règle que MOTIF_PSEUDONYME de l'interface (frontend/src/config.ts)
+  mot_de_passe_longueur_min: 8
+  mot_de_passe_longueur_max: 128
+  duree_session_h: 12                        # une séance de travail ; au-delà, se reconnecter
+  essais_max: 5                              # échecs de connexion d'affilée avant blocage temporaire
+  blocage_s: 300
+  # scrypt : n = 2^14, r = 8, p = 1 (paramètres interactifs recommandés par l'auteur de scrypt), clé de 32 octets.
+  scrypt: {n: 16384, r: 8, p: 1, longueur_cle: 32}

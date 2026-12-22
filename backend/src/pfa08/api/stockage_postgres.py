@@ -55,6 +55,8 @@ class StockagePostgres:
             cur.execute((RACINE_BACKEND / "sql/migration_s6_politiques.sql").read_text(encoding="utf-8"))
             # S8, B3 : colonnes de version de etat_maitrise (ajout seul, idempotent).
             cur.execute((RACINE_BACKEND / "sql/migration_s8_versions.sql").read_text(encoding="utf-8"))
+            # UI-1 (22/12/2026) : comptes et sessions des apprenants (ajout seul, idempotent).
+            cur.execute((RACINE_BACKEND / "sql/migration_comptes.sql").read_text(encoding="utf-8"))
             for c in comp["competences"]:
                 cur.execute("INSERT INTO competence VALUES (%s,%s,%s,%s,%s) ON CONFLICT (competence_id) DO UPDATE "
                             "SET nom=EXCLUDED.nom, niveau=EXCLUDED.niveau, noyau=EXCLUDED.noyau, version_ref=EXCLUDED.version_ref",

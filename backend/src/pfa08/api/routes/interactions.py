@@ -6,8 +6,9 @@ S8, B2 (16/12/2026) : verdict de correction, incidents sans mise à jour BKT, re
 """
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 
+from pfa08.api.acces import verifier_acces
 from pfa08.api.contrats import EtatMaitrise, IncidentPublic, ResultatInteraction, SoumissionReponse
 from pfa08.api.dependances import obtenir_tuteur
 from pfa08.domain_model.sandbox import VERDICTS
@@ -18,13 +19,15 @@ router = APIRouter()
 
 
 @router.post("/interactions", response_model=ResultatInteraction)
-def soumettre(s: SoumissionReponse, tuteur: Tuteur = Depends(obtenir_tuteur)) -> ResultatInteraction:
+def soumettre(s: SoumissionReponse, request: Request, tuteur: Tuteur = Depends(obtenir_tuteur)) -> ResultatInteraction:
     """Corrige la soumission et renvoie le verdict et, s'il porte sur la réponse, la mise à jour de la maîtrise.
 
     Réponses : 200 avec ResultatInteraction (verdict pédagogique, ou incident : maitrise et interaction_id à None) ;
     404 si l'exercice est inconnu ; 409 si la requête rejouée après un incident porte un autre code ;
-    422 si l'entrée est invalide (champ manquant, code de plus de 20 000 caractères, requete_id non UUID).
+    422 si l'entrée est invalide (champ manquant, code de plus de 20 000 caractères, requete_id non UUID) ;
+    UI-1 : 401/403 si apprenant_id est un compte et que la requête n'en porte pas la session (api/acces.py).
     """
+    verifier_acces(request, s.apprenant_id)
     try:
         e = tuteur.soumettre(s.apprenant_id, s.exercice_id, s.code, s.requete_id)
     except ExerciceInconnu:
