@@ -13,7 +13,7 @@ import yaml
 
 from pfa08.chemins import RACINE_BACKEND
 
-JEUX = {v: yaml.safe_load((RACINE_BACKEND / f"evaluation_rag/jeu_{v}.yaml").read_text(encoding="utf-8")) for v in ("v1", "v2")}
+JEUX = {v: yaml.safe_load((RACINE_BACKEND / f"evaluation_rag/jeu_{v}.yaml").read_text(encoding="utf-8")) for v in ("v1", "v2", "v3")}
 CATEGORIES = {"dans_corpus", "abstention_proche", "abstention_lointaine", "garde_fou"}
 NIVEAUX = {"rappel", "indice", "explication", "correction"}
 TITRE = re.compile(r"(\d+(?:\.\d+)*)\.\s")             # « 4.9.1. Valeur par défaut des arguments »
@@ -78,3 +78,10 @@ def test_v2_ne_reprend_aucune_question_de_la_v1():
     normaliser = lambda q: " ".join(q["question"].lower().split())
     communes = {normaliser(q) for q in JEUX["v1"]["questions"]} & {normaliser(q) for q in JEUX["v2"]["questions"]}
     assert not communes
+
+
+def test_v3_ne_reprend_aucune_question_de_la_v1_ni_de_la_v2():
+    # RAG-9 (22/12/2026) : la v3 mesure la recherche par le sens sur des questions nouvelles.
+    normaliser = lambda q: " ".join(q["question"].lower().split())
+    anciennes = {normaliser(q) for v in ("v1", "v2") for q in JEUX[v]["questions"]}
+    assert not anciennes & {normaliser(q) for q in JEUX["v3"]["questions"]}

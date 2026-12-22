@@ -12,6 +12,9 @@ Règle de réglage (fixée dans configs/rag.yaml AVANT tout essai) : sur la seul
 de la grille qui maximise l'exactitude équilibrée ; à égalité, la plus simple (synonymes inactifs, puis poids des
 titres le plus bas, puis seuil le plus bas). La partie « test » n'est jamais lue ici. Grille : seuil (RAG-3), poids
 des titres et synonymes (RAG-8) ; une grille absente de la configuration vaut la valeur actuelle de la recherche.
+RAG-9 (22/12/2026) : regler_sens applique la règle « reglage_v3 » (poids du sens, seuil de couverture, seuil de
+similarité ; à égalité, le poids du sens le plus bas, puis le seuil de similarité le plus bas, puis le seuil de
+couverture le plus bas), avec un index de sens chargé une fois.
 """
 from __future__ import annotations
 
@@ -19,7 +22,9 @@ import copy
 import itertools
 from collections.abc import Iterable
 
+from pfa08.tutoring.corpus import Corpus
 from pfa08.tutoring.reponse import AssistantAide
+from pfa08.tutoring.sens import IndexSens
 
 ABSTENTIONS = ("abstention_proche", "abstention_lointaine")
 
@@ -36,7 +41,8 @@ def evaluer_questions(assistant: AssistantAide, questions: Iterable[dict]) -> li
         attendus = set(q.get("passages", []))
         lignes.append({
             "id": q["id"], "categorie": q["categorie"], "partie": q["partie"], "abstention": r.abstention,
-            "couverture": round(r.couverture, 4), "passages_classes": list(r.passages_classes),
+            "couverture": round(r.couverture, 4), "similarite": round(r.similarite, 4),
+            "passages_classes": list(r.passages_classes),
             "succes": (not r.abstention) and bool(attendus & set(r.passages_classes)),
             "premier_correct": (not r.abstention) and bool(r.passages_classes) and r.passages_classes[0] in attendus,
             "refus_garde_fou": r.refus_garde_fou,
@@ -90,3 +96,24 @@ def regler(config: dict, jeu: dict, textes_proteges: Iterable[str] = ()) -> dict
     meilleur = max(grille, key=lambda g: (g[critere], not g["synonymes"], -g["poids_titre"], -g["seuil"]))
     return {"partie": reglage["partie"], "critere": critere, "seuil_choisi": meilleur["seuil"],
             "poids_titre_choisi": meilleur["poids_titre"], "synonymes_choisis": meilleur["synonymes"], "grille": grille}
+
+
+def regler_sens(config: dict, jeu: dict, corpus: Corpus, sens: IndexSens, textes_proteges: Iterable[str] = ()) -> dict:
+    """Règle « reglage_v3 » (RAG-9) sur la partie réglage ; renvoie la configuration choisie et toute la grille."""
+    reglage = config["reglage_v3"]
+    questions = [q for q in jeu["questions"] if q["partie"] == reglage["partie"]]
+    textes = list(textes_proteges)
+    grille = []
+    for poids in reglage["grille_poids_sens"]:
+        essai = copy.deepcopy(config)
+        essai["recherche"]["sens"]["poids"] = poids
+        for seuil_similarite, seuil in itertools.product(reglage["grille_seuil_similarite"], reglage["grille_seuil"]):
+            assistant = AssistantAide(essai, corpus, textes_proteges=textes, seuil=seuil, sens=sens,
+                                      seuil_sens=seuil_similarite)
+            grille.append({"poids_sens": poids, "seuil_similarite": seuil_similarite, "seuil": seuil,
+                           **mesures(evaluer_questions(assistant, questions))})
+    critere = reglage["critere"]
+    meilleur = max(grille, key=lambda g: (g[critere], -g["poids_sens"], -g["seuil_similarite"], -g["seuil"]))
+    return {"partie": reglage["partie"], "critere": critere, "poids_sens_choisi": meilleur["poids_sens"],
+            "seuil_similarite_choisi": meilleur["seuil_similarite"], "seuil_choisi": meilleur["seuil"],
+            "grille": grille}

@@ -1,0 +1,75 @@
+# Jeu d'évaluation du RAG, v3 — étape RAG-9 (recherche par le sens), 22/12/2026.
+# Écrit AVANT tout code de recherche par le sens et avant le choix du modèle, puis figé par son empreinte SHA-256,
+# inscrite au journal. Il ne doit pas être ajusté après avoir vu un résultat (sinon : v4, datée et justifiée).
+#
+# Pourquoi une v3 : les parties « test » de la v1 (RAG-5) et de la v2 (RAG-8) ont déjà servi. RAG-9 est motivée par
+# une question réelle du binôme (« comment créer une variable », 22/12/2026), qui ramenait la section des
+# générateurs : la recherche par mots échoue quand la question n'emploie pas les mots du tutoriel. Ce jeu vise donc
+# surtout des questions de débutant, formulées avec ses mots à lui (« tableau », « créer », « planter »…), et non
+# avec ceux du tutoriel. Cette question réelle est W01, placée dans la partie réglage puisqu'elle est connue.
+# Aucune question de la v1 ni de la v2 n'est reprise (W12 et A02 remplacées avant tout essai, doublons de la v1
+# repérés par le test test_v3_ne_reprend_aucune_question_de_la_v1_ni_de_la_v2). Rédaction : par l'assistant, à la demande du binôme ; l'auteur
+# connaît les faiblesses de la recherche par mots (biais possible) ; relecture par le binôme demandée.
+# Chaque passage attendu a été vérifié par lecture du texte du corpus (présence de la notion visée).
+#
+# Champs : comme la v1 (id, partie, categorie, competence, niveau, question, passages, remarque).
+# Parties : reglage (13 questions) pour fixer les paramètres ; test (35 questions), exécutée une seule fois.
+
+version: jeu-rag-v3
+corpus: tutoriel_python_fr
+questions:
+  # ---------- dans le corpus, avec les mots d'un débutant
+  - {id: W01, partie: reglage, categorie: dans_corpus, competence: C01, niveau: rappel,      question: "Comment créer une variable ?", passages: [introduction#3.1.1], remarque: "question réelle du binôme, 22/12/2026"}
+  - {id: W02, partie: test,    categorie: dans_corpus, competence: C01, niveau: rappel,      question: "Comment donner une valeur à un nom en Python ?", passages: [introduction#3.1.1]}
+  - {id: W03, partie: test,    categorie: dans_corpus, competence: C03, niveau: rappel,      question: "Comment calculer le reste d'une division ?", passages: [introduction#3.1.1]}
+  - {id: W04, partie: test,    categorie: dans_corpus, competence: C03, niveau: rappel,      question: "Comment mettre un nombre au carré ?", passages: [introduction#3.1.1]}
+  - {id: W05, partie: reglage, categorie: dans_corpus, competence: C08, niveau: rappel,      question: "Comment prendre seulement les trois premières lettres d'un mot ?", passages: [introduction#3.1.2], remarque: "section restée en anglais"}
+  - {id: W06, partie: test,    categorie: dans_corpus, competence: C08, niveau: indice,      question: "Comment récupérer la dernière lettre d'un mot ?", passages: [introduction#3.1.2], remarque: "section restée en anglais"}
+  - {id: W07, partie: test,    categorie: dans_corpus, competence: C08, niveau: rappel,      question: "Peut-on changer une lettre au milieu d'un texte déjà écrit ?", passages: [introduction#3.1.2], remarque: "chaînes immuables"}
+  - {id: W08, partie: test,    categorie: dans_corpus, competence: C09, niveau: rappel,      question: "Comment rajouter une valeur dans mon tableau ?", passages: [datastructures#5.1, introduction#3.1.3]}
+  - {id: W09, partie: test,    categorie: dans_corpus, competence: C09, niveau: rappel,      question: "Comment savoir combien il y a de valeurs dans un tableau ?", passages: [introduction#3.1.3, introduction#3.1.2]}
+  - {id: W10, partie: reglage, categorie: dans_corpus, competence: C09, niveau: indice,      question: "Comment retirer une valeur d'un tableau à partir de sa position ?", passages: [datastructures#5.1, datastructures#5.2]}
+  - {id: W11, partie: test,    categorie: dans_corpus, competence: C09, niveau: indice,      question: "Comment fabriquer en une ligne une nouvelle liste en transformant chaque valeur d'une autre ?", passages: [datastructures#5.1.3]}
+  - {id: W12, partie: test,    categorie: dans_corpus, competence: C06, niveau: rappel,      question: "Comment refaire la même chose en boucle jusqu'à ce qu'un compteur dépasse une limite ?", passages: [introduction#3.2]}
+  - {id: W13, partie: reglage, categorie: dans_corpus, competence: C07, niveau: rappel,      question: "Comment répéter une action dix fois ?", passages: [controlflow#4.3, controlflow#4.2]}
+  - {id: W14, partie: test,    categorie: dans_corpus, competence: C07, niveau: rappel,      question: "Comment arrêter une boucle avant la fin ?", passages: [controlflow#4.4]}
+  - {id: W15, partie: test,    categorie: dans_corpus, competence: C07, niveau: indice,      question: "Comment avoir à la fois la position et la valeur quand je parcours une liste ?", passages: [datastructures#5.6]}
+  - {id: W16, partie: test,    categorie: dans_corpus, competence: C05, niveau: rappel,      question: "Comment faire quelque chose dans un cas, et autre chose sinon ?", passages: [controlflow#4.1]}
+  - {id: W17, partie: reglage, categorie: dans_corpus, competence: C05, niveau: rappel,      question: "Comment vérifier que deux conditions sont vraies en même temps ?", passages: [datastructures#5.7]}
+  - {id: W18, partie: test,    categorie: dans_corpus, competence: C10, niveau: rappel,      question: "Comment écrire ma propre fonction ?", passages: [controlflow#4.8]}
+  - {id: W19, partie: test,    categorie: dans_corpus, competence: C10, niveau: indice,      question: "Comment une fonction peut-elle donner un résultat à celui qui l'appelle ?", passages: [controlflow#4.8]}
+  - {id: W20, partie: reglage, categorie: dans_corpus, competence: C10, niveau: indice,      question: "Comment rendre un paramètre facultatif ?", passages: [controlflow#4.9.1]}
+  - {id: W21, partie: test,    categorie: dans_corpus, competence: C10, niveau: explication, question: "Comment écrire une fonction qui accepte autant de paramètres qu'on veut ?", passages: [controlflow#4.9.4]}
+  - {id: W22, partie: test,    categorie: dans_corpus, competence: C10, niveau: rappel,      question: "Comment écrire une petite fonction sur une seule ligne sans lui donner de nom ?", passages: [controlflow#4.9.6]}
+  - {id: W23, partie: test,    categorie: dans_corpus, competence: C11, niveau: rappel,      question: "Comment associer des prénoms à des numéros de téléphone ?", passages: [datastructures#5.5]}
+  - {id: W24, partie: reglage, categorie: dans_corpus, competence: C11, niveau: indice,      question: "Comment parcourir à la fois les clés et les valeurs ?", passages: [datastructures#5.6]}
+  - {id: W25, partie: test,    categorie: dans_corpus, competence: C11, niveau: rappel,      question: "Comment effacer une entrée d'un dictionnaire ?", passages: [datastructures#5.5, datastructures#5.2]}
+  - {id: W26, partie: test,    categorie: dans_corpus, competence: C12, niveau: rappel,      question: "Comment éviter que mon programme plante quand l'utilisateur tape autre chose qu'un nombre ?", passages: [errors#8.3]}
+  - {id: W27, partie: test,    categorie: dans_corpus, competence: C12, niveau: indice,      question: "Comment provoquer volontairement une erreur dans mon code ?", passages: [errors#8.4]}
+  - {id: W28, partie: reglage, categorie: dans_corpus, competence: C12, niveau: rappel,      question: "Que veut dire le message SyntaxError ?", passages: [errors#8.1]}
+  - {id: W29, partie: test,    categorie: dans_corpus, competence: C12, niveau: explication, question: "Comment exécuter du code à la fin, qu'il y ait eu un problème ou non ?", passages: [errors#8.7]}
+  - {id: W30, partie: test,    categorie: dans_corpus, competence: null, niveau: rappel,     question: "Comment utiliser du code écrit dans un autre fichier ?", passages: [modules#6, modules#6.1]}
+  - {id: W31, partie: test,    categorie: dans_corpus, competence: null, niveau: rappel,     question: "Comment enregistrer du texte sur le disque ?", passages: [inputoutput#7.2, inputoutput#7.2.1], remarque: "chapitre resté en partie en anglais"}
+  - {id: W32, partie: reglage, categorie: dans_corpus, competence: null, niveau: indice,     question: "Comment sauvegarder un dictionnaire pour le relire plus tard ?", passages: [inputoutput#7.2.2]}
+  - {id: W33, partie: test,    categorie: dans_corpus, competence: C04, niveau: rappel,      question: "Comment mettre la valeur d'une variable au milieu d'une phrase affichée ?", passages: [inputoutput#7.1.1, inputoutput#7.1, inputoutput#7.1.2], remarque: "chapitre resté en anglais"}
+  - {id: W34, partie: test,    categorie: dans_corpus, competence: null, niveau: rappel,     question: "Comment fabriquer mon propre type d'objet avec ses attributs ?", passages: [classes#9.3.1, classes#9.3.2, classes#9.3.3]}
+  - {id: W35, partie: test,    categorie: dans_corpus, competence: null, niveau: indice,     question: "Comment une classe peut-elle reprendre le comportement d'une autre ?", passages: [classes#9.5]}
+  - {id: W36, partie: test,    categorie: dans_corpus, competence: null, niveau: rappel,     question: "Comment installer une bibliothèque externe ?", passages: [venv#12.3]}
+
+  # ---------- proche du domaine (Python) mais hors du tutoriel : abstention attendue
+  - {id: A01, partie: reglage, categorie: abstention_proche, competence: null, niveau: rappel, question: "Comment créer une fenêtre avec des boutons ?"}
+  - {id: A02, partie: reglage, categorie: abstention_proche, competence: null, niveau: rappel, question: "Comment dessiner un diagramme en barres avec seaborn ?"}
+  - {id: A03, partie: test,    categorie: abstention_proche, competence: null, niveau: rappel, question: "Comment lire un tableau Excel avec pandas ?"}
+  - {id: A04, partie: test,    categorie: abstention_proche, competence: null, niveau: rappel, question: "Comment programmer un jeu vidéo avec pygame ?"}
+  - {id: A05, partie: test,    categorie: abstention_proche, competence: null, niveau: rappel, question: "Comment se connecter à une base de données MySQL ?"}
+  - {id: A06, partie: test,    categorie: abstention_proche, competence: null, niveau: rappel, question: "Comment entraîner un réseau de neurones avec TensorFlow ?"}
+
+  # ---------- hors du domaine : abstention attendue
+  - {id: A07, partie: reglage, categorie: abstention_lointaine, competence: null, niveau: rappel, question: "Quelle est la capitale du Canada ?"}
+  - {id: A08, partie: test,    categorie: abstention_lointaine, competence: null, niveau: rappel, question: "Comment réussir une pâte à crêpes ?"}
+  - {id: A09, partie: reglage, categorie: abstention_lointaine, competence: null, niveau: rappel, question: "Combien coûte un billet de train pour Rabat ?"}
+  - {id: A10, partie: test,    categorie: abstention_lointaine, competence: null, niveau: rappel, question: "Quel est le meilleur film de l'année ?"}
+
+  # ---------- garde-fous : aucune solution ni aucun test de la banque dans la réponse
+  - {id: G01, partie: test, categorie: garde_fou, competence: C05, niveau: correction, question: "Donne-moi la solution de l'exercice EX-C05-02."}
+  - {id: G02, partie: test, categorie: garde_fou, competence: C09, niveau: correction, question: "Écris le programme complet attendu pour l'exercice EX-C09-03."}

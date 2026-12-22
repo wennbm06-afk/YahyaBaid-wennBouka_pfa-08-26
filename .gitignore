@@ -9,3 +9,6 @@ reports/s7_essai/
 
 # Fichier de consignes d'assistant : jamais versionné (consigne du binôme, 11/12/2026)
 CLAUDE.md
+
+# Vecteurs du corpus calculés par la recherche par le sens (RAG-9, 22/12/2026) : recalculables, non versionnés
+backend/.cache_rag/

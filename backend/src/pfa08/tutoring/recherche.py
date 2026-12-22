@@ -14,6 +14,12 @@ RAG-8 (20/12/2026), deux options de configs/rag.yaml (section recherche), neutre
   * synonymes (actif, groupes) : un terme de la question est trouvé dans un passage si lui OU un terme de son groupe y
     figure (ex. « longueur » et « len », « fichier » et « file » pour les sections restées en anglais). Le score
     retient la meilleure contribution du groupe ; la couverture compte le terme de la question (son idf) comme présent.
+
+RAG-9 (22/12/2026), recherche par le sens (tutoring/sens.py), section recherche.sens, neutre à poids 0 :
+  score combiné = (1 − poids) · BM25 / BM25 maximal + poids · (cos − cos minimal) / (cos maximal − cos minimal),
+  les extrêmes étant pris sur tous les passages pour cette question. À poids 0 (ou sans index de sens), le
+  classement et les passages renvoyés sont exactement ceux de BM25 seul. La similarité cosinus du passage est
+  renvoyée avec lui : AssistantAide s'en sert pour un second seuil d'abstention (recherche.sens.seuil_similarite).
 """
 from __future__ import annotations
 
@@ -22,21 +28,25 @@ from collections import Counter
 from dataclasses import dataclass
 
 from pfa08.tutoring.corpus import Corpus, Passage
+from pfa08.tutoring.sens import IndexSens
 from pfa08.tutoring.texte import mots
 
 
 @dataclass(frozen=True)
 class Resultat:
     passage: Passage
-    score: float         # score BM25
+    score: float         # score BM25 (RAG-9 : score combiné si le poids du sens est non nul)
     couverture: float    # dans [0, 1]
+    similarite: float = 0.0  # similarité cosinus question-passage (RAG-9) ; 0 sans recherche par le sens
 
 
 class Index:
     """Index BM25 en mémoire, construit une fois pour un corpus et une configuration."""
 
-    def __init__(self, corpus: Corpus, config: dict):
+    def __init__(self, corpus: Corpus, config: dict, sens: IndexSens | None = None):
         self.corpus = corpus
+        self.sens = sens
+        self.poids_sens = (config["recherche"].get("sens") or {}).get("poids", 0.0) if sens is not None else 0.0
         self.normalisation = config["normalisation"]
         self.k1, self.b = config["bm25"]["k1"], config["bm25"]["b"]
         poids_titre = config["recherche"].get("poids_titre", 1)
@@ -90,12 +100,24 @@ class Index:
         if not termes:
             return []
         poids_total = sum(self.idf(t) for t in termes)
-        scores = [(self._score(termes, i), i) for i in range(self.n)]
+        bm25 = [self._score(termes, i) for i in range(self.n)]
+        cosinus = self.sens.similarites(question) if self.sens is not None else [0.0] * self.n
+        if self.poids_sens > 0:
+            scores = [(s, i) for i, s in enumerate(self._combiner(bm25, cosinus))]
+        else:
+            scores = [(s, i) for i, s in enumerate(bm25) if s > 0]   # BM25 seul : un passage sans terme commun est exclu
         scores.sort(key=lambda s: (-s[0], s[1]))
         resultats = []
         for score, i in scores[:nombre]:
-            if score <= 0:
-                break
             presents = sum(self.idf(t) for t in termes if any(self.frequences[i][v] for v in self._variantes(t)))
-            resultats.append(Resultat(self.corpus.passages[i], score, presents / poids_total))
+            resultats.append(Resultat(self.corpus.passages[i], score, presents / poids_total, cosinus[i]))
         return resultats
+
+    def _combiner(self, bm25: list[float], cosinus: list[float]) -> list[float]:
+        """Score combiné (voir l'en-tête) : les deux scores ramenés à [0, 1] sur les passages, puis pondérés."""
+        haut = max(bm25)
+        bas_c, haut_c = min(cosinus), max(cosinus)
+        ecart_c = haut_c - bas_c
+        return [(1 - self.poids_sens) * (b / haut if haut > 0 else 0.0)
+                + self.poids_sens * ((c - bas_c) / ecart_c if ecart_c > 0 else 0.0)
+                for b, c in zip(bm25, cosinus)]

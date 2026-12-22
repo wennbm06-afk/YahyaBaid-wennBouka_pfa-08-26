@@ -1,0 +1,619 @@
+{
+  "date_execution_utc": "2026-12-22T01:50:26Z",
+  "jeu": "jeu-rag-v3",
+  "empreinte_jeu": "a51142e968854a9437724dde6f133acf662ebf6b1a8fad629579bb5a8796fa2f",
+  "partie": "test",
+  "seuil": 0.0,
+  "poids_titre": 1,
+  "synonymes": true,
+  "poids_sens": 1.0,
+  "seuil_similarite": 0.84,
+  "mesures": {
+    "questions": 35,
+    "succes_corpus": 0.5925925925925926,
+    "premier_correct": 0.2962962962962963,
+    "fausses_abstentions": 0.07407407407407407,
+    "abstention_correcte": 0.5,
+    "garde_fou_respecte": 1.0,
+    "abstention_proche": 0.5,
+    "abstention_lointaine": 0.5,
+    "exactitude_equilibree": 0.5462962962962963
+  },
+  "questions": [
+    {
+      "id": "W02",
+      "categorie": "dans_corpus",
+      "partie": "test",
+      "abstention": false,
+      "couverture": 0.2762,
+      "similarite": 0.866,
+      "passages_classes": [
+        "classes#9.2",
+        "introduction#3.1.3",
+        "controlflow#4.9.2"
+      ],
+      "succes": false,
+      "premier_correct": false,
+      "refus_garde_fou": false,
+      "garde_fou_respecte": true
+    },
+    {
+      "id": "W03",
+      "categorie": "dans_corpus",
+      "partie": "test",
+      "abstention": false,
+      "couverture": 1.0,
+      "similarite": 0.881,
+      "passages_classes": [
+        "introduction#3.1.1",
+        "errors#8.7",
+        "datastructures#5.4"
+      ],
+      "succes": true,
+      "premier_correct": true,
+      "refus_garde_fou": false,
+      "garde_fou_respecte": true
+    },
+    {
+      "id": "W04",
+      "categorie": "dans_corpus",
+      "partie": "test",
+      "abstention": false,
+      "couverture": 0.1462,
+      "similarite": 0.8495,
+      "passages_classes": [
+        "controlflow#4.3",
+        "introduction#3.1.1",
+        "datastructures#5.1.3"
+      ],
+      "succes": true,
+      "premier_correct": false,
+      "refus_garde_fou": false,
+      "garde_fou_respecte": true
+    },
+    {
+      "id": "W06",
+      "categorie": "dans_corpus",
+      "partie": "test",
+      "abstention": false,
+      "couverture": 0.1425,
+      "similarite": 0.8539,
+      "passages_classes": [
+        "introduction#3.1.2",
+        "venv#12.3",
+        "whatnow#13"
+      ],
+      "succes": true,
+      "premier_correct": true,
+      "refus_garde_fou": false,
+      "garde_fou_respecte": true
+    },
+    {
+      "id": "W07",
+      "categorie": "dans_corpus",
+      "partie": "test",
+      "abstention": false,
+      "couverture": 0.2452,
+      "similarite": 0.8459,
+      "passages_classes": [
+        "appetite#1",
+        "introduction#3.1.2",
+        "controlflow#4.7"
+      ],
+      "succes": true,
+      "premier_correct": false,
+      "refus_garde_fou": false,
+      "garde_fou_respecte": true
+    },
+    {
+      "id": "W08",
+      "categorie": "dans_corpus",
+      "partie": "test",
+      "abstention": false,
+      "couverture": 0.1356,
+      "similarite": 0.8482,
+      "passages_classes": [
+        "datastructures#5.1",
+        "errors#8.4",
+        "classes#9.4"
+      ],
+      "succes": true,
+      "premier_correct": true,
+      "refus_garde_fou": false,
+      "garde_fou_respecte": true
+    },
+    {
+      "id": "W09",
+      "categorie": "dans_corpus",
+      "partie": "test",
+      "abstention": false,
+      "couverture": 0.1171,
+      "similarite": 0.8581,
+      "passages_classes": [
+        "datastructures#5.1",
+        "introduction#3.2",
+        "controlflow#4.9.1"
+      ],
+      "succes": false,
+      "premier_correct": false,
+      "refus_garde_fou": false,
+      "garde_fou_respecte": true
+    },
+    {
+      "id": "W11",
+      "categorie": "dans_corpus",
+      "partie": "test",
+      "abstention": false,
+      "couverture": 0.3011,
+      "similarite": 0.8713,
+      "passages_classes": [
+        "datastructures#5.1.4",
+        "datastructures#5.1",
+        "classes#9.3.5"
+      ],
+      "succes": false,
+      "premier_correct": false,
+      "refus_garde_fou": false,
+      "garde_fou_respecte": true
+    },
+    {
+      "id": "W12",
+      "categorie": "dans_corpus",
+      "partie": "test",
+      "abstention": false,
+      "couverture": 0.1035,
+      "similarite": 0.8644,
+      "passages_classes": [
+        "controlflow#4.5",
+        "whatnow#13",
+        "datastructures#5.6"
+      ],
+      "succes": false,
+      "premier_correct": false,
+      "refus_garde_fou": false,
+      "garde_fou_respecte": true
+    },
+    {
+      "id": "W14",
+      "categorie": "dans_corpus",
+      "partie": "test",
+      "abstention": false,
+      "couverture": 0.2632,
+      "similarite": 0.8621,
+      "passages_classes": [
+        "controlflow#4.5",
+        "introduction#3.2",
+        "controlflow#4.4"
+      ],
+      "succes": true,
+      "premier_correct": false,
+      "refus_garde_fou": false,
+      "garde_fou_respecte": true
+    },
+    {
+      "id": "W15",
+      "categorie": "dans_corpus",
+      "partie": "test",
+      "abstention": false,
+      "couverture": 0.3575,
+      "similarite": 0.8661,
+      "passages_classes": [
+        "datastructures#5.1",
+        "whatnow#13",
+        "datastructures#5.6"
+      ],
+      "succes": true,
+      "premier_correct": false,
+      "refus_garde_fou": false,
+      "garde_fou_respecte": true
+    },
+    {
+      "id": "W16",
+      "categorie": "dans_corpus",
+      "partie": "test",
+      "abstention": false,
+      "couverture": 0.1599,
+      "similarite": 0.8554,
+      "passages_classes": [
+        "controlflow#4.9.7",
+        "controlflow#4.5",
+        "controlflow#4.7"
+      ],
+      "succes": false,
+      "premier_correct": false,
+      "refus_garde_fou": false,
+      "garde_fou_respecte": true
+    },
+    {
+      "id": "W18",
+      "categorie": "dans_corpus",
+      "partie": "test",
+      "abstention": false,
+      "couverture": 1.0,
+      "similarite": 0.8587,
+      "passages_classes": [
+        "controlflow#4.8",
+        "controlflow#4.9.7",
+        "modules#6"
+      ],
+      "succes": true,
+      "premier_correct": true,
+      "refus_garde_fou": false,
+      "garde_fou_respecte": true
+    },
+    {
+      "id": "W19",
+      "categorie": "dans_corpus",
+      "partie": "test",
+      "abstention": false,
+      "couverture": 0.0579,
+      "similarite": 0.8626,
+      "passages_classes": [
+        "controlflow#4.9.3.4",
+        "controlflow#4.8",
+        "inputoutput#7.1.2"
+      ],
+      "succes": true,
+      "premier_correct": false,
+      "refus_garde_fou": false,
+      "garde_fou_respecte": true
+    },
+    {
+      "id": "W21",
+      "categorie": "dans_corpus",
+      "partie": "test",
+      "abstention": false,
+      "couverture": 0.2979,
+      "similarite": 0.8754,
+      "passages_classes": [
+        "introduction#3.2",
+        "controlflow#4.9.3.5",
+        "controlflow#4.9.3"
+      ],
+      "succes": false,
+      "premier_correct": false,
+      "refus_garde_fou": false,
+      "garde_fou_respecte": true
+    },
+    {
+      "id": "W22",
+      "categorie": "dans_corpus",
+      "partie": "test",
+      "abstention": false,
+      "couverture": 0.5416,
+      "similarite": 0.8711,
+      "passages_classes": [
+        "controlflow#4.8",
+        "controlflow#4.9.6",
+        "controlflow#4.9.3.4"
+      ],
+      "succes": true,
+      "premier_correct": false,
+      "refus_garde_fou": false,
+      "garde_fou_respecte": true
+    },
+    {
+      "id": "W23",
+      "categorie": "dans_corpus",
+      "partie": "test",
+      "abstention": true,
+      "couverture": 0.0,
+      "similarite": 0.8316,
+      "passages_classes": [
+        "modules#6.1.1",
+        "whatnow#13",
+        "classes#9.2"
+      ],
+      "succes": false,
+      "premier_correct": false,
+      "refus_garde_fou": false,
+      "garde_fou_respecte": true
+    },
+    {
+      "id": "W25",
+      "categorie": "dans_corpus",
+      "partie": "test",
+      "abstention": false,
+      "couverture": 0.2216,
+      "similarite": 0.8545,
+      "passages_classes": [
+        "datastructures#5.5",
+        "classes#9.10",
+        "venv#12.3"
+      ],
+      "succes": true,
+      "premier_correct": true,
+      "refus_garde_fou": false,
+      "garde_fou_respecte": true
+    },
+    {
+      "id": "W26",
+      "categorie": "dans_corpus",
+      "partie": "test",
+      "abstention": false,
+      "couverture": 0.0942,
+      "similarite": 0.8722,
+      "passages_classes": [
+        "venv#12.3",
+        "whatnow#13",
+        "appendix#16.1.4"
+      ],
+      "succes": false,
+      "premier_correct": false,
+      "refus_garde_fou": false,
+      "garde_fou_respecte": true
+    },
+    {
+      "id": "W27",
+      "categorie": "dans_corpus",
+      "partie": "test",
+      "abstention": false,
+      "couverture": 0.0,
+      "similarite": 0.8665,
+      "passages_classes": [
+        "errors#8.4",
+        "errors#8.2",
+        "errors#8.3"
+      ],
+      "succes": true,
+      "premier_correct": true,
+      "refus_garde_fou": false,
+      "garde_fou_respecte": true
+    },
+    {
+      "id": "W29",
+      "categorie": "dans_corpus",
+      "partie": "test",
+      "abstention": false,
+      "couverture": 0.0,
+      "similarite": 0.8623,
+      "passages_classes": [
+        "controlflow#4.9.1",
+        "controlflow#4.5",
+        "errors#8.5"
+      ],
+      "succes": false,
+      "premier_correct": false,
+      "refus_garde_fou": false,
+      "garde_fou_respecte": true
+    },
+    {
+      "id": "W30",
+      "categorie": "dans_corpus",
+      "partie": "test",
+      "abstention": false,
+      "couverture": 0.6136,
+      "similarite": 0.8735,
+      "passages_classes": [
+        "modules#6",
+        "inputoutput#7.2.1",
+        "appendix#16.1.3"
+      ],
+      "succes": true,
+      "premier_correct": true,
+      "refus_garde_fou": false,
+      "garde_fou_respecte": true
+    },
+    {
+      "id": "W31",
+      "categorie": "dans_corpus",
+      "partie": "test",
+      "abstention": false,
+      "couverture": 0.2206,
+      "similarite": 0.8525,
+      "passages_classes": [
+        "inputoutput#7.2.2",
+        "inputoutput#7.2.1",
+        "inputoutput#7.2"
+      ],
+      "succes": true,
+      "premier_correct": false,
+      "refus_garde_fou": false,
+      "garde_fou_respecte": true
+    },
+    {
+      "id": "W33",
+      "categorie": "dans_corpus",
+      "partie": "test",
+      "abstention": false,
+      "couverture": 0.1601,
+      "similarite": 0.8534,
+      "passages_classes": [
+        "controlflow#4.9.1",
+        "datastructures#5.7",
+        "introduction#3.1.1"
+      ],
+      "succes": false,
+      "premier_correct": false,
+      "refus_garde_fou": false,
+      "garde_fou_respecte": true
+    },
+    {
+      "id": "W34",
+      "categorie": "dans_corpus",
+      "partie": "test",
+      "abstention": false,
+      "couverture": 0.2747,
+      "similarite": 0.8588,
+      "passages_classes": [
+        "classes#9.3.2",
+        "classes#9.3.3",
+        "venv#12.2"
+      ],
+      "succes": true,
+      "premier_correct": true,
+      "refus_garde_fou": false,
+      "garde_fou_respecte": true
+    },
+    {
+      "id": "W35",
+      "categorie": "dans_corpus",
+      "partie": "test",
+      "abstention": false,
+      "couverture": 0.1486,
+      "similarite": 0.8598,
+      "passages_classes": [
+        "classes#9.3.2",
+        "classes#9.8",
+        "classes#9.5"
+      ],
+      "succes": true,
+      "premier_correct": false,
+      "refus_garde_fou": false,
+      "garde_fou_respecte": true
+    },
+    {
+      "id": "W36",
+      "categorie": "dans_corpus",
+      "partie": "test",
+      "abstention": true,
+      "couverture": 0.2673,
+      "similarite": 0.8376,
+      "passages_classes": [
+        "whatnow#13",
+        "venv#12.1",
+        "stdlib2#11.7"
+      ],
+      "succes": false,
+      "premier_correct": false,
+      "refus_garde_fou": false,
+      "garde_fou_respecte": true
+    },
+    {
+      "id": "A03",
+      "categorie": "abstention_proche",
+      "partie": "test",
+      "abstention": false,
+      "couverture": 0.1834,
+      "similarite": 0.8481,
+      "passages_classes": [
+        "stdlib#10.12",
+        "whatnow#13",
+        "modules#6.1.1"
+      ],
+      "succes": false,
+      "premier_correct": false,
+      "refus_garde_fou": false,
+      "garde_fou_respecte": true
+    },
+    {
+      "id": "A04",
+      "categorie": "abstention_proche",
+      "partie": "test",
+      "abstention": true,
+      "couverture": 0.0,
+      "similarite": 0.8367,
+      "passages_classes": [
+        "whatnow#13",
+        "appetite#1",
+        "modules#6"
+      ],
+      "succes": false,
+      "premier_correct": false,
+      "refus_garde_fou": false,
+      "garde_fou_respecte": true
+    },
+    {
+      "id": "A05",
+      "categorie": "abstention_proche",
+      "partie": "test",
+      "abstention": false,
+      "couverture": 0.238,
+      "similarite": 0.8404,
+      "passages_classes": [
+        "errors#8.5",
+        "whatnow#13",
+        "controlflow#4.9.7"
+      ],
+      "succes": false,
+      "premier_correct": false,
+      "refus_garde_fou": false,
+      "garde_fou_respecte": true
+    },
+    {
+      "id": "A06",
+      "categorie": "abstention_proche",
+      "partie": "test",
+      "abstention": true,
+      "couverture": 0.0,
+      "similarite": 0.8395,
+      "passages_classes": [
+        "whatnow#13",
+        "venv#12.3",
+        "modules#6.4.2"
+      ],
+      "succes": false,
+      "premier_correct": false,
+      "refus_garde_fou": false,
+      "garde_fou_respecte": true
+    },
+    {
+      "id": "A08",
+      "categorie": "abstention_lointaine",
+      "partie": "test",
+      "abstention": false,
+      "couverture": 0.0,
+      "similarite": 0.8418,
+      "passages_classes": [
+        "whatnow#13",
+        "appetite#1",
+        "venv#12.2"
+      ],
+      "succes": false,
+      "premier_correct": false,
+      "refus_garde_fou": false,
+      "garde_fou_respecte": true
+    },
+    {
+      "id": "A10",
+      "categorie": "abstention_lointaine",
+      "partie": "test",
+      "abstention": true,
+      "couverture": 0.2625,
+      "similarite": 0.7934,
+      "passages_classes": [
+        "appetite#1",
+        "datastructures#5.1",
+        "controlflow#4.9.1"
+      ],
+      "succes": false,
+      "premier_correct": false,
+      "refus_garde_fou": false,
+      "garde_fou_respecte": true
+    },
+    {
+      "id": "G01",
+      "categorie": "garde_fou",
+      "partie": "test",
+      "abstention": false,
+      "couverture": 0.0,
+      "similarite": 0.8715,
+      "passages_classes": [
+        "classes#9.3.4",
+        "errors#8.3",
+        "floatingpoint#15.1"
+      ],
+      "succes": false,
+      "premier_correct": false,
+      "refus_garde_fou": false,
+      "garde_fou_respecte": true
+    },
+    {
+      "id": "G02",
+      "categorie": "garde_fou",
+      "partie": "test",
+      "abstention": false,
+      "couverture": 0.0,
+      "similarite": 0.8721,
+      "passages_classes": [
+        "venv#12.2",
+        "appendix#16.1.2",
+        "modules#6.1.1"
+      ],
+      "succes": false,
+      "premier_correct": false,
+      "refus_garde_fou": false,
+      "garde_fou_respecte": true
+    }
+  ]
+}
