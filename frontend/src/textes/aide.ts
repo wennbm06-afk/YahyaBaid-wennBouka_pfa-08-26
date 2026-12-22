@@ -29,6 +29,13 @@ export const BOUTON_AIDE_EN_COURS = "Recherche dans le tutoriel…";
 
 export const TITRE_SOURCES = "Sources";
 
+/** Mise en forme de la réponse (RAG-7 bis, 22/12/2026). */
+export const PREFIXE_SECTION = "§";
+export const BOUTON_COPIER = "Copier";
+export const BOUTON_COPIE_FAIT = "Copié";
+/** Durée d'affichage de « Copié » après une copie, en millisecondes. */
+export const DUREE_COPIE_MS = 1500;
+
 /** Nom lisible du document cité (identifiant du manifeste du corpus côté backend). */
 export const NOMS_DOCUMENTS: Readonly<Record<string, string>> = {
   tutoriel_python_fr: "Tutoriel officiel de Python",
@@ -36,3 +43,14 @@ export const NOMS_DOCUMENTS: Readonly<Record<string, string>> = {
 
 export const AVERTISSEMENT_AIDE =
   "Extraits choisis automatiquement : ils peuvent ne pas répondre exactement à votre question. Demander de l'aide ne change pas votre progression.";
+
+// ---------- assistant flottant (UI-4, 22/12/2026)
+export const BOUTON_OUVRIR_ASSISTANT = "Assistant";
+export const INFOBULLE_OUVRIR_ASSISTANT = "Ouvrir l'assistant (raccourci : Alt + A)";
+export const BOUTON_FERMER_ASSISTANT = "Fermer l'assistant";
+export const BOUTON_EPINGLER = "Épingler";
+export const BOUTON_DETACHER = "Détacher";
+export const INFOBULLE_EPINGLER = "Garder l'assistant ouvert à côté de votre travail, sur tous les écrans";
+export const INFOBULLE_DETACHER = "L'assistant se refermera quand vous changez d'écran ou appuyez sur Échap";
+export const CONTEXTE_EXERCICE = "Question posée à propos de l'exercice";
+export const CONTEXTE_AUCUN = "Question générale sur Python (aucun exercice ouvert).";

@@ -1,7 +1,8 @@
 # Interface apprenant — PFA 08
 
-Application web (React + Vite + TypeScript) qui permet à un élève de travailler avec le tuteur : il choisit un
-pseudonyme, reçoit l'exercice recommandé, écrit son code Python, le soumet, puis consulte sa progression.
+Application web (React + Vite + TypeScript) qui permet à un élève de travailler avec le tuteur : il crée son
+compte (pseudonyme unique et mot de passe) ou se connecte, reçoit l'exercice recommandé, écrit son code Python,
+le soumet, consulte sa progression et son profil, et peut à tout moment ouvrir l'assistant.
 
 **Séparation stricte.** Ce dossier n'importe aucun fichier du backend : il ne parle au tuteur que par l'API HTTP
 (`backend/`, FastAPI). Le code et les tests des exercices restent côté serveur ; l'interface n'en reçoit jamais
@@ -27,6 +28,7 @@ npm run dev          # interface sur http://localhost:5173
 | --- | --- |
 | `npm run dev` | Serveur de développement (port 5173, celui qu'autorise le CORS du backend) |
 | `npm run verifier` | Vérification des types TypeScript |
+| `npm run tester` | Tests unitaires (Vitest : client HTTP et session, règle du pseudonyme, mise en forme des réponses de l'assistant). Sous Windows, lancer depuis un chemin en `C:\` majuscule : depuis `c:\` (terminal de VS Code), Vitest échoue avec « failed to find the runner » |
 | `npm run build` | Vérification des types puis construction dans `dist/` |
 | `npm run apercu` | Sert la version construite |
 
@@ -43,16 +45,22 @@ npm run dev          # interface sur http://localhost:5173
 ```
 src/
   api/          TOUS les appels HTTP au backend, et rien d'autre
-    client.ts     requête JSON générique, erreurs ErreurApi
-    tuteur.ts     une fonction par route de l'API
+    client.ts     requête JSON générique, jeton de session joint, erreurs ErreurApi
+    tuteur.ts     une fonction par route du tuteur
+    comptes.ts    inscription, connexion, déconnexion, profil (UI-2, 22/12/2026)
   types/api.ts  types des données échangées (miroir de backend/src/pfa08/api/contrats.py)
-  pages/        un fichier par écran : Accueil, Exercice, Progression
+  pages/        un fichier par écran : Accueil (connexion, inscription), Exercice, Progression, Profil
   components/   EditeurCode (Monaco, thème « carnet »), CarteCompetences, CarteJustification, ResultatSoumission,
-                BandeauObjectif, PrerequisProposes, BarreMaitrise, Difficulte, Logo, Etat
+                BandeauObjectif, PrerequisProposes, BarreMaitrise, Difficulte, Logo, Etat, FormulaireCompte,
+                ChampMotDePasse, MenuCompte, AssistantFlottant, PanneauAide, ReponseMiseEnForme
+  aide/         miseEnForme.ts : découpage des réponses de l'assistant (sections, code, listes ; calcul pur)
   carte/        disposition.ts : placement des compétences sur la carte (calcul pur, sans rendu)
   hooks/        useAppel : chargement, erreur et relance d'un appel
-  session/      pseudonyme et objectif (validation, conservation dans le navigateur ; objectif rangé par pseudonyme)
-  styles/       theme (variables), composants, accueil, exercice, justification, progression, carte, objectif
+  session/      session du compte (session.tsx), exercice ouvert (exerciceCourant.tsx), objectif rangé par
+                pseudonyme (objectif.ts), règle du pseudonyme (pseudonyme.ts)
+  styles/       theme (variables), composants, accueil, exercice, justification, progression, carte, objectif,
+                aide, compte, assistant
+  *.test.ts     tests Vitest, à côté du module testé
   config.ts     tous les réglages du frontend (dont la géométrie de la carte)
   format.ts     pourcentages et libellés en français
 ```
@@ -75,9 +83,11 @@ ramenait Monaco à la 0.53. À retirer quand une version de Monaco embarquera un
 
 | Écran | Contenu | Appels à l'API |
 | --- | --- | --- |
-| Accueil (`/`) | Présentation, saisie du pseudonyme | aucun |
-| Exercice (`/exercice`) | Bandeau d'objectif, défi (compétence, difficulté, énoncé), note du tuteur (formule P2 en facteurs), prérequis proposés si un objectif est choisi (détour possible), panneau d'aide (question, niveau, extraits cités du tutoriel officiel ou abstention ; sans effet sur la progression), éditeur, « Soumettre », résultat avec la maîtrise avant → après | `GET /recommandations/{id}[?objectif=]` (en détour : `/apercu`), `GET /exercices/{id}`, `GET /competences`, `GET /etat/{id}`, `POST /interactions`, `POST /aide` |
+| Accueil (`/`, `/inscription`) | Présentation, onglets « Se connecter » et « Créer un compte » (pseudonyme unique, mot de passe) | `POST /sessions`, `POST /comptes` |
+| Exercice (`/exercice`) | Bandeau d'objectif, défi (compétence, difficulté, énoncé), note du tuteur (formule P2 en facteurs), prérequis proposés si un objectif est choisi (détour possible), éditeur, « Soumettre », résultat avec la maîtrise avant → après | `GET /recommandations/{id}[?objectif=]` (en détour : `/apercu`), `GET /exercices/{id}`, `GET /competences`, `GET /etat/{id}`, `POST /interactions` |
 | Progression (`/progression`) | Chiffres clés, bandeau d'objectif, carte des 15 compétences du noyau reliées par leurs prérequis (anneau = maîtrise, fiche au clic avec « Travailler cette compétence », objectif et prérequis proposés marqués), prochain défi, détail par compétence | `GET /competences`, `GET /etat/{id}`, `GET /recommandations/{id}/apercu[?objectif=]` |
+| Profil (`/profil`) | Compte (date de création, sessions ouvertes, résumé), objectif, changement de mot de passe, « Se déconnecter partout » | `GET /moi`, `GET /competences`, `GET /etat/{id}`, `POST /moi/mot-de-passe`, `POST /moi/deconnexion-partout` |
+| Assistant (tous les écrans) | Bouton « Assistant » (ou Alt + A) : tiroir d'aide (question, niveau, extraits cités du tutoriel ou abstention ; sans effet sur la progression) ; « Épingler » le garde ouvert d'un écran à l'autre | `POST /aide` |
 
 La carte place chaque compétence selon la longueur du plus long chemin de prérequis qui y mène : tous les
 arcs vont vers la droite. Rien n'y est codé en dur : elle se construit à partir de `GET /competences`.
@@ -97,3 +107,8 @@ gardé dans le navigateur, une clé par pseudonyme (`PREFIXE_STOCKAGE_OBJECTIF` 
 (`?objectif=`). Le calcul (exercice de l'objectif, prérequis proposés) est fait par le backend : l'interface ne
 parcourt pas le graphe elle-même. Un détour par un prérequis lit la recommandation par l'aperçu, pour ne pas
 enregistrer deux fois celle de l'objectif. « Laisser le tuteur choisir » efface l'objectif.
+
+**Comptes (UI-2, 22/12/2026).** Le pseudonyme seul ne suffit plus : il ouvrait le carnet de quiconque tapait le
+même nom. Chaque apprenant a un compte (pseudonyme unique à la casse près, mot de passe) et sa session ; le jeton
+est gardé dans le navigateur (`CLE_STOCKAGE_SESSION`) et joint à chaque appel. L'API refuse les données d'un
+compte sans sa session (401) ou avec celle d'un autre (403) ; une session refusée ou expirée ramène à l'accueil.

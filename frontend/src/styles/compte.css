@@ -1,0 +1,267 @@
+/*
+ * Comptes (UI-2 et UI-3, 22/12/2026) : formulaire de connexion et d'inscription, menu du compte dans l'en-tête,
+ * écran Profil. Mêmes variables que le reste du carnet (theme.css).
+ */
+
+/* ---------- Formulaire de compte ---------- */
+
+.compte {
+  margin-top: 1.75rem;
+  max-width: 30rem;
+  padding: 0;
+  overflow: hidden;
+}
+
+.compte__onglets {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: var(--papier-fonce);
+}
+
+.compte__onglet,
+.compte__onglet:hover:not(:disabled) {
+  background: transparent;
+  color: var(--encre-douce);
+  box-shadow: none;
+  border-radius: 0;
+  padding: 0.85rem 1rem;
+  border-bottom: 3px solid transparent;
+  transform: none;
+}
+
+.compte__onglet--actif,
+.compte__onglet--actif:hover:not(:disabled) {
+  background: var(--carte);
+  color: var(--encre);
+  border-bottom-color: var(--terracotta);
+}
+
+.compte__formulaire {
+  display: grid;
+  gap: 0.9rem;
+  padding: 1.2rem 1.3rem 0.4rem;
+}
+
+.compte__formulaire > button[type="submit"] {
+  justify-self: start;
+}
+
+.compte__note {
+  padding: 0 1.3rem 1.1rem;
+  margin: 0.4rem 0 0;
+}
+
+.compte__info {
+  margin: 1rem 1.3rem 0;
+  padding: 0.6rem 0.8rem;
+  border-radius: var(--rayon-petit);
+  background: var(--miel-pale);
+  font-weight: 600;
+}
+
+.champ label {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 0.35rem;
+}
+
+.champ input {
+  width: 100%;
+}
+
+.champ .note {
+  margin: 0.35rem 0 0;
+}
+
+.champ__ligne {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.champ__ligne input {
+  flex: 1;
+}
+
+.champ__voir,
+.champ__voir:hover:not(:disabled) {
+  background: var(--papier-fonce);
+  color: var(--encre);
+  box-shadow: none;
+  font-weight: 600;
+  padding: 0.55rem 0.9rem;
+  transform: none;
+}
+
+.succes-champ {
+  color: var(--sauge);
+  font-weight: 700;
+  margin: 0;
+}
+
+/* Lien présenté comme un bouton secondaire (button.secondaire existe déjà dans composants.css). */
+.bouton.secondaire {
+  background: var(--papier-fonce);
+  color: var(--encre);
+  box-shadow: 0 4px 0 var(--trait);
+}
+
+.bouton.secondaire:hover {
+  background: var(--trait);
+}
+
+/* ---------- Menu du compte (en-tête) ---------- */
+
+.profil {
+  position: relative;
+}
+
+.profil__bouton,
+.profil__bouton:hover:not(:disabled) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: transparent;
+  color: var(--encre);
+  box-shadow: none;
+  padding: 0.25rem 0.6rem 0.25rem 0.25rem;
+  transform: none;
+}
+
+.profil__bouton:hover:not(:disabled) {
+  background: var(--papier-fonce);
+}
+
+.profil__chevron {
+  color: var(--encre-douce);
+  font-size: 0.8rem;
+}
+
+.profil__menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.4rem);
+  z-index: 30;
+  display: grid;
+  min-width: 12rem;
+  padding: 0.35rem;
+  border-radius: var(--rayon-petit);
+  background: var(--carte);
+  box-shadow: var(--ombre);
+  border: 1px solid var(--trait);
+}
+
+.profil__menu a,
+.profil__menu button,
+.profil__menu button:hover:not(:disabled) {
+  display: block;
+  text-align: left;
+  padding: 0.55rem 0.75rem;
+  border-radius: 8px;
+  color: var(--encre);
+  background: transparent;
+  box-shadow: none;
+  font-weight: 600;
+  text-decoration: none;
+  transform: none;
+}
+
+.profil__menu a:hover,
+.profil__menu button:hover:not(:disabled) {
+  background: var(--papier-fonce);
+}
+
+.profil__menu .profil__deconnexion {
+  color: var(--terracotta-fonce);
+}
+
+/* ---------- Écran Profil ---------- */
+
+.profil-page__grille {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.profil-page__identite {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 0.6rem 0 1rem;
+}
+
+.profil__avatar--grand {
+  width: 3.6rem;
+  height: 3.6rem;
+  font-size: 1.6rem;
+}
+
+.profil-page__nom {
+  font-family: var(--police-titre);
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+.profil-page__identite .note {
+  margin: 0.15rem 0 0;
+}
+
+.profil-page__chiffres {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 0 0 0.75rem;
+}
+
+.profil-page__chiffres div {
+  padding: 0.7rem 0.8rem;
+  border-radius: var(--rayon-petit);
+  background: var(--papier-fonce);
+}
+
+.profil-page__chiffres dt {
+  font-size: 0.8rem;
+  color: var(--encre-douce);
+}
+
+.profil-page__chiffres dd {
+  margin: 0.2rem 0 0;
+  font-family: var(--police-titre);
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.profil-page__formulaire {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.profil-page__formulaire > button[type="submit"] {
+  justify-self: start;
+}
+
+.profil-page__sous-titre {
+  margin-top: 1.4rem;
+}
+
+.actions--gauche {
+  padding: 0.4rem 0 0;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 860px) {
+  .profil-page__grille {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .profil-page__chiffres {
+    grid-template-columns: 1fr;
+  }
+
+  .profil .pseudonyme,
+  .profil__chevron {
+    display: none;
+  }
+}

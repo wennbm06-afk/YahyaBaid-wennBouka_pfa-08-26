@@ -1,5 +1,6 @@
 /**
- * Composant EncartLimites : les limites du démonstrateur, sur tous les écrans (étape B1 de S8, 16/12/2026).
+ * Composant EncartLimites : les limites du démonstrateur, sur tous les écrans de travail (étape B1 de S8, 16/12/2026 ;
+ * retiré de la page de connexion le 22/12/2026, UI-6).
  *
  * Toujours visible : un titre et une phrase. Le détail se déplie (élément natif details/summary : accessible
  * au clavier sans code). Textes dans textes/limites.ts.

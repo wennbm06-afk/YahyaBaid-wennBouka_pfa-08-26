@@ -11,6 +11,8 @@
  * Incident de correction (B2, 16/12/2026) : la réponse n'est pas jugée, l'estimation ne bouge pas ; la clé de
  * requête est gardée pour renvoyer la même réponse (rejeu contrôlé), et renouvelée si le code a changé.
  * Aide (RAG-7, 20/12/2026) : panneau sous la note du tuteur, POST /aide ; sans effet sur la progression.
+ * UI-4 (22/12/2026) : l'aide passe dans l'assistant flottant (tous les écrans) ; cet écran lui déclare seulement
+ * l'exercice ouvert (session/exerciceCourant.tsx), joint aux questions.
  * Jalons : étape 4 (journal du 11/12/2026) ; refonte « carnet de progression » (12/12/2026) ; objectif (13/12/2026).
  */
 import { useMemo, useState } from "react";
@@ -23,11 +25,11 @@ import { Difficulte } from "../components/Difficulte";
 import { EditeurCode } from "../components/EditeurCode";
 import { Chargement, MessageErreur } from "../components/Etat";
 import { IncidentSoumission } from "../components/IncidentSoumission";
-import { PanneauAide } from "../components/PanneauAide";
 import { PrerequisProposes } from "../components/PrerequisProposes";
 import { ResultatSoumission } from "../components/ResultatSoumission";
 import { CODE_INITIAL } from "../config";
 import { useAppel } from "../hooks/useAppel";
+import { useDeclarerExercice } from "../session/exerciceCourant";
 import type { EtatApprenant, EtatMaitrise, ExercicePublic, PrerequisPropose, Recommandation, ReferentielPublic, ResultatInteraction } from "../types/api";
 
 /** Vrai si la réponse a été jugée (verdict pédagogique) : correction et mise à jour BKT sont alors présentes. */
@@ -100,6 +102,8 @@ export function Exercice({ apprenantId, objectif, choisirObjectif }: ProprietesE
   // cet exercice ; on part alors de la valeur de la justification). Sert à animer « avant -> après ».
   const [maitriseAvant, setMaitriseAvant] = useState<number | null>(null);
   const [maitriseCourante, setMaitriseCourante] = useState<number | null>(null);
+  // Exercice affiché, déclaré à l'assistant flottant (appel avant tout retour anticipé : règle des hooks).
+  useDeclarerExercice(donnees?.exercice?.id ?? null);
 
   if (chargement) return <Chargement texte="Le tuteur choisit votre prochain défi…" />;
   if (erreur || !donnees) return <MessageErreur message={erreur ?? "Réponse vide"} relancer={relancer} />;
@@ -232,7 +236,6 @@ export function Exercice({ apprenantId, objectif, choisirObjectif }: ProprietesE
             <CarteJustification recommandation={recommandation} nomCompetence={nomCompetence} maitrisesExactes={etat.maitrise} />
           )}
           {prerequis}
-          <PanneauAide key={exercice.id} apprenantId={apprenantId} exerciceId={exercice.id} />
         </aside>
 
         <div className="exercice__travail">

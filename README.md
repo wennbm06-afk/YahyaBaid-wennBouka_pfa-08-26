@@ -146,6 +146,14 @@ PFA08_DSN=postgresql://user@localhost/pfa08 uvicorn --app-dir backend/src pfa08.
 | `GET /recommandations/{apprenant}/apercu` | Même calcul (avec ou sans objectif), sans enregistrer la recommandation (écran de progression) |
 | `GET /competences` | Référentiel (noms, noyau, prérequis), seuil de maîtrise et L0 |
 | `GET /exercices?competence=C05`, `GET /exercices/{id}` | Énoncé et difficulté des exercices, **jamais** leurs tests ni leur solution |
+| `POST /aide` | Aide citée tirée du tutoriel officiel de Python (RAG), ou abstention ; ne change pas la progression |
+| `POST /comptes`, `POST /sessions` | Inscription (pseudonyme **unique**, à la casse près) et connexion ; renvoient un jeton de session (UI-1, 22/12/2026) |
+| `POST /sessions/deconnexion`, `GET /moi`, `POST /moi/mot-de-passe`, `POST /moi/deconnexion-partout` | Déconnexion, profil, changement de mot de passe, fermeture de toutes les sessions |
+
+Les données d'un **compte** (état, interactions, recommandations, aide) ne sont accessibles qu'avec sa session
+(en-tête `Authorization: Bearer <jeton>`) : 401 sans session, 403 avec celle d'un autre compte. Le mot de passe
+est haché (scrypt) et seule l'empreinte du jeton est conservée. Un identifiant sans compte garde le comportement
+de S5 (scripts, tests).
 
 L'API n'accepte les appels d'un navigateur que depuis l'interface apprenant (CORS) ; les origines autorisées,
 les limites du bac à sable, le titre et la version sont dans `backend/configs/demonstrateur.yaml`.
@@ -160,6 +168,7 @@ télécharger : le démonstrateur n'utilise que le référentiel et les 45 exerc
 
 ```bash
 pip install -r backend/requirements.txt                      # une fois
+PYTHONPATH=backend/src python backend/scripts/telecharger_modele_sens.py   # une fois : modèle de l'assistant (470 Mo)
 uvicorn --app-dir backend/src pfa08.api.app:app              # API sur http://127.0.0.1:8000
 ```
 
@@ -173,19 +182,27 @@ npm run dev                                                  # interface sur htt
 
 **Parcours d'un apprenant**, dans le navigateur, à l'adresse http://localhost:5173 :
 
-1. Accueil : saisir un pseudonyme (3 à 32 caractères : lettres sans accent, chiffres, `-`, `_` ; ni nom ni
-   courriel), puis « Commencer ».
+1. Accueil : « Créer un compte » (pseudonyme unique de 3 à 32 caractères : lettres sans accent, chiffres, `-`,
+   `_` ; ni nom ni courriel ; mot de passe d'au moins 8 caractères), ou « Se connecter ». Un pseudonyme déjà pris
+   est refusé : chacun a son propre carnet et sa propre session.
 2. Exercice : le tuteur affiche l'exercice recommandé (pour un nouvel apprenant, `EX-C01-01`, variables),
    son énoncé et « Pourquoi cet exercice ? » (score P2 = besoin × préparation × diversité).
 3. Écrire le code dans l'éditeur, puis « Soumettre » : le backend l'exécute dans son bac à sable et affiche
    « Réussi ! » ou « Pas encore », avec la maîtrise mise à jour par BKT.
 4. « Exercice suivant » : nouvelle recommandation, calculée sur la maîtrise mise à jour.
 5. Progression : la carte des compétences du noyau, une barre par compétence (le trait vertical marque le seuil
-   de maîtrise, 95 %) et la justification de la recommandation en cours. Le pseudonyme est gardé par le navigateur.
+   de maîtrise, 95 %) et la justification de la recommandation en cours. La session est gardée par le navigateur
+   (12 h) ; « Se déconnecter » dans le menu du compte la ferme.
 6. Objectif (facultatif) : sur la carte, toucher une compétence puis « Travailler cette compétence ». Le tuteur
    donne alors un exercice de cette compétence et propose, sans l'imposer, de consolider d'abord jusqu'à 3
    prérequis encore fragiles (« Faire cet exercice », puis « Revenir à l'objectif »). « Laisser le tuteur
    choisir » revient au choix automatique.
+7. Profil : le compte (date de création, sessions ouvertes), l'objectif, le changement de mot de passe et
+   « Se déconnecter partout ».
+8. Assistant : le bouton « Assistant » (en bas à droite, ou Alt + A) ouvre l'aide sur tous les écrans ;
+   « Épingler » le garde ouvert à côté du travail.
+
+Tests de l'interface : `npm run tester` (Vitest) et `npm run verifier` (types), dans `frontend/`.
 
 Le parcours a été testé de bout en bout le 11/12/2026, puis le 13/12/2026 avec la banque complétée et l'objectif ;
 protocole et résultats observés dans `docs/test_parcours_apprenant.md`.

@@ -1,6 +1,7 @@
 /*
  * Panneau d'aide de l'écran d'exercice (RAG-7, 20/12/2026) : couleur « tuteur » (lavande), comme la note du tuteur.
- * La réponse garde les retours à la ligne et l'indentation des extraits (exemples de code du tutoriel).
+ * Réponse mise en forme (22/12/2026) : paragraphes aérés, titres de section, exemples de code dans un cadre à
+ * police fixe (indentation gardée, défilement horizontal), code en ligne, listes, sources en étiquettes.
  */
 
 .aide {
@@ -69,9 +70,10 @@
 
 .aide__reponse {
   margin-top: 0.9rem;
-  padding: 0.8rem 0.9rem;
+  padding: 1rem 1.1rem;
   border-radius: var(--rayon-petit);
-  background: var(--lavande-pale);
+  background: var(--carte);
+  border: 1px solid var(--trait);
 }
 
 .aide__reponse--abstention {
@@ -79,20 +81,128 @@
 }
 
 .aide__texte {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  margin: 0;
-  max-height: 22rem;
+  max-height: 30rem;
   overflow-y: auto;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+.aide__texte > :first-child {
+  margin-top: 0;
+}
+
+.aide__texte p {
+  margin: 0 0 0.75rem;
+}
+
+.aide__section {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin: 1.1rem 0 0.5rem;
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid var(--trait);
+  font-family: var(--police-titre);
+  font-size: 1.05rem;
+}
+
+.aide__repere {
+  flex-shrink: 0;
+  font-family: var(--police-texte);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--encre-douce);
+}
+
+.aide__texte code {
+  font-family: Consolas, "Cascadia Mono", "Courier New", monospace;
+  font-size: 0.88em;
+}
+
+.aide__texte p code,
+.aide__liste code {
+  padding: 0.08rem 0.35rem;
+  border-radius: 6px;
+  background: var(--lavande-pale);
+  color: var(--encre);
+}
+
+.aide__liste {
+  margin: 0 0 0.75rem;
+  padding-left: 1.3rem;
+}
+
+.aide__liste li {
+  margin-bottom: 0.3rem;
+}
+
+.aide__code {
+  position: relative;
+  margin: 0 0 0.85rem;
+  border-radius: var(--rayon-petit);
+  background: var(--encre);
+}
+
+.aide__code pre {
+  margin: 0;
+  padding: 0.85rem 1rem;
+  overflow-x: auto;
+  color: var(--papier);
+  line-height: 1.45;
+}
+
+.aide__copier {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.4rem;
+  padding: 0.15rem 0.55rem;
+  font-size: 0.75rem;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: transparent;
+  color: var(--papier);
+  cursor: pointer;
+  opacity: 0.75;
+}
+
+.aide__copier:hover,
+.aide__copier:focus-visible {
+  opacity: 1;
 }
 
 .aide__sources {
-  margin: 0.8rem 0 0.2rem;
-  font-size: 0.92rem;
+  margin: 1rem 0 0.4rem;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--encre-douce);
 }
 
 .aide__citations {
-  margin: 0;
-  padding-left: 1.2rem;
-  font-size: 0.9rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0 0 0.6rem;
+  padding: 0;
+  list-style: none;
+}
+
+.aide__citation {
+  display: inline-flex;
+  flex-direction: column;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--lavande);
+  border-radius: var(--rayon-petit);
+  background: var(--lavande-pale);
+  font-size: 0.8rem;
+  line-height: 1.3;
+}
+
+.aide__citation-document {
+  color: var(--encre-douce);
+}
+
+.aide__citation-section {
+  font-weight: 700;
 }

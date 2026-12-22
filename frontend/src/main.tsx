@@ -7,6 +7,8 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router";
 
 import { App } from "./App";
+import { FournisseurExercice } from "./session/exerciceCourant";
+import { FournisseurSession } from "./session/session";
 // Polices servies par l'application (aucun CDN) : Fraunces pour les titres (axes SOFT et WONK compris), Nunito pour le texte.
 import "@fontsource-variable/fraunces/full.css";
 import "@fontsource-variable/fraunces/full-italic.css";
@@ -22,6 +24,8 @@ import "./styles/carte.css";
 import "./styles/objectif.css";
 import "./styles/limites.css";
 import "./styles/aide.css";
+import "./styles/compte.css";
+import "./styles/assistant.css";
 
 const racine = document.getElementById("racine");
 if (!racine) throw new Error("Élément #racine absent de index.html");
@@ -29,7 +33,11 @@ if (!racine) throw new Error("Élément #racine absent de index.html");
 createRoot(racine).render(
   <StrictMode>
     <BrowserRouter>
-      <App />
+      <FournisseurSession>
+        <FournisseurExercice>
+          <App />
+        </FournisseurExercice>
+      </FournisseurSession>
     </BrowserRouter>
   </StrictMode>,
 );

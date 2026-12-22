@@ -1,0 +1,140 @@
+/*
+ * Assistant flottant (UI-4, 22/12/2026) : bouton en bas à droite, tiroir à droite de l'écran.
+ * Épinglé et ouvert, la page se décale pour lui laisser la place (classe assistant-epingle sur <body>) ;
+ * sur un écran étroit, le tiroir recouvre la page.
+ */
+
+:root {
+  --largeur-assistant: 25rem;
+}
+
+.assistant__bouton {
+  position: fixed;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.85rem 1.2rem;
+  border-radius: 999px;
+  background: var(--lavande);
+  box-shadow: 0 4px 0 #574bb0, var(--ombre);
+}
+
+.assistant__bouton:hover:not(:disabled) {
+  background: #8276dc;
+}
+
+.assistant__tiroir {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  width: min(var(--largeur-assistant), 100vw);
+  background: var(--carte);
+  border-left: 4px solid var(--lavande);
+  box-shadow: -12px 0 40px -18px rgba(70, 45, 20, 0.35);
+}
+
+.assistant__tiroir[hidden] {
+  display: none;
+}
+
+.assistant__tiroir--ouvert {
+  animation: assistant-entree 0.18s ease-out;
+}
+
+@keyframes assistant-entree {
+  from {
+    transform: translateX(1.5rem);
+    opacity: 0;
+  }
+}
+
+.assistant__entete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.9rem 1rem 0.6rem;
+  border-bottom: 1px solid var(--trait);
+}
+
+.assistant__titre {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0;
+  font-size: 1.05rem;
+  color: var(--lavande);
+}
+
+.assistant__commandes {
+  display: flex;
+  gap: 0.3rem;
+}
+
+.assistant__commande,
+.assistant__commande:hover:not(:disabled) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.35rem 0.65rem;
+  font-size: 0.85rem;
+  border-radius: 999px;
+  background: var(--papier-fonce);
+  color: var(--encre);
+  box-shadow: none;
+  transform: none;
+}
+
+.assistant__commande:hover:not(:disabled) {
+  background: var(--trait);
+}
+
+.assistant__commande--active,
+.assistant__commande--active:hover:not(:disabled) {
+  background: var(--lavande-pale);
+  color: var(--lavande);
+  outline: 1px solid var(--lavande);
+}
+
+.assistant__contexte {
+  margin: 0;
+  padding: 0.55rem 1rem;
+  font-size: 0.85rem;
+  color: var(--encre-douce);
+  background: var(--papier);
+}
+
+.assistant__corps {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0.6rem 1rem 1.2rem;
+}
+
+/* Dans le tiroir, la réponse défile avec le tiroir (pas de seconde barre de défilement). */
+.aide--integre .aide__texte {
+  max-height: none;
+}
+
+/* Épinglé : la page laisse la place au tiroir. */
+@media (min-width: 1100px) {
+  body.assistant-epingle .page {
+    margin-right: var(--largeur-assistant);
+  }
+}
+
+@media (max-width: 560px) {
+  .assistant__bouton span {
+    display: none;
+  }
+
+  .assistant__bouton {
+    padding: 0.9rem;
+  }
+}

@@ -1,168 +1,32 @@
 /*
- * Écran d'accueil : présentation, formulaire de pseudonyme, illustration animée, trois étapes. Variables dans theme.css.
- * Jalon : refonte de l'interface « carnet de progression » (journal du 12/12/2026).
+ * Écran d'accueil : titre et formulaire de compte, centrés dans la page. Variables dans theme.css.
+ * Jalons : refonte « carnet de progression » (12/12/2026) ; UI-6 (22/12/2026) : mise en page centrée, sans
+ * illustration ni étapes.
  */
 
-/* ---------- Accueil ---------- */
-
-.accueil__heros {
-  display: grid;
-  grid-template-columns: 1.15fr 1fr;
-  gap: 2.5rem;
+.accueil {
+  display: flex;
+  flex-direction: column;
   align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: calc(100vh - 10rem);
   padding: 2rem 0 3rem;
+}
+
+.accueil .titre-affiche {
+  max-width: 36rem;
 }
 
 .accueil__chapo {
   font-size: 1.15rem;
   color: var(--encre-douce);
   max-width: 34rem;
+  margin: 0 auto;
 }
 
-.formulaire-pseudonyme {
-  margin-top: 1.75rem;
-  max-width: 30rem;
-}
-
-.formulaire-pseudonyme label {
-  display: block;
-  font-weight: 700;
-  margin-bottom: 0.45rem;
-}
-
-.formulaire-pseudonyme__ligne {
-  display: flex;
-  gap: 0.6rem;
-  margin-bottom: 0.5rem;
-}
-
-.formulaire-pseudonyme__ligne input {
-  flex: 1;
-}
-
-.illustration {
+/* Le formulaire reste aligné à gauche à l'intérieur de sa carte, plus lisible pour les champs. */
+.accueil .compte {
   width: 100%;
-  max-width: 440px;
-  justify-self: center;
-  overflow: visible;
-}
-
-.illustration__arc {
-  fill: none;
-  stroke: var(--apriori);
-  stroke-width: 2.5;
-  stroke-dasharray: 2 6;
-  stroke-linecap: round;
-}
-
-.illustration__fond {
-  fill: var(--carte);
-  stroke: var(--trait);
-  stroke-width: 6;
-}
-
-.illustration__anneau {
-  fill: none;
-  stroke-width: 6;
-  stroke-linecap: round;
-  stroke: var(--apriori);
-}
-
-.illustration__noeud--0 .illustration__anneau,
-.illustration__noeud--1 .illustration__anneau {
-  stroke: var(--sauge);
-}
-
-.illustration__noeud--2 .illustration__anneau,
-.illustration__noeud--3 .illustration__anneau {
-  stroke: var(--miel);
-}
-
-.illustration__noeud {
-  animation: flotte 5s ease-in-out infinite;
-}
-
-.illustration__noeud--1,
-.illustration__noeud--4 {
-  animation-delay: -1.6s;
-}
-
-.illustration__noeud--2,
-.illustration__noeud--5 {
-  animation-delay: -3.2s;
-}
-
-@keyframes flotte {
-  0%,
-  100% {
-    translate: 0 0;
-  }
-  50% {
-    translate: 0 -5px;
-  }
-}
-
-.etapes {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1.25rem;
-}
-
-.etape {
-  background: var(--carte);
-  border: 1px solid var(--trait);
-  border-radius: var(--rayon);
-  padding: 1.4rem 1.4rem 1.1rem;
-  box-shadow: var(--ombre);
-}
-
-.etape__numero {
-  display: grid;
-  place-items: center;
-  width: 2.2rem;
-  height: 2.2rem;
-  border-radius: 50%;
-  margin-bottom: 0.8rem;
-  font-family: var(--police-titre);
-  font-weight: 700;
-  color: var(--terracotta-fonce);
-  background: var(--terracotta-pale);
-}
-
-.etape:nth-child(2) .etape__numero {
-  color: #8a5d12;
-  background: var(--miel-pale);
-}
-
-.etape:nth-child(3) .etape__numero {
-  color: #2f6b50;
-  background: var(--sauge-pale);
-}
-
-.etape p {
-  color: var(--encre-douce);
-  margin: 0;
-}
-
-@media (max-width: 960px) {
-  .accueil__heros {
-    grid-template-columns: 1fr;
-  }
-
-  .etapes {
-    grid-template-columns: 1fr;
-  }
-
-  .illustration {
-    max-width: 320px;
-  }
-}
-
-@media (max-width: 560px) {
-  .formulaire-pseudonyme__ligne {
-    flex-direction: column;
-  }
+  text-align: left;
 }

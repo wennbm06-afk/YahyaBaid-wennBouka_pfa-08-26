@@ -25,8 +25,23 @@ export const URL_API: string = lireVariable("VITE_URL_API");
  */
 export const MOTIF_PSEUDONYME = /^[A-Za-z0-9_-]{3,32}$/;
 
-/** Clé du stockage local du navigateur où le pseudonyme est gardé entre deux visites. */
+/**
+ * Ancienne clé du stockage local (pseudonyme seul, avant les comptes) : effacée au chargement, elle n'ouvre plus
+ * aucune session (étape UI-2, 22/12/2026).
+ */
 export const CLE_STOCKAGE_PSEUDONYME = "pfa08.pseudonyme";
+
+/** Clé du stockage local où la session (pseudonyme, jeton, expiration) est gardée entre deux visites (UI-2). */
+export const CLE_STOCKAGE_SESSION = "pfa08.session";
+
+/**
+ * Longueur minimale du mot de passe : même valeur que comptes.mot_de_passe_longueur_min de
+ * backend/configs/demonstrateur.yaml (l'API refuse en deçà, 422) ; ici, elle guide seulement la saisie.
+ */
+export const MOT_DE_PASSE_LONGUEUR_MIN = 8;
+
+/** Clé du stockage local où est gardé le choix « assistant épinglé » (UI-4). */
+export const CLE_STOCKAGE_ASSISTANT_EPINGLE = "pfa08.assistant.epingle";
 
 /**
  * Préfixe de la clé du stockage local où est gardé l'objectif choisi, suivi du pseudonyme : chaque apprenant

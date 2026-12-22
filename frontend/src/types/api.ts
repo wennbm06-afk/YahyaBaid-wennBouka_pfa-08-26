@@ -213,3 +213,21 @@ export interface ReponseAide {
   citations: Citation[];
   abstention: boolean;
 }
+
+/** Session ouverte par POST /comptes ou POST /sessions (SessionPublique ; étape UI-2, 22/12/2026). */
+export interface SessionPublique {
+  /** Forme choisie à l'inscription : c'est l'identifiant d'apprenant à utiliser. */
+  pseudonyme: string;
+  /** À envoyer dans l'en-tête Authorization: Bearer <jeton>. */
+  jeton: string;
+  /** Date d'expiration (ISO 8601). */
+  expire_le: string;
+}
+
+/** Profil du compte connecté (GET /moi, ProfilPublic). */
+export interface ProfilPublic {
+  pseudonyme: string;
+  /** Date de création du compte (ISO 8601). */
+  cree_le: string;
+  sessions_actives: number;
+}

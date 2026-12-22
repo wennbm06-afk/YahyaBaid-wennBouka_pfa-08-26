@@ -4,7 +4,9 @@
  * Parle au backend par POST /aide seulement (api/tuteur.ts). L'aide ne touche pas à la progression : aucune
  * estimation BKT n'est modifiée, aucun code n'est envoyé ni exécuté (seuls la question, le niveau, le pseudonyme et
  * l'exercice ouvert sont transmis). Les citations sont toujours affichées avec la réponse : l'élève voit d'où vient
- * chaque extrait. Textes dans textes/aide.ts. Remonté à chaque exercice (clé posée par l'écran d'exercice).
+ * chaque extrait. Textes dans textes/aide.ts. La réponse est mise en forme par ReponseMiseEnForme (22/12/2026).
+ * UI-4 (22/12/2026) : affiché dans l'assistant flottant (AssistantFlottant), sur tous les écrans ; l'exercice est
+ * facultatif (hors de l'écran d'exercice, aucun n'est transmis) et le titre peut être porté par le tiroir (integre). Remonté à chaque exercice (clé posée par l'écran d'exercice).
  */
 import { type FormEvent, useState } from "react";
 
@@ -19,20 +21,25 @@ import {
   INTRODUCTION_AIDE,
   NIVEAUX_AIDE,
   NOMS_DOCUMENTS,
+  PREFIXE_SECTION,
   TITRE_AIDE,
   TITRE_SOURCES,
 } from "../textes/aide";
+import { lireReference } from "../aide/miseEnForme";
 import type { NiveauAide, ReponseAide } from "../types/api";
 import { MessageErreur } from "./Etat";
+import { ReponseMiseEnForme } from "./ReponseMiseEnForme";
 
 interface ProprietesPanneauAide {
   apprenantId: string;
-  /** Exercice ouvert, transmis au backend (vérifié par l'API ; ne sert pas à la recherche au temps 1). */
-  exerciceId: string;
+  /** Exercice ouvert, transmis au backend (vérifié par l'API ; ne sert pas à la recherche au temps 1), ou null. */
+  exerciceId: string | null;
+  /** Vrai dans le tiroir de l'assistant : ni cadre ni titre propres (le tiroir les porte). */
+  integre?: boolean;
 }
 
 /** Panneau d'aide de l'écran d'exercice. */
-export function PanneauAide({ apprenantId, exerciceId }: ProprietesPanneauAide) {
+export function PanneauAide({ apprenantId, exerciceId, integre = false }: ProprietesPanneauAide) {
   const [question, setQuestion] = useState("");
   const [niveau, setNiveau] = useState<NiveauAide>(NIVEAUX_AIDE[0].niveau);
   const [envoi, setEnvoi] = useState(false);
@@ -55,10 +62,12 @@ export function PanneauAide({ apprenantId, exerciceId }: ProprietesPanneauAide) 
   }
 
   return (
-    <section className="carte aide" aria-labelledby="aide-titre">
-      <h3 className="carte__titre" id="aide-titre">
-        {TITRE_AIDE}
-      </h3>
+    <section className={integre ? "aide aide--integre" : "carte aide"} aria-labelledby={integre ? undefined : "aide-titre"}>
+      {!integre && (
+        <h3 className="carte__titre" id="aide-titre">
+          {TITRE_AIDE}
+        </h3>
+      )}
       <p className="note">{INTRODUCTION_AIDE}</p>
       <form className="aide__formulaire" onSubmit={envoyer}>
         <label className="aide__etiquette" htmlFor="aide-question">
@@ -91,16 +100,22 @@ export function PanneauAide({ apprenantId, exerciceId }: ProprietesPanneauAide) 
       {erreur && <MessageErreur message={erreur} />}
       {reponse && (
         <div className={`aide__reponse${reponse.abstention ? " aide__reponse--abstention" : ""}`} aria-live="polite">
-          <p className="aide__texte">{reponse.reponse}</p>
+          <ReponseMiseEnForme texte={reponse.reponse} />
           {reponse.citations.length > 0 && (
             <>
               <h4 className="aide__sources">{TITRE_SOURCES}</h4>
               <ul className="aide__citations">
-                {reponse.citations.map((c) => (
-                  <li key={c.passage_id}>
-                    {NOMS_DOCUMENTS[c.document] ?? c.document} {c.version}, section <code>{c.passage_id}</code>
-                  </li>
-                ))}
+                {reponse.citations.map((c) => {
+                  const { fichier, section } = lireReference(c.passage_id);
+                  return (
+                    <li key={c.passage_id} className="aide__citation" title={`${NOMS_DOCUMENTS[c.document] ?? c.document} ${c.version}`}>
+                      <span className="aide__citation-document">{NOMS_DOCUMENTS[c.document] ?? c.document} {c.version}</span>
+                      <span className="aide__citation-section">
+                        {fichier} {PREFIXE_SECTION} {section}
+                      </span>
+                    </li>
+                  );
+                })}
               </ul>
             </>
           )}

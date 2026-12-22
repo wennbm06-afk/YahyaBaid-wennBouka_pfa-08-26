@@ -30,3 +30,8 @@ export const LIBELLES_ARC: Record<TypeArc, string> = {
   recommandee: "recommandé",
   approfondissement: "approfondissement",
 };
+
+/** Date ISO 8601 en toutes lettres, à la française : "2026-12-22T10:00:00Z" -> « 22 décembre 2026 » (UI-3, 22/12/2026). */
+export function dateLongue(iso: string): string {
+  return new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+}
