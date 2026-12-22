@@ -49,6 +49,12 @@ banques_exercices:
 # après une correction vue, jamais recommandées d'office (pfa08/tuteur/variantes.py).
 variantes_exercices: domain_model/exercises/variantes_v1.yaml
 
+# Parcours (PARCOURS-1, 22/12/2026, demande du binôme) : quand le tuteur choisit, il propose d'abord les exercices
+# non réussis de la compétence de la dernière réponse ; l'apprenant en sort par le choix d'un objectif sur la
+# carte (la compétence reste alors incomplète). false : la politique choisit seule, comme avant (pfa08/tuteur/parcours.py).
+parcours:
+  finir_competence_en_cours: true
+
 # Objectif choisi par l'apprenant (pfa08/tuteur/objectif.py, journal du 13/12/2026). Le tuteur recommande un
 # exercice de l'objectif et PROPOSE, sans l'imposer, de consolider les prérequis non maîtrisés du chemin.
 # types_arcs_chemin : arcs remontés pour trouver ce chemin. Les arcs « approfondissement » en sont exclus :

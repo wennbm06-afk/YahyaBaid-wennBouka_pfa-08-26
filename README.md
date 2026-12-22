@@ -1,59 +1,261 @@
 # PFA 08 : Tuteur pédagogique intelligent
 
+**Apprendre Python, une compétence après l'autre.** Un tuteur qui estime ce que l'apprenant maîtrise, lui choisit
+l'exercice suivant en expliquant pourquoi, et l'aide en citant le tutoriel officiel de Python.
+
 **EMSI Moulay Youssef · Projet de fin d'année 2026–2027**
 BAID Yahya · BOUKA WENN / encadrant : Pr. Mohammed MESTARI
 
+![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/API-FastAPI-009688?logo=fastapi&logoColor=white)
+![React](https://img.shields.io/badge/Interface-React%20%2B%20TypeScript-61DAFB?logo=react&logoColor=black)
+![PostgreSQL](https://img.shields.io/badge/Stockage-PostgreSQL-4169E1?logo=postgresql&logoColor=white)
 [![Ouvrir dans Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/wennbm06-afk/YahyaBaid-wennBouka_pfa-08-26/blob/main/notebooks/PFA08_tester_les_scripts.ipynb)
-
-> **Tester tous les scripts en un clic.** Le notebook [`notebooks/PFA08_tester_les_scripts.ipynb`](notebooks/PFA08_tester_les_scripts.ipynb)
-> installe le projet, télécharge le corpus, exécute les scripts de S2 à S5 et compare chaque résultat aux valeurs
-> des rapports. Dans Colab : *Exécution → Tout exécuter*. Mode `rapide` ≈ 15 à 20 min (36 contrôles) ;
-> mode `complet` réentraîne aussi DKT (plusieurs heures). Le procès-verbal de rejeu est produit à la fin.
-
-Ce dépôt contient le code, les données de contrôle et toutes les preuves des rapports d'avancement du
-PFA 08 : un tuteur qui **estime ce qu'un apprenant maîtrise**, **choisit l'exercice suivant** et, à terme,
-**explique ses erreurs** à partir de supports de cours. La matière visée est l'initiation à la
-programmation Python.
 
 > **Ce qui est démontré, et ce qui ne l'est pas.** Les modèles de suivi sont évalués sur des traces publiques
 > d'élèves en mathématiques (ASSISTments 2009-2010), faute de traces Python. Les résultats mesurent donc une
-> qualité de **prédiction** ; ils ne prouvent aucun gain d'apprentissage en Python. Chaque rapport sépare
-> ce qui est recalculable, ce qui demande un rejeu et ce qui reste une hypothèse.
+> qualité de **prédiction** ; ils ne prouvent aucun gain d'apprentissage en Python. Les pourcentages affichés à
+> l'apprenant sont des **estimations BKT**, pas une mesure de sa maîtrise. Chaque rapport sépare ce qui est
+> recalculable, ce qui demande un rejeu et ce qui reste une hypothèse.
+
+**Sommaire** · [Aperçu](#1-aperçu-en-images) · [Comment ça marche](#2-comment-ça-marche) ·
+[Le parcours de l'apprenant](#3-le-parcours-de-lapprenant) · [Comment le tuteur choisit](#4-comment-le-tuteur-choisit-lexercice-suivant) ·
+[Architecture](#5-architecture) · [Le domaine](#6-le-domaine--20-compétences-python) ·
+[Résultats](#7-résultats-de-recherche) · [Avancement](#8-où-en-est-le-projet) · [Démarrer](#9-démarrer-en-5-minutes) ·
+[Démonstrateur](#10-lancer-le-démonstrateur) · [Reproduire](#11-reproduire-tous-les-résultats) ·
+[Organisation](#12-organisation-du-dépôt) · [Documents](#13-documents-de-référence)
 
 ---
 
-## 1. Le projet en une figure
+## 1. Aperçu en images
+
+Captures de l'interface du 22/12/2026, prises avec un compte de démonstration (`lina-demo`) qui a réussi
+deux exercices de C01.
+
+| | |
+| :---: | :---: |
+| ![Accueil](docs/captures/2026-12-22/01_accueil.png) | ![Mini-cours](docs/captures/2026-12-22/02_mini_cours.png) |
+| **Accueil** : un compte par personne, pseudonyme unique | **Mini-cours** avant l'exercice, cité mot pour mot du tutoriel officiel |
+| ![Exercice](docs/captures/2026-12-22/03_exercice.png) | ![Assistant](docs/captures/2026-12-22/04_assistant.png) |
+| **Exercice** : énoncé, éditeur, « Pourquoi cet exercice ? » expliqué en mots | **Assistant** : réponse tirée du tutoriel, avec sa source, sans donner la solution |
+| ![Carte](docs/captures/2026-12-22/05_carte_incomplete.png) | ![Mode sombre](docs/captures/2026-12-22/06_mode_sombre.png) |
+| **Carte des compétences** : objectif choisi (C02), C01 laissée « incomplète » (2/3) | **Mode sombre**, au choix de l'apprenant |
+
+## 2. Comment ça marche
+
+Le tuteur repose sur trois briques, construites et évaluées séparément, puis réunies dans un démonstrateur web.
 
 ```mermaid
 flowchart LR
-    A[Réponse de l'apprenant] --> B[Correction isolée<br/>tests automatiques]
-    B --> C[Suivi des connaissances<br/>BKT : maîtrise par compétence]
-    C --> D[Recommandation<br/>P0 · P1 · P2]
-    D --> E[Exercice suivant<br/>+ justification]
-    C -.-> F[(PostgreSQL<br/>historique des états)]
+    A["✍️ Réponse<br/>de l'apprenant"] --> B["🧪 Correction<br/>exécution isolée + tests"]
+    B --> C["📈 Suivi des connaissances<br/>estimation BKT par compétence"]
+    C --> D["🧭 Recommandation<br/>politique P2 + parcours"]
+    D --> E["📄 Exercice suivant<br/>+ « Pourquoi cet exercice ? »"]
+    E --> A
+    C -.-> F[("PostgreSQL<br/>historique versionné")]
     D -.-> F
-    G[Assistant RAG<br/>S9-S10, à venir] -.-> A
+    G["💬 Assistant RAG<br/>tutoriel officiel de Python"] -.-> A
 ```
-
-Le tuteur repose sur trois briques, construites et évaluées séparément :
 
 | Brique | Question à laquelle elle répond | Modèles | Comment on l'évalue |
 | --- | --- | --- | --- |
 | Suivi des connaissances | « Quelle est la probabilité que l'élève maîtrise cette compétence ? » | K0a, K0b (références), BKT, DKT | Prédire la réponse suivante d'élèves jamais vus (AUC, log-loss, calibration) |
 | Recommandation | « Quel exercice lui donner maintenant ? » | P0 (hasard), P1, P2 | Scénarios écrits avant le code + apprenant simulé indépendant de BKT |
-| Assistant RAG (S9–S10) | « Explique-moi mon erreur » | à cadrer | Fidélité aux sources, abstention hors corpus |
+| Assistant RAG | « Comment fait-on… ? » | Recherche dans le tutoriel (mots + sens), réponse extractive citée | Jeu de questions figé avant le code : section trouvée, abstention hors corpus, garde-fou |
 
-> **Noms des politiques.** Depuis S6, les politiques de recommandation s'appellent **P0, P1, P2** ; le
-> protocole, les scénarios et les sorties de S5 (`reports/s5/`) les nomment R0, R1, R2 (P0 = R0, P1 = R1,
-> P2 = R2). Le changement évite la confusion avec les recommandations R1 à R13 de l'encadrant. L'API et le
-> code refusent les anciens noms ; voir `docs/journal_decisions.md`.
+Ce qui se passe quand l'apprenant clique sur « Soumettre » :
 
-Le domaine est décrit par un référentiel de **20 compétences Python** (`C01` variables … `C20` tests),
-dont un **noyau de 15** utilisé par le démonstrateur, reliées par **32 prérequis typés**
-(obligatoire / recommandée / approfondissement). Seul un arc obligatoire **validé par l'encadrant** peut
-bloquer un exercice ; aucun ne l'est encore.
+```mermaid
+sequenceDiagram
+    autonumber
+    actor L as Apprenant
+    participant UI as Interface (React)
+    participant API as API (FastAPI)
+    participant BAS as Bac à sable
+    participant T as Tuteur (BKT + P2)
+    participant DB as Stockage
 
-## 2. Où en est le projet 
+    L->>UI: écrit son code, « Soumettre »
+    UI->>API: POST /interactions (requete_id)
+    API->>BAS: exécute le code + les tests (processus isolé, 5 s, 256 Mo)
+    BAS-->>API: verdict : réussi, échec, erreur, temps dépassé ou incident
+    alt verdict sur l'apprenant
+        API->>T: mise à jour de l'estimation BKT
+        T->>DB: interaction + état versionné
+    else incident technique
+        API->>DB: incident enregistré, estimation inchangée
+    end
+    API-->>UI: résultat + estimation mise à jour
+    L->>UI: « Exercice suivant »
+    UI->>API: POST /recommandations (emission_id)
+    API->>T: compétence en cours ? sinon politique P2
+    T-->>UI: exercice + justification
+```
+
+## 3. Le parcours de l'apprenant
+
+```mermaid
+flowchart TD
+    S([Connexion]) --> R{"Le tuteur choisit<br/>ou objectif sur la carte ?"}
+    R -- tuteur --> P["Exercice de la compétence en cours<br/>tant que ses 3 exercices ne sont pas réussis"]
+    R -- objectif --> O["Exercice de la compétence choisie<br/>+ prérequis proposés, non imposés"]
+    P --> MC["Mini-cours animé<br/>(tutoriel officiel)"]
+    O --> MC
+    MC --> X["Exercice : écrire le code"]
+    X --> SUB{"Soumettre"}
+    SUB -- réussi --> N["Estimation BKT mise à jour<br/>« Exercice suivant »"]
+    SUB -- pas encore --> X
+    X -- bloqué --> C["Voir la correction<br/>l'exercice n'est plus compté"]
+    C --> V["Variante à réussir<br/>même question, autres noms et valeurs"]
+    V --> SUB
+    N --> R
+    X -. question .-> AS["Assistant : extrait du tutoriel<br/>cité, ou abstention"]
+```
+
+- **Un compte par personne.** Pseudonyme unique (à la casse près), mot de passe haché (scrypt), session de 12 h ;
+  les données d'un compte ne sont lisibles qu'avec sa session.
+- **Mini-cours avant chaque exercice.** Quelques étapes animées, citées mot pour mot du tutoriel officiel de
+  Python (13 compétences sur 15 ; C19 et C20 n'y figurent pas). On peut le passer.
+- **Correction sans tricherie.** « Voir la correction » montre la solution, mais l'exercice n'est plus compté :
+  l'apprenant valide la notion sur une **variante** (3 par exercice, 135 en tout). Recopier la correction d'origine
+  ne passe pas les tests d'une variante, ce que vérifient les tests automatiques.
+- **Finir ce qu'on a commencé.** Quand le tuteur choisit, il fait réussir les trois exercices de la compétence
+  commencée avant d'en ouvrir une autre (une variante réussie compte pour son exercice). Choisir un objectif sur la
+  carte permet d'en sortir ; la compétence quittée y reste marquée « incomplète », avec son compteur.
+- **Assistant épinglable**, sur tous les écrans (Alt + A), et **mode sombre**.
+
+## 4. Comment le tuteur choisit l'exercice suivant
+
+**1. Estimer.** Après chaque réponse, BKT met à jour la probabilité que l'apprenant maîtrise la compétence
+(équations et exemples calculés à la main : `docs/note_bkt.md`). Le tuteur déclare une compétence maîtrisée
+quand l'estimation atteint **0,95**.
+
+**2. Finir la compétence en cours** (démonstrateur, PARCOURS-1). Si la compétence de la dernière réponse a encore
+des exercices non réussis, le choix se fait parmi eux.
+
+**3. Sinon, la politique P2 choisit la compétence** au score le plus élevé, parmi celles qui ne sont pas encore
+maîtrisées et dont les prérequis bloquants le sont :
+
+```
+score(c) = besoin(c) × préparation(c) × diversité(c)
+
+besoin(c)      = 1 − m(c)                          ce qu'il reste à apprendre
+préparation(c) = Π  m(s) ^ poids(type de l'arc)    les prérequis s sont-ils acquis ?
+diversité(c)   = f si les k dernières tentatives sur c sont des échecs, 1 sinon
+```
+
+puis l'exercice dont la difficulté est la plus proche de celle visée pour ce niveau. Les poids, paliers et
+seuils sont dans `backend/configs/recommandation.yaml`. L'interface traduit ce calcul en mots (« Pourquoi cet
+exercice ? ») et garde le détail chiffré replié.
+
+```mermaid
+flowchart LR
+    H["Historique<br/>de l'apprenant"] --> Q{"Compétence en cours<br/>pas finie ?"}
+    Q -- oui --> E1["Un de ses exercices<br/>non réussis"]
+    Q -- non --> K["Compétences candidates<br/>non maîtrisées, prérequis acquis"]
+    K --> S["Score P2<br/>besoin × préparation × diversité"]
+    S --> E2["Exercice à la difficulté visée"]
+    E1 --> J["Exercice + justification"]
+    E2 --> J
+```
+
+> **Noms des politiques.** Depuis S6, les politiques s'appellent **P0, P1, P2** ; le protocole, les scénarios et les
+> sorties de S5 (`reports/s5/`) les nomment R0, R1, R2 (P0 = R0, P1 = R1, P2 = R2), pour éviter la confusion avec
+> les recommandations R1 à R13 de l'encadrant. L'API et le code refusent les anciens noms.
+
+## 5. Architecture
+
+```mermaid
+flowchart TB
+    subgraph NAV["Navigateur"]
+        UI["Interface apprenant<br/>React + Vite + TypeScript<br/>pages · composants · textes · thème"]
+    end
+    subgraph BACK["backend/ (Python)"]
+        API["api/<br/>routes FastAPI, contrats, accès"]
+        TUT["tuteur/<br/>service, banque, variantes,<br/>objectif, parcours"]
+        KT["knowledge_tracing/<br/>BKT, DKT"]
+        REC["recommendation/<br/>politiques P0 · P1 · P2"]
+        RAG["tutoring/<br/>corpus, recherche, réponse,<br/>garde-fous, mini-cours"]
+        CMP["comptes/ · corrections/"]
+        SBX["domain_model/<br/>graphe, bac à sable"]
+    end
+    DB[("PostgreSQL<br/>13 tables")]
+    UI -- "HTTP / JSON uniquement" --> API
+    API --> TUT
+    API --> RAG
+    API --> CMP
+    TUT --> KT
+    TUT --> REC
+    TUT --> SBX
+    TUT --> DB
+    CMP --> DB
+```
+
+- **Le frontend ne parle au backend que par l'API.** Il ne reçoit jamais les tests ni les solutions des exercices,
+  sauf par `POST /corrections` (bouton « Voir la correction », écart à valider par l'encadrant).
+- **Le code de l'apprenant est exécuté à part** : processus séparé, limites de temps (5 s) et de mémoire (256 Mo).
+  C'est suffisant pour un prototype ; un moteur « conteneur » (Docker jetable, sans réseau) est prêt mais pas activé.
+- **Stockage** en mémoire par défaut, ou PostgreSQL (`PFA08_DSN`) : 10 tables dans `backend/sql/schema.sql` et 3
+  ajoutées par migration (comptes, sessions, corrections vues). Chaque état est versionné et les recommandations
+  sont idempotentes.
+- **Toutes les constantes sont dans `backend/configs/`** (et `frontend/src/config.ts`) ; aucune valeur n'est codée
+  en dur dans la logique.
+
+## 6. Le domaine : 20 compétences Python
+
+Le référentiel compte **20 compétences** (`C01` variables … `C20` tests), dont un **noyau de 15** utilisé par le
+démonstrateur, reliées par **32 prérequis typés** : obligatoire, recommandée, approfondissement. Seul un arc
+obligatoire **validé par l'encadrant** peut bloquer un exercice ; aucun ne l'est encore.
+
+![Graphe de prérequis](reports/figures/graphe_prerequis.png)
+
+La banque du démonstrateur contient **45 exercices** (3 par compétence du noyau) et **135 variantes** (3 par
+exercice), tous à relire par l'encadrant (`docs/grille_relecture_exercices_v1.csv`).
+
+## 7. Résultats de recherche
+
+**Suivi des connaissances : prédire la réponse suivante** d'élèves jamais vus (ASSISTments, partie test) :
+
+```mermaid
+xychart-beta
+    title "AUC sur la partie test (plus haut = meilleure prédiction)"
+    x-axis ["K0a", "K0b", "BKT", "DKT"]
+    y-axis "AUC" 0.5 --> 0.8
+    bar [0.622, 0.713, 0.717, 0.755]
+```
+
+DKT gagne **+0,042** sur K0b [IC 95 % +0,037 ; +0,047], stable sur 5 graines (+0,0430 ± 0,0010), et se rejoue à
+l'identique dans un environnement neuf.
+
+**Recommandation : un résultat négatif assumé.** P2 respecte 10 scénarios sur 10 (P1 : 8, P0 : 1). Mais face à un
+apprenant simulé indépendant de BKT, **aucune politique ne mène à la maîtrise** : BKT surestime la maîtrise
+(« fausses maîtrises », à droite).
+
+![Simulation S5](reports/figures/simulation_s5.png)
+
+Les correctifs de S6, évalués une seule fois selon un protocole scellé à l'avance, sont jugés : (a) preuve sur un
+exercice difficile **inefficace** ; (b) a priori prudents **partiel** (fausses maîtrises −28 %, 50 % visés). Le
+démonstrateur reste donc sur la configuration de S5 (K_ref).
+
+**Assistant RAG.** Évalué sur un jeu de questions figé avant le code, partie test exécutée une seule fois :
+temps 1 (recherche par mots), succès 14/23, abstention correcte 7/7, garde-fou 3/3 ; recherche par le sens
+(RAG-9, jeu v3), section trouvée 16/27 (contre 10/27 avant), mais abstention lointaine 1/2 (contre 2/2).
+L'activation de RAG-9 attend encore la décision du binôme.
+
+## 8. Où en est le projet
+
+```mermaid
+timeline
+    title Jalons du PFA 08
+    S2 : Données et architecture
+    S3 : Références K0 et BKT
+    S4 : DKT
+    S5 : Recommandation et PostgreSQL
+    S6 : Correctifs du suivi
+    S7 : Démonstrateur web
+    S8 : Intégrité, RAG, interface
+    S9-S12 : Campagne S7, traces Python, intégration
+```
 
 | Semaine | Jalon | Résultat principal | Preuves dans le dépôt |
 | --- | --- | --- | --- |
@@ -63,16 +265,17 @@ bloquer un exercice ; aucun ne l'est encore.
 | S5 | Recommandation | P2 respecte 10 scénarios sur 10, P1 8, P0 1 (R2, R1, R0 dans le rapport n° 5) ; **mais face à un apprenant simulé, aucune politique ne mène à la maîtrise** (BKT surestime la maîtrise) ; PostgreSQL branché | `reports/s5/`, `docs/protocole_s5.md` |
 | S6 | Correctifs du suivi | Protocole scellé avant les correctifs ; évaluation unique : (a) preuve sur un exercice difficile **inefficace** (redondante avec les paliers de difficulté de P1 et P2, diagnostic post hoc) ; (b) a priori prudents (L0, T et G modifiés, plus large que la « transition plus faible » annoncée au rapport n° 5) **partiel** : fausses maîtrises −28 % (50 % visés), compétences maîtrisées +0,07 sur 15 ; l'apprenant simulé ne maîtrise toujours presque rien (0,82 sur 15 ; oracle 15) | `reports/s6/`, `docs/protocole_s6.md` |
 | S7 | Démonstrateur | Python passé sous `backend/`, API découpée (routes / service métier), interface apprenant React + TypeScript, banque v1 (39 exercices, 3 par compétence du noyau, **à valider**), mode objectif ; expertise S7 : validation partielle, sous condition de clore E1 à E4 | `backend/`, `frontend/`, `docs/captures/` |
-| S8 | Intégrité avant toute nouvelle fonction | E3 et E4 clos (tests PostgreSQL exécutés ; protocole S7 scellé) ; E1 et E2 encore ouverts (rejeu de niveau 2 et PV non signé ; décisions de l'encadrant attendues sur les dossiers R8). Corrections autorisées faites : limites affichées (B1), incidents de correction sans mise à jour BKT (B2), états versionnés, aperçu sans effet et `POST /recommandations` idempotent (B3), correctif (a) testé comme garde-fou configurable (B4) | `docs/suivi_s8.md`, `docs/journal_decisions.md`, `reports/rejeu/` |
-| S9 → S12 | Campagne unique du protocole S7 (après clôture de E1 à E4), traces Python (R11), RAG (S9–S10), intégration | à venir | — |
+| S8 | Intégrité, RAG, interface | E3 et E4 clos ; E1 et E2 encore ouverts (rejeu de niveau 2 et PV non signé). Corrections : limites affichées (B1), incidents sans mise à jour BKT (B2), états versionnés et recommandations idempotentes (B3), correctif (a) en garde-fou configurable (B4) ; bac à sable conteneur prêt, non activé (E8). RAG-0 à RAG-9 (blocage levé par le binôme le 20/12). Interface : comptes, Profil, assistant épinglable, mini-cours, correction et variantes, raison en mots, mode sombre, parcours par compétence (fonctions demandées par le binôme, **à valider par l'encadrant**) | `docs/suivi_s8.md`, `docs/journal_decisions.md`, `reports/rag/` |
+| S9 → S12 | Campagne unique du protocole S7 (après clôture de E1 à E4), traces Python (R11), intégration | à venir | — |
 
-Le résultat négatif de S5 est assumé : le protocole était scellé avant l'expérience, et les correctifs
-sont reportés en S6, à évaluer sur des scénarios nouveaux. Le résultat de S6 l'est aussi : la surestimation
-par BKT n'explique pas à elle seule l'échec en simulation. Le démonstrateur reste sur la configuration de S5,
-aucun correctif n'ayant obtenu le verdict « efficace » fixé à l'avance. Depuis S8 (B4), le correctif (a) peut être
-passé au tuteur comme garde-fou configurable, à la demande de l'encadrant ; le démonstrateur ne l'active pas.
+Le résultat négatif de S5 est assumé : le protocole était scellé avant l'expérience, et les correctifs ont été
+évalués en S6 sur des scénarios nouveaux. Le résultat de S6 l'est aussi : la surestimation par BKT n'explique pas à
+elle seule l'échec en simulation. Le démonstrateur reste sur la configuration de S5, aucun correctif n'ayant obtenu
+le verdict « efficace » fixé à l'avance.
 
-## 3. Démarrer en 5 minutes (sans télécharger de données)
+## 9. Démarrer en 5 minutes
+
+Sans télécharger de données :
 
 ```bash
 git clone https://github.com/wennbm06-afk/YahyaBaid-wennBouka_pfa-08-26
@@ -81,21 +284,99 @@ python -m venv .venv
 source .venv/bin/activate          # Windows : .venv\Scripts\activate
 pip install -r backend/requirements.txt
 cd backend
-python -m pytest -q                # 340 tests passent ; 21 tests PostgreSQL sont ignorés sans serveur
+python -m pytest -q                # suite complète ; les tests PostgreSQL sont ignorés sans serveur
 python scripts/run_recommandation.py   # P0, P1, P2 sur les 10 scénarios (étiquetés R0-R2, comme en S5)
 ```
 
-Les tests se lancent depuis `backend/` (où se trouve `pytest.ini`). Les scripts calculent leurs chemins
-eux-mêmes : on peut les lancer depuis `backend/` comme depuis la racine (`python backend/scripts/...`).
+> **Tester tous les scripts en un clic.** Le notebook [`notebooks/PFA08_tester_les_scripts.ipynb`](notebooks/PFA08_tester_les_scripts.ipynb)
+> installe le projet, télécharge le corpus, exécute les scripts de S2 à S5 et compare chaque résultat aux valeurs
+> des rapports. Dans Colab : *Exécution → Tout exécuter*. Mode `rapide` ≈ 15 à 20 min (36 contrôles) ;
+> mode `complet` réentraîne aussi DKT (plusieurs heures).
 
-Python 3.11 ou plus récent. Les tests couvrent le graphe, le nettoyage, la partition, BKT (exemples
-calculés à la main), DKT (causalité au niveau de la commande), la recommandation, l'exécution isolée
-(cinq verdicts, incidents de correction), l'API (états versionnés, aperçu sans effet, émissions idempotentes,
-aucune fuite de tests ni de solutions) et le correctif (a). Sur un poste très chargé, l'interpréteur peut ne pas
-démarrer à temps : la soumission est alors un « incident technique », que les tests rejouent avec la même
-requête, comme le ferait l'interface (`backend/tests/rejeu_incident.py`).
+Les tests se lancent depuis `backend/` (où se trouve `pytest.ini`). Python 3.11 ou plus récent. Ils couvrent le
+graphe, le nettoyage, la partition, BKT (exemples calculés à la main), DKT (causalité au niveau de la commande), la
+recommandation, le parcours, l'exécution isolée (verdicts, incidents), l'API (états versionnés, émissions
+idempotentes, comptes, aucune fuite de tests ni de solutions hors `POST /corrections`), les variantes et le RAG.
+Sur un poste très chargé, l'interpréteur peut ne pas démarrer à temps : la soumission est alors un « incident
+technique », que les tests rejouent avec la même requête (`backend/tests/rejeu_incident.py`).
 
-## 4. Reproduire tous les résultats
+## 10. Lancer le démonstrateur
+
+Prérequis : Python 3.11 ou plus récent, Node.js 20.19 ou 22.12 et plus (exigence de Vite 8). Aucune donnée à
+télécharger : le démonstrateur n'utilise que le référentiel, la banque et ses variantes
+(`backend/domain_model/exercises/`).
+
+**Terminal 1 : l'API** (depuis la racine du dépôt, environnement de la §9 activé)
+
+```bash
+pip install -r backend/requirements.txt                      # une fois
+PYTHONPATH=backend/src python backend/scripts/telecharger_modele_sens.py   # une fois : modèle de l'assistant (470 Mo)
+uvicorn --app-dir backend/src pfa08.api.app:app              # API sur http://127.0.0.1:8000 (stockage en mémoire)
+PFA08_DSN=postgresql://user@localhost/pfa08 uvicorn --app-dir backend/src pfa08.api.app:app   # ou PostgreSQL
+```
+
+**Terminal 2 : l'interface**
+
+```bash
+cd frontend
+npm install                                                  # une fois
+npm run dev                                                  # interface sur http://localhost:5173
+```
+
+**Visite guidée**, à l'adresse http://localhost:5173 :
+
+1. **Accueil** : « Créer un compte » (pseudonyme unique de 3 à 32 caractères : lettres sans accent, chiffres, `-`,
+   `_` ; ni nom ni courriel ; mot de passe d'au moins 8 caractères), ou « Se connecter ».
+2. **Mini-cours**, puis **exercice** : pour un nouvel apprenant, `EX-C01-01` (variables), avec « Pourquoi cet
+   exercice ? » en mots (le calcul P2 reste dépliable).
+3. **Soumettre** : le backend exécute le code dans son bac à sable et répond « Réussi ! » ou « Pas encore », avec
+   l'estimation BKT mise à jour.
+4. **Exercice suivant** : le tuteur reste sur la compétence tant que ses trois exercices ne sont pas réussis.
+   Bloqué ? « Voir la correction », puis une variante à réussir.
+5. **Progression** : carte des compétences (anneau = estimation, compteur = exercices réussis), barre par compétence
+   (le trait marque le seuil de 95 %), justification de la recommandation en cours.
+6. **Objectif** (facultatif) : sur la carte, toucher une compétence puis « Travailler cette compétence » ; le tuteur
+   propose, sans l'imposer, jusqu'à 3 prérequis à consolider. « Laisser le tuteur choisir » rend la main.
+7. **Profil** : compte, sessions ouvertes, objectif, mot de passe, « Se déconnecter partout ».
+8. **Assistant** (bouton en bas à droite, ou Alt + A) : réponse tirée du tutoriel avec son exemple et sa source ;
+   « Épingler » le garde ouvert à côté du travail.
+9. **Thème** : bouton ☾ / ☀ de l'en-tête ; sans choix, le thème suit celui du système.
+
+Tests de l'interface : `npm run tester` (Vitest) et `npm run verifier` (types), dans `frontend/`. Détails de
+l'interface : `frontend/README.md`. Parcours testés de bout en bout : `docs/test_parcours_apprenant.md`.
+
+| Route | Rôle |
+| --- | --- |
+| `POST /interactions` | Soumettre le code d'un exercice : correction isolée, mise à jour de l'estimation (`requete_id` pour l'idempotence) |
+| `GET /etat/{apprenant}` | Estimation par compétence, historique, compétences déclarées maîtrisées, avancement (exercices réussis sur le total) |
+| `POST /recommandations` (`apprenant_id`, `politique`, `objectif`, `emission_id`) | Exercice suivant et sa justification, enregistrés une seule fois par `emission_id` (autre demande sous le même identifiant : 409) |
+| `GET /recommandations/{apprenant}?politique=P2` | **Dépréciée** : même résultat, enregistré à chaque appel ; gardée pour compatibilité |
+| `GET /recommandations/{apprenant}?objectif=C05` | Exercice de la compétence choisie, prérequis proposés (non imposés), statut `objectif_atteint` une fois maîtrisée |
+| `GET /recommandations/{apprenant}/apercu` | Même calcul, sans enregistrer (écran de progression) |
+| `GET /competences` | Référentiel (noms, noyau, prérequis), seuil de maîtrise et L0 |
+| `GET /exercices?competence=C05`, `GET /exercices/{id}` | Énoncé et difficulté, **jamais** les tests ni la solution (variantes comprises) |
+| `POST /aide` | Aide citée tirée du tutoriel officiel de Python, ou abstention ; ne change pas la progression |
+| `GET /cours/C05` | Mini-cours de la compétence, cité mot pour mot du tutoriel (vide pour C19 et C20) |
+| `POST /corrections`, `GET /corrections/{id}` | Correction d'un exercice et exercices déjà corrigés ; l'exercice n'est plus compté, un exercice similaire est proposé (variante d'abord). Seule route qui renvoie une solution (écart à valider par l'encadrant) |
+| `POST /essais` | Exécute un code dans le bac à sable sans rien enregistrer |
+| `POST /comptes`, `POST /sessions` | Inscription (pseudonyme unique) et connexion ; renvoient un jeton de session |
+| `POST /sessions/deconnexion`, `GET /moi`, `POST /moi/mot-de-passe`, `POST /moi/deconnexion-partout` | Déconnexion, profil, mot de passe, fermeture de toutes les sessions |
+
+Les données d'un compte ne sont accessibles qu'avec sa session (`Authorization: Bearer <jeton>`) : 401 sans
+session, 403 avec celle d'un autre compte. Seule l'empreinte du jeton est conservée. Un identifiant sans compte
+garde le comportement de S5 (scripts, tests). L'API n'accepte les appels d'un navigateur que depuis l'interface
+(CORS, `backend/configs/demonstrateur.yaml`).
+
+| Problème | Cause probable |
+| --- | --- |
+| « API injoignable à http://127.0.0.1:8000 » | Le terminal 1 n'est pas lancé, ou l'API écoute sur un autre port (`VITE_URL_API` dans `frontend/.env.development`) |
+| Erreur CORS dans la console du navigateur | L'interface tourne sur une autre adresse que `localhost:5173` : l'ajouter à `cors.origines_autorisees` de `backend/configs/demonstrateur.yaml` |
+| `Port 5173 is already in use` | Une autre instance de Vite tourne ; le port est fixe, car c'est lui qu'autorise le CORS |
+| « Incident technique » à la soumission | Machine très chargée : l'interpréteur n'a pas démarré dans la marge technique (`bac_a_sable.marge_technique_s`) ; l'estimation n'est pas touchée, il suffit de renvoyer |
+
+Sans PostgreSQL, les données disparaissent à l'arrêt de l'API.
+
+## 11. Reproduire tous les résultats
 
 Le corpus brut (83 Mo) n'est pas versionné. Le télécharger dans `data/raw/` ; le script d'audit vérifie
 son empreinte SHA-256 et s'arrête si ce n'est pas la bonne édition.
@@ -111,9 +392,7 @@ COMPLET=1 bash backend/scripts/rejeu.sh  # + réentraînements longs : 5 graines
 Chaque étape écrit son journal dans `reports/rejeu/`, puis `backend/scripts/empreintes.py` calcule les empreintes
 des artefacts. Le détail (valeurs attendues, tolérance) est dans `docs/rejeu.md`.
 
-Les étapes peuvent aussi être lancées une à une, depuis la racine du dépôt :
-
-| Étape | Commande | Sortie |
+| Étape | Commande (depuis la racine) | Sortie |
 | --- | --- | --- |
 | S2 · graphe de prérequis | `python backend/scripts/check_graph.py` | `reports/graph/` |
 | S2 · audit et partition | `python backend/scripts/run_audit_and_split.py` | `reports/audit/`, `data/splits/` |
@@ -125,140 +404,44 @@ Les étapes peuvent aussi être lancées une à une, depuis la racine du dépôt
 | S5 · simulation | `python backend/scripts/run_simulation.py 150` (400 : exploratoire) | `reports/s5/simulation*.json` |
 | S5 · ordre et fenêtres | `python backend/scripts/audit_ordre_fenetres.py ordre` (puis `evaluation`, `resume`) | `reports/s5/audit_ordre.json`, `fenetres.json` |
 | S5 · par commande / apprenant | `python backend/scripts/metriques_secondaires.py` | `reports/s5/metriques_secondaires.json` |
-| S5 · persistance | `bash backend/scripts/pg_local.sh` (PostgreSQL temporaire ; Linux ou Windows avec Git Bash) | 21 tests de bout en bout |
-| S6 · évaluation des correctifs | `python -u backend/scripts/evaluer_s6.py --processus 2` (≈ 50 min ; `--essai` : contrôle de la chaîne hors protocole) | `reports/s6/` |
+| Persistance | `bash backend/scripts/pg_local.sh` (PostgreSQL temporaire ; Linux ou Windows avec Git Bash) | tests de bout en bout PostgreSQL |
+| S6 · évaluation des correctifs | `python -u backend/scripts/evaluer_s6.py --processus 2` (≈ 50 min ; `--essai` : contrôle hors protocole) | `reports/s6/` |
 | S6 · diagnostic (post hoc) | `python backend/scripts/diagnostic_s6_post_hoc.py` | `reports/s6/diagnostic_post_hoc.json` |
+| RAG · évaluation | `python backend/scripts/evaluer_rag.py` | `reports/rag/` |
 
-## 5. Lancer le démonstrateur
-
-```bash
-uvicorn --app-dir backend/src pfa08.api.app:app --reload                                   # stockage en mémoire
-PFA08_DSN=postgresql://user@localhost/pfa08 uvicorn --app-dir backend/src pfa08.api.app:app   # stockage PostgreSQL
-```
-
-| Route | Rôle |
-| --- | --- |
-| `POST /interactions` | Soumettre le code d'un exercice : correction isolée, mise à jour de la maîtrise (`requete_id` optionnel pour l'idempotence) |
-| `GET /etat/{apprenant}` | Maîtrise par compétence et historique |
-| `POST /recommandations` (`apprenant_id`, `politique`, `objectif`, `emission_id`) | Exercice suivant et sa justification, enregistrés une seule fois par `emission_id` (même émission renvoyée : même réponse ; autre demande sous le même identifiant : 409). Depuis le 17/12/2026 (S8, B3) |
-| `GET /recommandations/{apprenant}?politique=P2` | **Dépréciée** (B3) : même résultat, mais enregistré à chaque appel ; gardée pour compatibilité |
-| `GET /recommandations/{apprenant}?objectif=C05` | Objectif choisi par l'apprenant : exercice de cette compétence, prérequis proposés (non imposés), statut `objectif_atteint` une fois maîtrisée |
-| `GET /recommandations/{apprenant}/apercu` | Même calcul (avec ou sans objectif), sans enregistrer la recommandation (écran de progression) |
-| `GET /competences` | Référentiel (noms, noyau, prérequis), seuil de maîtrise et L0 |
-| `GET /exercices?competence=C05`, `GET /exercices/{id}` | Énoncé et difficulté des exercices, **jamais** leurs tests ni leur solution |
-| `POST /aide` | Aide citée tirée du tutoriel officiel de Python (RAG), ou abstention ; ne change pas la progression |
-| `POST /comptes`, `POST /sessions` | Inscription (pseudonyme **unique**, à la casse près) et connexion ; renvoient un jeton de session (UI-1, 22/12/2026) |
-| `POST /sessions/deconnexion`, `GET /moi`, `POST /moi/mot-de-passe`, `POST /moi/deconnexion-partout` | Déconnexion, profil, changement de mot de passe, fermeture de toutes les sessions |
-| `GET /cours/C05` | Mini-cours de la compétence : étapes citées mot pour mot du tutoriel officiel (liste vide pour C19 et C20, absentes du tutoriel) ; sans session, sans effet sur la progression (COURS-1, 22/12/2026) |
-| `POST /corrections`, `GET /corrections/{id}` | Correction d'un exercice (solution de référence) et exercices dont la correction a été vue ; l'exercice n'est plus compté et un **exercice similaire** est proposé : d'abord l'une des 3 variantes du même exercice (même question, autres noms et valeurs), puis un autre exercice de la compétence. Seule route qui renvoie une solution (CORR-1 et VAR-1, 22/12/2026, écart à valider par l'encadrant) |
-| `POST /essais` | Exécute un code dans le bac à sable sans rien enregistrer (`compte: false`) |
-
-Les données d'un **compte** (état, interactions, recommandations, aide) ne sont accessibles qu'avec sa session
-(en-tête `Authorization: Bearer <jeton>`) : 401 sans session, 403 avec celle d'un autre compte. Le mot de passe
-est haché (scrypt) et seule l'empreinte du jeton est conservée. Un identifiant sans compte garde le comportement
-de S5 (scripts, tests).
-
-L'API n'accepte les appels d'un navigateur que depuis l'interface apprenant (CORS) ; les origines autorisées,
-les limites du bac à sable, le titre et la version sont dans `backend/configs/demonstrateur.yaml`.
-
-### Application complète, de bout en bout (backend + interface apprenant)
-
-Prérequis : Python 3.11 ou plus récent, Node.js 20.19 ou 22.12 et plus (exigence de Vite 8). Aucune donnée à
-télécharger : le démonstrateur n'utilise que le référentiel et les 45 exercices de `backend/domain_model/exercises/`
-(`echantillon_v0.yaml` et `banque_v1.yaml` : 3 par compétence du noyau, tous encore à relire par l'encadrant).
-
-**Terminal 1 : l'API** (depuis la racine du dépôt, environnement de la §3 activé)
-
-```bash
-pip install -r backend/requirements.txt                      # une fois
-PYTHONPATH=backend/src python backend/scripts/telecharger_modele_sens.py   # une fois : modèle de l'assistant (470 Mo)
-uvicorn --app-dir backend/src pfa08.api.app:app              # API sur http://127.0.0.1:8000
-```
-
-**Terminal 2 : l'interface**
-
-```bash
-cd frontend
-npm install                                                  # une fois
-npm run dev                                                  # interface sur http://localhost:5173
-```
-
-**Parcours d'un apprenant**, dans le navigateur, à l'adresse http://localhost:5173 :
-
-1. Accueil : « Créer un compte » (pseudonyme unique de 3 à 32 caractères : lettres sans accent, chiffres, `-`,
-   `_` ; ni nom ni courriel ; mot de passe d'au moins 8 caractères), ou « Se connecter ». Un pseudonyme déjà pris
-   est refusé : chacun a son propre carnet et sa propre session.
-2. Mini-cours : avant chaque exercice, un court cours animé de sa compétence (le code s'écrit, la phrase du tutoriel
-   s'affiche ; lecture, pause, vitesse), puis « Commencer l'exercice », ou « Passer le cours ».
-   Exercice : le tuteur affiche l'exercice recommandé (pour un nouvel apprenant, `EX-C01-01`, variables),
-   son énoncé et « Pourquoi cet exercice ? », une raison dite en mots (le calcul P2 reste dépliable).
-3. Écrire le code dans l'éditeur, puis « Soumettre » : le backend l'exécute dans son bac à sable et affiche
-   « Réussi ! » ou « Pas encore », avec la maîtrise mise à jour par BKT.
-4. « Exercice suivant » : nouvelle recommandation, calculée sur la maîtrise mise à jour. Bloqué, l'apprenant peut
-   « Voir la correction » : l'exercice n'est alors plus compté, et il valide la notion sur un exercice similaire
-   (une variante : même question, autres noms et autres valeurs ; recopier la correction ne passe pas ses tests).
-5. Progression : la carte des compétences du noyau, une barre par compétence (le trait vertical marque le seuil
-   de maîtrise, 95 %) et la justification de la recommandation en cours. La session est gardée par le navigateur
-   (12 h) ; « Se déconnecter » dans le menu du compte la ferme.
-6. Objectif (facultatif) : sur la carte, toucher une compétence puis « Travailler cette compétence ». Le tuteur
-   donne alors un exercice de cette compétence et propose, sans l'imposer, de consolider d'abord jusqu'à 3
-   prérequis encore fragiles (« Faire cet exercice », puis « Revenir à l'objectif »). « Laisser le tuteur
-   choisir » revient au choix automatique.
-7. Profil : le compte (date de création, sessions ouvertes), l'objectif, le changement de mot de passe et
-   « Se déconnecter partout ».
-8. Assistant : le bouton « Assistant » (en bas à droite, ou Alt + A) ouvre l'aide sur tous les écrans ;
-   « Épingler » le garde ouvert à côté du travail. Il répond par l'extrait du tutoriel le plus proche de la
-   question, avec son exemple.
-9. Thème : le bouton ☾ / ☀ de l'en-tête passe en mode sombre ou clair ; le choix est gardé par le navigateur
-   (sans choix, le thème suit celui du système).
-
-Tests de l'interface : `npm run tester` (Vitest) et `npm run verifier` (types), dans `frontend/`.
-
-Le parcours a été testé de bout en bout le 11/12/2026, puis le 13/12/2026 avec la banque complétée et l'objectif ;
-protocole et résultats observés dans `docs/test_parcours_apprenant.md`.
-
-| Problème | Cause probable |
-| --- | --- |
-| « API injoignable à http://127.0.0.1:8000 » | Le terminal 1 n'est pas lancé, ou l'API écoute sur un autre port (`VITE_URL_API` dans `frontend/.env.development`) |
-| Erreur CORS dans la console du navigateur | L'interface tourne sur une autre adresse que `localhost:5173` : l'ajouter à `cors.origines_autorisees` de `backend/configs/demonstrateur.yaml` |
-| `Port 5173 is already in use` | Une autre instance de Vite tourne ; le port est fixe, car c'est lui qu'autorise le CORS |
-| Une solution juste comptée « Pas encore » avec « temps dépassé » | Machine très chargée : la limite de 5 s du bac à sable est dépassée (`bac_a_sable.delai_s`, même fichier) |
-
-Les données de l'apprenant restent en mémoire et disparaissent à l'arrêt de l'API, sauf avec PostgreSQL
-(`PFA08_DSN`, ci-dessus). Détails de l'interface : `frontend/README.md`.
-
-L'exécution du code des apprenants est isolée (processus séparé, limites de temps et de mémoire) ; c'est
-suffisant pour un prototype, pas pour un usage réel, qui demandera un conteneur sans réseau.
-
-## 6. Organisation du dépôt
+## 12. Organisation du dépôt
 
 ```
 backend/                tout le Python
-  configs/              toutes les constantes : graines, bornes, grilles, seuils (data, kt, dkt, recommandation,
-                        demonstrateur : API, CORS, bac à sable)
+  configs/              toutes les constantes : graines, bornes, seuils, recommandation, démonstrateur (API, CORS,
+                        bac à sable, parcours), RAG, comptes
   domain_model/         référentiel (competences.yaml), graphe (prerequis.yaml), scénarios de contrôle,
-                        exercises/ (45 exercices réels, v0 + v1, + banque de contrôle synthétique)
+                        exercises/ (45 exercices, 135 variantes, banque de contrôle synthétique)
+  corpus/               tutoriel officiel de Python en français (source de l'assistant et des mini-cours)
+  cours/                mini-cours (étapes citées du tutoriel)
   src/pfa08/
-    chemins.py          les deux racines : backend/ (configs, domain_model, sql) et racine du dépôt (reports, data, docs)
     data/               audit, nettoyage, partition d'ASSISTments
-    domain_model/       graphe de prérequis, exécution isolée des soumissions
-    knowledge_tracing/  K0a, K0b, BKT, DKT, mise à jour pas à pas, règle de maîtrise et configurations (S6)
-    recommendation/     politiques P0-P2 (R0-R2 en S5), scénarios S5 et S6, apprenant simulé, campagne S6
+    domain_model/       graphe de prérequis, exécution isolée (processus ; conteneur prêt, non activé)
+    knowledge_tracing/  K0a, K0b, BKT, DKT, mise à jour pas à pas, règle de maîtrise
+    recommendation/     politiques P0-P2, scénarios S5 et S6, apprenant simulé
     evaluation/         métriques, bootstrap apparié par apprenant, décision et diagnostic S6
-    tuteur/             service du démonstrateur : correction → mise à jour BKT → recommandation ; banque, objectif
-    api/                couche web seule : app.py, routes/ (un fichier par groupe), contrats, persistance
-  scripts/              un script par expérience (voir §4) ; rejeu.sh enchaîne S2 → S5 (S6 : evaluer_s6.py)
-  tests/                361 tests (dont 21 PostgreSQL)
-  sql/schema.sql        schéma PostgreSQL (8 tables)
-  requirements.txt      versions figées (requirements-lock.txt : environnement complet du rejeu) ; pytest.ini
+    tuteur/             service du démonstrateur : correction → BKT → recommandation ; banque, variantes,
+                        objectif, parcours, émissions idempotentes, incidents
+    tutoring/           assistant RAG (corpus, recherche par mots et par le sens, réponse, garde-fous), mini-cours
+    comptes/            comptes, mots de passe (scrypt), sessions
+    corrections/        corrections vues et exercice similaire
+    api/                couche web seule : app.py, routes/ (un fichier par groupe), contrats, accès, persistance
+  scripts/              un script par expérience (voir §11) ; rejeu.sh enchaîne S2 → S5
+  tests/                tests unitaires, d'API et PostgreSQL
+  sql/                  schema.sql (10 tables) et migrations (3 tables de plus)
 frontend/               interface apprenant (React + Vite + TypeScript) ; parle au backend uniquement par l'API
-  src/api/, src/types/  client HTTP et types recopiés de api/contrats.py
-  src/pages/            accueil, exercice, progression ; src/components/ : éditeur, barres, justification
-  .env.development      URL de l'API (VITE_URL_API)
-reports/              toutes les sorties chiffrées et les figures citées dans les rapports
-docs/                 voir §7
-data/splits/          manifestes de partition (versionnés) ; data/raw/ et data/processed/ ne le sont pas
-notebooks/            notebook Colab de rejeu
+  src/pages/            accueil, exercice, progression, profil
+  src/components/       éditeur (Monaco), carte, justification, mini-cours, correction, assistant, thème…
+  src/textes/           tous les textes affichés ; src/config.ts : tous les réglages
+reports/                toutes les sorties chiffrées et les figures citées dans les rapports
+docs/                   voir §13 ; docs/captures/ : captures d'écran datées
+data/splits/            manifestes de partition (versionnés) ; data/raw/ et data/processed/ ne le sont pas
+notebooks/              notebook Colab de rejeu
 ```
 
 > **Chemins avant le 11/12/2026.** Jusqu'au commit `4ce845b`, le Python était à la racine (`src/`, `scripts/`,
@@ -266,50 +449,47 @@ notebooks/            notebook Colab de rejeu
 > entrées du journal citent ces chemins, valables à leurs commits ; la table de correspondance est dans
 > `docs/journal_decisions.md`.
 
-## 7. Documents de référence
+## 13. Documents de référence
 
 | Fichier | Contenu |
 | --- | --- |
 | `docs/note_bkt.md` | Équations de BKT (convention avant / après réponse) et deux séquences calculées à la main |
 | `docs/architecture.md` | Modules, flux d'une interaction, schéma de données, contrats d'API |
-| `docs/protocole_s5.md` | Décisions scellées avant les expériences de S5 |
-| `docs/protocole_s6.md` | Protocole scellé de S6 (correctifs de la surestimation de la maîtrise), avec `backend/domain_model/scenarios_s6.yaml` et `backend/configs/evaluation_s6.yaml` |
-| `docs/rejeu.md` | Rejouer la chaîne, valeurs attendues, distinction estimation directe / bootstrap |
+| `docs/protocole_s5.md`, `docs/protocole_s6.md`, `docs/protocole_s7.md` | Protocoles scellés avant les expériences |
+| `docs/plan_rag.md`, `docs/evaluation_rag_*.md` | Plan du RAG et ses évaluations |
+| `docs/plan_bac_a_sable_e8.md` | Renforcement du bac à sable (moteur conteneur) |
+| `docs/rejeu.md`, `docs/pv_rejeu.md` | Rejouer la chaîne, valeurs attendues, procès-verbal |
 | `docs/journal_decisions.md` | Chaque décision de méthode, datée, avec sa justification et sa preuve |
-| `docs/grille_relecture_*.csv` | Grilles de relecture du graphe (22 arcs) et des exercices (6 de S2 ; 39 de la banque v1 dans `grille_relecture_exercices_v1.csv`), à remplir par l'encadrant |
+| `docs/suivi_s8.md` | Suivi des étapes de S8 et de ce qui attend une validation |
+| `docs/grille_relecture_*.csv` | Grilles de relecture du graphe et des exercices, à remplir par l'encadrant |
 
-## 8. Règles de méthode suivies
+**Règles de méthode suivies.**
 
 - **Partition par apprenant** : un élève est entièrement dans l'entraînement, la validation ou le test.
-- **Causalité** : la prédiction de la réponse *t* n'utilise que les réponses précédentes ; une commande
-  rattachée à plusieurs compétences est prédite d'un bloc, depuis le même état. Des tests le vérifient.
-- **Sélection sur la validation uniquement** ; le test d'ASSISTments, déjà consulté en S3 et S4, ne sert
-  plus à aucune décision.
-- **Incertitude** : intervalles de confiance par bootstrap sur les apprenants ; estimation directe et
-  moyenne bootstrap toujours distinguées.
-- **Critères avant le code** : les scénarios de recommandation ont été versionnés dans un commit antérieur
-  à l'implémentation (`5f95fa6` puis `6656bf6`).
+- **Causalité** : la prédiction de la réponse *t* n'utilise que les réponses précédentes ; des tests le vérifient.
+- **Sélection sur la validation uniquement** ; le test d'ASSISTments, déjà consulté en S3 et S4, ne sert plus à
+  aucune décision.
+- **Incertitude** : intervalles de confiance par bootstrap sur les apprenants.
+- **Critères avant le code** : scénarios, protocoles et jeux d'évaluation sont versionnés dans un commit antérieur
+  à l'implémentation.
 
-## 9. Repères dans l'historique
+**Repères dans l'historique.**
 
 | Commit | Contenu |
 | --- | --- |
 | `23fc211` | Contenu d'un autre projet déposé par erreur ; remplacé au commit suivant (conservé pour garder les identifiants cités dans les rapports) |
-| `a8353b7` | État de clôture S4 (note de clôture S4) |
-| `5f95fa6` | S5 : protocole scellé et scénarios, sans code de recommandation |
-| `6656bf6` | S5 : recommandation, persistance, audits |
-| `6bd41a3` | S5 : état cité dans le rapport n° 5 |
-| `59cc427` | S6 : protocole, scénarios et paramètres scellés, sans code de correctif |
-| `67c1812` | S6 : code de l'évaluation, état exécuté une seule fois |
-| `01f0852` | S6 : résultats et diagnostic post hoc |
+| `a8353b7` | État de clôture S4 |
+| `5f95fa6` · `6656bf6` · `6bd41a3` | S5 : protocole scellé sans code ; recommandation et persistance ; état du rapport n° 5 |
+| `59cc427` · `67c1812` · `01f0852` | S6 : protocole scellé sans code ; évaluation exécutée une fois ; résultats et diagnostic |
 | `72648b2` | S7 : déplacement du Python sous `backend/` (aucun contenu modifié) |
-| `8632cdd` | S8, A5 : protocole S7 scellé, sans code de règle |
-| `ad8fef2` | S8, B2 : incidents de correction, sans mise à jour BKT |
-| `f7a5f95` | S8, B3 : états versionnés, `POST /recommandations` idempotent |
-| `d196394` | S8, B4 : tests du correctif (a) |
+| `8632cdd` · `ad8fef2` · `f7a5f95` · `d196394` | S8 : protocole S7 scellé ; incidents (B2) ; états versionnés (B3) ; correctif (a) testé (B4) |
+| `3d8ed45` → `c48406f` | S8 : RAG-0 (plan) à RAG-9 (recherche par le sens) |
+| `53a28fa` · `3cd74df` · `166802c` | S8 : comptes ; interface (Profil, assistant épinglable) ; mini-cours, correction, variantes, mode sombre |
 
 ## Données
 
 ASSISTments 2009-2010 Skill Builder, édition « originale » (Feng, Heffernan et Koedinger, 2009),
 téléchargée depuis le dépôt public `CAHLR/pyBKT-examples`. Les identifiants d'élèves sont ceux,
-pseudonymisés, du jeu public ; aucune donnée d'élève de l'EMSI n'est présente dans ce dépôt.
+pseudonymisés, du jeu public ; aucune donnée d'élève de l'EMSI n'est présente dans ce dépôt. Le corpus de
+l'assistant est le tutoriel officiel de Python 3.15.3 en français, repris sans modification avec sa provenance et
+sa licence (`backend/corpus/tutoriel_python_fr/`, approbation de l'encadrant en attente).

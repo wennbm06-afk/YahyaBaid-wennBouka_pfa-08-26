@@ -4,7 +4,8 @@
  *
  * Chaque phrase traduit un élément réel de la justification du tuteur (justification/motivation.ts) : rien n'est
  * inventé, seuls les chiffres sont remplacés par des mots. Le détail du calcul reste consultable, replié.
- * {c} : nom de la compétence ; {p} : liste de compétences ; {o} : nom de l'objectif.
+ * {c} : nom de la compétence ; {p} : liste de compétences ; {o} : nom de l'objectif ; {r} : exercices restants, en
+ * lettres (PARCOURS-1, 22/12/2026).
  */
 
 export const TITRE_POURQUOI = "Pourquoi cet exercice ?";
@@ -25,6 +26,9 @@ export const PHRASE_PLUS_FACILE = "Un exercice un peu plus accessible, pour avan
 export const PHRASE_VARIER =
   "Après quelques essais difficiles, on change d'angle : revenir avec un regard neuf aide souvent à débloquer.";
 export const PHRASE_OBJECTIF = "Chaque exercice réussi vous rapproche de votre objectif : {o}.";
+export const PHRASE_PARCOURS = "On termine d'abord {c} avant de passer à la suite : {r} à réussir pour la boucler.";
+/** Exercices restants en lettres (index = nombre) ; au-delà, le chiffre est écrit tel quel. */
+export const RESTANTS = ["aucun exercice", "plus qu'un exercice", "encore deux exercices", "encore trois exercices"];
 export const PHRASE_HASARD = "Le tuteur a tiré cet exercice au hasard parmi ceux qui vous sont accessibles, pour varier.";
 
 export const RESUME_DETAIL = "Comment le tuteur a choisi (détail du calcul)";

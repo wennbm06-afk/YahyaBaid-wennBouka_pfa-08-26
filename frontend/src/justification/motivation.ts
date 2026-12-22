@@ -4,7 +4,8 @@
  * Traduit la justification du tuteur (recommendation/politiques.py) en une accroche et quelques phrases, sans
  * chiffre : connaissance estimée de la compétence (découverte, en cours, presque acquise), prérequis déjà solides
  * ou encore fragiles, difficulté par rapport à la difficulté visée, diversité (changement d'angle après des
- * échecs), objectif choisi, tirage au hasard (P0). Chaque phrase correspond à un champ réellement présent.
+ * échecs), objectif choisi, tirage au hasard (P0), compétence à finir (PARCOURS-1, 22/12/2026). Chaque phrase
+ * correspond à un champ réellement présent.
  * Seuils : SEUILS_MOTIVATION de config.ts ; textes : textes/motivation.ts.
  */
 import { SEUILS_MOTIVATION } from "../config";
@@ -49,6 +50,11 @@ export function motivation(
       accroche = remplir(T.ACCROCHE_PRESQUE, { c });
       phrases.push(T.PHRASE_PRESQUE);
     }
+  }
+  if (j.parcours) {
+    const reste = j.parcours.total - j.parcours.valides;
+    const r = T.RESTANTS[reste] ?? `encore ${reste} exercices`;
+    phrases.unshift(remplir(T.PHRASE_PARCOURS, { c: nomCompetence(j.parcours.competence), r }));
   }
   const prerequis = j.prerequis ?? [];
   const solides = prerequis.filter((p) => lire(p.source, p.maitrise) >= SEUILS_MOTIVATION.presque).map((p) => nomCompetence(p.source));

@@ -51,6 +51,13 @@ describe("motivation", () => {
     expect(motivation(reco({ nb_candidats: 12 }), nom)).toEqual({ accroche: null, phrases: [expect.stringContaining("au hasard")] });
   });
 
+  it("compétence à finir (PARCOURS-1) : phrase en tête, restants en lettres", () => {
+    const m = motivation(reco({ competence: "C01", maitrise: 0.5, parcours: { competence: "C01", valides: 1, total: 3 } }), nom);
+    expect(m.phrases[0]).toContain("On termine d'abord Variables");
+    expect(m.phrases[0]).toContain("encore deux exercices");
+    expect(m.phrases.join(" ")).not.toMatch(/\d/);
+  });
+
   it("énumère en français", () => {
     expect(enumerer(["A", "B", "C"])).toBe("A, B et C");
     expect(enumerer(["A"])).toBe("A");

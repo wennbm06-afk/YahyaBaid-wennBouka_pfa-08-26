@@ -200,6 +200,25 @@
   border-top-style: dashed;
 }
 
+/* PARCOURS-1 : compteur « réussis / total » et compétence quittée avant la fin (contour pointillé). */
+.noeud__compteur {
+  font-size: 9px;
+  font-weight: 700;
+  fill: var(--encre-douce);
+  text-anchor: middle;
+}
+
+.noeud__incomplet {
+  fill: none;
+  stroke: var(--encre-douce);
+  stroke-width: 1.5;
+  stroke-dasharray: 2 4;
+}
+
+.legende__item--incomplete::before {
+  border: 1.5px dashed var(--encre-douce);
+}
+
 /* Fiche de la compétence choisie */
 .fiche {
   margin-top: 1rem;

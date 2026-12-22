@@ -102,6 +102,14 @@ export interface Justification {
   diversite?: number;
   score?: number;
   nb_candidats?: number;
+  /** PARCOURS-1 (22/12/2026) : présent quand le tuteur fait finir la compétence commencée. */
+  parcours?: AvancementParcours & { competence: string };
+}
+
+/** Exercices de la banque réussis (eux ou une variante) sur une compétence, et nombre total (PARCOURS-1). */
+export interface AvancementParcours {
+  valides: number;
+  total: number;
 }
 
 /** Prérequis du chemin vers l'objectif que le tuteur propose de consolider, sans l'imposer (PrerequisPropose). */
@@ -139,6 +147,8 @@ export interface EtatApprenant {
   historique: [string, boolean][];
   /** Compétences que le tuteur déclare maîtrisées (règle du backend) ; ajoutée à l'étape B1 (16/12/2026). */
   declarees_maitrisees: string[];
+  /** Avancement par compétence de la banque (PARCOURS-1, 22/12/2026). */
+  avancement: Record<string, AvancementParcours>;
 }
 
 /** Types d'arc du graphe de prérequis. */

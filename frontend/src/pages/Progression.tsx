@@ -102,6 +102,7 @@ export function Progression({ apprenantId, objectif, choisirObjectif }: Propriet
           competences={noyau}
           maitrise={etat.maitrise}
           declarees={etat.declarees_maitrisees}
+          avancement={etat.avancement ?? {}}
           maitriseInitiale={referentiel.maitrise_initiale}
           competenceVisee={competenceVisee}
           objectif={objectif}

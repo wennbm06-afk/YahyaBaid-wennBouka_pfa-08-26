@@ -82,6 +82,8 @@ def creer_app(stockage: Stockage | None = None, depot_comptes: DepotComptes | No
     depot_corrections = DepotCorrectionsPostgres(stockage.dsn) if isinstance(stockage, StockagePostgres) else DepotCorrectionsMemoire()
     app.state.corrections = ServiceCorrections(depot_corrections, app.state.tuteur.exercices,
                                                variantes=app.state.tuteur.variantes)
+    # PARCOURS-1 : le tuteur lit les corrections vues pour ne pas retenir l'apprenant sur un exercice épuisé.
+    app.state.tuteur.corrections_vues = depot_corrections.vues
     for routeur in ROUTEURS:
         app.include_router(routeur)
     return app

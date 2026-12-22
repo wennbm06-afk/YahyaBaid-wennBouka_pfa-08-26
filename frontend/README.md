@@ -114,6 +114,11 @@ gardé dans le navigateur, une clé par pseudonyme (`PREFIXE_STOCKAGE_OBJECTIF` 
 parcourt pas le graphe elle-même. Un détour par un prérequis lit la recommandation par l'aperçu, pour ne pas
 enregistrer deux fois celle de l'objectif. « Laisser le tuteur choisir » efface l'objectif.
 
+**Parcours (PARCOURS-1, 22/12/2026).** La carte affiche, pour chaque compétence travaillée, le compteur
+« réussis / total » lu dans `GET /etat` (`avancement`) ; une compétence quittée avant la fin par le choix d'un
+objectif est entourée de pointillés et marquée « incomplète » (textes : `textes/parcours.ts`). La règle elle-même
+(finir la compétence commencée) est appliquée par le backend ; « Pourquoi cet exercice ? » l'explique en mots.
+
 **Comptes (UI-2, 22/12/2026).** Le pseudonyme seul ne suffit plus : il ouvrait le carnet de quiconque tapait le
 même nom. Chaque apprenant a un compte (pseudonyme unique à la casse près, mot de passe) et sa session ; le jeton
 est gardé dans le navigateur (`CLE_STOCKAGE_SESSION`) et joint à chaque appel. L'API refuse les données d'un
