@@ -1,5 +1,7 @@
 /**
- * Composant PanneauAide : question libre, choix du niveau d'aide, réponse citée ou abstention (RAG-7, 20/12/2026).
+ * Composant PanneauAide : question libre, réponse citée ou abstention (RAG-7, 20/12/2026). UI-7 (22/12/2026, demande
+ * du binôme) : plus de choix du niveau d'aide ; un niveau fixe (NIVEAU_AIDE de config.ts) est envoyé, le contrat
+ * de POST /aide l'exigeant toujours.
  *
  * Parle au backend par POST /aide seulement (api/tuteur.ts). L'aide ne touche pas à la progression : aucune
  * estimation BKT n'est modifiée, aucun code n'est envoyé ni exécuté (seuls la question, le niveau, le pseudonyme et
@@ -11,7 +13,7 @@
 import { type FormEvent, useState } from "react";
 
 import { demanderAide } from "../api/tuteur";
-import { LONGUEUR_MAX_QUESTION } from "../config";
+import { LONGUEUR_MAX_QUESTION, NIVEAU_AIDE } from "../config";
 import {
   AVERTISSEMENT_AIDE,
   BOUTON_AIDE,
@@ -19,14 +21,13 @@ import {
   ETIQUETTE_QUESTION,
   EXEMPLE_QUESTION,
   INTRODUCTION_AIDE,
-  NIVEAUX_AIDE,
   NOMS_DOCUMENTS,
   PREFIXE_SECTION,
   TITRE_AIDE,
   TITRE_SOURCES,
 } from "../textes/aide";
 import { lireReference } from "../aide/miseEnForme";
-import type { NiveauAide, ReponseAide } from "../types/api";
+import type { ReponseAide } from "../types/api";
 import { MessageErreur } from "./Etat";
 import { ReponseMiseEnForme } from "./ReponseMiseEnForme";
 
@@ -41,7 +42,6 @@ interface ProprietesPanneauAide {
 /** Panneau d'aide de l'écran d'exercice. */
 export function PanneauAide({ apprenantId, exerciceId, integre = false }: ProprietesPanneauAide) {
   const [question, setQuestion] = useState("");
-  const [niveau, setNiveau] = useState<NiveauAide>(NIVEAUX_AIDE[0].niveau);
   const [envoi, setEnvoi] = useState(false);
   const [reponse, setReponse] = useState<ReponseAide | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
@@ -52,7 +52,7 @@ export function PanneauAide({ apprenantId, exerciceId, integre = false }: Propri
     setEnvoi(true);
     setErreur(null);
     try {
-      setReponse(await demanderAide({ apprenant_id: apprenantId, question: question.trim(), niveau_aide: niveau, exercice_id: exerciceId }));
+      setReponse(await demanderAide({ apprenant_id: apprenantId, question: question.trim(), niveau_aide: NIVEAU_AIDE, exercice_id: exerciceId }));
     } catch (e) {
       setReponse(null);
       setErreur(e instanceof Error ? e.message : String(e));
@@ -83,15 +83,6 @@ export function PanneauAide({ apprenantId, exerciceId, integre = false }: Propri
           onChange={(e) => setQuestion(e.target.value)}
           disabled={envoi}
         />
-        <fieldset className="aide__niveaux" disabled={envoi}>
-          <legend className="aide__etiquette">Niveau d'aide</legend>
-          {NIVEAUX_AIDE.map((n) => (
-            <label key={n.niveau} className={`aide__niveau${niveau === n.niveau ? " aide__niveau--choisi" : ""}`} title={n.detail}>
-              <input type="radio" name="niveau-aide" value={n.niveau} checked={niveau === n.niveau} onChange={() => setNiveau(n.niveau)} />
-              {n.libelle}
-            </label>
-          ))}
-        </fieldset>
         <button type="submit" disabled={envoi || question.trim() === ""}>
           {envoi ? BOUTON_AIDE_EN_COURS : BOUTON_AIDE}
         </button>

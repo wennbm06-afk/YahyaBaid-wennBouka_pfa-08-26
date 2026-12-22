@@ -149,6 +149,9 @@ PFA08_DSN=postgresql://user@localhost/pfa08 uvicorn --app-dir backend/src pfa08.
 | `POST /aide` | Aide citée tirée du tutoriel officiel de Python (RAG), ou abstention ; ne change pas la progression |
 | `POST /comptes`, `POST /sessions` | Inscription (pseudonyme **unique**, à la casse près) et connexion ; renvoient un jeton de session (UI-1, 22/12/2026) |
 | `POST /sessions/deconnexion`, `GET /moi`, `POST /moi/mot-de-passe`, `POST /moi/deconnexion-partout` | Déconnexion, profil, changement de mot de passe, fermeture de toutes les sessions |
+| `GET /cours/C05` | Mini-cours de la compétence : étapes citées mot pour mot du tutoriel officiel (liste vide pour C19 et C20, absentes du tutoriel) ; sans session, sans effet sur la progression (COURS-1, 22/12/2026) |
+| `POST /corrections`, `GET /corrections/{id}` | Correction d'un exercice (solution de référence) et exercices dont la correction a été vue ; l'exercice n'est plus compté et un **exercice similaire** est proposé : d'abord l'une des 3 variantes du même exercice (même question, autres noms et valeurs), puis un autre exercice de la compétence. Seule route qui renvoie une solution (CORR-1 et VAR-1, 22/12/2026, écart à valider par l'encadrant) |
+| `POST /essais` | Exécute un code dans le bac à sable sans rien enregistrer (`compte: false`) |
 
 Les données d'un **compte** (état, interactions, recommandations, aide) ne sont accessibles qu'avec sa session
 (en-tête `Authorization: Bearer <jeton>`) : 401 sans session, 403 avec celle d'un autre compte. Le mot de passe
@@ -185,11 +188,15 @@ npm run dev                                                  # interface sur htt
 1. Accueil : « Créer un compte » (pseudonyme unique de 3 à 32 caractères : lettres sans accent, chiffres, `-`,
    `_` ; ni nom ni courriel ; mot de passe d'au moins 8 caractères), ou « Se connecter ». Un pseudonyme déjà pris
    est refusé : chacun a son propre carnet et sa propre session.
-2. Exercice : le tuteur affiche l'exercice recommandé (pour un nouvel apprenant, `EX-C01-01`, variables),
-   son énoncé et « Pourquoi cet exercice ? » (score P2 = besoin × préparation × diversité).
+2. Mini-cours : avant chaque exercice, un court cours animé de sa compétence (le code s'écrit, la phrase du tutoriel
+   s'affiche ; lecture, pause, vitesse), puis « Commencer l'exercice », ou « Passer le cours ».
+   Exercice : le tuteur affiche l'exercice recommandé (pour un nouvel apprenant, `EX-C01-01`, variables),
+   son énoncé et « Pourquoi cet exercice ? », une raison dite en mots (le calcul P2 reste dépliable).
 3. Écrire le code dans l'éditeur, puis « Soumettre » : le backend l'exécute dans son bac à sable et affiche
    « Réussi ! » ou « Pas encore », avec la maîtrise mise à jour par BKT.
-4. « Exercice suivant » : nouvelle recommandation, calculée sur la maîtrise mise à jour.
+4. « Exercice suivant » : nouvelle recommandation, calculée sur la maîtrise mise à jour. Bloqué, l'apprenant peut
+   « Voir la correction » : l'exercice n'est alors plus compté, et il valide la notion sur un exercice similaire
+   (une variante : même question, autres noms et autres valeurs ; recopier la correction ne passe pas ses tests).
 5. Progression : la carte des compétences du noyau, une barre par compétence (le trait vertical marque le seuil
    de maîtrise, 95 %) et la justification de la recommandation en cours. La session est gardée par le navigateur
    (12 h) ; « Se déconnecter » dans le menu du compte la ferme.
@@ -200,7 +207,10 @@ npm run dev                                                  # interface sur htt
 7. Profil : le compte (date de création, sessions ouvertes), l'objectif, le changement de mot de passe et
    « Se déconnecter partout ».
 8. Assistant : le bouton « Assistant » (en bas à droite, ou Alt + A) ouvre l'aide sur tous les écrans ;
-   « Épingler » le garde ouvert à côté du travail.
+   « Épingler » le garde ouvert à côté du travail. Il répond par l'extrait du tutoriel le plus proche de la
+   question, avec son exemple.
+9. Thème : le bouton ☾ / ☀ de l'en-tête passe en mode sombre ou clair ; le choix est gardé par le navigateur
+   (sans choix, le thème suit celui du système).
 
 Tests de l'interface : `npm run tester` (Vitest) et `npm run verifier` (types), dans `frontend/`.
 

@@ -6,14 +6,15 @@
  * carnet. L'objectif choisi par l'apprenant (ou null : le tuteur choisit) est tenu ici et partagé par les écrans.
  * Jalons : étape 4 (journal du 11/12/2026) ; refonte « carnet de progression », sans pied de page (12/12/2026) ;
  * objectif choisi par l'apprenant (13/12/2026) ; encart des limites sur tous les écrans (B1, 16/12/2026) ;
- * UI-2 à UI-4 (22/12/2026) : comptes et sessions, écran Profil, assistant flottant épinglable.
+ * UI-2 à UI-4 (22/12/2026) : comptes et sessions, écran Profil, assistant flottant épinglable ; UI-6 (22/12/2026) :
+ * encart des limites retiré du bas des écrans, déplacé dans la page Profil (demande du binôme).
  */
 import type { ReactElement } from "react";
 import { Link, Navigate, NavLink, Route, Routes } from "react-router";
 
 import { AssistantFlottant } from "./components/AssistantFlottant";
-import { EncartLimites } from "./components/EncartLimites";
 import { Logo } from "./components/Logo";
+import { BoutonTheme } from "./components/BoutonTheme";
 import { MenuCompte } from "./components/MenuCompte";
 import { Accueil } from "./pages/Accueil";
 import { Exercice } from "./pages/Exercice";
@@ -47,6 +48,7 @@ export function App() {
             <NavLink to="/profil">Profil</NavLink>
           </nav>
         )}
+        <BoutonTheme />
         {pseudonyme && <MenuCompte pseudonyme={pseudonyme} />}
       </header>
       <main>
@@ -68,8 +70,6 @@ export function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
-      {/* Limites (B1) sur les écrans de travail ; pas sur la page de connexion (UI-6, demande du binôme, 22/12/2026). */}
-      {pseudonyme && <EncartLimites />}
       {pseudonyme && <AssistantFlottant key={pseudonyme} apprenantId={pseudonyme} />}
     </div>
   );

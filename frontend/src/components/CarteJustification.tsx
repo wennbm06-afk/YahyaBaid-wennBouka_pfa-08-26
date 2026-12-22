@@ -8,10 +8,14 @@
  * Les trois facteurs sont posés côte à côte pour que l'élève voie d'où vient le choix.
  * Avec un objectif choisi par l'apprenant, le score est celui de P2 pour cette compétence (13/12/2026).
  * Jalons : étape 4 (journal du 11/12/2026) ; double arrondi corrigé (étape 5) ; refonte « carnet » (12/12/2026).
+ * MOTIV-1 (22/12/2026, demande du binôme) : la note commence par une raison en mots, sans chiffre
+ * (justification/motivation.ts) ; les facteurs et la formule restent consultables dans un détail replié.
  */
 import type { ReactNode } from "react";
 
 import { decimal, LIBELLES_ARC, pourcentage } from "../format";
+import { motivation } from "../justification/motivation";
+import { RESUME_DETAIL, TITRE_POURQUOI } from "../textes/motivation";
 import type { Recommandation } from "../types/api";
 
 interface ProprietesCarteJustification {
@@ -44,6 +48,7 @@ export function CarteJustification({ recommandation, nomCompetence, maitrisesExa
   const j = recommandation.justification;
   // Valeur exacte de l'état si elle existe ; sinon valeur de la justification (compétence non travaillée : L0).
   const maitriseAffichee = (competence: string, arrondie: number): number => maitrisesExactes?.[competence] ?? arrondie;
+  const motif = motivation(recommandation, nomCompetence, maitrisesExactes);
 
   if (recommandation.statut !== "ok") {
     const messages: Record<Exclude<Recommandation["statut"], "ok">, string> = {
@@ -60,9 +65,17 @@ export function CarteJustification({ recommandation, nomCompetence, maitrisesExa
   }
   return (
     <section className="note-tuteur">
-      <h3>
-        Pourquoi cet exercice ? <span className="note-tuteur__politique">politique {recommandation.politique}</span>
-      </h3>
+      <h3>{TITRE_POURQUOI}</h3>
+      {motif.accroche && <p className="note-tuteur__accroche">{motif.accroche}</p>}
+      {motif.phrases.map((phrase) => (
+        <p key={phrase} className="note-tuteur__phrase">
+          {phrase}
+        </p>
+      ))}
+      <details className="note-tuteur__detail">
+        <summary>
+          {RESUME_DETAIL} <span className="note-tuteur__politique">politique {recommandation.politique}</span>
+        </summary>
       <ul className="justification">
         {j.competence && (
           <li>
@@ -104,6 +117,7 @@ export function CarteJustification({ recommandation, nomCompetence, maitrisesExa
           </div>
         </div>
       )}
+      </details>
       {action && <div className="note-tuteur__action">{action}</div>}
     </section>
   );

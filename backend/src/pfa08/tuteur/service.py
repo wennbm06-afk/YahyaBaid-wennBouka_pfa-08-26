@@ -37,6 +37,7 @@ from pfa08.knowledge_tracing.etat import mettre_a_jour
 from pfa08.knowledge_tracing.regle_maitrise import RegleMaitrise
 from pfa08.recommendation.politiques import Contexte, Exercice, Recommandation, Recommandeur
 from pfa08.tuteur.banque import charger_banque_demonstrateur
+from pfa08.tuteur.variantes import charger_variantes_demonstrateur
 from pfa08.tuteur.contrat_stockage import EnregistrementInteraction, Stockage
 from pfa08.tuteur.emission import LigneRecommandation, demande
 from pfa08.tuteur.incidents import IncidentCorrection, controler_rejeu
@@ -85,6 +86,8 @@ class Tuteur:
         self.parametres_objectif = parametres_objectif
         self.configuration = configuration
         self.exercices = exercices
+        # VAR-1 : variantes servies après une correction ; absentes de self.exercices, donc jamais recommandées.
+        self.variantes: dict[str, dict[str, Any]] = {}
         self.referentiel = referentiel
         # A priori Python : aucun paramètre ASSISTments transféré (expertise S1 §2.2).
         self.parametres = ParametresBKT(**configuration["bkt_apriori"])
@@ -110,7 +113,7 @@ class Tuteur:
         Lève : ExerciceInconnu si l'exercice n'existe pas (avant toute exécution ou écriture) ;
             RejeuNonConforme si la requête a déjà un incident avec un autre code.
         """
-        exercice = self.exercices.get(exercice_id)
+        exercice = self.trouver(exercice_id)
         if exercice is None:
             raise ExerciceInconnu(exercice_id)
         requete_id = requete_id or uuid.uuid4()
@@ -118,15 +121,7 @@ class Tuteur:
         if deja is not None:
             return deja
         controler_rejeu(requete_id, code, self.stockage.reponses_incidents(requete_id))
-        # Correction isolée (aucun état lu ni écrit). Limite pédagogique : celle de l'exercice s'il en déclare
-        # une (clé limite_temps_s), sinon celle de la configuration.
-        limites = {"timeout_s": float(exercice.get("limite_temps_s", self.limites.limite_temps_s)),
-                   "cpu_s": self.limites.cpu_s, "mem_mo": self.limites.memoire_mo,
-                   "marge_s": self.limites.marge_technique_s}
-        if self.limites.moteur == "conteneur":           # E8.2 : même contrat, conteneur jetable
-            resultat = executer_conteneur(code, exercice["tests"], self.limites.conteneur, **limites)
-        else:
-            resultat = executer(code, exercice["tests"], **limites)
+        resultat = self._executer(exercice, code)
         if not resultat.pedagogique:
             return self.stockage.enregistrer_incident(
                 apprenant_id, exercice["id"], exercice["competence"], requete_id, code, resultat.verdict,
@@ -142,6 +137,30 @@ class Tuteur:
             apprenant_id, exercice["id"], exercice["competence"], requete_id, code, correct,
             resultat.statut, self.parametres.L0, lambda prior: mettre_a_jour(prior, correct, self.parametres),
             MODELE, version)
+
+    def _executer(self, exercice: dict[str, Any], code: str):
+        """Correction isolée (aucun état lu ni écrit). Limite pédagogique : celle de l'exercice s'il en déclare
+        une (clé limite_temps_s), sinon celle de la configuration. Extrait de soumettre (CORR-1), inchangé."""
+        limites = {"timeout_s": float(exercice.get("limite_temps_s", self.limites.limite_temps_s)),
+                   "cpu_s": self.limites.cpu_s, "mem_mo": self.limites.memoire_mo,
+                   "marge_s": self.limites.marge_technique_s}
+        if self.limites.moteur == "conteneur":           # E8.2 : même contrat, conteneur jetable
+            return executer_conteneur(code, exercice["tests"], self.limites.conteneur, **limites)
+        return executer(code, exercice["tests"], **limites)
+
+    def essayer(self, exercice_id: str, code: str):
+        """Corrige le code SANS rien enregistrer ni mettre à jour (CORR-1 : essai après la correction vue).
+
+        Renvoie : le ResultatExecution du bac à sable. Lève : ExerciceInconnu.
+        """
+        exercice = self.trouver(exercice_id)
+        if exercice is None:
+            raise ExerciceInconnu(exercice_id)
+        return self._executer(exercice, code)
+
+    def trouver(self, exercice_id: str) -> dict[str, Any] | None:
+        """Exercice de la banque ou variante (VAR-1) ; None si l'identifiant est inconnu."""
+        return self.exercices.get(exercice_id) or self.variantes.get(exercice_id)
 
     def etat(self, apprenant_id: str) -> dict[str, Any]:
         """Estimation BKT par compétence observée, historique et décision du tuteur.
@@ -238,7 +257,7 @@ class Tuteur:
 
         Lève : ExerciceInconnu si l'identifiant n'existe pas.
         """
-        exercice = self.exercices.get(exercice_id)
+        exercice = self.trouver(exercice_id)
         if exercice is None:
             raise ExerciceInconnu(exercice_id)
         return vue_publique_exercice(exercice)
@@ -268,8 +287,10 @@ def charger_tuteur(stockage: Stockage, regle: RegleMaitrise | None = None) -> Tu
     banque = charger_banque_demonstrateur()  # réunion des fichiers listés dans demonstrateur.yaml (13/12/2026)
     exercices = {e["id"]: e for e in banque}
     objectif = demonstrateur["objectif"]
-    return Tuteur(stockage, configuration, exercices, charger_referentiel(RACINE_BACKEND / DOSSIER_REFERENTIEL),
-                  LimitesBacASable(**demonstrateur["bac_a_sable"]),
-                  ParametresObjectif(tuple(objectif["types_arcs_chemin"]), int(objectif["nb_prerequis_proposes"]),
-                                     str(objectif["ordre_prerequis"])),
-                  regle)
+    tuteur = Tuteur(stockage, configuration, exercices, charger_referentiel(RACINE_BACKEND / DOSSIER_REFERENTIEL),
+                    LimitesBacASable(**demonstrateur["bac_a_sable"]),
+                    ParametresObjectif(tuple(objectif["types_arcs_chemin"]), int(objectif["nb_prerequis_proposes"]),
+                                       str(objectif["ordre_prerequis"])),
+                    regle)
+    tuteur.variantes = charger_variantes_demonstrateur(exercices)   # VAR-1 : hors recommandation
+    return tuteur

@@ -53,7 +53,7 @@
   line-height: 32px;
   padding: 2px 1rem 0 1.25rem;
   margin: 0 0 0.9rem;
-  border-left: 3px solid var(--terracotta-pale);
+  border-left: 3px solid var(--violet-pale);
   background-image: repeating-linear-gradient(to bottom, transparent 0 31px, var(--trait) 31px 32px);
 }
 
@@ -70,7 +70,7 @@
 }
 
 .difficulte__point--plein {
-  background: var(--terracotta);
+  background: var(--violet);
 }
 
 .poste {

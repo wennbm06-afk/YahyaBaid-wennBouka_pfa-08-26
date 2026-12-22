@@ -13,62 +13,33 @@
  * Aide (RAG-7, 20/12/2026) : panneau sous la note du tuteur, POST /aide ; sans effet sur la progression.
  * UI-4 (22/12/2026) : l'aide passe dans l'assistant flottant (tous les écrans) ; cet écran lui déclare seulement
  * l'exercice ouvert (session/exerciceCourant.tsx), joint aux questions.
+ * COURS-1 (22/12/2026) : chaque exercice est précédé du mini-cours de sa compétence (components/MiniCours.tsx),
+ * « Passer » possible ; « Revoir le mini-cours » le rouvre.
+ * CORR-1 (22/12/2026) : « Voir la correction » (components/PanneauCorrection.tsx) ; l'exercice n'est ensuite plus
+ * compté et « Valider sur un exercice similaire » ouvre un autre exercice de la même compétence.
  * Jalons : étape 4 (journal du 11/12/2026) ; refonte « carnet de progression » (12/12/2026) ; objectif (13/12/2026).
  */
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
 
-import { emettreRecommandation, lireApercuRecommandation, lireEtat, lireExercice, lireReferentiel, soumettreReponse } from "../api/tuteur";
+import { soumettreReponse } from "../api/tuteur";
 import { BandeauObjectif } from "../components/BandeauObjectif";
 import { CarteJustification } from "../components/CarteJustification";
+import { ContexteExercice } from "../components/ContexteExercice";
 import { Difficulte } from "../components/Difficulte";
 import { EditeurCode } from "../components/EditeurCode";
 import { Chargement, MessageErreur } from "../components/Etat";
 import { IncidentSoumission } from "../components/IncidentSoumission";
+import { MiniCours } from "../components/MiniCours";
+import { PanneauCorrection } from "../components/PanneauCorrection";
 import { PrerequisProposes } from "../components/PrerequisProposes";
 import { ResultatSoumission } from "../components/ResultatSoumission";
 import { CODE_INITIAL } from "../config";
 import { useAppel } from "../hooks/useAppel";
 import { useDeclarerExercice } from "../session/exerciceCourant";
-import type { EtatApprenant, EtatMaitrise, ExercicePublic, PrerequisPropose, Recommandation, ReferentielPublic, ResultatInteraction } from "../types/api";
-
-/** Vrai si la réponse a été jugée (verdict pédagogique) : correction et mise à jour BKT sont alors présentes. */
-function estJugee(r: ResultatInteraction): r is ResultatInteraction & { maitrise: EtatMaitrise; correct: boolean } {
-  return r.maitrise !== null && r.correct !== null;
-}
-
-/**
- * Données nécessaires à l'écran : recommandation, exercice affiché (s'il y en a un), référentiel, et état de
- * l'apprenant (maîtrises exactes, pour afficher la justification sans double arrondi, comme la progression).
- */
-interface DonneesExercice {
-  recommandation: Recommandation;
-  exercice: ExercicePublic | null;
-  referentiel: ReferentielPublic;
-  etat: EtatApprenant;
-}
-
-/**
- * Charge la recommandation puis l'exercice à afficher ; référentiel et état sont chargés en parallèle.
- * En détour, l'exercice est celui du prérequis et la recommandation est lue sans être enregistrée.
- */
-async function chargerExercice(
-  apprenantId: string,
-  objectif: string | null,
-  detour: PrerequisPropose | null,
-  emissionId: string,
-): Promise<DonneesExercice> {
-  const [recommandation, referentiel, etat] = await Promise.all([
-    detour
-      ? lireApercuRecommandation(apprenantId, objectif)
-      : emettreRecommandation({ apprenant_id: apprenantId, objectif, emission_id: emissionId }),
-    lireReferentiel(),
-    lireEtat(apprenantId),
-  ]);
-  const exerciceId = detour ? detour.exercice_id : recommandation.exercice_id;
-  const exercice = exerciceId ? await lireExercice(exerciceId) : null;
-  return { recommandation, exercice, referentiel, etat };
-}
+import { BOUTON_REVOIR } from "../textes/cours";
+import type { CorrectionPublique, PrerequisPropose, ResultatInteraction } from "../types/api";
+import { chargerExercice, estJugee } from "./donneesExercice";
 
 interface ProprietesExercice {
   apprenantId: string;
@@ -82,12 +53,14 @@ interface ProprietesExercice {
 export function Exercice({ apprenantId, objectif, choisirObjectif }: ProprietesExercice) {
   const [tour, setTour] = useState(0); // incrémenté par « Exercice suivant » : relance la recommandation
   const [detour, setDetour] = useState<PrerequisPropose | null>(null);
+  const [similaire, setSimilaire] = useState<string | null>(null); // exercice similaire après une correction
+  const [correction, setCorrection] = useState<CorrectionPublique | null>(null);
   // Un identifiant d'émission par recommandation voulue (apprenant, objectif, tour) : un appel refait pour la
   // même recommandation (double rendu, « Réessayer ») la retrouve au lieu d'en enregistrer une autre (B3).
   const emissionId = useMemo(() => crypto.randomUUID(), [apprenantId, objectif, tour]);
   const { chargement, donnees, erreur, relancer } = useAppel(
-    () => chargerExercice(apprenantId, objectif, detour, emissionId),
-    [apprenantId, objectif, tour, detour],
+    () => chargerExercice(apprenantId, objectif, detour?.exercice_id ?? similaire, emissionId),
+    [apprenantId, objectif, tour, detour, similaire],
   );
   const [code, setCode] = useState(CODE_INITIAL);
   const [envoi, setEnvoi] = useState(false);
@@ -104,11 +77,13 @@ export function Exercice({ apprenantId, objectif, choisirObjectif }: ProprietesE
   const [maitriseCourante, setMaitriseCourante] = useState<number | null>(null);
   // Exercice affiché, déclaré à l'assistant flottant (appel avant tout retour anticipé : règle des hooks).
   useDeclarerExercice(donnees?.exercice?.id ?? null);
+  // Exercice dont le mini-cours a été vu ou passé : tant que ce n'est pas l'exercice affiché, le cours le précède.
+  const [coursVuPour, setCoursVuPour] = useState<string | null>(null);
 
   if (chargement) return <Chargement texte="Le tuteur choisit votre prochain défi…" />;
   if (erreur || !donnees) return <MessageErreur message={erreur ?? "Réponse vide"} relancer={relancer} />;
 
-  const { recommandation, exercice, referentiel, etat } = donnees;
+  const { recommandation, exercice, referentiel, etat, correctionsVues } = donnees;
   const nomCompetence = (id: string) => referentiel.competences.find((c) => c.id === id)?.nom ?? id;
 
   /** Remet l'éditeur et le résultat à zéro avant d'afficher un autre exercice. */
@@ -119,13 +94,21 @@ export function Exercice({ apprenantId, objectif, choisirObjectif }: ProprietesE
     setMaitriseAvant(null);
     setMaitriseCourante(null);
     setCodeIncident(null);
+    setCorrection(null);
     setRequeteId(crypto.randomUUID());
   }
 
   function exerciceSuivant(): void {
     nouvelExercice();
     setDetour(null);
+    setSimilaire(null);
     setTour((n) => n + 1);
+  }
+
+  function allerSimilaire(id: string): void {
+    nouvelExercice();
+    setDetour(null);
+    setSimilaire(id);
   }
 
   function faireDetour(prerequis: PrerequisPropose): void {
@@ -176,6 +159,9 @@ export function Exercice({ apprenantId, objectif, choisirObjectif }: ProprietesE
   // Maîtrise connue avant la prochaine soumission : la dernière reçue, sinon celle de l'état, sinon celle de la
   // justification (si elle porte sur la compétence de l'exercice), sinon L0.
   const j = recommandation.justification;
+  // Correction vue (maintenant ou avant) : l'exercice n'est plus compté, « Soumettre » disparaît (CORR-1).
+  const dejaVue = correctionsVues.includes(exercice.id);
+  const nonCompte = correction !== null || dejaVue;
   const maitriseDepart =
     maitriseCourante ?? etat.maitrise[exercice.competence] ?? (j.competence === exercice.competence ? j.maitrise : undefined) ?? referentiel.maitrise_initiale;
 
@@ -204,6 +190,16 @@ export function Exercice({ apprenantId, objectif, choisirObjectif }: ProprietesE
     }
   }
 
+  if (coursVuPour !== exercice.id) {
+    const id = exercice.id;
+    return (
+      <>
+        {bandeau}
+        <MiniCours competence={exercice.competence} surTerminer={() => setCoursVuPour(id)} />
+      </>
+    );
+  }
+
   return (
     <>
       {bandeau}
@@ -220,21 +216,19 @@ export function Exercice({ apprenantId, objectif, choisirObjectif }: ProprietesE
             {exercice.prerequis_mobilises.length > 0 && (
               <p className="note">Mobilise aussi : {exercice.prerequis_mobilises.map((id) => `${id} · ${nomCompetence(id)}`).join(", ")}</p>
             )}
+            <button type="button" className="secondaire defi__revoir" onClick={() => setCoursVuPour(null)}>
+              {BOUTON_REVOIR}
+            </button>
           </section>
-          {detour && objectif ? (
-            <section className="carte detour">
-              <h3 className="carte__titre">Détour par un prérequis</h3>
-              <p>
-                Vous consolidez <strong>{detour.competence} · {nomCompetence(detour.competence)}</strong>, sur le chemin de votre
-                objectif {objectif} · {nomCompetence(objectif)}.
-              </p>
-              <button type="button" className="secondaire" onClick={exerciceSuivant}>
-                Revenir à l'objectif
-              </button>
-            </section>
-          ) : (
-            <CarteJustification recommandation={recommandation} nomCompetence={nomCompetence} maitrisesExactes={etat.maitrise} />
-          )}
+          <ContexteExercice
+            similaire={similaire !== null}
+            detour={detour}
+            objectif={objectif}
+            recommandation={recommandation}
+            nomCompetence={nomCompetence}
+            maitrisesExactes={etat.maitrise}
+            surRetour={exerciceSuivant}
+          />
           {prerequis}
         </aside>
 
@@ -252,11 +246,25 @@ export function Exercice({ apprenantId, objectif, choisirObjectif }: ProprietesE
                   {detour ? "Revenir à l'objectif" : "Exercice suivant"}
                 </button>
               )}
-              <button type="button" onClick={() => soumettre()} disabled={envoi || code.trim() === ""}>
-                {envoi ? "Correction en cours…" : "Soumettre"}
-              </button>
+              {!nonCompte && (
+                <button type="button" onClick={() => soumettre()} disabled={envoi || code.trim() === ""}>
+                  {envoi ? "Correction en cours…" : "Soumettre"}
+                </button>
+              )}
             </div>
           </section>
+
+          <PanneauCorrection
+            key={exercice.id}
+            apprenantId={apprenantId}
+            exerciceId={exercice.id}
+            code={code}
+            correction={correction}
+            dejaVue={dejaVue}
+            surCorrection={setCorrection}
+            surSimilaire={allerSimilaire}
+            surSuivant={exerciceSuivant}
+          />
 
           {erreurEnvoi && <MessageErreur message={erreurEnvoi} />}
           {resultat && !estJugee(resultat) && resultat.incident && (resultat.verdict === "erreur_correcteur" || resultat.verdict === "incident_technique") && (

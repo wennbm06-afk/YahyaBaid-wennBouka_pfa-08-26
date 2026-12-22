@@ -19,12 +19,6 @@
   cursor: pointer;
 }
 
-.limites__plus {
-  color: var(--lavande);
-  text-decoration: underline;
-  white-space: nowrap;
-}
-
 .limites ul {
   margin: 0.6rem 0 0;
   padding-left: 1.2rem;

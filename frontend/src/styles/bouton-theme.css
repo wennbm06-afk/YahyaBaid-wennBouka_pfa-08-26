@@ -1,0 +1,27 @@
+/*
+ * Bouton de thème clair / sombre de l'en-tête (THEME-1, 22/12/2026) ; les couleurs sombres sont dans sombre.css.
+ */
+
+.bouton-theme {
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border: 1px solid var(--trait);
+  border-radius: 999px;
+  background: var(--carte);
+  color: var(--encre);
+  font-size: 1.1rem;
+  cursor: pointer;
+  padding: 0;
+  box-shadow: none; /* annule l'ombre des boutons d'action */
+  transition: background 0.15s ease;
+}
+
+.bouton-theme:hover:not(:disabled) {
+  background: var(--papier-fonce);
+}
+
+.marque + .bouton-theme {
+  margin-left: auto;
+}

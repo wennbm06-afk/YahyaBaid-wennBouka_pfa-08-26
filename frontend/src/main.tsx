@@ -9,6 +9,7 @@ import { BrowserRouter } from "react-router";
 import { App } from "./App";
 import { FournisseurExercice } from "./session/exerciceCourant";
 import { FournisseurSession } from "./session/session";
+import { initialiserTheme } from "./theme/theme";
 // Polices servies par l'application (aucun CDN) : Fraunces pour les titres (axes SOFT et WONK compris), Nunito pour le texte.
 import "@fontsource-variable/fraunces/full.css";
 import "@fontsource-variable/fraunces/full-italic.css";
@@ -26,6 +27,13 @@ import "./styles/limites.css";
 import "./styles/aide.css";
 import "./styles/compte.css";
 import "./styles/assistant.css";
+import "./styles/cours.css";
+import "./styles/correction.css";
+import "./styles/bouton-theme.css";
+// Thème sombre en dernier : il redéfinit les variables et les quelques couleurs écrites en dur (THEME-1).
+import "./styles/sombre.css";
+
+initialiserTheme(); // avant le premier rendu : pas d'éclair du mauvais thème
 
 const racine = document.getElementById("racine");
 if (!racine) throw new Error("Élément #racine absent de index.html");

@@ -20,7 +20,10 @@ def test_initialisation_idempotente(dsn):
     from pfa08.tuteur.banque import charger_banque_demonstrateur
     # Toute la banque du démonstrateur est chargée (6 exercices jusqu'au 13/12/2026, 45 avec banque_v1.yaml).
     assert compter(dsn, "competence") == 20 and compter(dsn, "prerequis") == 32
-    assert compter(dsn, "exercice") == len(charger_banque_demonstrateur())
+    from pfa08.tuteur.variantes import charger_variantes_demonstrateur
+    banque = charger_banque_demonstrateur()                  # VAR-1 (22/12) : les variantes sont aussi chargées
+    variantes = charger_variantes_demonstrateur({e["id"]: e for e in banque})
+    assert compter(dsn, "exercice") == len(banque) + len(variantes)
 
 
 def test_reprise_apres_redemarrage(dsn):

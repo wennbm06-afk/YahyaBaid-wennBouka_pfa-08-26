@@ -109,3 +109,26 @@
 .note-tuteur__action {
   margin-top: 1.1rem;
 }
+
+/* MOTIV-1 (22/12/2026) : raison en mots, puis détail du calcul replié. */
+.note-tuteur__accroche {
+  font-family: var(--police-titre);
+  font-size: 1.15rem;
+  font-weight: 600;
+  margin: 0.2rem 0 0.5rem;
+}
+
+.note-tuteur__phrase {
+  margin: 0 0 0.45rem;
+  line-height: 1.5;
+}
+
+.note-tuteur__detail {
+  margin-top: 0.7rem;
+  font-size: 0.9rem;
+  color: var(--encre-douce);
+}
+
+.note-tuteur__detail summary {
+  cursor: pointer;
+}

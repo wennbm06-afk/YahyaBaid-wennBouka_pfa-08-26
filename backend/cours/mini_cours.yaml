@@ -1,0 +1,392 @@
+# Mini-cours montrés avant chaque exercice (COURS-1, 22/12/2026, demande du binôme).
+# Contenu tiré MOT POUR MOT du tutoriel officiel (corpus du RAG, backend/corpus/tutoriel_python_fr/) : chaque étape
+# cite un passage (« fichier#section »), une phrase du passage (texte, facultatif) et un exemple de code du passage
+# (code, facultatif). Rien n'est rédigé pour le projet : pfa08/tutoring/cours.py refuse de démarrer si un texte ou
+# un code ne se retrouve pas dans son passage (espaces près pour le texte, lignes identiques pour le code), et
+# tests/test_cours.py le vérifie.
+# Compétences du noyau sans mini-cours : C19 (décomposition de problèmes) et C20 (assert) n'ont pas de section
+# dans le tutoriel ; l'exercice s'affiche alors directement. Choix des passages : à relire par l'encadrant.
+
+version: 1
+competences:
+  C01:
+    - passage: introduction#3.1.1
+      texte: >-
+        Le signe égal ("=") est utilisé pour affecter une valeur à une variable. Dans ce cas, aucun résultat
+        n'est affiché avant l'invite suivante :
+      code: |
+        >>> width = 20
+        >>> height = 5 * 9
+        >>> width * height
+        900
+    - passage: introduction#3.1.1
+      texte: >-
+        Si une variable n'est pas « définie » (si aucune valeur ne lui a été affectée), son utilisation produit
+        une erreur :
+      code: |
+        >>> n  # try to access an undefined variable
+        Traceback (most recent call last):
+          File "<stdin>", line 1, in <module>
+        NameError: name 'n' is not defined
+    - passage: introduction#3.2
+      texte: >-
+        La première ligne contient une *affectation multiple* : les variables "a" et "b" se voient affecter
+        simultanément leurs nouvelles valeurs 0 et 1.
+      code: |
+        >>> a, b = 0, 1
+
+  C02:
+    - passage: introduction#3.1.1
+      texte: >-
+        Les nombres entiers (comme "2", "4", "20") sont de type "int", alors que les décimaux (comme "5.0",
+        "1.6") sont de type "float".
+      code: |
+        >>> 2 + 2
+        4
+        >>> 50 - 5*6
+        20
+        >>> (50 - 5*6) / 4
+        5.0
+        >>> 8 / 5  # division always returns a floating-point number
+        1.6
+    - passage: introduction#3.1.1
+      texte: >-
+        les opérateurs avec des opérandes de types différents convertissent l'opérande de type entier en type
+        virgule flottante :
+      code: |
+        >>> 4 * 3.75 - 1
+        14.0
+    - passage: errors#8.2
+      texte: >-
+        La dernière ligne du message d'erreur indique ce qui s'est passé.
+      code: |
+        >>> '2' + 2
+        Traceback (most recent call last):
+          File "<stdin>", line 1, in <module>
+            '2' + 2
+            ~~~~^~~
+        TypeError: can only concatenate str (not "int") to str
+    - passage: introduction#3.2
+      texte: >-
+        En Python, comme en C, tout entier différent de zéro est vrai et zéro est faux.
+
+  C03:
+    - passage: introduction#3.1.1
+      texte: >-
+        La syntaxe des expressions est simple : les opérateurs "+", "-", "*" et "/" peuvent être utilisés pour
+        effectuer des calculs arithmétiques ; les parenthèses ("()") peuvent être utilisées pour faire des
+        regroupements.
+      code: |
+        >>> 2 + 2
+        4
+        >>> 50 - 5*6
+        20
+        >>> (50 - 5*6) / 4
+        5.0
+    - passage: introduction#3.1.1
+      texte: >-
+        Les divisions ("/") donnent toujours des "float". Utilisez l'opérateur "//" pour effectuer une *division
+        entière* et donc obtenir un résultat entier. Pour obtenir le reste d'une division entière, utilisez
+        l'opérateur "%" :
+      code: |
+        >>> 17 / 3  # classic division returns a float
+        5.666666666666667
+        >>>
+        >>> 17 // 3  # floor division discards the fractional part
+        5
+        >>> 17 % 3  # the % operator returns the remainder of the division
+        2
+    - passage: datastructures#5.7
+      texte: >-
+        Les comparaisons peuvent être combinées en utilisant les opérateurs booléens "and" et "or", le résultat
+        d'une comparaison (ou de toute expression booléenne) pouvant être inversé avec "not".
+
+  C04:
+    - passage: introduction#3.2
+      texte: >-
+        La fonction "print()" écrit les valeurs des paramètres qui lui sont fournis.
+      code: |
+        >>> i = 256*256
+        >>> print('The value of i is', i)
+        The value of i is 65536
+    - passage: introduction#3.2
+      texte: >-
+        Le paramètre nommé *end* peut servir pour enlever le retour à la ligne ou pour terminer la ligne par une
+        autre chaîne :
+      code: |
+        >>> a, b = 0, 1
+        >>> while a < 1000:
+        ...     print(a, end=',')
+        ...     a, b = b, a+b
+        ...
+        0,1,1,2,3,5,8,13,21,34,55,89,144,233,377,610,987,
+    - passage: controlflow#4.1
+      code: |
+        >>> x = int(input("Please enter an integer: "))
+        Please enter an integer: 42
+
+  C05:
+    - passage: controlflow#4.1
+      texte: >-
+        L'instruction "if" est sans doute la plus connue.
+      code: |
+        >>> x = int(input("Please enter an integer: "))
+        Please enter an integer: 42
+        >>> if x < 0:
+        ...     x = 0
+        ...     print('Negative changed to zero')
+        ... elif x == 0:
+        ...     print('Zero')
+        ... elif x == 1:
+        ...     print('Single')
+        ... else:
+        ...     print('More')
+        ...
+        More
+    - passage: controlflow#4.1
+      texte: >-
+        Il peut y avoir un nombre quelconque de parties "elif" et la partie "else" est facultative. Le mot clé
+        "elif" est un raccourci pour *else if*, et permet de gagner un niveau d'indentation.
+    - passage: introduction#3.2
+      texte: >-
+        Les opérateurs de comparaison standards sont écrits comme en C : "<" (inférieur), ">" (supérieur), "=="
+        (égal), "<=" (inférieur ou égal), ">=" (supérieur ou égal) et "!=" (non égal).
+
+  C06:
+    - passage: introduction#3.2
+      texte: >-
+        La boucle "while" s'exécute tant que la condition (ici : "a < 10") reste vraie.
+      code: |
+        >>> a, b = 0, 1
+        >>> while a < 10:
+        ...     print(a)
+        ...     a, b = b, a+b
+        ...
+        0
+        1
+        1
+        2
+        3
+        5
+        8
+    - passage: introduction#3.2
+      texte: >-
+        Le *corps* de la boucle est *indenté* : l'indentation est la méthode utilisée par Python pour regrouper
+        des instructions.
+    - passage: controlflow#4.4
+      texte: >-
+        L'instruction "break" interrompt la boucle "for" ou "while" la plus proche :
+
+  C07:
+    - passage: controlflow#4.2
+      texte: >-
+        l'instruction "for" en Python itère sur les éléments d'une séquence (qui peut être une liste, une chaîne
+        de caractères…), dans l'ordre dans lequel ils apparaissent dans la séquence.
+      code: |
+        >>> words = ['cat', 'window', 'defenestrate']
+        >>> for w in words:
+        ...     print(w, len(w))
+        ...
+        cat 3
+        window 6
+        defenestrate 12
+    - passage: controlflow#4.3
+      texte: >-
+        Si vous devez itérer sur une suite de nombres, la fonction native "range()" est faite pour cela.
+      code: |
+        >>> for i in range(5):
+        ...     print(i)
+        ...
+        0
+        1
+        2
+        3
+        4
+    - passage: controlflow#4.3
+      texte: >-
+        Le dernier élément fourni en paramètre ne fait jamais partie de la liste générée ; "range(10)" génère une
+        liste de 10 valeurs, dont les valeurs vont de 0 à 9.
+      code: |
+        >>> list(range(5, 10))
+        [5, 6, 7, 8, 9]
+
+  C08:
+    - passage: introduction#3.1.2
+      texte: >-
+        Les chaînes de caractères peuvent être indexées (ou indicées, c'est-à-dire que l'on peut accéder aux
+        caractères par leur position), le premier caractère d'une chaîne étant à la position 0.
+      code: |
+        >>> word = 'Python'
+        >>> word[0]  # character in position 0
+        'P'
+        >>> word[5]  # character in position 5
+        'n'
+    - passage: introduction#3.1.2
+      texte: >-
+        Accéder à une chaîne par un indice permet d'obtenir un caractère, *trancher* permet d'obtenir une
+        sous-chaîne :
+      code: |
+        >>> word[0:2]  # characters from position 0 (included) to 2 (excluded)
+        'Py'
+        >>> word[2:5]  # characters from position 2 (included) to 5 (excluded)
+        'tho'
+    - passage: introduction#3.1.2
+      texte: >-
+        Les chaînes peuvent être concaténées (collées ensemble) avec l'opérateur "+" et répétées avec
+        l'opérateur "*" :
+      code: |
+        >>> # 3 times 'un', followed by 'ium'
+        >>> 3 * 'un' + 'ium'
+        'unununium'
+    - passage: introduction#3.1.2
+      texte: >-
+        La fonction native "len()" renvoie la longueur d'une chaîne :
+      code: |
+        >>> s = 'supercalifragilisticexpialidocious'
+        >>> len(s)
+        34
+
+  C09:
+    - passage: introduction#3.1.3
+      texte: >-
+        Le plus souple est la *liste*, qui peut être écrit comme une suite, placée entre crochets, de valeurs
+        (éléments) séparées par des virgules.
+      code: |
+        >>> squares = [1, 4, 9, 16, 25]
+        >>> squares
+        [1, 4, 9, 16, 25]
+    - passage: introduction#3.1.3
+      texte: >-
+        Comme les chaînes de caractères (et toute autre type de *sequence*), les listes peuvent être indicées et
+        découpées :
+      code: |
+        >>> squares[0]  # indexing returns the item
+        1
+        >>> squares[-1]
+        25
+        >>> squares[-3:]  # slicing returns a new list
+        [9, 16, 25]
+    - passage: introduction#3.1.3
+      texte: >-
+        Mais à la différence des chaînes qui sont *immuables*, les listes sont *mutables* : il est possible de
+        modifier leur contenu :
+      code: |
+        >>> cubes = [1, 8, 27, 65, 125]  # something's wrong here
+        >>> 4 ** 3  # the cube of 4 is 64, not 65!
+        64
+        >>> cubes[3] = 64  # replace the wrong value
+        >>> cubes
+        [1, 8, 27, 64, 125]
+    - passage: introduction#3.1.3
+      texte: >-
+        Il est aussi possible d'ajouter de nouveaux éléments à la fin d'une liste avec la *méthode*
+        "list.append()" (les méthodes sont abordées plus tard) :
+      code: |
+        >>> cubes.append(216)  # add the cube of 6
+        >>> cubes.append(7 ** 3)  # and the cube of 7
+        >>> cubes
+        [1, 8, 27, 64, 125, 216, 343]
+
+  C11:
+    - passage: datastructures#5.5
+      texte: >-
+        Le plus simple est de voir un dictionnaire comme un ensemble de paires *clé-valeur* au sein duquel les
+        clés doivent être uniques.
+      code: |
+        >>> tel = {'jack': 4098, 'sape': 4139}
+        >>> tel['guido'] = 4127
+        >>> tel
+        {'jack': 4098, 'sape': 4139, 'guido': 4127}
+        >>> tel['jack']
+        4098
+    - passage: datastructures#5.5
+      texte: >-
+        Pour tester si une clé est dans le dictionnaire, utilisez le mot-clé "in".
+      code: |
+        >>> 'guido' in tel
+        True
+        >>> 'jack' not in tel
+        False
+
+  C12:
+    - passage: controlflow#4.8
+      texte: >-
+        Le mot-clé "def" introduit une *définition* de fonction. Il doit être suivi du nom de la fonction et
+        d'une liste, entre parenthèses, de ses paramètres. L'instruction qui constitue le corps de la fonction
+        débute à la ligne suivante et doit être indentée.
+      code: |
+        >>> def fib(n):    # write Fibonacci series less than n
+        ...     """Print a Fibonacci series less than n."""
+        ...     a, b = 0, 1
+        ...     while a < n:
+        ...         print(a, end=' ')
+        ...         a, b = b, a+b
+        ...     print()
+        ...
+        >>> # Now call the function we just defined:
+        >>> fib(2000)
+        0 1 1 2 3 5 8 13 21 34 55 89 144 233 377 610 987 1597
+    - passage: controlflow#4.8
+      texte: >-
+        l'instruction "return" provoque la sortie de la fonction en renvoyant une valeur.
+      code: |
+        >>> def fib2(n):  # return Fibonacci series up to n
+        ...     """Return a list containing the Fibonacci series up to n."""
+        ...     result = []
+        ...     a, b = 0, 1
+        ...     while a < n:
+        ...         result.append(a)    # see below
+        ...         a, b = b, a+b
+        ...     return result
+        ...
+        >>> f100 = fib2(100)    # call it
+        >>> f100                # write the result
+        [0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89]
+
+  C13:
+    - passage: controlflow#4.9.1
+      texte: >-
+        La forme la plus utile consiste à indiquer une valeur par défaut pour certains arguments. Ceci crée une
+        fonction qui peut être appelée avec moins d'arguments que ceux présents dans sa définition.
+      code: |
+        def ask_ok(prompt, retries=4, reminder='Please try again!'):
+            while True:
+                reply = input(prompt)
+                if reply in {'y', 'ye', 'yes'}:
+                    return True
+                if reply in {'n', 'no', 'nop', 'nope'}:
+                    return False
+                retries = retries - 1
+                if retries < 0:
+                    raise ValueError('invalid user response')
+                print(reminder)
+    - passage: controlflow#4.9.2
+      texte: >-
+        Les fonctions peuvent également être appelées en utilisant des *arguments nommés* sous la forme
+        "kwarg=value".
+      code: |
+        parrot(1000)                                          # 1 positional argument
+        parrot(voltage=1000)                                  # 1 keyword argument
+        parrot(voltage=1000000, action='VOOOOOM')             # 2 keyword arguments
+
+  C16:
+    - passage: errors#8.2
+      texte: >-
+        Les erreurs détectées durant l'exécution sont appelées des *exceptions* et ne sont pas toujours fatales
+      code: |
+        >>> 10 * (1/0)
+        Traceback (most recent call last):
+          File "<stdin>", line 1, in <module>
+            10 * (1/0)
+                  ~^~
+        ZeroDivisionError: division by zero
+    - passage: errors#8.3
+      texte: >-
+        premièrement, la *clause try* (instruction(s) placée(s) entre les mots-clés "try" et "except") est
+        exécutée.
+      # Exemple du tutoriel (« except ValueError: ») non repris : la même ligne figure dans une solution
+      # d'exercice C16, et l'API ne renvoie aucune ligne de solution (tests/test_cours.py).
+    - passage: errors#8.3
+      texte: >-
+        si aucune exception n'intervient, la clause "except" est sautée et l'exécution de l'instruction "try" est
+        terminée.

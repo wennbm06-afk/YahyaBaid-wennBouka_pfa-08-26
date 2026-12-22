@@ -5,6 +5,7 @@
  * les autres réglages sont des choix d'interface, regroupés ici pour n'avoir aucune valeur dispersée dans le code.
  * Jalon : construction de l'application, étape 4 (journal du 11/12/2026).
  */
+import type { NiveauAide } from "./types/api";
 
 /** Lit une variable d'environnement Vite obligatoire ; échoue tôt et clairement si elle manque. */
 function lireVariable(nom: string): string {
@@ -58,6 +59,13 @@ export const MOTIF_COMPETENCE = /^C\d{2}$/;
  */
 export const LONGUEUR_MAX_QUESTION = 1000;
 
+/**
+ * Niveau d'aide envoyé avec chaque question (UI-7, 22/12/2026) : l'apprenant ne le choisit plus. « indice » : le
+ * seul passage le plus proche, deux paragraphes au plus (configs/rag.yaml) : une réponse courte et centrée sur la
+ * question, sans second passage moins pertinent.
+ */
+export const NIVEAU_AIDE: NiveauAide = "indice";
+
 /** Code proposé dans l'éditeur à l'ouverture d'un exercice. */
 export const CODE_INITIAL = "# Écrivez votre code Python ici\n";
 
@@ -70,3 +78,21 @@ export const GEOMETRIE_CARTE = { pasX: 130, pasY: 112, marge: 62, rayon: 25 } as
 
 /** Longueur maximale d'un nom de compétence sous son nœud ; au-delà, coupé (nom complet au survol). */
 export const LONGUEUR_ETIQUETTE_CARTE = 16;
+
+/**
+ * Rythme de l'animation des mini-cours (COURS-1, 22/12/2026), en millisecondes à la vitesse 1 : frappe d'un
+ * caractère saisi, apparition d'une ligne affichée par Python, lecture d'un mot de la phrase citée, pause en fin
+ * d'étape, durée minimale d'une étape et pas de l'horloge du lecteur. Vitesses proposées à l'apprenant.
+ */
+export const RYTHME_COURS = { caractere: 38, sortie: 320, mot: 230, pause: 1400, minimum: 3000, pas: 50 } as const;
+export const VITESSES_COURS: readonly number[] = [1, 1.5, 2];
+
+/**
+ * Seuils des phrases de « Pourquoi cet exercice ? » (MOTIV-1, 22/12/2026), sur la connaissance estimée (0 à 1) :
+ * sous `decouverte`, notion à découvrir ; sous `presque`, en cours ; au-delà, presque acquise. Un prérequis au-dessus
+ * de `presque` compte comme « base acquise ». Choix d'affichage seulement : la recommandation n'en dépend pas.
+ */
+export const SEUILS_MOTIVATION = { decouverte: 0.3, presque: 0.75 } as const;
+
+/** Clé du stockage local où est gardé le thème choisi, « clair » ou « sombre » (THEME-1). */
+export const CLE_STOCKAGE_THEME = "pfa08.theme";

@@ -19,19 +19,25 @@ import yaml
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from pfa08.api.routes import aide, competences, comptes, etat, exercices, interactions, recommandations, sante
+from pfa08.api.routes import aide, competences, comptes, corrections, cours, etat, exercices, interactions, recommandations, sante
 from pfa08.api.stockage import StockageMemoire, StockagePostgres
 from pfa08.chemins import RACINE_BACKEND
 from pfa08.comptes.depot import DepotComptes, DepotComptesMemoire
 from pfa08.comptes.depot_postgres import DepotComptesPostgres
 from pfa08.comptes.service import ServiceComptes
+from pfa08.corrections.depot import DepotCorrectionsMemoire
+from pfa08.corrections.depot_postgres import DepotCorrectionsPostgres
+from pfa08.corrections.service import ServiceCorrections
 from pfa08.tuteur.aide import charger_assistant
 from pfa08.tuteur.service import FICHIER_DEMONSTRATEUR, Stockage, charger_tuteur
+from pfa08.tutoring.corpus import charger_corpus
+from pfa08.tutoring.cours import charger_cours, chemin_cours
 
 # Ordre d'inclusion = ordre des routes dans la documentation OpenAPI (les quatre premières : ordre d'avant le
 # découpage ; puis les routes de l'étape 3 ; puis POST /aide, RAG-4).
 ROUTEURS = (sante.router, interactions.router, etat.router, recommandations.router, competences.router,
-            exercices.router, aide.router, comptes.router)      # comptes : UI-1, ajoutées à la fin
+            exercices.router, aide.router, comptes.router,      # comptes : UI-1, ajoutées à la fin
+            cours.router, corrections.router)                   # mini-cours : COURS-1 ; corrections : CORR-1
 
 
 def lire_configuration() -> dict[str, Any]:
@@ -66,9 +72,16 @@ def creer_app(stockage: Stockage | None = None, depot_comptes: DepotComptes | No
     app.state.stockage = stockage
     app.state.tuteur = charger_tuteur(stockage)
     app.state.assistant = charger_assistant()
+    # Mini-cours (COURS-1) : refus de démarrer si une étape ne cite pas fidèlement le tutoriel.
+    corpus = charger_corpus()
+    app.state.cours = (charger_cours(corpus, chemin_cours(configuration)), corpus.document, corpus.version)
     # Un pseudonyme qui a déjà un historique SANS compte ne peut pas être pris par une inscription.
     app.state.comptes = ServiceComptes(depot_comptes, configuration["comptes"],
                                        deja_utilise=lambda p: bool(stockage.historique(p) or stockage.maitrises(p)))
+    # Corrections vues (CORR-1) : même base que le stockage ; un exercice corrigé n'est plus compté.
+    depot_corrections = DepotCorrectionsPostgres(stockage.dsn) if isinstance(stockage, StockagePostgres) else DepotCorrectionsMemoire()
+    app.state.corrections = ServiceCorrections(depot_corrections, app.state.tuteur.exercices,
+                                               variantes=app.state.tuteur.variantes)
     for routeur in ROUTEURS:
         app.include_router(routeur)
     return app

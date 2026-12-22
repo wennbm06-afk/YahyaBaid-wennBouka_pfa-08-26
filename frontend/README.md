@@ -54,6 +54,9 @@ src/
                 BandeauObjectif, PrerequisProposes, BarreMaitrise, Difficulte, Logo, Etat, FormulaireCompte,
                 ChampMotDePasse, MenuCompte, AssistantFlottant, PanneauAide, ReponseMiseEnForme
   aide/         miseEnForme.ts : découpage des réponses de l'assistant (sections, code, listes ; calcul pur)
+  justification/ motivation.ts : « Pourquoi cet exercice ? » en mots, sans chiffre (calcul pur)
+  cours/        animation.ts : ce qui est visible d'un mini-cours à chaque instant (calcul pur)
+  theme/        theme.ts : thème clair ou sombre (choix gardé, préférence du système sinon)
   carte/        disposition.ts : placement des compétences sur la carte (calcul pur, sans rendu)
   hooks/        useAppel : chargement, erreur et relance d'un appel
   session/      session du compte (session.tsx), exercice ouvert (exerciceCourant.tsx), objectif rangé par
@@ -68,7 +71,7 @@ src/
 ## Apparence
 
 Direction « carnet de progression » : papier clair pointillé, cartes arrondies, une couleur par sens
-(terracotta pour agir, sauge pour « maîtrisé », miel pour « en cours », lavande pour la note du tuteur).
+(violet pour agir, sauge pour « maîtrisé », miel pour « en cours », lavande pour la note du tuteur).
 Polices Fraunces (titres) et Nunito (texte), installées par npm (`@fontsource-variable`, licence OFL) et servies
 par l'application : aucun appel à un service de polices. Les animations sont coupées si le système demande
 de réduire les mouvements.
@@ -86,8 +89,11 @@ ramenait Monaco à la 0.53. À retirer quand une version de Monaco embarquera un
 | Accueil (`/`, `/inscription`) | Présentation, onglets « Se connecter » et « Créer un compte » (pseudonyme unique, mot de passe) | `POST /sessions`, `POST /comptes` |
 | Exercice (`/exercice`) | Bandeau d'objectif, défi (compétence, difficulté, énoncé), note du tuteur (formule P2 en facteurs), prérequis proposés si un objectif est choisi (détour possible), éditeur, « Soumettre », résultat avec la maîtrise avant → après | `GET /recommandations/{id}[?objectif=]` (en détour : `/apercu`), `GET /exercices/{id}`, `GET /competences`, `GET /etat/{id}`, `POST /interactions` |
 | Progression (`/progression`) | Chiffres clés, bandeau d'objectif, carte des 15 compétences du noyau reliées par leurs prérequis (anneau = maîtrise, fiche au clic avec « Travailler cette compétence », objectif et prérequis proposés marqués), prochain défi, détail par compétence | `GET /competences`, `GET /etat/{id}`, `GET /recommandations/{id}/apercu[?objectif=]` |
-| Profil (`/profil`) | Compte (date de création, sessions ouvertes, résumé), objectif, changement de mot de passe, « Se déconnecter partout » | `GET /moi`, `GET /competences`, `GET /etat/{id}`, `POST /moi/mot-de-passe`, `POST /moi/deconnexion-partout` |
-| Assistant (tous les écrans) | Bouton « Assistant » (ou Alt + A) : tiroir d'aide (question, niveau, extraits cités du tutoriel ou abstention ; sans effet sur la progression) ; « Épingler » le garde ouvert d'un écran à l'autre | `POST /aide` |
+| Profil (`/profil`) | Compte (date de création, sessions ouvertes, résumé), objectif, changement de mot de passe, « Se déconnecter partout », limites du démonstrateur (dépliables ; en bas de chaque écran jusqu'au 22/12/2026) | `GET /moi`, `GET /competences`, `GET /etat/{id}`, `POST /moi/mot-de-passe`, `POST /moi/deconnexion-partout` |
+| Correction (sur l'exercice) | « Voir la correction » (confirmation : l'exercice ne sera plus compté), solution de référence, « Essayer mon code (non compté) », « Valider sur un exercice similaire » | `POST /corrections`, `POST /essais`, `GET /corrections/{id}` |
+| Thème (en-tête, tous les écrans) | Bouton ☾ / ☀ : mode sombre ou clair, gardé dans le stockage local (`CLE_STOCKAGE_THEME`) ; sans choix, suit le système ; l'éditeur Monaco change de thème avec la page (`styles/sombre.css`, `styles/bouton-theme.css`) | aucun |
+| Mini-cours (avant chaque exercice) | Lecteur façon vidéo : phrase citée du tutoriel en sous-titre, exemple qui s'écrit dans une console ; lecture, pause, étapes, vitesse, « Passer le cours », « Commencer l'exercice » ; « Revoir le mini-cours » depuis l'exercice | `GET /cours/{competence}` |
+| Assistant (tous les écrans) | Bouton « Assistant » (ou Alt + A) : tiroir d'aide (question, extraits cités du tutoriel ou abstention ; sans effet sur la progression) ; « Épingler » le garde ouvert d'un écran à l'autre | `POST /aide` |
 
 La carte place chaque compétence selon la longueur du plus long chemin de prérequis qui y mène : tous les
 arcs vont vers la droite. Rien n'y est codé en dur : elle se construit à partir de `GET /competences`.

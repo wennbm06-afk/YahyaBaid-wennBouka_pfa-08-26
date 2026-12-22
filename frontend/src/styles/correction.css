@@ -1,0 +1,39 @@
+/*
+ * Correction d'un exercice (CORR-1, 22/12/2026) : bouton discret, confirmation, solution affichée en lecture seule.
+ * Variables dans theme.css.
+ */
+
+.correction__demande {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.6rem;
+  margin-top: 0.8rem;
+}
+
+.correction__bouton {
+  font-size: 0.92rem;
+}
+
+.correction {
+  margin-top: 0.8rem;
+  border-left: 4px solid var(--miel);
+}
+
+.correction--confirmation {
+  width: 100%;
+  background: var(--miel-pale);
+}
+
+.correction__code {
+  margin: 0.8rem 0;
+  padding: 0.9rem 1rem;
+  border-radius: var(--rayon-petit);
+  background: #26232b;
+  color: #f4efe6;
+  font-family: Consolas, "Cascadia Mono", "Courier New", monospace;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  overflow-x: auto;
+  white-space: pre;
+}

@@ -6,6 +6,8 @@
  * Jalon : construction de l'application, étape 4 (journal du 11/12/2026).
  */
 import type {
+  CorrectionPublique,
+  CoursPublic,
   DemandeAide,
   DemandeRecommandation,
   EtatApprenant,
@@ -14,6 +16,7 @@ import type {
   Recommandation,
   ReferentielPublic,
   ReponseAide,
+  ResultatEssai,
   ResultatInteraction,
   Sante,
   SoumissionReponse,
@@ -98,4 +101,24 @@ export function soumettreReponse(soumission: SoumissionReponse): Promise<Resulta
  */
 export function demanderAide(demande: DemandeAide): Promise<ReponseAide> {
   return requete<ReponseAide>("/aide", { methode: "POST", corps: demande });
+}
+
+/** GET /cours/{competence} : mini-cours tiré du tutoriel, montré avant l'exercice (COURS-1, 22/12/2026). */
+export function lireCours(competence: string): Promise<CoursPublic> {
+  return requete<CoursPublic>(`/cours/${encodeURIComponent(competence)}`);
+}
+
+/** POST /corrections : montre la correction ; l'exercice n'est ensuite plus compté (CORR-1, 22/12/2026). */
+export function voirCorrection(apprenantId: string, exerciceId: string): Promise<CorrectionPublique> {
+  return requete<CorrectionPublique>("/corrections", { methode: "POST", corps: { apprenant_id: apprenantId, exercice_id: exerciceId } });
+}
+
+/** GET /corrections/{apprenant} : exercices dont l'apprenant a déjà vu la correction. */
+export function lireCorrectionsVues(apprenantId: string): Promise<string[]> {
+  return requete<string[]>(`/corrections/${encodeURIComponent(apprenantId)}`);
+}
+
+/** POST /essais : corrige le code sans l'enregistrer (exercice dont la correction a été vue). */
+export function essayerCode(apprenantId: string, exerciceId: string, code: string): Promise<ResultatEssai> {
+  return requete<ResultatEssai>("/essais", { methode: "POST", corps: { apprenant_id: apprenantId, exercice_id: exerciceId, code } });
 }

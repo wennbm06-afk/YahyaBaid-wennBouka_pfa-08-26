@@ -12,6 +12,7 @@ import { ErreurApi } from "../api/client";
 import { changerMotDePasse, deconnecterPartout, lireProfil } from "../api/comptes";
 import { lireEtat, lireReferentiel } from "../api/tuteur";
 import { ChampMotDePasse } from "../components/ChampMotDePasse";
+import { EncartLimites } from "../components/EncartLimites";
 import { Chargement, MessageErreur } from "../components/Etat";
 import { MOT_DE_PASSE_LONGUEUR_MIN } from "../config";
 import { dateLongue } from "../format";
@@ -211,6 +212,8 @@ export function Profil({ apprenantId, objectif, choisirObjectif }: ProprietesPro
           </button>
         </section>
       </div>
+      {/* Limites du démonstrateur (B1) : ici depuis UI-6, plus en bas de chaque écran. */}
+      <EncartLimites />
     </div>
   );
 }

@@ -8,6 +8,7 @@
 # Correction du 16/12/2026 : chemins entre guillemets (le chemin Windows contient une espace) ; sous Windows,
 # connexion TCP sur localhost, le serveur n'y ouvrant pas de socket Unix dans un dossier choisi.
 # UI-1 (22/12/2026) : tests/test_comptes_postgres.py ajouté (comptes et sessions dans PostgreSQL).
+# CORR-1 (22/12/2026) : tests/test_corrections_postgres.py ajouté (corrections vues dans PostgreSQL).
 set -euo pipefail
 cd "$(dirname "$0")/.."          # backend/ : pytest.ini et tests/ y sont
 PY="${1:-python3}"
@@ -51,10 +52,10 @@ echo "système : $(uname -srm)"
 echo "python : $("$PY" -c 'import sys; print(sys.version)')"
 echo "psycopg : $("$PY" -c 'import psycopg; print(psycopg.__version__)')"
 echo "serveur : $("$BIN/psql" "$DSN" -Atc 'select version()')"
-echo "commande : PFA08_TEST_DSN=$DSN $PY -m pytest -v -rs tests/test_persistance.py tests/test_persistance_s8.py tests/test_persistance_b2.py tests/test_persistance_b3.py tests/test_persistance_b4.py tests/test_comptes_postgres.py"
+echo "commande : PFA08_TEST_DSN=$DSN $PY -m pytest -v -rs tests/test_persistance.py tests/test_persistance_s8.py tests/test_persistance_b2.py tests/test_persistance_b3.py tests/test_persistance_b4.py tests/test_comptes_postgres.py tests/test_corrections_postgres.py"
 echo
 set +e
-PFA08_TEST_DSN="$DSN" "$PY" -m pytest -v -rs tests/test_persistance.py tests/test_persistance_s8.py tests/test_persistance_b2.py tests/test_persistance_b3.py tests/test_persistance_b4.py tests/test_comptes_postgres.py
+PFA08_TEST_DSN="$DSN" "$PY" -m pytest -v -rs tests/test_persistance.py tests/test_persistance_s8.py tests/test_persistance_b2.py tests/test_persistance_b3.py tests/test_persistance_b4.py tests/test_comptes_postgres.py tests/test_corrections_postgres.py
 CODE=$?
 set -e
 echo "code de sortie de pytest : $CODE"

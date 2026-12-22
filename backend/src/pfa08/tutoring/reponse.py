@@ -12,6 +12,8 @@ extractive (étapes 3 et 4) est renvoyée ; `source` et `repli` le disent. Les c
 RAG-9 (22/12/2026) : si un index de sens (sens.py) est fourni, la recherche combine mots et sens (recherche.py),
 et l'étape 2 s'abstient aussi si la similarité du meilleur passage est sous `recherche.sens.seuil_similarite`.
 Sans index de sens (valeur par défaut, et cas des tests), le comportement est celui de RAG-8.
+UI-7 (22/12/2026) : avec `reponse.joindre_exemple_annonce`, un paragraphe retenu qui finit par « : » est suivi du
+bloc de code qui le suit dans le passage (l'exemple qu'il annonce) ; aucun mot n'est ajouté au corpus.
 Chaque passage utilisé est cité (document, version, passage). Le résultat garde aussi les passages classés et la
 couverture : ils servent à l'évaluation (scripts/evaluer_rag.py), pas à l'API.
 """
@@ -77,9 +79,15 @@ class AssistantAide:
         self.protegees = lignes_protegees(textes_proteges, self.config["garde_fou"]["longueur_min_ligne"])
 
     def _extrait(self, passage: Passage, termes: set[str], paragraphes: int) -> str:
-        blocs = [b.strip() for b in passage.texte.split("\n\n") if b.strip()]
+        bruts = [b for b in passage.texte.split("\n\n") if b.strip()]
+        blocs = [b.strip() for b in bruts]
         notes = [(len(termes & set(mots(b, self.config["normalisation"]))), i) for i, b in enumerate(blocs)]
         choisis = sorted(i for n, i in sorted(notes, key=lambda x: (-x[0], x[1]))[:paragraphes] if n > 0)
+        if self.config["reponse"].get("joindre_exemple_annonce", False):
+            # Un bloc de code du texte de Sphinx est indenté ; il suit le paragraphe qui l'annonce par « : ».
+            exemples = {i + 1 for i in choisis if blocs[i].endswith(":") and i + 1 < len(bruts)
+                        and bruts[i + 1].startswith(" ")}
+            choisis = sorted(set(choisis) | exemples)
         corps = "\n\n".join(blocs[i] for i in choisis) if choisis else (blocs[0] if blocs else "")
         return f"« {passage.titre} » ({passage.passage_id})\n{corps}"
 

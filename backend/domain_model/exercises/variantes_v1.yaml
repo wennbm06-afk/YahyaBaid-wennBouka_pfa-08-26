@@ -1,0 +1,2135 @@
+# Variantes des exercices — v1 (VAR-1, 22/12/2026), à la demande du binôme : « un exercice similaire, c'est le même
+# type de question mais avec des variables différentes ». Trois variantes par exercice de la banque (45 x 3 = 135).
+# Une variante garde la compétence, les prérequis mobilisés, la difficulté, le type, les aides et le statut de son
+# exercice d'origine (copiés au chargement, tuteur/variantes.py) ; seuls l'énoncé, la solution et les tests changent
+# (autres noms, autres valeurs, même raisonnement).
+# Usage : uniquement après une correction vue (CORR-1) : la recommandation ne les propose jamais d'office, la banque,
+# les politiques et les campagnes S5 à S7 sont inchangées. Une variante réussie compte pour la progression.
+# Contrôles automatiques (tests/test_variantes.py) : la solution de chaque variante passe ses tests, une réponse vide
+# échoue, et la solution de l'exercice d'origine ÉCHOUE sur la variante (recopier la correction ne valide pas).
+# TOUTES sont « a_valider » : elles attendent la relecture de l'encadrant, comme la banque.
+version: "variantes-1"
+date: "2026-12-22"
+variantes:
+  # ---------- EX-C01-01 · créer deux variables (texte, entier)
+  - id: EX-C01-01-V1
+    origine: EX-C01-01
+    enonce: "Créez une variable ville qui contient le texte 'Rabat' et une variable habitants qui contient le nombre entier 580000."
+    solution: |
+      ville = "Rabat"
+      habitants = 580000
+    tests: |
+      assert ville == "Rabat"
+      assert habitants == 580000 and isinstance(habitants, int)
+  - id: EX-C01-01-V2
+    origine: EX-C01-01
+    enonce: "Créez une variable titre qui contient le texte 'Dune' et une variable pages qui contient le nombre entier 412."
+    solution: |
+      titre = "Dune"
+      pages = 412
+    tests: |
+      assert titre == "Dune"
+      assert pages == 412 and isinstance(pages, int)
+  - id: EX-C01-01-V3
+    origine: EX-C01-01
+    enonce: "Créez une variable animal qui contient le texte 'chat' et une variable pattes qui contient le nombre entier 4."
+    solution: |
+      animal = "chat"
+      pattes = 4
+    tests: |
+      assert animal == "chat"
+      assert pattes == 4 and isinstance(pattes, int)
+
+  # ---------- EX-C01-02 · calcul puis réaffectation à partir de la valeur actuelle
+  - id: EX-C01-02-V1
+    origine: EX-C01-02
+    enonce: "Créez salaire valant 2000 et prime valant 0.1, puis total = salaire × (1 + prime). Le salaire augmente ensuite de 500 : réaffectez salaire à partir de sa valeur actuelle, puis calculez nouveau_total avec la même formule."
+    solution: |
+      salaire = 2000
+      prime = 0.1
+      total = salaire * (1 + prime)
+      salaire = salaire + 500
+      nouveau_total = salaire * (1 + prime)
+    tests: |
+      assert prime == 0.1
+      assert abs(total - 2200) < 1e-9
+      assert salaire == 2500
+      assert abs(nouveau_total - 2750) < 1e-9
+  - id: EX-C01-02-V2
+    origine: EX-C01-02
+    enonce: "Créez vitesse valant 80 (km/h) et duree valant 2 (heures), puis distance = vitesse × duree. La vitesse baisse ensuite de 20 : réaffectez vitesse à partir de sa valeur actuelle, puis calculez nouvelle_distance avec la même formule."
+    solution: |
+      vitesse = 80
+      duree = 2
+      distance = vitesse * duree
+      vitesse = vitesse - 20
+      nouvelle_distance = vitesse * duree
+    tests: |
+      assert duree == 2
+      assert distance == 160
+      assert vitesse == 60
+      assert nouvelle_distance == 120
+  - id: EX-C01-02-V3
+    origine: EX-C01-02
+    enonce: "Créez largeur valant 5 et hauteur valant 3, puis surface = largeur × hauteur. La largeur double ensuite : réaffectez largeur à partir de sa valeur actuelle, puis calculez nouvelle_surface avec la même formule."
+    solution: |
+      largeur = 5
+      hauteur = 3
+      surface = largeur * hauteur
+      largeur = largeur * 2
+      nouvelle_surface = largeur * hauteur
+    tests: |
+      assert hauteur == 3
+      assert surface == 15
+      assert largeur == 10
+      assert nouvelle_surface == 30
+
+  # ---------- EX-C01-03 · faire tourner des valeurs avec une variable intermédiaire
+  - id: EX-C01-03-V1
+    origine: EX-C01-03
+    enonce: "Écrivez rouge = 1, vert = 2 et bleu = 3. Faites ensuite tourner les valeurs dans l'autre sens, sans réécrire de nombre : rouge prend l'ancienne valeur de bleu, vert celle de rouge, et bleu l'ancienne valeur de vert. Utilisez une variable intermédiaire."
+    solution: |
+      rouge = 1
+      vert = 2
+      bleu = 3
+      intermediaire = bleu
+      bleu = vert
+      vert = rouge
+      rouge = intermediaire
+    tests: |
+      assert (rouge, vert, bleu) == (3, 1, 2)
+  - id: EX-C01-03-V2
+    origine: EX-C01-03
+    enonce: "Écrivez a = 10, b = 20, c = 30 et d = 40. Décalez les valeurs vers la gauche sans réécrire de nombre : a prend l'ancienne valeur de b, b celle de c, c celle de d, et d l'ancienne valeur de a. Utilisez une variable intermédiaire."
+    solution: |
+      a = 10
+      b = 20
+      c = 30
+      d = 40
+      intermediaire = a
+      a = b
+      b = c
+      c = d
+      d = intermediaire
+    tests: |
+      assert (a, b, c, d) == (20, 30, 40, 10)
+  - id: EX-C01-03-V3
+    origine: EX-C01-03
+    enonce: "Écrivez matin = 'café', midi = 'riz' et soir = 'soupe'. Faites tourner les repas sans réécrire de texte : matin prend l'ancienne valeur de midi, midi celle de soir, et soir l'ancienne valeur de matin. Utilisez une variable intermédiaire."
+    solution: |
+      matin = "café"
+      midi = "riz"
+      soir = "soupe"
+      intermediaire = matin
+      matin = midi
+      midi = soir
+      soir = intermediaire
+    tests: |
+      assert (matin, midi, soir) == ("riz", "soupe", "café")
+
+  # ---------- EX-C02-01 · conversions int / float / str
+  - id: EX-C02-01-V1
+    origine: EX-C02-01
+    enonce: "Créez saisie = '15' (une chaîne). Créez nombre, l'entier correspondant (conversion avec int), triple, qui vaut trois fois nombre, et message, la chaîne 'Le triple vaut 45' construite avec str(triple)."
+    solution: |
+      saisie = "15"
+      nombre = int(saisie)
+      triple = 3 * nombre
+      message = "Le triple vaut " + str(triple)
+    tests: |
+      assert saisie == "15"
+      assert nombre == 15 and isinstance(nombre, int)
+      assert triple == 45
+      assert message == "Le triple vaut 45"
+  - id: EX-C02-01-V2
+    origine: EX-C02-01
+    enonce: "Créez prix_texte = '7.5' (une chaîne). Créez prix, le nombre décimal correspondant (conversion avec float), quantite valant 4, total = prix × quantite, et message, la chaîne 'Total : 30.0' construite avec str(total)."
+    solution: |
+      prix_texte = "7.5"
+      prix = float(prix_texte)
+      quantite = 4
+      total = prix * quantite
+      message = "Total : " + str(total)
+    tests: |
+      assert prix_texte == "7.5"
+      assert prix == 7.5 and isinstance(prix, float)
+      assert total == 30.0
+      assert message == "Total : 30.0"
+  - id: EX-C02-01-V3
+    origine: EX-C02-01
+    enonce: "Créez annee_texte = '2008' (une chaîne). Créez annee, l'entier correspondant (conversion avec int), age = 2026 - annee, et message, la chaîne 'Vous avez 18 ans' construite avec str(age)."
+    solution: |
+      annee_texte = "2008"
+      annee = int(annee_texte)
+      age = 2026 - annee
+      message = "Vous avez " + str(age) + " ans"
+    tests: |
+      assert annee_texte == "2008"
+      assert annee == 2008 and isinstance(annee, int)
+      assert age == 18
+      assert message == "Vous avez 18 ans"
+
+  # ---------- EX-C02-02 · nombres reçus sous forme de chaînes
+  - id: EX-C02-02-V1
+    origine: EX-C02-02
+    enonce: "Écrire somme_texte(a, b) qui reçoit deux nombres écrits sous forme de chaînes (ex. '12' et '15.5') et renvoie leur somme sous forme de nombre décimal (float)."
+    solution: |
+      def somme_texte(a, b):
+          return float(a) + float(b)
+    tests: |
+      assert somme_texte("12", "15.5") == 27.5
+      assert somme_texte("10", "10") == 20.0
+      assert isinstance(somme_texte("1", "2"), float)
+      assert somme_texte("-4", "4") == 0.0
+  - id: EX-C02-02-V2
+    origine: EX-C02-02
+    enonce: "Écrire produit_texte(a, b) qui reçoit deux nombres écrits sous forme de chaînes (ex. '2' et '3.5') et renvoie leur produit sous forme de nombre décimal (float)."
+    solution: |
+      def produit_texte(a, b):
+          return float(a) * float(b)
+    tests: |
+      assert produit_texte("2", "3.5") == 7.0
+      assert produit_texte("0", "9") == 0.0
+      assert isinstance(produit_texte("1", "2"), float)
+      assert produit_texte("-2", "4") == -8.0
+  - id: EX-C02-02-V3
+    origine: EX-C02-02
+    enonce: "Écrire ecart_texte(a, b) qui reçoit deux nombres écrits sous forme de chaînes et renvoie l'écart entre eux (la valeur absolue de leur différence) sous forme de nombre décimal (float). Ex. ecart_texte('12', '15.5') vaut 3.5."
+    solution: |
+      def ecart_texte(a, b):
+          return abs(float(a) - float(b))
+    tests: |
+      assert ecart_texte("12", "15.5") == 3.5
+      assert ecart_texte("10", "3") == 7.0
+      assert isinstance(ecart_texte("1", "1"), float)
+      assert ecart_texte("-4", "4") == 8.0
+
+  # ---------- EX-C02-03 · valeur « vide » au sens de bool()
+  - id: EX-C02-03-V1
+    origine: EX-C02-03
+    enonce: "Écrire est_rempli(valeur) qui renvoie True si valeur n'est PAS « vide » au sens de Python ('' , 0, 0.0, None et False sont vides), et False sinon, en utilisant la conversion bool(). Attention : la chaîne '0' est remplie."
+    solution: |
+      def est_rempli(valeur):
+          return bool(valeur)
+    tests: |
+      assert est_rempli("") is False
+      assert est_rempli(0.0) is False
+      assert est_rempli(None) is False
+      assert est_rempli("0") is True
+      assert est_rempli(" ") is True
+      assert est_rempli(3) is True
+  - id: EX-C02-03-V2
+    origine: EX-C02-03
+    enonce: "Écrire compter_vides(valeurs) qui renvoie combien d'éléments de la liste valeurs sont « vides » au sens de Python ('' , 0, 0.0, None, False), en utilisant la conversion bool(). Attention : la chaîne '0' n'est pas vide."
+    solution: |
+      def compter_vides(valeurs):
+          total = 0
+          for v in valeurs:
+              if not bool(v):
+                  total += 1
+          return total
+    tests: |
+      assert compter_vides(["", 0, "a", None, "0", False]) == 4
+      assert compter_vides([]) == 0
+      assert compter_vides([1, "x", " "]) == 0
+      assert compter_vides([0.0]) == 1
+  - id: EX-C02-03-V3
+    origine: EX-C02-03
+    enonce: "Écrire premier_rempli(valeurs) qui renvoie la première valeur de la liste qui n'est pas « vide » au sens de bool(), ou None s'il n'y en a aucune. Attention : la chaîne '0' n'est pas vide."
+    solution: |
+      def premier_rempli(valeurs):
+          for v in valeurs:
+              if bool(v):
+                  return v
+          return None
+    tests: |
+      assert premier_rempli(["", 0, "Ada", "x"]) == "Ada"
+      assert premier_rempli([0, None, False]) is None
+      assert premier_rempli(["0"]) == "0"
+      assert premier_rempli([]) is None
+
+  # ---------- EX-C03-01 · formules à partir de variables
+  - id: EX-C03-01-V1
+    origine: EX-C03-01
+    enonce: "Un carré a un côté de 6. Créez cote, puis perimetre et aire calculés à partir de cette variable."
+    solution: |
+      cote = 6
+      perimetre = 4 * cote
+      aire = cote * cote
+    tests: |
+      assert cote == 6
+      assert perimetre == 24
+      assert aire == 36
+  - id: EX-C03-01-V2
+    origine: EX-C03-01
+    enonce: "Une boîte mesure 5 de long, 2 de large et 3 de haut. Créez longueur, largeur et hauteur, puis volume et surface (aire totale des six faces) calculés à partir de ces trois variables."
+    solution: |
+      longueur = 5
+      largeur = 2
+      hauteur = 3
+      volume = longueur * largeur * hauteur
+      surface = 2 * (longueur * largeur + longueur * hauteur + largeur * hauteur)
+    tests: |
+      assert (longueur, largeur, hauteur) == (5, 2, 3)
+      assert volume == 30
+      assert surface == 62
+  - id: EX-C03-01-V3
+    origine: EX-C03-01
+    enonce: "Un élève a obtenu 12, 15 et 18. Créez note1, note2 et note3, puis somme et moyenne calculées à partir de ces trois variables."
+    solution: |
+      note1 = 12
+      note2 = 15
+      note3 = 18
+      somme = note1 + note2 + note3
+      moyenne = somme / 3
+    tests: |
+      assert (note1, note2, note3) == (12, 15, 18)
+      assert somme == 45
+      assert moyenne == 15.0
+
+  # ---------- EX-C03-02 · découper une quantité avec // et %
+  - id: EX-C03-02-V1
+    origine: EX-C03-02
+    enonce: "Écrire convertir_minutes(minutes) qui renvoie le triplet (jours, heures, minutes) correspondant à un nombre total de minutes, ex. 1500 -> (1, 1, 0). Utilisez // et %."
+    solution: |
+      def convertir_minutes(minutes):
+          return minutes // 1440, minutes % 1440 // 60, minutes % 60
+    tests: |
+      assert convertir_minutes(1500) == (1, 1, 0)
+      assert convertir_minutes(0) == (0, 0, 0)
+      assert convertir_minutes(59) == (0, 0, 59)
+      assert convertir_minutes(1440) == (1, 0, 0)
+      assert convertir_minutes(10079) == (6, 23, 59)
+  - id: EX-C03-02-V2
+    origine: EX-C03-02
+    enonce: "Écrire decouper_centimes(centimes) qui renvoie le couple (euros, centimes) correspondant à un montant donné en centimes, ex. 1234 -> (12, 34). Utilisez // et %."
+    solution: |
+      def decouper_centimes(centimes):
+          return centimes // 100, centimes % 100
+    tests: |
+      assert decouper_centimes(1234) == (12, 34)
+      assert decouper_centimes(0) == (0, 0)
+      assert decouper_centimes(99) == (0, 99)
+      assert decouper_centimes(500) == (5, 0)
+  - id: EX-C03-02-V3
+    origine: EX-C03-02
+    enonce: "Écrire convertir_jours(jours) qui renvoie le couple (semaines, jours) correspondant à un nombre total de jours, ex. 17 -> (2, 3). Utilisez // et %."
+    solution: |
+      def convertir_jours(jours):
+          return jours // 7, jours % 7
+    tests: |
+      assert convertir_jours(17) == (2, 3)
+      assert convertir_jours(0) == (0, 0)
+      assert convertir_jours(6) == (0, 6)
+      assert convertir_jours(14) == (2, 0)
+      assert convertir_jours(365) == (52, 1)
+
+  # ---------- EX-C03-03 · une seule expression booléenne
+  - id: EX-C03-03-V1
+    origine: EX-C03-03
+    enonce: "Écrire est_dehors(x, a, b) qui renvoie True si x est strictement en dehors de l'intervalle formé par a et b (bornes comprises dans l'intervalle), quel que soit l'ordre de a et b, en une seule expression booléenne (sans if)."
+    solution: |
+      def est_dehors(x, a, b):
+          return not (a <= x <= b or b <= x <= a)
+    tests: |
+      assert est_dehors(0, 1, 10) is True
+      assert est_dehors(11, 10, 1) is True
+      assert est_dehors(5, 1, 10) is False
+      assert est_dehors(1, 1, 10) is False
+      assert est_dehors(3, 3, 3) is False
+      assert est_dehors(4, 3, 3) is True
+  - id: EX-C03-03-V2
+    origine: EX-C03-03
+    enonce: "Écrire meme_signe(a, b) qui renvoie True si a et b sont tous deux strictement positifs ou tous deux strictement négatifs (zéro n'a pas de signe), en une seule expression booléenne (sans if)."
+    solution: |
+      def meme_signe(a, b):
+          return (a > 0 and b > 0) or (a < 0 and b < 0)
+    tests: |
+      assert meme_signe(2, 5) is True
+      assert meme_signe(-1, -7) is True
+      assert meme_signe(-1, 3) is False
+      assert meme_signe(0, 4) is False
+      assert meme_signe(0, 0) is False
+  - id: EX-C03-03-V3
+    origine: EX-C03-03
+    enonce: "Écrire est_proche(x, cible, tolerance) qui renvoie True si x est à une distance d'au plus tolerance de cible, en une seule expression booléenne, sans if ni abs()."
+    solution: |
+      def est_proche(x, cible, tolerance):
+          return cible - tolerance <= x <= cible + tolerance
+    tests: |
+      assert est_proche(10, 12, 2) is True
+      assert est_proche(9, 12, 2) is False
+      assert est_proche(12, 12, 0) is True
+      assert est_proche(14, 12, 2) is True
+      assert est_proche(15, 12, 2) is False
+
+  # ---------- EX-C04-01 · afficher un message avec print
+  - id: EX-C04-01-V1
+    origine: EX-C04-01
+    enonce: "Écrire annoncer(ville) qui AFFICHE avec print le message 'Bienvenue à <ville> !' (par exemple 'Bienvenue à Rabat !') et ne renvoie rien."
+    solution: |
+      def annoncer(ville):
+          print("Bienvenue à " + ville + " !")
+    tests: |
+      import contextlib, io
+      _sortie = io.StringIO()
+      with contextlib.redirect_stdout(_sortie):
+          _renvoye = annoncer("Rabat")
+      assert _sortie.getvalue() == "Bienvenue à Rabat !\n"
+      assert _renvoye is None
+  - id: EX-C04-01-V2
+    origine: EX-C04-01
+    enonce: "Écrire feliciter(prenom, note) qui AFFICHE avec print le message 'Bravo <prenom>, tu as <note>/20 !' (par exemple 'Bravo Sara, tu as 17/20 !' pour la note entière 17) et ne renvoie rien."
+    solution: |
+      def feliciter(prenom, note):
+          print("Bravo " + prenom + ", tu as " + str(note) + "/20 !")
+    tests: |
+      import contextlib, io
+      _sortie = io.StringIO()
+      with contextlib.redirect_stdout(_sortie):
+          _renvoye = feliciter("Sara", 17)
+      assert _sortie.getvalue() == "Bravo Sara, tu as 17/20 !\n"
+      assert _renvoye is None
+  - id: EX-C04-01-V3
+    origine: EX-C04-01
+    enonce: "Écrire au_revoir(prenom) qui AFFICHE avec print le message 'Au revoir, <prenom>. À bientôt !' (par exemple 'Au revoir, Omar. À bientôt !') et ne renvoie rien."
+    solution: |
+      def au_revoir(prenom):
+          print("Au revoir, " + prenom + ". À bientôt !")
+    tests: |
+      import contextlib, io
+      _sortie = io.StringIO()
+      with contextlib.redirect_stdout(_sortie):
+          _renvoye = au_revoir("Omar")
+      assert _sortie.getvalue() == "Au revoir, Omar. À bientôt !\n"
+      assert _renvoye is None
+
+  # ---------- EX-C04-02 · lire une saisie avec input
+  - id: EX-C04-02-V1
+    origine: EX-C04-02
+    enonce: "Écrire double_du_nombre() qui demande un nombre entier avec input('Un nombre ? ') et renvoie, sous forme d'entier, le double de ce nombre."
+    solution: |
+      def double_du_nombre():
+          nombre = int(input("Un nombre ? "))
+          return 2 * nombre
+    tests: |
+      import builtins
+      _invites = []
+      def _faux_input(invite=""):
+          _invites.append(invite)
+          return "21"
+      builtins.input = _faux_input
+      assert double_du_nombre() == 42
+      assert _invites == ["Un nombre ? "]
+  - id: EX-C04-02-V2
+    origine: EX-C04-02
+    enonce: "Écrire prix_total() qui demande d'abord le prix unitaire avec input('Prix unitaire ? ') (un nombre décimal), puis la quantité avec input('Quantité ? ') (un entier), et renvoie le prix total (prix unitaire × quantité)."
+    solution: |
+      def prix_total():
+          prix = float(input("Prix unitaire ? "))
+          quantite = int(input("Quantité ? "))
+          return prix * quantite
+    tests: |
+      import builtins
+      _invites = []
+      _reponses = ["2.5", "4"]
+      def _faux_input(invite=""):
+          _invites.append(invite)
+          return _reponses.pop(0)
+      builtins.input = _faux_input
+      assert prix_total() == 10.0
+      assert _invites == ["Prix unitaire ? ", "Quantité ? "]
+  - id: EX-C04-02-V3
+    origine: EX-C04-02
+    enonce: "Écrire annee_de_naissance() qui demande l'âge avec input('Votre âge ? ') et renvoie, sous forme d'entier, l'année de naissance en 2026 (2026 moins l'âge)."
+    solution: |
+      def annee_de_naissance():
+          age = int(input("Votre âge ? "))
+          return 2026 - age
+    tests: |
+      import builtins
+      _invites = []
+      def _faux_input(invite=""):
+          _invites.append(invite)
+          return "18"
+      builtins.input = _faux_input
+      assert annee_de_naissance() == 2008
+      assert _invites == ["Votre âge ? "]
+
+  # ---------- EX-C04-03 · affichage formaté avec un nombre de décimales
+  - id: EX-C04-03-V1
+    origine: EX-C04-03
+    enonce: "Écrire afficher_note(matiere, note, coefficient) qui affiche 'matiere : note x coefficient = total points', le total ayant une décimale : afficher_note('maths', 15, 2) affiche 'maths : 15 x 2 = 30.0 points'."
+    solution: |
+      def afficher_note(matiere, note, coefficient):
+          print(f"{matiere} : {note} x {coefficient} = {note * coefficient:.1f} points")
+    tests: |
+      import contextlib, io
+      _sortie = io.StringIO()
+      with contextlib.redirect_stdout(_sortie):
+          afficher_note("maths", 15, 2)
+          afficher_note("svt", 12.5, 3)
+          afficher_note("anglais", 14, 1)
+      assert _sortie.getvalue().splitlines() == ["maths : 15 x 2 = 30.0 points", "svt : 12.5 x 3 = 37.5 points", "anglais : 14 x 1 = 14.0 points"]
+  - id: EX-C04-03-V2
+    origine: EX-C04-03
+    enonce: "Écrire afficher_trajet(ville, distance, duree) qui affiche 'ville : distance km en duree h, soit vitesse km/h', la vitesse (distance / duree) ayant une décimale : afficher_trajet('Fès', 200, 2.5) affiche 'Fès : 200 km en 2.5 h, soit 80.0 km/h'."
+    solution: |
+      def afficher_trajet(ville, distance, duree):
+          print(f"{ville} : {distance} km en {duree} h, soit {distance / duree:.1f} km/h")
+    tests: |
+      import contextlib, io
+      _sortie = io.StringIO()
+      with contextlib.redirect_stdout(_sortie):
+          afficher_trajet("Fès", 200, 2.5)
+          afficher_trajet("Tanger", 90, 1)
+          afficher_trajet("Agadir", 100, 3)
+      assert _sortie.getvalue().splitlines() == ["Fès : 200 km en 2.5 h, soit 80.0 km/h", "Tanger : 90 km en 1 h, soit 90.0 km/h", "Agadir : 100 km en 3 h, soit 33.3 km/h"]
+  - id: EX-C04-03-V3
+    origine: EX-C04-03
+    enonce: "Écrire afficher_conversion(euros, taux) qui affiche 'euros € = montant DH', le montant (euros × taux) ayant deux décimales : afficher_conversion(4, 10.85) affiche '4 € = 43.40 DH'."
+    solution: |
+      def afficher_conversion(euros, taux):
+          print(f"{euros} € = {euros * taux:.2f} DH")
+    tests: |
+      import contextlib, io
+      _sortie = io.StringIO()
+      with contextlib.redirect_stdout(_sortie):
+          afficher_conversion(4, 10.85)
+          afficher_conversion(0, 10.85)
+          afficher_conversion(12, 11)
+      assert _sortie.getvalue().splitlines() == ["4 € = 43.40 DH", "0 € = 0.00 DH", "12 € = 132.00 DH"]
+
+  # ---------- EX-C05-01 · trois cas avec if / elif / else
+  - id: EX-C05-01-V1
+    origine: EX-C05-01
+    enonce: "Écrire comparer(a, b) qui renvoie 'plus grand' si a est plus grand que b, 'plus petit' s'il est plus petit, et 'égal' sinon."
+    solution: |
+      def comparer(a, b):
+          if a > b:
+              return "plus grand"
+          elif a < b:
+              return "plus petit"
+          return "égal"
+    tests: |
+      assert comparer(5, 2) == "plus grand"
+      assert comparer(-3, 1) == "plus petit"
+      assert comparer(4, 4) == "égal"
+  - id: EX-C05-01-V2
+    origine: EX-C05-01
+    enonce: "Écrire etat_eau(temperature) qui renvoie 'glace' sous 0 °C, 'vapeur' à 100 °C ou plus, et 'liquide' sinon."
+    solution: |
+      def etat_eau(temperature):
+          if temperature < 0:
+              return "glace"
+          elif temperature >= 100:
+              return "vapeur"
+          return "liquide"
+    tests: |
+      assert etat_eau(-5) == "glace"
+      assert etat_eau(0) == "liquide"
+      assert etat_eau(37) == "liquide"
+      assert etat_eau(100) == "vapeur"
+  - id: EX-C05-01-V3
+    origine: EX-C05-01
+    enonce: "Écrire etat_compte(solde) qui renvoie 'créditeur' si le solde est positif, 'débiteur' s'il est négatif, et 'à zéro' sinon."
+    solution: |
+      def etat_compte(solde):
+          if solde > 0:
+              return "créditeur"
+          elif solde < 0:
+              return "débiteur"
+          return "à zéro"
+    tests: |
+      assert etat_compte(120) == "créditeur"
+      assert etat_compte(-30) == "débiteur"
+      assert etat_compte(0) == "à zéro"
+
+  # ---------- EX-C05-02 · paliers successifs
+  - id: EX-C05-02-V1
+    origine: EX-C05-02
+    enonce: "Écrire categorie_age(age) qui renvoie 'bébé' (moins de 2 ans), 'enfant' (moins de 12), 'adolescent' (moins de 18), 'adulte' (moins de 65), 'senior' sinon."
+    solution: |
+      def categorie_age(age):
+          if age < 2:
+              return "bébé"
+          elif age < 12:
+              return "enfant"
+          elif age < 18:
+              return "adolescent"
+          elif age < 65:
+              return "adulte"
+          return "senior"
+    tests: |
+      assert categorie_age(1) == "bébé"
+      assert categorie_age(2) == "enfant"
+      assert categorie_age(11) == "enfant"
+      assert categorie_age(12) == "adolescent"
+      assert categorie_age(17) == "adolescent"
+      assert categorie_age(18) == "adulte"
+      assert categorie_age(64) == "adulte"
+      assert categorie_age(65) == "senior"
+  - id: EX-C05-02-V2
+    origine: EX-C05-02
+    enonce: "Écrire categorie_imc(imc) qui renvoie 'maigreur' (moins de 18.5), 'normal' (moins de 25), 'surpoids' (moins de 30), 'obésité' sinon."
+    solution: |
+      def categorie_imc(imc):
+          if imc < 18.5:
+              return "maigreur"
+          elif imc < 25:
+              return "normal"
+          elif imc < 30:
+              return "surpoids"
+          return "obésité"
+    tests: |
+      assert categorie_imc(17) == "maigreur"
+      assert categorie_imc(18.5) == "normal"
+      assert categorie_imc(24.9) == "normal"
+      assert categorie_imc(25) == "surpoids"
+      assert categorie_imc(29.99) == "surpoids"
+      assert categorie_imc(30) == "obésité"
+  - id: EX-C05-02-V3
+    origine: EX-C05-02
+    enonce: "Écrire frais_livraison(montant) qui renvoie les frais de livraison d'une commande : 0 à partir de 100, 5 à partir de 50, 8 à partir de 20, et 12 sinon."
+    solution: |
+      def frais_livraison(montant):
+          if montant >= 100:
+              return 0
+          elif montant >= 50:
+              return 5
+          elif montant >= 20:
+              return 8
+          return 12
+    tests: |
+      assert frais_livraison(150) == 0
+      assert frais_livraison(100) == 0
+      assert frais_livraison(99.99) == 5
+      assert frais_livraison(50) == 5
+      assert frais_livraison(20) == 8
+      assert frais_livraison(19) == 12
+      assert frais_livraison(0) == 12
+
+  # ---------- EX-C05-03 · cas impossible d'abord, puis classement
+  - id: EX-C05-03-V1
+    origine: EX-C05-03
+    enonce: "Écrire type_angle(degres) qui renvoie 'impossible' si l'angle n'est pas strictement compris entre 0 et 180, sinon 'aigu' (moins de 90), 'droit' (exactement 90) ou 'obtus'."
+    solution: |
+      def type_angle(degres):
+          if degres <= 0 or degres >= 180:
+              return "impossible"
+          if degres < 90:
+              return "aigu"
+          if degres == 90:
+              return "droit"
+          return "obtus"
+    tests: |
+      assert type_angle(0) == "impossible"
+      assert type_angle(180) == "impossible"
+      assert type_angle(-5) == "impossible"
+      assert type_angle(45) == "aigu"
+      assert type_angle(90) == "droit"
+      assert type_angle(120) == "obtus"
+  - id: EX-C05-03-V2
+    origine: EX-C05-03
+    enonce: "Écrire resultat_match(buts_a, buts_b) qui renvoie, du point de vue de l'équipe A, 'impossible' si un score est négatif, sinon 'victoire', 'défaite' ou 'nul'."
+    solution: |
+      def resultat_match(buts_a, buts_b):
+          if buts_a < 0 or buts_b < 0:
+              return "impossible"
+          if buts_a > buts_b:
+              return "victoire"
+          if buts_a < buts_b:
+              return "défaite"
+          return "nul"
+    tests: |
+      assert resultat_match(2, 1) == "victoire"
+      assert resultat_match(0, 3) == "défaite"
+      assert resultat_match(1, 1) == "nul"
+      assert resultat_match(0, 0) == "nul"
+      assert resultat_match(-1, 2) == "impossible"
+      assert resultat_match(3, -2) == "impossible"
+  - id: EX-C05-03-V3
+    origine: EX-C05-03
+    enonce: "Écrire ordre(a, b, c) qui renvoie 'constant' si les trois valeurs sont égales, 'croissant' si a < b < c, 'décroissant' si a > b > c, et 'désordonné' dans tous les autres cas."
+    solution: |
+      def ordre(a, b, c):
+          if a == b == c:
+              return "constant"
+          if a < b < c:
+              return "croissant"
+          if a > b > c:
+              return "décroissant"
+          return "désordonné"
+    tests: |
+      assert ordre(2, 2, 2) == "constant"
+      assert ordre(1, 2, 3) == "croissant"
+      assert ordre(3, 2, 1) == "décroissant"
+      assert ordre(1, 3, 2) == "désordonné"
+      assert ordre(1, 1, 2) == "désordonné"
+      assert ordre(5, 5, 1) == "désordonné"
+
+  # ---------- EX-C06-01 · boucle while sur les chiffres d'un nombre
+  - id: EX-C06-01-V1
+    origine: EX-C06-01
+    enonce: "Écrire somme_des_chiffres(n) qui renvoie la somme des chiffres d'un entier n positif ou nul, avec une boucle while (n % 10 donne le dernier chiffre, n // 10 l'enlève)."
+    solution: |
+      def somme_des_chiffres(n):
+          total = 0
+          while n > 0:
+              total += n % 10
+              n = n // 10
+          return total
+    tests: |
+      assert somme_des_chiffres(0) == 0
+      assert somme_des_chiffres(7) == 7
+      assert somme_des_chiffres(123) == 6
+      assert somme_des_chiffres(9999) == 36
+      assert somme_des_chiffres(1005) == 6
+  - id: EX-C06-01-V2
+    origine: EX-C06-01
+    enonce: "Écrire inverser_nombre(n) qui renvoie l'entier écrit avec les chiffres de n (positif ou nul) dans l'ordre inverse, avec une boucle while. Ex. inverser_nombre(123) vaut 321, inverser_nombre(1200) vaut 21."
+    solution: |
+      def inverser_nombre(n):
+          inverse = 0
+          while n > 0:
+              inverse = inverse * 10 + n % 10
+              n = n // 10
+          return inverse
+    tests: |
+      assert inverser_nombre(123) == 321
+      assert inverser_nombre(0) == 0
+      assert inverser_nombre(1200) == 21
+      assert inverser_nombre(7) == 7
+      assert inverser_nombre(9081) == 1809
+  - id: EX-C06-01-V3
+    origine: EX-C06-01
+    enonce: "Écrire divisions_par_deux(n) qui renvoie combien de fois on peut diviser l'entier n (n >= 1) par 2 tant qu'il reste pair, avec une boucle while. Ex. divisions_par_deux(12) vaut 2 (12 -> 6 -> 3)."
+    solution: |
+      def divisions_par_deux(n):
+          fois = 0
+          while n % 2 == 0:
+              n = n // 2
+              fois += 1
+          return fois
+    tests: |
+      assert divisions_par_deux(1) == 0
+      assert divisions_par_deux(7) == 0
+      assert divisions_par_deux(8) == 3
+      assert divisions_par_deux(12) == 2
+      assert divisions_par_deux(1024) == 10
+
+  # ---------- EX-C06-02 · compter les tours jusqu'à un seuil
+  - id: EX-C06-02-V1
+    origine: EX-C06-02
+    enonce: "Écrire triplements(depart, objectif) qui renvoie combien de fois il faut tripler depart (strictement positif) pour atteindre ou dépasser objectif. Ex. triplements(2, 50) vaut 3 (2 -> 6 -> 18 -> 54)."
+    solution: |
+      def triplements(depart, objectif):
+          n = 0
+          while depart < objectif:
+              depart = depart * 3
+              n += 1
+          return n
+    tests: |
+      assert triplements(2, 50) == 3
+      assert triplements(5, 5) == 0
+      assert triplements(10, 1) == 0
+      assert triplements(1, 81) == 4
+      assert triplements(1, 82) == 5
+  - id: EX-C06-02-V2
+    origine: EX-C06-02
+    enonce: "Écrire moities(valeur, seuil) qui renvoie combien de fois il faut diviser valeur par 2 pour qu'elle devienne inférieure ou égale à seuil. Ex. moities(100, 10) vaut 4 (100 -> 50 -> 25 -> 12.5 -> 6.25)."
+    solution: |
+      def moities(valeur, seuil):
+          n = 0
+          while valeur > seuil:
+              valeur = valeur / 2
+              n += 1
+          return n
+    tests: |
+      assert moities(100, 10) == 4
+      assert moities(10, 10) == 0
+      assert moities(5, 10) == 0
+      assert moities(64, 1) == 6
+  - id: EX-C06-02-V3
+    origine: EX-C06-02
+    enonce: "Écrire semaines_de_lecture(pages, par_semaine) qui renvoie combien de semaines il faut pour lire un livre de pages pages en lisant par_semaine pages (strictement positif) chaque semaine, avec une boucle while qui retire les pages lues. Ex. semaines_de_lecture(100, 30) vaut 4."
+    solution: |
+      def semaines_de_lecture(pages, par_semaine):
+          semaines = 0
+          while pages > 0:
+              pages = pages - par_semaine
+              semaines += 1
+          return semaines
+    tests: |
+      assert semaines_de_lecture(100, 30) == 4
+      assert semaines_de_lecture(90, 30) == 3
+      assert semaines_de_lecture(0, 30) == 0
+      assert semaines_de_lecture(1, 30) == 1
+
+  # ---------- EX-C06-03 · répéter une règle jusqu'à une condition d'arrêt
+  - id: EX-C06-03-V1
+    origine: EX-C06-03
+    enonce: "Écrire etapes_jusqua_zero(n) qui renvoie le nombre d'étapes pour atteindre 0 depuis n (n >= 0) en appliquant la règle : si n est pair, n devient n // 2 ; sinon n devient n - 1."
+    solution: |
+      def etapes_jusqua_zero(n):
+          etapes = 0
+          while n != 0:
+              n = n // 2 if n % 2 == 0 else n - 1
+              etapes += 1
+          return etapes
+    tests: |
+      assert etapes_jusqua_zero(0) == 0
+      assert etapes_jusqua_zero(1) == 1
+      assert etapes_jusqua_zero(2) == 2
+      assert etapes_jusqua_zero(7) == 5
+      assert etapes_jusqua_zero(16) == 5
+      assert etapes_jusqua_zero(15) == 7
+  - id: EX-C06-03-V2
+    origine: EX-C06-03
+    enonce: "Écrire racine_numerique(n) qui remplace n (n >= 0) par la somme de ses chiffres tant qu'il a plus d'un chiffre, et renvoie le chiffre obtenu. Ex. racine_numerique(38) vaut 2 (38 -> 11 -> 2)."
+    solution: |
+      def racine_numerique(n):
+          while n >= 10:
+              total = 0
+              while n > 0:
+                  total += n % 10
+                  n = n // 10
+              n = total
+          return n
+    tests: |
+      assert racine_numerique(0) == 0
+      assert racine_numerique(9) == 9
+      assert racine_numerique(38) == 2
+      assert racine_numerique(999) == 9
+      assert racine_numerique(12345) == 6
+  - id: EX-C06-03-V3
+    origine: EX-C06-03
+    enonce: "Écrire persistance(n) qui renvoie combien de fois il faut remplacer n (n >= 0) par le produit de ses chiffres pour obtenir un nombre à un seul chiffre. Ex. persistance(39) vaut 3 (39 -> 27 -> 14 -> 4)."
+    solution: |
+      def persistance(n):
+          etapes = 0
+          while n >= 10:
+              produit = 1
+              while n > 0:
+                  produit *= n % 10
+                  n = n // 10
+              n = produit
+              etapes += 1
+          return etapes
+    tests: |
+      assert persistance(4) == 0
+      assert persistance(10) == 1
+      assert persistance(25) == 2
+      assert persistance(39) == 3
+      assert persistance(999) == 4
+
+  # ---------- EX-C07-01 · accumuler avec une boucle for
+  - id: EX-C07-01-V1
+    origine: EX-C07-01
+    enonce: "Écrire somme_pairs(n) qui renvoie la somme des entiers pairs de 2 à n inclus avec une boucle for (0 si n < 2). Ex. somme_pairs(10) vaut 30."
+    solution: |
+      def somme_pairs(n):
+          total = 0
+          for i in range(2, n + 1, 2):
+              total += i
+          return total
+    tests: |
+      assert somme_pairs(10) == 30
+      assert somme_pairs(7) == 12
+      assert somme_pairs(2) == 2
+      assert somme_pairs(1) == 0
+      assert somme_pairs(-3) == 0
+  - id: EX-C07-01-V2
+    origine: EX-C07-01
+    enonce: "Écrire somme_carres(n) qui renvoie 1² + 2² + ... + n² avec une boucle for (0 si n <= 0). Ex. somme_carres(3) vaut 14."
+    solution: |
+      def somme_carres(n):
+          total = 0
+          for i in range(1, n + 1):
+              total += i * i
+          return total
+    tests: |
+      assert somme_carres(3) == 14
+      assert somme_carres(1) == 1
+      assert somme_carres(10) == 385
+      assert somme_carres(0) == 0
+      assert somme_carres(-2) == 0
+  - id: EX-C07-01-V3
+    origine: EX-C07-01
+    enonce: "Écrire somme_entre(a, b) qui renvoie la somme des entiers de a à b inclus avec une boucle for (0 si a > b). Ex. somme_entre(3, 5) vaut 12."
+    solution: |
+      def somme_entre(a, b):
+          total = 0
+          for i in range(a, b + 1):
+              total += i
+          return total
+    tests: |
+      assert somme_entre(3, 5) == 12
+      assert somme_entre(1, 10) == 55
+      assert somme_entre(5, 5) == 5
+      assert somme_entre(6, 2) == 0
+      assert somme_entre(-2, 2) == 0
+
+  # ---------- EX-C07-02 · produit avec une boucle for
+  - id: EX-C07-02-V1
+    origine: EX-C07-02
+    enonce: "Écrire puissance(base, exposant) qui renvoie base à la puissance exposant (exposant >= 0) avec une boucle for, sans utiliser ** ni pow ; puissance(base, 0) vaut 1."
+    solution: |
+      def puissance(base, exposant):
+          resultat = 1
+          for _ in range(exposant):
+              resultat *= base
+          return resultat
+    tests: |
+      assert puissance(2, 10) == 1024
+      assert puissance(5, 0) == 1
+      assert puissance(3, 3) == 27
+      assert puissance(-2, 3) == -8
+  - id: EX-C07-02-V2
+    origine: EX-C07-02
+    enonce: "Écrire produit_impairs(n) qui renvoie le produit des entiers impairs de 1 à n inclus avec une boucle for ; il vaut 1 si n < 1. Ex. produit_impairs(5) vaut 15 (1 × 3 × 5)."
+    solution: |
+      def produit_impairs(n):
+          produit = 1
+          for i in range(1, n + 1, 2):
+              produit *= i
+          return produit
+    tests: |
+      assert produit_impairs(1) == 1
+      assert produit_impairs(5) == 15
+      assert produit_impairs(6) == 15
+      assert produit_impairs(0) == 1
+      assert produit_impairs(9) == 945
+  - id: EX-C07-02-V3
+    origine: EX-C07-02
+    enonce: "Écrire nombre_de_diviseurs(n) qui renvoie combien d'entiers de 1 à n divisent n (n >= 1), avec une boucle for. Ex. nombre_de_diviseurs(6) vaut 4 (1, 2, 3, 6)."
+    solution: |
+      def nombre_de_diviseurs(n):
+          total = 0
+          for d in range(1, n + 1):
+              if n % d == 0:
+                  total += 1
+          return total
+    tests: |
+      assert nombre_de_diviseurs(1) == 1
+      assert nombre_de_diviseurs(6) == 4
+      assert nombre_de_diviseurs(7) == 2
+      assert nombre_de_diviseurs(12) == 6
+      assert nombre_de_diviseurs(100) == 9
+
+  # ---------- EX-C07-03 · boucle for avec une condition sur les multiples
+  - id: EX-C07-03-V1
+    origine: EX-C07-03
+    enonce: "Écrire somme_multiples_2_ou_7(n) qui renvoie la somme des entiers de 1 à n - 1 qui sont multiples de 2 ou de 7. Ex. somme_multiples_2_ou_7(10) vaut 27 (2 + 4 + 6 + 7 + 8)."
+    solution: |
+      def somme_multiples_2_ou_7(n):
+          total = 0
+          for i in range(1, n):
+              if i % 2 == 0 or i % 7 == 0:
+                  total += i
+          return total
+    tests: |
+      assert somme_multiples_2_ou_7(10) == 27
+      assert somme_multiples_2_ou_7(1) == 0
+      assert somme_multiples_2_ou_7(15) == 63
+      assert somme_multiples_2_ou_7(100) == 2793
+  - id: EX-C07-03-V2
+    origine: EX-C07-03
+    enonce: "Écrire compter_multiples(n, a, b) qui renvoie combien d'entiers de 1 à n - 1 sont multiples de a ou de b. Ex. compter_multiples(10, 3, 5) vaut 4 (3, 5, 6, 9)."
+    solution: |
+      def compter_multiples(n, a, b):
+          total = 0
+          for i in range(1, n):
+              if i % a == 0 or i % b == 0:
+                  total += 1
+          return total
+    tests: |
+      assert compter_multiples(10, 3, 5) == 4
+      assert compter_multiples(1, 3, 5) == 0
+      assert compter_multiples(16, 2, 3) == 10
+      assert compter_multiples(100, 4, 6) == 32
+  - id: EX-C07-03-V3
+    origine: EX-C07-03
+    enonce: "Écrire somme_ni_3_ni_5(n) qui renvoie la somme des entiers de 1 à n - 1 qui ne sont multiples ni de 3 ni de 5. Ex. somme_ni_3_ni_5(10) vaut 22 (1 + 2 + 4 + 7 + 8)."
+    solution: |
+      def somme_ni_3_ni_5(n):
+          total = 0
+          for i in range(1, n):
+              if i % 3 != 0 and i % 5 != 0:
+                  total += i
+          return total
+    tests: |
+      assert somme_ni_3_ni_5(10) == 22
+      assert somme_ni_3_ni_5(1) == 0
+      assert somme_ni_3_ni_5(16) == 60
+      assert somme_ni_3_ni_5(100) == 2632
+
+  # ---------- EX-C08-01 · une lettre par mot
+  - id: EX-C08-01-V1
+    origine: EX-C08-01
+    enonce: "Écrire premieres_lettres(phrase) qui renvoie la première lettre de chaque mot, en minuscules, ex. 'Bonjour Le Monde' -> 'blm'."
+    solution: |
+      def premieres_lettres(phrase):
+          return "".join(mot[0].lower() for mot in phrase.split())
+    tests: |
+      assert premieres_lettres("Bonjour Le Monde") == "blm"
+      assert premieres_lettres("un") == "u"
+      assert premieres_lettres("") == ""
+  - id: EX-C08-01-V2
+    origine: EX-C08-01
+    enonce: "Écrire dernieres_lettres(phrase) qui renvoie la dernière lettre de chaque mot, en majuscules, ex. 'ada lovelace' -> 'AE'."
+    solution: |
+      def dernieres_lettres(phrase):
+          return "".join(mot[-1].upper() for mot in phrase.split())
+    tests: |
+      assert dernieres_lettres("ada lovelace") == "AE"
+      assert dernieres_lettres("Guido van Rossum") == "ONM"
+      assert dernieres_lettres("") == ""
+  - id: EX-C08-01-V3
+    origine: EX-C08-01
+    enonce: "Écrire acronyme(expression) qui renvoie les initiales en majuscules, chacune suivie d'un point, ex. 'intelligence artificielle' -> 'I.A.'."
+    solution: |
+      def acronyme(expression):
+          return "".join(mot[0].upper() + "." for mot in expression.split())
+    tests: |
+      assert acronyme("intelligence artificielle") == "I.A."
+      assert acronyme("organisation des nations unies") == "O.D.N.U."
+      assert acronyme("") == ""
+
+  # ---------- EX-C08-02 · compter des caractères
+  - id: EX-C08-02-V1
+    origine: EX-C08-02
+    enonce: "Écrire compter_consonnes(texte) qui renvoie le nombre de consonnes : lettres de a à z qui ne sont pas des voyelles (a, e, i, o, u, y), en minuscules comme en majuscules ; les espaces et la ponctuation ne comptent pas."
+    solution: |
+      def compter_consonnes(texte):
+          total = 0
+          for lettre in texte.lower():
+              if "a" <= lettre <= "z" and lettre not in "aeiouy":
+                  total += 1
+          return total
+    tests: |
+      assert compter_consonnes("bonjour") == 4
+      assert compter_consonnes("PYTHON") == 4
+      assert compter_consonnes("aeiou") == 0
+      assert compter_consonnes("") == 0
+      assert compter_consonnes("a b!") == 1
+  - id: EX-C08-02-V2
+    origine: EX-C08-02
+    enonce: "Écrire compter_lettre(texte, lettre) qui renvoie combien de fois lettre apparaît dans texte, sans tenir compte des majuscules, en parcourant le texte avec une boucle."
+    solution: |
+      def compter_lettre(texte, lettre):
+          total = 0
+          for c in texte.lower():
+              if c == lettre.lower():
+                  total += 1
+          return total
+    tests: |
+      assert compter_lettre("Banane", "a") == 2
+      assert compter_lettre("Banane", "N") == 2
+      assert compter_lettre("Mississippi", "s") == 4
+      assert compter_lettre("", "x") == 0
+  - id: EX-C08-02-V3
+    origine: EX-C08-02
+    enonce: "Écrire compter_majuscules(texte) qui renvoie le nombre de lettres majuscules du texte, en parcourant le texte avec une boucle (méthode isupper)."
+    solution: |
+      def compter_majuscules(texte):
+          total = 0
+          for c in texte:
+              if c.isupper():
+                  total += 1
+          return total
+    tests: |
+      assert compter_majuscules("Bonjour Le Monde") == 3
+      assert compter_majuscules("python") == 0
+      assert compter_majuscules("ABC") == 3
+      assert compter_majuscules("") == 0
+
+  # ---------- EX-C08-03 · comparer une chaîne retournée ou réordonnée
+  - id: EX-C08-03-V1
+    origine: EX-C08-03
+    enonce: "Écrire est_anagramme(a, b) qui renvoie True si a et b contiennent exactement les mêmes lettres (dans un ordre quelconque), sans tenir compte des espaces ni des majuscules (ex. 'Marie' et 'aimer')."
+    solution: |
+      def est_anagramme(a, b):
+          return sorted(a.replace(" ", "").lower()) == sorted(b.replace(" ", "").lower())
+    tests: |
+      assert est_anagramme("chien", "niche") is True
+      assert est_anagramme("Marie", "aimer") is True
+      assert est_anagramme("la crise", "Sel Arci") is True
+      assert est_anagramme("", "") is True
+      assert est_anagramme("abc", "abd") is False
+      assert est_anagramme("ab", "a") is False
+  - id: EX-C08-03-V2
+    origine: EX-C08-03
+    enonce: "Écrire inverser_mots(phrase) qui renvoie la phrase avec ses mots dans l'ordre inverse, séparés par une espace (ex. 'le chat dort' -> 'dort chat le')."
+    solution: |
+      def inverser_mots(phrase):
+          return " ".join(phrase.split()[::-1])
+    tests: |
+      assert inverser_mots("le chat dort") == "dort chat le"
+      assert inverser_mots("un") == "un"
+      assert inverser_mots("") == ""
+      assert inverser_mots("a b c d") == "d c b a"
+  - id: EX-C08-03-V3
+    origine: EX-C08-03
+    enonce: "Écrire miroir(texte) qui renvoie le texte sans espaces et en minuscules, suivi du même texte retourné (ex. 'A b' -> 'abba', 'Ada' -> 'adaada')."
+    solution: |
+      def miroir(texte):
+          lettres = texte.replace(" ", "").lower()
+          return lettres + lettres[::-1]
+    tests: |
+      assert miroir("ab") == "abba"
+      assert miroir("A b") == "abba"
+      assert miroir("Ada") == "adaada"
+      assert miroir("") == ""
+
+  # ---------- EX-C09-01 · parcourir une liste pour trouver un extrême
+  - id: EX-C09-01-V1
+    origine: EX-C09-01
+    enonce: "Écrire minimum(liste) sans utiliser min() ; renvoyer None pour une liste vide."
+    solution: |
+      def minimum(liste):
+          if not liste:
+              return None
+          m = liste[0]
+          for x in liste[1:]:
+              if x < m:
+                  m = x
+          return m
+    tests: |
+      assert minimum([3, 9, 2]) == 2
+      assert minimum([-5, -1, -7]) == -7
+      assert minimum([4]) == 4
+      assert minimum([]) is None
+  - id: EX-C09-01-V2
+    origine: EX-C09-01
+    enonce: "Écrire mot_le_plus_long(mots) qui renvoie le mot le plus long de la liste (le premier en cas d'égalité), sans utiliser max() ; renvoyer None pour une liste vide."
+    solution: |
+      def mot_le_plus_long(mots):
+          if not mots:
+              return None
+          m = mots[0]
+          for mot in mots[1:]:
+              if len(mot) > len(m):
+                  m = mot
+          return m
+    tests: |
+      assert mot_le_plus_long(["chat", "éléphant", "rat"]) == "éléphant"
+      assert mot_le_plus_long(["ab", "cd"]) == "ab"
+      assert mot_le_plus_long(["x"]) == "x"
+      assert mot_le_plus_long([]) is None
+  - id: EX-C09-01-V3
+    origine: EX-C09-01
+    enonce: "Écrire position_du_maximum(liste) qui renvoie l'indice du plus grand élément (le premier en cas d'égalité), sans utiliser max() ni index() ; renvoyer None pour une liste vide."
+    solution: |
+      def position_du_maximum(liste):
+          if not liste:
+              return None
+          position = 0
+          for i in range(1, len(liste)):
+              if liste[i] > liste[position]:
+                  position = i
+          return position
+    tests: |
+      assert position_du_maximum([3, 9, 2]) == 1
+      assert position_du_maximum([5, 5]) == 0
+      assert position_du_maximum([-1]) == 0
+      assert position_du_maximum([1, 2, 8]) == 2
+      assert position_du_maximum([]) is None
+
+  # ---------- EX-C09-02 · accumuler sur une liste
+  - id: EX-C09-02-V1
+    origine: EX-C09-02
+    enonce: "Écrire produit_liste(liste) qui renvoie le produit des nombres de la liste avec une boucle ; le produit d'une liste vide vaut 1."
+    solution: |
+      def produit_liste(liste):
+          produit = 1
+          for x in liste:
+              produit *= x
+          return produit
+    tests: |
+      assert produit_liste([1, 2, 3, 4]) == 24
+      assert produit_liste([]) == 1
+      assert produit_liste([5]) == 5
+      assert produit_liste([-2, 3]) == -6
+  - id: EX-C09-02-V2
+    origine: EX-C09-02
+    enonce: "Écrire compter_positifs(liste) qui renvoie combien de nombres de la liste sont strictement positifs, avec une boucle."
+    solution: |
+      def compter_positifs(liste):
+          total = 0
+          for x in liste:
+              if x > 0:
+                  total += 1
+          return total
+    tests: |
+      assert compter_positifs([1, -2, 3, 0]) == 2
+      assert compter_positifs([]) == 0
+      assert compter_positifs([-1, -5]) == 0
+      assert compter_positifs([0.5]) == 1
+  - id: EX-C09-02-V3
+    origine: EX-C09-02
+    enonce: "Écrire moyenne_liste(liste) qui renvoie la moyenne des nombres de la liste sans utiliser sum() ; renvoyer None pour une liste vide."
+    solution: |
+      def moyenne_liste(liste):
+          if not liste:
+              return None
+          total = 0
+          for x in liste:
+              total += x
+          return total / len(liste)
+    tests: |
+      assert moyenne_liste([1, 2, 3]) == 2.0
+      assert moyenne_liste([]) is None
+      assert moyenne_liste([5]) == 5.0
+      assert moyenne_liste([2.5, 0.5]) == 1.5
+
+  # ---------- EX-C09-03 · construire une NOUVELLE liste sans modifier celle reçue
+  - id: EX-C09-03-V1
+    origine: EX-C09-03
+    enonce: "Écrire doublons(liste) qui renvoie une NOUVELLE liste des éléments qui apparaissent plusieurs fois, chacun une seule fois, dans l'ordre de leur première apparition ; la liste reçue ne doit pas être modifiée."
+    solution: |
+      def doublons(liste):
+          resultat = []
+          for x in liste:
+              if liste.count(x) > 1 and x not in resultat:
+                  resultat.append(x)
+          return resultat
+    tests: |
+      assert doublons([3, 1, 3, 2, 1]) == [3, 1]
+      assert doublons([]) == []
+      assert doublons(["a", "b"]) == []
+      _origine = [1, 1, 2]
+      _resultat = doublons(_origine)
+      assert _origine == [1, 1, 2] and _resultat == [1] and _resultat is not _origine
+  - id: EX-C09-03-V2
+    origine: EX-C09-03
+    enonce: "Écrire fusionner(a, b) qui renvoie une NOUVELLE liste contenant les éléments de a puis ceux de b, sans doublons, dans l'ordre de première apparition ; les listes reçues ne doivent pas être modifiées."
+    solution: |
+      def fusionner(a, b):
+          resultat = []
+          for x in a + b:
+              if x not in resultat:
+                  resultat.append(x)
+          return resultat
+    tests: |
+      assert fusionner([1, 2], [2, 3]) == [1, 2, 3]
+      assert fusionner([], []) == []
+      assert fusionner(["x"], ["x"]) == ["x"]
+      _a, _b = [1, 1], [2]
+      _resultat = fusionner(_a, _b)
+      assert _a == [1, 1] and _b == [2] and _resultat == [1, 2] and _resultat is not _a
+  - id: EX-C09-03-V3
+    origine: EX-C09-03
+    enonce: "Écrire garder_pairs(liste) qui renvoie une NOUVELLE liste contenant seulement les nombres pairs, dans l'ordre ; la liste reçue ne doit pas être modifiée."
+    solution: |
+      def garder_pairs(liste):
+          resultat = []
+          for x in liste:
+              if x % 2 == 0:
+                  resultat.append(x)
+          return resultat
+    tests: |
+      assert garder_pairs([1, 2, 3, 4]) == [2, 4]
+      assert garder_pairs([]) == []
+      assert garder_pairs([1, 3]) == []
+      _origine = [2, 4]
+      _resultat = garder_pairs(_origine)
+      assert _origine == [2, 4] and _resultat == [2, 4] and _resultat is not _origine
+
+  # ---------- EX-C11-01 · lire une valeur dans un dictionnaire, avec un défaut
+  - id: EX-C11-01-V1
+    origine: EX-C11-01
+    enonce: "Écrire prix_de(catalogue, article) qui renvoie le prix associé à article dans le dictionnaire catalogue (ex. {'pain': 2}), ou 0 si l'article n'y figure pas."
+    solution: |
+      def prix_de(catalogue, article):
+          return catalogue.get(article, 0)
+    tests: |
+      assert prix_de({"pain": 2, "lait": 7}, "lait") == 7
+      assert prix_de({"pain": 2}, "thé") == 0
+      assert prix_de({}, "pain") == 0
+  - id: EX-C11-01-V2
+    origine: EX-C11-01
+    enonce: "Écrire capitale_de(capitales, pays) qui renvoie la capitale associée à pays dans le dictionnaire capitales (ex. {'Maroc': 'Rabat'}), ou 'inconnue' si le pays n'y figure pas."
+    solution: |
+      def capitale_de(capitales, pays):
+          return capitales.get(pays, "inconnue")
+    tests: |
+      assert capitale_de({"Maroc": "Rabat", "Japon": "Tokyo"}, "Maroc") == "Rabat"
+      assert capitale_de({"Maroc": "Rabat"}, "Chili") == "inconnue"
+      assert capitale_de({}, "Maroc") == "inconnue"
+  - id: EX-C11-01-V3
+    origine: EX-C11-01
+    enonce: "Écrire note_de(carnet, eleve) qui renvoie la note associée à eleve dans le dictionnaire carnet, dont les clés sont en minuscules (ex. {'sara': 15}), quelle que soit la casse du nom donné ; None si l'élève n'y figure pas."
+    solution: |
+      def note_de(carnet, eleve):
+          return carnet.get(eleve.lower())
+    tests: |
+      assert note_de({"sara": 15, "omar": 12}, "Sara") == 15
+      assert note_de({"sara": 15}, "OMAR") is None
+      assert note_de({}, "ali") is None
+
+  # ---------- EX-C11-02 · construire un dictionnaire de comptes
+  - id: EX-C11-02-V1
+    origine: EX-C11-02
+    enonce: "Écrire compter_lettres(texte) qui renvoie un dictionnaire {lettre: nombre d'occurrences}, les lettres étant comptées en minuscules et les espaces ignorés."
+    solution: |
+      def compter_lettres(texte):
+          compte = {}
+          for c in texte.lower():
+              if c != " ":
+                  compte[c] = compte.get(c, 0) + 1
+          return compte
+    tests: |
+      assert compter_lettres("Ada") == {"a": 2, "d": 1}
+      assert compter_lettres("a b A") == {"a": 2, "b": 1}
+      assert compter_lettres("") == {}
+  - id: EX-C11-02-V2
+    origine: EX-C11-02
+    enonce: "Écrire longueurs_des_mots(phrase) qui renvoie un dictionnaire {mot: longueur du mot}. Les mots sont séparés par des espaces et mis en minuscules."
+    solution: |
+      def longueurs_des_mots(phrase):
+          longueurs = {}
+          for mot in phrase.lower().split():
+              longueurs[mot] = len(mot)
+          return longueurs
+    tests: |
+      assert longueurs_des_mots("le chat") == {"le": 2, "chat": 4}
+      assert longueurs_des_mots("Ada ada") == {"ada": 3}
+      assert longueurs_des_mots("") == {}
+  - id: EX-C11-02-V3
+    origine: EX-C11-02
+    enonce: "Écrire compter_initiales(mots) qui reçoit une liste de mots et renvoie un dictionnaire {initiale en minuscule: nombre de mots qui commencent par elle}."
+    solution: |
+      def compter_initiales(mots):
+          compte = {}
+          for mot in mots:
+              initiale = mot[0].lower()
+              compte[initiale] = compte.get(initiale, 0) + 1
+          return compte
+    tests: |
+      assert compter_initiales(["Ada", "alan", "Grace"]) == {"a": 2, "g": 1}
+      assert compter_initiales(["x"]) == {"x": 1}
+      assert compter_initiales([]) == {}
+
+  # ---------- EX-C11-03 · regrouper dans des listes triées
+  - id: EX-C11-03-V1
+    origine: EX-C11-03
+    enonce: "Écrire grouper_par_longueur(mots) qui renvoie un dictionnaire {longueur: liste triée des mots de cette longueur}. Ex. ['chat', 'rat', 'lion'] -> {4: ['chat', 'lion'], 3: ['rat']}."
+    solution: |
+      def grouper_par_longueur(mots):
+          groupes = {}
+          for mot in mots:
+              groupes.setdefault(len(mot), []).append(mot)
+          for longueur in groupes:
+              groupes[longueur].sort()
+          return groupes
+    tests: |
+      assert grouper_par_longueur(["chat", "rat", "lion"]) == {4: ["chat", "lion"], 3: ["rat"]}
+      assert grouper_par_longueur(["b", "a"]) == {1: ["a", "b"]}
+      assert grouper_par_longueur([]) == {}
+  - id: EX-C11-03-V2
+    origine: EX-C11-03
+    enonce: "Écrire grouper_par_note(notes) qui reçoit un dictionnaire {élève: note} et renvoie {note: liste triée des élèves qui ont cette note}. Ex. {'Sara': 15, 'Omar': 12, 'Ali': 15} -> {15: ['Ali', 'Sara'], 12: ['Omar']}."
+    solution: |
+      def grouper_par_note(notes):
+          groupes = {}
+          for eleve, note in notes.items():
+              groupes.setdefault(note, []).append(eleve)
+          for note in groupes:
+              groupes[note].sort()
+          return groupes
+    tests: |
+      assert grouper_par_note({"Sara": 15, "Omar": 12, "Ali": 15}) == {15: ["Ali", "Sara"], 12: ["Omar"]}
+      assert grouper_par_note({"Zoé": 10}) == {10: ["Zoé"]}
+      assert grouper_par_note({}) == {}
+  - id: EX-C11-03-V3
+    origine: EX-C11-03
+    enonce: "Écrire grouper_par_initiale(mots) qui renvoie un dictionnaire {première lettre: liste triée des mots qui commencent par elle}. Ex. ['banane', 'ananas', 'brocoli'] -> {'b': ['banane', 'brocoli'], 'a': ['ananas']}."
+    solution: |
+      def grouper_par_initiale(mots):
+          groupes = {}
+          for mot in mots:
+              groupes.setdefault(mot[0], []).append(mot)
+          for initiale in groupes:
+              groupes[initiale].sort()
+          return groupes
+    tests: |
+      assert grouper_par_initiale(["brocoli", "ananas", "banane"]) == {"b": ["banane", "brocoli"], "a": ["ananas"]}
+      assert grouper_par_initiale(["kiwi"]) == {"k": ["kiwi"]}
+      assert grouper_par_initiale([]) == {}
+
+  # ---------- EX-C12-01 · une fonction booléenne qui combine des conditions
+  - id: EX-C12-01-V1
+    origine: EX-C12-01
+    enonce: "Écrire est_ouvert(jour, heure) qui renvoie True si un magasin est ouvert : tous les jours sauf le 'dimanche', de 9 h (incluse) à 18 h (exclue)."
+    solution: |
+      def est_ouvert(jour, heure):
+          return jour != "dimanche" and 9 <= heure < 18
+    tests: |
+      assert est_ouvert("lundi", 10) is True
+      assert est_ouvert("samedi", 9) is True
+      assert est_ouvert("dimanche", 10) is False
+      assert est_ouvert("mardi", 18) is False
+      assert est_ouvert("jeudi", 8) is False
+  - id: EX-C12-01-V2
+    origine: EX-C12-01
+    enonce: "Écrire est_rectangle(a, b, c) qui renvoie True si un triangle de côtés a, b et c (c étant le plus grand) est rectangle, c'est-à-dire si a² + b² = c²."
+    solution: |
+      def est_rectangle(a, b, c):
+          return a * a + b * b == c * c
+    tests: |
+      assert est_rectangle(3, 4, 5) is True
+      assert est_rectangle(5, 12, 13) is True
+      assert est_rectangle(2, 3, 4) is False
+      assert est_rectangle(1, 1, 1) is False
+  - id: EX-C12-01-V3
+    origine: EX-C12-01
+    enonce: "Écrire tarif_reduit(age, etudiant) qui renvoie True si la personne a droit au tarif réduit : moins de 12 ans, ou 65 ans et plus, ou étudiant (etudiant vaut True) de moins de 26 ans."
+    solution: |
+      def tarif_reduit(age, etudiant):
+          return age < 12 or age >= 65 or (etudiant and age < 26)
+    tests: |
+      assert tarif_reduit(8, False) is True
+      assert tarif_reduit(70, False) is True
+      assert tarif_reduit(20, True) is True
+      assert tarif_reduit(30, True) is False
+      assert tarif_reduit(40, False) is False
+      assert tarif_reduit(26, True) is False
+
+  # ---------- EX-C12-02 · une fonction qui en appelle une autre
+  - id: EX-C12-02-V1
+    origine: EX-C12-02
+    enonce: "Écrire double(x) qui renvoie le double de x, puis quadruple(x) qui renvoie le quadruple de x en appelant double."
+    solution: |
+      def double(x):
+          return 2 * x
+
+      def quadruple(x):
+          return double(double(x))
+    tests: |
+      assert double(3) == 6
+      assert double(0) == 0
+      assert quadruple(3) == 12
+      assert quadruple(-1) == -4
+  - id: EX-C12-02-V2
+    origine: EX-C12-02
+    enonce: "Écrire aire_carre(cote) qui renvoie l'aire d'un carré, puis aire_cube(cote) qui renvoie l'aire totale des six faces d'un cube en appelant aire_carre."
+    solution: |
+      def aire_carre(cote):
+          return cote * cote
+
+      def aire_cube(cote):
+          return 6 * aire_carre(cote)
+    tests: |
+      assert aire_carre(3) == 9
+      assert aire_carre(0) == 0
+      assert aire_cube(2) == 24
+      assert aire_cube(1) == 6
+  - id: EX-C12-02-V3
+    origine: EX-C12-02
+    enonce: "Écrire ttc(prix) qui renvoie le prix avec 20 % de TVA (prix × 1.2) arrondi à 2 décimales, puis prix_lot(prix, n) qui renvoie le prix TTC de n articles, arrondi à 2 décimales, en appelant ttc."
+    solution: |
+      def ttc(prix):
+          return round(prix * 1.2, 2)
+
+      def prix_lot(prix, n):
+          return round(ttc(prix) * n, 2)
+    tests: |
+      assert ttc(10) == 12.0
+      assert ttc(2.5) == 3.0
+      assert prix_lot(10, 3) == 36.0
+      assert prix_lot(0, 5) == 0.0
+
+  # ---------- EX-C12-03 · deux fonctions, la seconde appelle la première
+  - id: EX-C12-03-V1
+    origine: EX-C12-03
+    enonce: "Écrire est_weekend(jour) qui renvoie True pour 'samedi' et 'dimanche', puis heures_de_cours(jour) qui renvoie 0 le week-end (en appelant est_weekend), 3 le 'mercredi', et 6 les autres jours."
+    solution: |
+      def est_weekend(jour):
+          return jour in ("samedi", "dimanche")
+
+      def heures_de_cours(jour):
+          if est_weekend(jour):
+              return 0
+          if jour == "mercredi":
+              return 3
+          return 6
+    tests: |
+      assert est_weekend("samedi") is True
+      assert est_weekend("lundi") is False
+      assert heures_de_cours("lundi") == 6
+      assert heures_de_cours("mercredi") == 3
+      assert heures_de_cours("dimanche") == 0
+      assert heures_de_cours("samedi") == 0
+  - id: EX-C12-03-V2
+    origine: EX-C12-03
+    enonce: "Écrire est_pair(n), puis suivant(n) qui renvoie n // 2 si n est pair et 3n + 1 sinon, en appelant est_pair."
+    solution: |
+      def est_pair(n):
+          return n % 2 == 0
+
+      def suivant(n):
+          if est_pair(n):
+              return n // 2
+          return 3 * n + 1
+    tests: |
+      assert est_pair(0) is True
+      assert est_pair(7) is False
+      assert suivant(6) == 3
+      assert suivant(3) == 10
+      assert suivant(1) == 4
+  - id: EX-C12-03-V3
+    origine: EX-C12-03
+    enonce: "Écrire est_majeur(age) (18 ans ou plus), puis prix_entree(age) qui renvoie 0 avant 4 ans, 5 pour un mineur et 10 pour un majeur, en appelant est_majeur."
+    solution: |
+      def est_majeur(age):
+          return age >= 18
+
+      def prix_entree(age):
+          if age < 4:
+              return 0
+          if est_majeur(age):
+              return 10
+          return 5
+    tests: |
+      assert est_majeur(18) is True
+      assert est_majeur(17) is False
+      assert prix_entree(2) == 0
+      assert prix_entree(10) == 5
+      assert prix_entree(17) == 5
+      assert prix_entree(18) == 10
+
+  # ---------- EX-C13-01 · un paramètre avec une valeur par défaut
+  - id: EX-C13-01-V1
+    origine: EX-C13-01
+    enonce: "Écrire presenter(nom, ville='Rabat') qui renvoie la chaîne '<nom> habite à <ville>.'. Ex. presenter('Sara') renvoie 'Sara habite à Rabat.'."
+    solution: |
+      def presenter(nom, ville="Rabat"):
+          return nom + " habite à " + ville + "."
+    tests: |
+      assert presenter("Sara") == "Sara habite à Rabat."
+      assert presenter("Omar", "Fès") == "Omar habite à Fès."
+      assert presenter(ville="Tanger", nom="Ali") == "Ali habite à Tanger."
+  - id: EX-C13-01-V2
+    origine: EX-C13-01
+    enonce: "Écrire puissance_de(x, n=2) qui renvoie x à la puissance n. Ex. puissance_de(3) renvoie 9."
+    solution: |
+      def puissance_de(x, n=2):
+          return x ** n
+    tests: |
+      assert puissance_de(3) == 9
+      assert puissance_de(2, 10) == 1024
+      assert puissance_de(n=3, x=2) == 8
+  - id: EX-C13-01-V3
+    origine: EX-C13-01
+    enonce: "Écrire repeter(mot, fois=2, separateur=' ') qui renvoie mot répété fois fois, les répétitions étant séparées par separateur. Ex. repeter('ha') renvoie 'ha ha'."
+    solution: |
+      def repeter(mot, fois=2, separateur=" "):
+          return separateur.join([mot] * fois)
+    tests: |
+      assert repeter("ha") == "ha ha"
+      assert repeter("ha", 3) == "ha ha ha"
+      assert repeter("ok", separateur="-") == "ok-ok"
+      assert repeter("x", 1) == "x"
+
+  # ---------- EX-C13-02 · plusieurs paramètres facultatifs
+  - id: EX-C13-02-V1
+    origine: EX-C13-02
+    enonce: "Écrire note_finale(note, bonus=0, coefficient=1) qui ajoute d'abord le bonus à la note puis multiplie par le coefficient, et renvoie le résultat arrondi à 2 décimales."
+    solution: |
+      def note_finale(note, bonus=0, coefficient=1):
+          return round((note + bonus) * coefficient, 2)
+    tests: |
+      assert note_finale(12) == 12
+      assert note_finale(12, bonus=2) == 14
+      assert note_finale(15, coefficient=2) == 30
+      assert note_finale(10.5, 1, 1.5) == 17.25
+  - id: EX-C13-02-V2
+    origine: EX-C13-02
+    enonce: "Écrire salaire_net(brut, prime=0, charges=0.22) qui ajoute d'abord la prime au salaire brut puis retire les charges (en proportion, ex. 0.22 pour 22 %), et renvoie le résultat arrondi à 2 décimales."
+    solution: |
+      def salaire_net(brut, prime=0, charges=0.22):
+          return round((brut + prime) * (1 - charges), 2)
+    tests: |
+      assert salaire_net(1000) == 780.0
+      assert salaire_net(1000, prime=200) == 936.0
+      assert salaire_net(1000, charges=0) == 1000.0
+      assert salaire_net(2500, 100, 0.25) == 1950.0
+  - id: EX-C13-02-V3
+    origine: EX-C13-02
+    enonce: "Écrire temps_trajet(distance, vitesse=60, pause=0) qui renvoie la durée d'un trajet en heures (distance / vitesse, plus la pause en heures), arrondie à 2 décimales."
+    solution: |
+      def temps_trajet(distance, vitesse=60, pause=0):
+          return round(distance / vitesse + pause, 2)
+    tests: |
+      assert temps_trajet(120) == 2.0
+      assert temps_trajet(90, vitesse=90) == 1.0
+      assert temps_trajet(60, pause=0.5) == 1.5
+      assert temps_trajet(100, 80, 0.25) == 1.5
+
+  # ---------- EX-C13-03 · valeur par défaut None pour un objet modifiable
+  - id: EX-C13-03-V1
+    origine: EX-C13-03
+    enonce: "Écrire inscrire(nom, classe=None) qui ajoute nom à la fin de la liste classe et renvoie cette liste. Sans liste fournie, elle doit partir d'une liste vide NEUVE à chaque appel (piège : une valeur par défaut [] serait partagée entre les appels)."
+    solution: |
+      def inscrire(nom, classe=None):
+          if classe is None:
+              classe = []
+          classe.append(nom)
+          return classe
+    tests: |
+      assert inscrire("Sara") == ["Sara"]
+      assert inscrire("Omar") == ["Omar"]
+      _classe = ["Ali"]
+      assert inscrire("Zoé", _classe) is _classe
+      assert _classe == ["Ali", "Zoé"]
+  - id: EX-C13-03-V2
+    origine: EX-C13-03
+    enonce: "Écrire noter(eleve, note, carnet=None) qui enregistre carnet[eleve] = note et renvoie le dictionnaire carnet. Sans carnet fourni, il doit partir d'un dictionnaire vide NEUF à chaque appel (piège : une valeur par défaut {} serait partagée entre les appels)."
+    solution: |
+      def noter(eleve, note, carnet=None):
+          if carnet is None:
+              carnet = {}
+          carnet[eleve] = note
+          return carnet
+    tests: |
+      assert noter("Sara", 15) == {"Sara": 15}
+      assert noter("Omar", 12) == {"Omar": 12}
+      _carnet = {"Ali": 9}
+      assert noter("Zoé", 18, _carnet) is _carnet
+      assert _carnet == {"Ali": 9, "Zoé": 18}
+  - id: EX-C13-03-V3
+    origine: EX-C13-03
+    enonce: "Écrire ajouter_tous(elements, liste=None) qui ajoute tous les éléments de elements à la fin de liste et renvoie cette liste. Sans liste fournie, elle doit partir d'une liste vide NEUVE à chaque appel (piège : une valeur par défaut [] serait partagée entre les appels)."
+    solution: |
+      def ajouter_tous(elements, liste=None):
+          if liste is None:
+              liste = []
+          for e in elements:
+              liste.append(e)
+          return liste
+    tests: |
+      assert ajouter_tous([1, 2]) == [1, 2]
+      assert ajouter_tous([3]) == [3]
+      _liste = [0]
+      assert ajouter_tous([4, 5], _liste) is _liste
+      assert _liste == [0, 4, 5]
+
+  # ---------- EX-C16-01 · conversion protégée par try / except
+  - id: EX-C16-01-V1
+    origine: EX-C16-01
+    enonce: "Écrire lire_decimal(texte) qui renvoie le nombre décimal (float) correspondant, ou None si la conversion échoue."
+    solution: |
+      def lire_decimal(texte):
+          try:
+              return float(texte)
+          except ValueError:
+              return None
+    tests: |
+      assert lire_decimal("3.5") == 3.5
+      assert lire_decimal(" -2 ") == -2.0
+      assert lire_decimal("abc") is None
+      assert lire_decimal("") is None
+  - id: EX-C16-01-V2
+    origine: EX-C16-01
+    enonce: "Écrire lire_age(texte) qui renvoie l'âge entier correspondant s'il est compris entre 0 et 130, et None si la conversion échoue ou si l'âge est hors de ces bornes."
+    solution: |
+      def lire_age(texte):
+          try:
+              age = int(texte)
+          except ValueError:
+              return None
+          if 0 <= age <= 130:
+              return age
+          return None
+    tests: |
+      assert lire_age("17") == 17
+      assert lire_age("0") == 0
+      assert lire_age("abc") is None
+      assert lire_age("-3") is None
+      assert lire_age("200") is None
+  - id: EX-C16-01-V3
+    origine: EX-C16-01
+    enonce: "Écrire element_ou_rien(liste, i) qui renvoie l'élément d'indice i de la liste, ou None si cet indice n'existe pas, en interceptant l'erreur IndexError avec try / except."
+    solution: |
+      def element_ou_rien(liste, i):
+          try:
+              return liste[i]
+          except IndexError:
+              return None
+    tests: |
+      assert element_ou_rien([1, 2, 3], 0) == 1
+      assert element_ou_rien([4, 5], -1) == 5
+      assert element_ou_rien([1, 2, 3], 5) is None
+      assert element_ou_rien([], 0) is None
+
+  # ---------- EX-C16-02 · intercepter ZeroDivisionError
+  - id: EX-C16-02-V1
+    origine: EX-C16-02
+    enonce: "Écrire moyenne_sure(total, nombre) qui renvoie total / nombre, ou 0 si nombre vaut zéro, en interceptant l'erreur ZeroDivisionError avec try / except."
+    solution: |
+      def moyenne_sure(total, nombre):
+          try:
+              return total / nombre
+          except ZeroDivisionError:
+              return 0
+    tests: |
+      assert moyenne_sure(10, 4) == 2.5
+      assert moyenne_sure(0, 3) == 0.0
+      assert moyenne_sure(5, 0) == 0
+  - id: EX-C16-02-V2
+    origine: EX-C16-02
+    enonce: "Écrire pourcentage(partie, total) qui renvoie 100 × partie / total arrondi à 1 décimale, ou None si total vaut zéro, en interceptant l'erreur ZeroDivisionError avec try / except."
+    solution: |
+      def pourcentage(partie, total):
+          try:
+              return round(100 * partie / total, 1)
+          except ZeroDivisionError:
+              return None
+    tests: |
+      assert pourcentage(1, 4) == 25.0
+      assert pourcentage(1, 3) == 33.3
+      assert pourcentage(5, 0) is None
+  - id: EX-C16-02-V3
+    origine: EX-C16-02
+    enonce: "Écrire inverse(x) qui renvoie 1 / x, ou la chaîne 'infini' si x vaut zéro, en interceptant l'erreur ZeroDivisionError avec try / except."
+    solution: |
+      def inverse(x):
+          try:
+              return 1 / x
+          except ZeroDivisionError:
+              return "infini"
+    tests: |
+      assert inverse(4) == 0.25
+      assert inverse(-2) == -0.5
+      assert inverse(0) == "infini"
+
+  # ---------- EX-C16-03 · ignorer les valeurs invalides, lever une erreur s'il n'en reste aucune
+  - id: EX-C16-03-V1
+    origine: EX-C16-03
+    enonce: "Écrire somme_valide(textes) qui reçoit une liste de chaînes, ignore celles qui ne représentent pas un entier, et renvoie la somme des autres. Si aucune n'est valide, elle lève ValueError avec le message 'rien à additionner'."
+    solution: |
+      def somme_valide(textes):
+          nombres = []
+          for t in textes:
+              try:
+                  nombres.append(int(t))
+              except ValueError:
+                  pass
+          if not nombres:
+              raise ValueError("rien à additionner")
+          return sum(nombres)
+    tests: |
+      assert somme_valide(["1", "x", "2"]) == 3
+      assert somme_valide(["5"]) == 5
+      try:
+          somme_valide(["a", ""])
+      except ValueError as _e:
+          assert str(_e) == "rien à additionner"
+      else:
+          raise AssertionError("ValueError attendue quand aucune valeur n'est valide")
+  - id: EX-C16-03-V2
+    origine: EX-C16-03
+    enonce: "Écrire maximum_valide(textes) qui reçoit une liste de chaînes, ignore celles qui ne représentent pas un nombre, et renvoie le plus grand des autres (en float). Si aucune n'est valide, elle lève ValueError avec le message 'aucun nombre'."
+    solution: |
+      def maximum_valide(textes):
+          nombres = []
+          for t in textes:
+              try:
+                  nombres.append(float(t))
+              except ValueError:
+                  pass
+          if not nombres:
+              raise ValueError("aucun nombre")
+          return max(nombres)
+    tests: |
+      assert maximum_valide(["3", "abc", "7.5"]) == 7.5
+      assert maximum_valide(["-1", "-4"]) == -1.0
+      try:
+          maximum_valide(["", "x"])
+      except ValueError as _e:
+          assert str(_e) == "aucun nombre"
+      else:
+          raise AssertionError("ValueError attendue quand aucune valeur n'est valide")
+  - id: EX-C16-03-V3
+    origine: EX-C16-03
+    enonce: "Écrire entiers_valides(textes) qui reçoit une liste de chaînes et renvoie la liste des entiers correspondant à celles qui sont valides, dans l'ordre. Si aucune n'est valide, elle lève ValueError avec le message 'tout est invalide'."
+    solution: |
+      def entiers_valides(textes):
+          nombres = []
+          for t in textes:
+              try:
+                  nombres.append(int(t))
+              except ValueError:
+                  pass
+          if not nombres:
+              raise ValueError("tout est invalide")
+          return nombres
+    tests: |
+      assert entiers_valides(["1", "a", "3"]) == [1, 3]
+      assert entiers_valides(["10"]) == [10]
+      try:
+          entiers_valides(["a", "b"])
+      except ValueError as _e:
+          assert str(_e) == "tout est invalide"
+      else:
+          raise AssertionError("ValueError attendue quand aucune valeur n'est valide")
+
+  # ---------- EX-C19-01 · un test, puis une liste construite en appelant ce test
+  - id: EX-C19-01-V1
+    origine: EX-C19-01
+    enonce: "Écrire somme_diviseurs(n), la somme des diviseurs de n strictement plus petits que n, puis est_parfait(n) (n égal à cette somme, n >= 2) et parfaits_jusqua(n) qui renvoie la liste des nombres parfaits inférieurs ou égaux à n, en appelant ces fonctions."
+    solution: |
+      def somme_diviseurs(n):
+          return sum(d for d in range(1, n) if n % d == 0)
+
+      def est_parfait(n):
+          return n >= 2 and somme_diviseurs(n) == n
+
+      def parfaits_jusqua(n):
+          return [k for k in range(2, n + 1) if est_parfait(k)]
+    tests: |
+      assert somme_diviseurs(6) == 6
+      assert somme_diviseurs(12) == 16
+      assert est_parfait(28) is True
+      assert est_parfait(12) is False
+      assert est_parfait(1) is False
+      assert parfaits_jusqua(30) == [6, 28]
+      assert parfaits_jusqua(5) == []
+  - id: EX-C19-01-V2
+    origine: EX-C19-01
+    enonce: "Écrire est_voyelle(lettre) (a, e, i, o, u, y, en minuscules), puis voyelles_de(mot) qui renvoie la liste des voyelles du mot, dans l'ordre, en appelant est_voyelle."
+    solution: |
+      def est_voyelle(lettre):
+          return lettre in "aeiouy" and lettre != ""
+
+      def voyelles_de(mot):
+          return [c for c in mot if est_voyelle(c)]
+    tests: |
+      assert est_voyelle("a") is True
+      assert est_voyelle("b") is False
+      assert voyelles_de("python") == ["y", "o"]
+      assert voyelles_de("banane") == ["a", "a", "e"]
+      assert voyelles_de("") == []
+  - id: EX-C19-01-V3
+    origine: EX-C19-01
+    enonce: "Écrire est_carre_parfait(n) (n est le carré d'un entier, n >= 0), puis carres_jusqua(n) qui renvoie la liste des carrés parfaits inférieurs ou égaux à n, en appelant est_carre_parfait."
+    solution: |
+      def est_carre_parfait(n):
+          if n < 0:
+              return False
+          r = int(n ** 0.5)
+          return r * r == n or (r + 1) * (r + 1) == n
+
+      def carres_jusqua(n):
+          return [k for k in range(0, n + 1) if est_carre_parfait(k)]
+    tests: |
+      assert est_carre_parfait(16) is True
+      assert est_carre_parfait(15) is False
+      assert est_carre_parfait(0) is True
+      assert est_carre_parfait(-4) is False
+      assert carres_jusqua(20) == [0, 1, 4, 9, 16]
+      assert carres_jusqua(-1) == []
+
+  # ---------- EX-C19-02 · un résumé en dictionnaire, une petite fonction par calcul
+  - id: EX-C19-02-V1
+    origine: EX-C19-02
+    enonce: "Écrire resume_temperatures(releves) qui renvoie le dictionnaire {'min': …, 'max': …, 'ecart': …} d'une liste non vide de températures, l'écart étant max - min. Écrivez une petite fonction par calcul, appelée par resume_temperatures."
+    solution: |
+      def plus_froide(releves):
+          m = releves[0]
+          for t in releves:
+              if t < m:
+                  m = t
+          return m
+
+      def plus_chaude(releves):
+          m = releves[0]
+          for t in releves:
+              if t > m:
+                  m = t
+          return m
+
+      def resume_temperatures(releves):
+          bas, haut = plus_froide(releves), plus_chaude(releves)
+          return {"min": bas, "max": haut, "ecart": haut - bas}
+    tests: |
+      assert resume_temperatures([12, 8, 15]) == {"min": 8, "max": 15, "ecart": 7}
+      assert resume_temperatures([10]) == {"min": 10, "max": 10, "ecart": 0}
+      assert resume_temperatures([-1, 1]) == {"min": -1, "max": 1, "ecart": 2}
+  - id: EX-C19-02-V2
+    origine: EX-C19-02
+    enonce: "Écrire bilan(depenses) qui renvoie le dictionnaire {'total': …, 'moyenne': …, 'nombre': …} d'une liste non vide de dépenses, la moyenne étant arrondie à 2 décimales. Écrivez une petite fonction par calcul, appelée par bilan."
+    solution: |
+      def total(depenses):
+          somme = 0
+          for d in depenses:
+              somme += d
+          return somme
+
+      def nombre(depenses):
+          return len(depenses)
+
+      def bilan(depenses):
+          return {"total": total(depenses), "moyenne": round(total(depenses) / nombre(depenses), 2),
+                  "nombre": nombre(depenses)}
+    tests: |
+      assert bilan([12, 8, 15]) == {"total": 35, "moyenne": 11.67, "nombre": 3}
+      assert bilan([10]) == {"total": 10, "moyenne": 10.0, "nombre": 1}
+      assert bilan([2.5, 0.5]) == {"total": 3.0, "moyenne": 1.5, "nombre": 2}
+  - id: EX-C19-02-V3
+    origine: EX-C19-02
+    enonce: "Écrire resultats(notes) qui renvoie le dictionnaire {'reussis': …, 'echoues': …, 'taux': …} d'une liste non vide de notes sur 20 (réussi : 10 ou plus), le taux de réussite en pourcentage étant arrondi à 1 décimale. Écrivez une petite fonction par calcul, appelée par resultats."
+    solution: |
+      def nombre_reussis(notes):
+          return len([n for n in notes if n >= 10])
+
+      def taux_reussite(notes):
+          return round(100 * nombre_reussis(notes) / len(notes), 1)
+
+      def resultats(notes):
+          reussis = nombre_reussis(notes)
+          return {"reussis": reussis, "echoues": len(notes) - reussis, "taux": taux_reussite(notes)}
+    tests: |
+      assert resultats([12, 8, 15]) == {"reussis": 2, "echoues": 1, "taux": 66.7}
+      assert resultats([5]) == {"reussis": 0, "echoues": 1, "taux": 0.0}
+      assert resultats([10, 10]) == {"reussis": 2, "echoues": 0, "taux": 100.0}
+
+  # ---------- EX-C19-03 · coder et décoder en décomposant le problème
+  - id: EX-C19-03-V1
+    origine: EX-C19-03
+    enonce: "Alphabet miroir : écrire coder(texte) qui remplace chaque lettre minuscule a–z par sa lettre « miroir » (a <-> z, b <-> y, c <-> x…) et laisse les autres caractères inchangés ; puis decoder(texte) qui annule ce codage en appelant coder."
+    solution: |
+      def lettre_miroir(lettre):
+          if "a" <= lettre <= "z":
+              return chr(ord("z") - (ord(lettre) - ord("a")))
+          return lettre
+
+      def coder(texte):
+          return "".join(lettre_miroir(c) for c in texte)
+
+      def decoder(texte):
+          return coder(texte)
+    tests: |
+      assert coder("abc") == "zyx"
+      assert coder("hello !") == "svool !"
+      assert coder("ABC") == "ABC"
+      assert decoder(coder("python")) == "python"
+      assert decoder("zyx") == "abc"
+  - id: EX-C19-03-V2
+    origine: EX-C19-03
+    enonce: "Code secret : écrire chiffrer_code(code, decalage) qui décale chaque chiffre 0–9 de decalage positions (après 9 on repart à 0) et laisse les autres caractères inchangés ; puis dechiffrer_code(code, decalage) qui annule ce chiffrement en appelant chiffrer_code."
+    solution: |
+      def decaler_chiffre(c, decalage):
+          if "0" <= c <= "9":
+              return str((int(c) + decalage) % 10)
+          return c
+
+      def chiffrer_code(code, decalage):
+          return "".join(decaler_chiffre(c, decalage) for c in code)
+
+      def dechiffrer_code(code, decalage):
+          return chiffrer_code(code, -decalage)
+    tests: |
+      assert chiffrer_code("123", 1) == "234"
+      assert chiffrer_code("789", 3) == "012"
+      assert chiffrer_code("a1-b2", 5) == "a6-b7"
+      assert dechiffrer_code(chiffrer_code("2026", 7), 7) == "2026"
+      assert dechiffrer_code("234", 1) == "123"
+  - id: EX-C19-03-V3
+    origine: EX-C19-03
+    enonce: "Chiffre de César en majuscules : écrire chiffrer_maj(texte, decalage) qui décale chaque lettre majuscule A–Z de decalage positions (après Z on repart à A) et laisse les autres caractères inchangés ; puis dechiffrer_maj(texte, decalage) qui annule ce chiffrement en appelant chiffrer_maj."
+    solution: |
+      def decaler_majuscule(lettre, decalage):
+          if "A" <= lettre <= "Z":
+              return chr((ord(lettre) - ord("A") + decalage) % 26 + ord("A"))
+          return lettre
+
+      def chiffrer_maj(texte, decalage):
+          return "".join(decaler_majuscule(c, decalage) for c in texte)
+
+      def dechiffrer_maj(texte, decalage):
+          return chiffrer_maj(texte, -decalage)
+    tests: |
+      assert chiffrer_maj("ABC", 1) == "BCD"
+      assert chiffrer_maj("XYZ", 3) == "ABC"
+      assert chiffrer_maj("abc", 2) == "abc"
+      assert chiffrer_maj("BONJOUR, ADA !", 13) == "OBAWBHE, NQN !"
+      assert dechiffrer_maj(chiffrer_maj("PYTHON", 7), 7) == "PYTHON"
+
+  # ---------- EX-C20-01 · trois assert pour vérifier une fonction
+  - id: EX-C20-01-V1
+    origine: EX-C20-01
+    enonce: "Écrire tester_double(f) qui vérifie avec trois assert qu'une fonction f calcule bien le double : f(0) vaut 0, f(3) vaut 6 et f(-2) vaut -4. Elle ne renvoie rien ; une fonction fausse doit faire échouer un assert."
+    solution: |
+      def tester_double(f):
+          assert f(0) == 0
+          assert f(3) == 6
+          assert f(-2) == -4
+    tests: |
+      tester_double(lambda x: 2 * x)
+      for _fausse in (lambda x: x * x, lambda x: x + 3, lambda x: 2 * abs(x)):
+          try:
+              tester_double(_fausse)
+          except AssertionError:
+              continue
+          raise AssertionError("tester_double laisse passer une fonction fausse")
+  - id: EX-C20-01-V2
+    origine: EX-C20-01
+    enonce: "Écrire tester_valeur_absolue(f) qui vérifie avec trois assert qu'une fonction f calcule bien la valeur absolue : f(0) vaut 0, f(5) vaut 5 et f(-3) vaut 3. Elle ne renvoie rien ; une fonction fausse doit faire échouer un assert."
+    solution: |
+      def tester_valeur_absolue(f):
+          assert f(0) == 0
+          assert f(5) == 5
+          assert f(-3) == 3
+    tests: |
+      tester_valeur_absolue(abs)
+      for _fausse in (lambda x: x, lambda x: -x, lambda x: x * x):
+          try:
+              tester_valeur_absolue(_fausse)
+          except AssertionError:
+              continue
+          raise AssertionError("tester_valeur_absolue laisse passer une fonction fausse")
+  - id: EX-C20-01-V3
+    origine: EX-C20-01
+    enonce: "Écrire tester_est_pair(f) qui vérifie avec trois assert qu'une fonction f dit bien si un entier est pair : f(0) vaut True, f(3) vaut False et f(-4) vaut True. Elle ne renvoie rien ; une fonction fausse doit faire échouer un assert."
+    solution: |
+      def tester_est_pair(f):
+          assert f(0) is True
+          assert f(3) is False
+          assert f(-4) is True
+    tests: |
+      tester_est_pair(lambda n: n % 2 == 0)
+      for _fausse in (lambda n: n > 0, lambda n: n % 2 == 1, lambda n: True):
+          try:
+              tester_est_pair(_fausse)
+          except AssertionError:
+              continue
+          raise AssertionError("tester_est_pair laisse passer une fonction fausse")
+
+  # ---------- EX-C20-02 · assert sur des cas donnés, dont la liste vide
+  - id: EX-C20-02-V1
+    origine: EX-C20-02
+    enonce: "Écrire tester_minimum(f) qui vérifie avec des assert qu'une fonction f(liste) renvoie le plus petit élément, au moins sur ces cas : [3, 9, 2] -> 2 ; [-5, -1, -7] -> -7 ; [4] -> 4 ; [] -> None."
+    solution: |
+      def tester_minimum(f):
+          assert f([3, 9, 2]) == 2
+          assert f([-5, -1, -7]) == -7
+          assert f([4]) == 4
+          assert f([]) is None
+    tests: |
+      tester_minimum(lambda l: min(l) if l else None)
+      for _fausse in (lambda l: l[0] if l else None, lambda l: min(l + [0]) if l else None, lambda l: min(l), lambda l: min(l) if l else 0):
+          try:
+              tester_minimum(_fausse)
+          except Exception:
+              continue
+          raise AssertionError("tester_minimum laisse passer une fonction fausse")
+  - id: EX-C20-02-V2
+    origine: EX-C20-02
+    enonce: "Écrire tester_somme(f) qui vérifie avec des assert qu'une fonction f(liste) renvoie la somme des éléments, au moins sur ces cas : [1, 2, 3] -> 6 ; [] -> 0 ; [-1, 1] -> 0 ; [2.5, 0.5] -> 3.0."
+    solution: |
+      def tester_somme(f):
+          assert f([1, 2, 3]) == 6
+          assert f([]) == 0
+          assert f([-1, 1]) == 0
+          assert f([2.5, 0.5]) == 3.0
+    tests: |
+      tester_somme(sum)
+      for _fausse in (len, lambda l: sum(l[1:]), lambda l: sum(l) if l else None, lambda l: max(l) if l else 0):
+          try:
+              tester_somme(_fausse)
+          except Exception:
+              continue
+          raise AssertionError("tester_somme laisse passer une fonction fausse")
+  - id: EX-C20-02-V3
+    origine: EX-C20-02
+    enonce: "Écrire tester_longueur(f) qui vérifie avec des assert qu'une fonction f(texte) renvoie le nombre de caractères, espaces compris, au moins sur ces cas : '' -> 0 ; 'a' -> 1 ; 'python' -> 6 ; 'a b' -> 3."
+    solution: |
+      def tester_longueur(f):
+          assert f("") == 0
+          assert f("a") == 1
+          assert f("python") == 6
+          assert f("a b") == 3
+    tests: |
+      tester_longueur(len)
+      for _fausse in (lambda s: len(s.replace(" ", "")), lambda s: len(s) - 1 if s else 0, lambda s: s.count("a"), lambda s: 6):
+          try:
+              tester_longueur(_fausse)
+          except Exception:
+              continue
+          raise AssertionError("tester_longueur laisse passer une fonction fausse")
+
+  # ---------- EX-C20-03 · assert sur une NOUVELLE liste, sans modifier celle reçue
+  - id: EX-C20-03-V1
+    origine: EX-C20-03
+    enonce: "Écrire tester_tri_decroissant(f) qui vérifie avec des assert qu'une fonction f(liste) renvoie une NOUVELLE liste triée par ordre décroissant, sans modifier la liste reçue. Prévoyez au moins : une liste vide, une liste déjà triée, une liste à l'endroit, une liste avec doublons."
+    solution: |
+      def tester_tri_decroissant(f):
+          assert f([]) == []
+          assert f([3, 2, 1]) == [3, 2, 1]
+          assert f([1, 2, 3]) == [3, 2, 1]
+          assert f([2, 1, 2]) == [2, 2, 1]
+          origine = [1, 3, 2]
+          resultat = f(origine)
+          assert resultat == [3, 2, 1]
+          assert origine == [1, 3, 2]
+    tests: |
+      tester_tri_decroissant(lambda l: sorted(l, reverse=True))
+      def _en_place(l):
+          l.sort(reverse=True)
+          return l
+      for _fausse in (lambda l: list(l), lambda l: sorted(set(l), reverse=True), _en_place, lambda l: sorted(l)):
+          try:
+              tester_tri_decroissant(_fausse)
+          except Exception:
+              continue
+          raise AssertionError("tester_tri_decroissant laisse passer une fonction fausse")
+  - id: EX-C20-03-V2
+    origine: EX-C20-03
+    enonce: "Écrire tester_sans_doublons(f) qui vérifie avec des assert qu'une fonction f(liste) renvoie une NOUVELLE liste sans doublons, dans l'ordre de première apparition, sans modifier la liste reçue. Prévoyez au moins : une liste vide, une liste sans doublon, une liste avec doublons, une liste d'éléments tous égaux."
+    solution: |
+      def tester_sans_doublons(f):
+          assert f([]) == []
+          assert f([1, 2, 3]) == [1, 2, 3]
+          assert f([3, 1, 3]) == [3, 1]
+          assert f([2, 2, 2]) == [2]
+          origine = [3, 1, 3]
+          resultat = f(origine)
+          assert resultat == [3, 1]
+          assert origine == [3, 1, 3]
+    tests: |
+      tester_sans_doublons(lambda l: list(dict.fromkeys(l)))
+      def _en_place(l):
+          l[:] = list(dict.fromkeys(l))
+          return l
+      for _fausse in (lambda l: list(l), lambda l: sorted(set(l)), _en_place, lambda l: l[:1]):
+          try:
+              tester_sans_doublons(_fausse)
+          except Exception:
+              continue
+          raise AssertionError("tester_sans_doublons laisse passer une fonction fausse")
+  - id: EX-C20-03-V3
+    origine: EX-C20-03
+    enonce: "Écrire tester_inverse(f) qui vérifie avec des assert qu'une fonction f(liste) renvoie une NOUVELLE liste dans l'ordre inverse, sans modifier la liste reçue. Prévoyez au moins : une liste vide, une liste d'un élément, une liste non triée, une liste avec doublons."
+    solution: |
+      def tester_inverse(f):
+          assert f([]) == []
+          assert f([5]) == [5]
+          assert f([1, 3, 2]) == [2, 3, 1]
+          assert f([1, 1, 2]) == [2, 1, 1]
+          origine = [1, 2, 3]
+          resultat = f(origine)
+          assert resultat == [3, 2, 1]
+          assert origine == [1, 2, 3]
+    tests: |
+      tester_inverse(lambda l: l[::-1])
+      def _en_place(l):
+          l.reverse()
+          return l
+      for _fausse in (lambda l: list(l), lambda l: sorted(l, reverse=True), _en_place, lambda l: l[1:][::-1]):
+          try:
+              tester_inverse(_fausse)
+          except Exception:
+              continue
+          raise AssertionError("tester_inverse laisse passer une fonction fausse")

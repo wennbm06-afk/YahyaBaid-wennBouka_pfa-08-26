@@ -10,8 +10,8 @@ import { useState } from "react";
 import { decouperEnLigne, decouperReponse, lireReference } from "../aide/miseEnForme";
 import { BOUTON_COPIER, BOUTON_COPIE_FAIT, DUREE_COPIE_MS, PREFIXE_SECTION } from "../textes/aide";
 
-/** Paragraphe ou élément de liste, avec code en ligne et accents. */
-function TexteEnLigne({ texte }: { texte: string }) {
+/** Paragraphe ou élément de liste, avec code en ligne et accents (aussi utilisé par le lecteur de mini-cours). */
+export function TexteEnLigne({ texte }: { texte: string }) {
   return (
     <>
       {decouperEnLigne(texte).map((m, i) =>

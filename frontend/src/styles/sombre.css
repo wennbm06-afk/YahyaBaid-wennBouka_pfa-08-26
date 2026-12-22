@@ -1,0 +1,94 @@
+/*
+ * Thème sombre (THEME-1, 22/12/2026, demande du binôme) : actif quand <html data-theme="sombre"> (posé par
+ * theme/theme.ts). Il redéfinit les variables de theme.css, puis les quelques couleurs claires écrites en dur dans
+ * les feuilles d'écran. Mêmes rôles qu'en clair : action violet, maîtrisé sauge, en cours miel, tuteur lavande,
+ * éclaircis pour rester lisibles sur fond sombre. Les panneaux déjà sombres (mini-cours, correction) ne changent pas.
+ */
+
+[data-theme="sombre"] {
+  /* Papier et encre, inversés */
+  --papier: #17151b;
+  --papier-fonce: #221f27;
+  --carte: #1f1c24;
+  --encre: #ece6dc;
+  --encre-douce: #a8a0ad;
+  --trait: #363139;
+
+  /* Couleurs de sens : plus claires, fonds « pâles » devenus des teintes profondes */
+  --violet: #c39af2;
+  --violet-fonce: #d7bbf7;
+  --violet-pale: #2f2440;
+  --sauge: #6cc199;
+  --sauge-pale: #1e3329;
+  --miel: #f0b95a;
+  --miel-pale: #3a2f1b;
+  --lavande: #a197f0;
+  --lavande-pale: #2a2640;
+  --apriori: #4a4450;
+
+  --ombre: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 30px -12px rgba(0, 0, 0, 0.6);
+}
+
+[data-theme="sombre"] body {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1.4px);
+}
+
+/* Couleurs écrites en dur dans les feuilles d'écran */
+[data-theme="sombre"] .erreur {
+  background: linear-gradient(0deg, var(--carte), #2c201d);
+}
+
+[data-theme="sombre"] .poste__fichier {
+  background: var(--carte);
+}
+
+[data-theme="sombre"] .resultat--ok {
+  border-color: #2f5a46;
+}
+
+[data-theme="sombre"] .resultat--ko {
+  border-color: #5c4a26;
+}
+
+[data-theme="sombre"] .evolution__piste {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+[data-theme="sombre"] .note-tuteur {
+  border-color: #3d3760;
+}
+
+[data-theme="sombre"] .note-tuteur h3,
+[data-theme="sombre"] .facteur__valeur {
+  color: #c4bdf7;
+}
+
+[data-theme="sombre"] .barre-maitrise__etat--ok {
+  color: #8fd3b0;
+}
+
+[data-theme="sombre"] .navigation a.active {
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+[data-theme="sombre"] .assistant__tiroir {
+  box-shadow: -12px 0 40px -18px rgba(0, 0, 0, 0.7);
+}
+
+/* Boutons d'action : violet plus profond, pour que le texte blanc reste lisible. :where() garde la
+   spécificité de « button » : les boutons qui ont leur propre couleur (assistant, onglets…) la gardent. */
+:where([data-theme="sombre"]) button,
+:where([data-theme="sombre"]) .bouton {
+  background: #8a4bcc;
+  box-shadow: 0 4px 0 #5a2b8c;
+}
+
+:where([data-theme="sombre"]) button:hover:not(:disabled),
+:where([data-theme="sombre"]) .bouton:hover {
+  background: #9a5cdb;
+}
+
+/* Transition douce au changement de thème (supprimée si l'élève réduit les animations, cf. theme.css) */
+body {
+  transition: background-color 0.25s ease, color 0.25s ease;
+}

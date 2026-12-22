@@ -103,7 +103,7 @@
 
 .noeud:hover .noeud__fond,
 .noeud:focus-visible .noeud__fond {
-  fill: var(--terracotta-pale);
+  fill: var(--violet-pale);
 }
 
 .noeud:focus-visible .noeud__fond {
@@ -122,7 +122,7 @@
 /* Compétence de la prochaine recommandation : halo qui respire et drapeau */
 .noeud__halo {
   fill: none;
-  stroke: var(--terracotta);
+  stroke: var(--violet);
   stroke-width: 2.5;
   stroke-dasharray: 4 4;
   transform-origin: center;
@@ -136,7 +136,7 @@
   font-weight: 800;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  fill: var(--terracotta-fonce);
+  fill: var(--violet-fonce);
   pointer-events: none;
 }
 

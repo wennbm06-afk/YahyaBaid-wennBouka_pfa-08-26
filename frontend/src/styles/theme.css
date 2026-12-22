@@ -15,10 +15,10 @@
   --encre-douce: #6d6672;
   --trait: #eadfce;
 
-  /* Couleurs de sens : action (terracotta), maîtrisé (sauge), en cours (miel), tuteur (lavande) */
-  --terracotta: #e0703f;
-  --terracotta-fonce: #b9532a;
-  --terracotta-pale: #fbe3d6;
+  /* Couleurs de sens : action (violet), maîtrisé (sauge), en cours (miel), tuteur (lavande) */
+  --violet: #8a3fd1;
+  --violet-fonce: #6a2aa8;
+  --violet-pale: #efe2fa;
   --sauge: #4f9a78;
   --sauge-pale: #dcefe5;
   --miel: #e5a43a;
@@ -69,7 +69,7 @@ p {
 }
 
 a {
-  color: var(--terracotta-fonce);
+  color: var(--violet-fonce);
 }
 
 .page {
@@ -86,7 +86,7 @@ a {
 
 .titre-affiche em {
   font-style: italic;
-  color: var(--terracotta);
+  color: var(--violet);
 }
 
 .surtitre {
@@ -94,7 +94,7 @@ a {
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--terracotta-fonce);
+  color: var(--violet-fonce);
   margin-bottom: 0.4rem;
 }
 

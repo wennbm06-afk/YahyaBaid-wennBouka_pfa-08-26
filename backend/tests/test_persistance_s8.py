@@ -64,7 +64,10 @@ def test_migration_appliquee_plusieurs_fois(base_neuve):
     assert [p for _, _, p in avant] == ["P0", "P1", "P2"]
     assert len(contraintes) == 1 and "P0" in contraintes[0][0] and "R0" not in contraintes[0][0]
     assert compter(base_neuve, "competence") == 20 and compter(base_neuve, "prerequis") == 32
-    assert compter(base_neuve, "exercice") == len(charger_banque_demonstrateur())
+    from pfa08.tuteur.variantes import charger_variantes_demonstrateur
+    banque = charger_banque_demonstrateur()                  # VAR-1 (22/12) : banque et variantes, sans doublon
+    variantes = charger_variantes_demonstrateur({e["id"]: e for e in banque})
+    assert compter(base_neuve, "exercice") == len(banque) + len(variantes)
     assert compter(base_neuve, "interaction") == 1
     StockagePostgres(base_neuve).initialiser()                # passage de plus sur une base déjà migrée
     with psycopg.connect(base_neuve) as cx:

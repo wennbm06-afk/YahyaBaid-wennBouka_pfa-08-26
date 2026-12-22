@@ -35,39 +35,6 @@
   outline-offset: 1px;
 }
 
-.aide__niveaux {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  border: 0;
-  padding: 0;
-  margin: 0;
-}
-
-.aide__niveaux legend {
-  margin-bottom: 0.35rem;
-}
-
-.aide__niveau {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  padding: 0.25rem 0.7rem;
-  border: 1px solid var(--trait);
-  border-radius: 999px;
-  cursor: pointer;
-  font-size: 0.9rem;
-}
-
-.aide__niveau input {
-  accent-color: var(--lavande);
-}
-
-.aide__niveau--choisi {
-  background: var(--lavande-pale);
-  border-color: var(--lavande);
-}
-
 .aide__reponse {
   margin-top: 0.9rem;
   padding: 1rem 1.1rem;

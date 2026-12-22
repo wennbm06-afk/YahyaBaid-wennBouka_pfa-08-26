@@ -11,12 +11,15 @@ import * as monaco from "monaco-editor";
 // Chemin conforme au champ « exports » de monaco-editor 0.58 (« ./* » → « ./esm/vs/*.js »).
 import EditorWorker from "monaco-editor/editor/editor.worker?worker";
 
+import { useTheme } from "../theme/theme";
+
 // Python n'a besoin que du worker générique (coloration et édition ; aucune analyse côté navigateur).
 window.MonacoEnvironment = { getWorker: () => new EditorWorker() };
 loader.config({ monaco });
 
-/** Nom du thème Monaco de l'interface. */
+/** Noms des thèmes Monaco de l'interface : clair (« carnet ») et sombre (THEME-1). */
 const THEME = "carnet";
+const THEME_SOMBRE = "carnet-sombre";
 
 /**
  * Déclare le thème « carnet » (idempotent : Monaco remplace un thème redéfini). Les couleurs reprennent les
@@ -27,7 +30,7 @@ function declarerTheme(m: typeof monaco): void {
     base: "vs",
     inherit: true,
     rules: [
-      { token: "keyword", foreground: "b9532a", fontStyle: "bold" },
+      { token: "keyword", foreground: "6a2aa8", fontStyle: "bold" },
       { token: "string", foreground: "3f7f62" },
       { token: "number", foreground: "6a5acd" },
       { token: "comment", foreground: "9a8f80", fontStyle: "italic" },
@@ -36,10 +39,30 @@ function declarerTheme(m: typeof monaco): void {
       "editor.background": "#fffdf8",
       "editor.lineHighlightBackground": "#fbf1e2",
       "editorLineNumber.foreground": "#c9bca8",
-      "editorLineNumber.activeForeground": "#b9532a",
-      "editorCursor.foreground": "#e0703f",
-      "editor.selectionBackground": "#f6d9c4",
+      "editorLineNumber.activeForeground": "#6a2aa8",
+      "editorCursor.foreground": "#8a3fd1",
+      "editor.selectionBackground": "#e6d6f7",
       "editorIndentGuide.background1": "#f0e6d6",
+    },
+  });
+  // Jumeau sombre : mêmes rôles, valeurs reprises de styles/sombre.css.
+  m.editor.defineTheme(THEME_SOMBRE, {
+    base: "vs-dark",
+    inherit: true,
+    rules: [
+      { token: "keyword", foreground: "c39af2", fontStyle: "bold" },
+      { token: "string", foreground: "8fd3b0" },
+      { token: "number", foreground: "b3a9f2" },
+      { token: "comment", foreground: "8c8492", fontStyle: "italic" },
+    ],
+    colors: {
+      "editor.background": "#1f1c24",
+      "editor.lineHighlightBackground": "#2a2630",
+      "editorLineNumber.foreground": "#5e5766",
+      "editorLineNumber.activeForeground": "#c39af2",
+      "editorCursor.foreground": "#c39af2",
+      "editor.selectionBackground": "#3d3350",
+      "editorIndentGuide.background1": "#34303a",
     },
   });
 }
@@ -55,13 +78,14 @@ interface ProprietesEditeurCode {
 
 /** Éditeur de code Python contrôlé (la valeur est gardée par la page parente). */
 export function EditeurCode({ valeur, surChangement, lectureSeule = false }: ProprietesEditeurCode) {
+  const theme = useTheme();
   return (
     <div className="editeur" aria-label="Éditeur de code Python">
       <Editor
         height="340px"
         defaultLanguage="python"
         value={valeur}
-        theme={THEME}
+        theme={theme === "sombre" ? THEME_SOMBRE : THEME}
         beforeMount={declarerTheme}
         onChange={(code) => surChangement(code ?? "")}
         options={{

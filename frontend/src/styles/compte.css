@@ -33,7 +33,7 @@
 .compte__onglet--actif:hover:not(:disabled) {
   background: var(--carte);
   color: var(--encre);
-  border-bottom-color: var(--terracotta);
+  border-bottom-color: var(--violet);
 }
 
 .compte__formulaire {
@@ -171,7 +171,7 @@
 }
 
 .profil__menu .profil__deconnexion {
-  color: var(--terracotta-fonce);
+  color: var(--violet-fonce);
 }
 
 /* ---------- Écran Profil ---------- */

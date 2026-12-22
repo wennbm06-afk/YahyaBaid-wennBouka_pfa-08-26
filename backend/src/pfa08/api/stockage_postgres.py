@@ -27,6 +27,7 @@ from pfa08.api.stockage_commun import Enregistrement, uuid_apprenant
 from pfa08.chemins import RACINE_BACKEND
 from pfa08.knowledge_tracing.etat import MiseAJour
 from pfa08.tuteur.banque import CLE_VERSION, charger_banque_demonstrateur
+from pfa08.tuteur.variantes import charger_variantes_demonstrateur
 from pfa08.tuteur.emission import LigneRecommandation, controler_emission
 from pfa08.tuteur.incidents import IncidentCorrection
 from pfa08.tuteur.version_etat import VersionEtat
@@ -57,6 +58,8 @@ class StockagePostgres:
             cur.execute((RACINE_BACKEND / "sql/migration_s8_versions.sql").read_text(encoding="utf-8"))
             # UI-1 (22/12/2026) : comptes et sessions des apprenants (ajout seul, idempotent).
             cur.execute((RACINE_BACKEND / "sql/migration_comptes.sql").read_text(encoding="utf-8"))
+            # CORR-1 (22/12/2026) : corrections vues, table ajoutée seule.
+            cur.execute((RACINE_BACKEND / "sql/migration_corrections.sql").read_text(encoding="utf-8"))
             for c in comp["competences"]:
                 cur.execute("INSERT INTO competence VALUES (%s,%s,%s,%s,%s) ON CONFLICT (competence_id) DO UPDATE "
                             "SET nom=EXCLUDED.nom, niveau=EXCLUDED.niveau, noyau=EXCLUDED.noyau, version_ref=EXCLUDED.version_ref",
@@ -65,7 +68,8 @@ class StockagePostgres:
                 cur.execute("INSERT INTO prerequis VALUES (%s,%s,%s,%s,%s) ON CONFLICT (source, cible) DO UPDATE "
                             "SET type=EXCLUDED.type, statut=EXCLUDED.statut, justification=EXCLUDED.justification",
                             (a["source"], a["cible"], a["type"], a["statut"], a["justification"]))
-            for e in banque:
+            # VAR-1 : les variantes aussi (une soumission sur une variante référence la table exercice).
+            for e in banque + list(charger_variantes_demonstrateur({e["id"]: e for e in banque}).values()):
                 cur.execute("INSERT INTO exercice VALUES (%s,%s,%s,%s,%s,%s,%s,%s) ON CONFLICT (exercice_id) DO NOTHING",
                             (e["id"], e["competence"], e["difficulte"], e["type"], e["enonce"], e["tests"], e["statut"], e[CLE_VERSION]))
 

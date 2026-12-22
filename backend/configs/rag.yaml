@@ -125,6 +125,9 @@ reponse:
   # Réponse extractive : les paragraphes des passages retenus qui partagent le plus de mots avec la question,
   # dans l'ordre du texte, tronqués à `caracteres_max`. Le niveau d'aide fixe le volume ; aucun niveau ne donne le
   # code d'un exercice de la banque (garde-fou appliqué à la réponse complète).
+  # UI-7 (22/12/2026) : un paragraphe retenu qui annonce un exemple (il finit par « : ») est suivi de cet exemple
+  # (bloc de code qui le suit dans le passage), au lieu d'une annonce sans exemple. Le garde-fou s'applique toujours.
+  joindre_exemple_annonce: true
   niveaux:
     rappel:      {passages: 1, paragraphes: 1, caracteres_max: 400}
     indice:      {passages: 1, paragraphes: 2, caracteres_max: 700}

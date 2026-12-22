@@ -15,7 +15,7 @@
   padding: 0.65rem 1.1rem;
   background: var(--carte);
   border: 1px solid var(--trait);
-  border-left: 5px solid var(--terracotta);
+  border-left: 5px solid var(--violet);
   border-radius: var(--rayon-petit);
 }
 
@@ -38,7 +38,7 @@
 .bandeau-objectif__lien {
   margin-left: auto;
   font-weight: 700;
-  color: var(--terracotta-fonce);
+  color: var(--violet-fonce);
 }
 
 .bandeau-objectif__lien + button.lien {
@@ -109,7 +109,7 @@
 }
 
 .noeud--objectif .noeud__fond {
-  stroke: var(--terracotta);
+  stroke: var(--violet);
   stroke-width: 3;
 }
 

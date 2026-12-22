@@ -45,6 +45,10 @@ banques_exercices:
   - domain_model/exercises/echantillon_v0.yaml
   - domain_model/exercises/banque_v1.yaml
 
+# Variantes (VAR-1, 22/12/2026) : 3 par exercice, même question avec d'autres noms et valeurs ; servies seulement
+# après une correction vue, jamais recommandées d'office (pfa08/tuteur/variantes.py).
+variantes_exercices: domain_model/exercises/variantes_v1.yaml
+
 # Objectif choisi par l'apprenant (pfa08/tuteur/objectif.py, journal du 13/12/2026). Le tuteur recommande un
 # exercice de l'objectif et PROPOSE, sans l'imposer, de consolider les prérequis non maîtrisés du chemin.
 # types_arcs_chemin : arcs remontés pour trouver ce chemin. Les arcs « approfondissement » en sont exclus :
@@ -67,3 +71,7 @@ comptes:
   blocage_s: 300
   # scrypt : n = 2^14, r = 8, p = 1 (paramètres interactifs recommandés par l'auteur de scrypt), clé de 32 octets.
   scrypt: {n: 16384, r: 8, p: 1, longueur_cle: 32}
+
+# Mini-cours avant chaque exercice (COURS-1, 22/12/2026) : étapes citées mot pour mot du tutoriel officiel.
+cours:
+  fichier: cours/mini_cours.yaml

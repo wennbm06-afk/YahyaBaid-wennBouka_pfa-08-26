@@ -231,3 +231,40 @@ export interface ProfilPublic {
   cree_le: string;
   sessions_actives: number;
 }
+
+// ---------- mini-cours (COURS-1, 22/12/2026) : miroir de backend/src/pfa08/api/contrats_cours.py
+
+/** Une étape d'un mini-cours : citation du tutoriel (phrase et/ou exemple de code). */
+export interface EtapeCours {
+  passage_id: string;
+  titre_section: string;
+  texte: string | null;
+  code: string | null;
+}
+
+/** GET /cours/{competence} : étapes vides si le tutoriel ne couvre pas la compétence. */
+export interface CoursPublic {
+  competence_id: string;
+  nom: string;
+  document: string;
+  version: string;
+  etapes: EtapeCours[];
+}
+
+// ---------- corrections (CORR-1, 22/12/2026) : miroir de backend/src/pfa08/api/contrats_corrections.py
+
+/** POST /corrections : solution de référence (jamais les tests) et exercice similaire pour valider. */
+export interface CorrectionPublique {
+  exercice_id: string;
+  competence_id: string;
+  solution: string;
+  exercice_similaire: string | null;
+}
+
+/** POST /essais : code corrigé sans être enregistré ni compté. */
+export interface ResultatEssai {
+  correct: boolean | null;
+  statut_execution: ResultatInteraction["statut_execution"];
+  verdict: Verdict;
+  compte: false;
+}
