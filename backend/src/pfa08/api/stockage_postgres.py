@@ -13,6 +13,7 @@ Garanties :
      BKT, verdict et version du correcteur, écrits dans la même transaction que l'interaction ;
   7. émissions (B3) : une recommandation émise par POST /recommandations est écrite avec sa réponse dans une seule
      transaction, sous verrou de son identifiant ; la même émission renvoie la réponse gardée.
+HISTO-1 (23/12/2026) : reponses_passees relit la table interaction (lecture seule, aucun changement du schéma).
 Séparé de stockage.py le 17/12/2026 (S8, étape B3).
 """
 from __future__ import annotations
@@ -29,6 +30,7 @@ from pfa08.knowledge_tracing.etat import MiseAJour
 from pfa08.tuteur.banque import CLE_VERSION, charger_banque_demonstrateur
 from pfa08.tuteur.variantes import charger_variantes_demonstrateur
 from pfa08.tuteur.emission import LigneRecommandation, controler_emission
+from pfa08.tuteur.historique import ReponsePassee
 from pfa08.tuteur.incidents import IncidentCorrection
 from pfa08.tuteur.version_etat import VersionEtat
 
@@ -151,6 +153,13 @@ class StockagePostgres:
             cur.execute("SELECT exercice_id, correct FROM interaction WHERE apprenant_id=%s ORDER BY interaction_id",
                         (uuid_apprenant(apprenant),))
             return [(e, bool(c)) for e, c in cur.fetchall()]
+
+    def reponses_passees(self, apprenant: str, limite: int) -> list[ReponsePassee]:
+        """HISTO-1 (23/12/2026) : lecture seule de la table interaction, la plus récente d'abord."""
+        with self._cx() as cx, cx.cursor() as cur:
+            cur.execute("""SELECT exercice_id, horodatage, correct, statut_execution, reponse FROM interaction
+                           WHERE apprenant_id=%s ORDER BY interaction_id DESC LIMIT %s""", (uuid_apprenant(apprenant), limite))
+            return [ReponsePassee(e, h, bool(c), s, r) for e, h, c, s, r in cur.fetchall()]
 
     def enregistrer_recommandation(self, apprenant: str, exercice_id: str, politique: str, score: float, justification: dict):
         aid = uuid_apprenant(apprenant)

@@ -1,4 +1,4 @@
-"""R11 : une réponse d'exercice traverse correction isolée -> BKT -> contrat de sortie sans ambiguïté."""
+"""R11 : une réponse d'exercice traverse correction avec isolation par processus -> BKT -> contrat de sortie sans ambiguïté."""
 import pytest
 
 pytest.importorskip("httpx")

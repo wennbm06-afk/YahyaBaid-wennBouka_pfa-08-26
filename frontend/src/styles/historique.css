@@ -1,0 +1,130 @@
+/*
+ * Historique des réponses, page Profil (HISTO-1, 23/12/2026). Variables dans theme.css (redéfinies par sombre.css) ;
+ * bloc de code aux couleurs de celui de la correction (correction.css), lisible en clair comme en sombre.
+ */
+
+.historique {
+  margin-top: 1.25rem;
+}
+
+.historique__barre {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin: 0.75rem 0;
+}
+
+.historique__filtres {
+  display: inline-flex;
+  gap: 0.3rem;
+  padding: 0.25rem;
+  border-radius: 999px;
+  background: var(--papier-fonce);
+}
+
+/* Les filtres ne prennent pas le style plein des boutons d'action (composants.css). */
+button.historique__filtre {
+  padding: 0.3rem 0.9rem;
+  font-size: 0.9rem;
+  background: transparent;
+  color: var(--encre-douce);
+  box-shadow: none;
+}
+
+button.historique__filtre--actif,
+button.historique__filtre:hover:not(:disabled) {
+  background: var(--carte);
+  color: var(--encre);
+  box-shadow: none;
+}
+
+.historique__liste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.historique__ligne {
+  border: 1px solid var(--trait);
+  border-left: 4px solid var(--sauge);
+  border-radius: var(--rayon-petit);
+  background: var(--carte);
+}
+
+.historique__ligne--faux {
+  border-left-color: var(--miel);
+}
+
+.historique__resume {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.9rem;
+  padding: 0.6rem 0.9rem;
+  cursor: pointer;
+}
+
+.historique__date {
+  font-size: 0.88rem;
+  color: var(--encre-douce);
+  min-width: 10.5rem;
+}
+
+.historique__verdict {
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  background: var(--sauge-pale);
+}
+
+.historique__verdict--faux {
+  background: var(--miel-pale);
+}
+
+.historique__exercice {
+  font-weight: 600;
+}
+
+.historique__id {
+  font-weight: 400;
+  color: var(--encre-douce);
+  font-size: 0.88rem;
+}
+
+.historique__marque {
+  font-size: 0.8rem;
+  padding: 0.05rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--trait);
+  color: var(--encre-douce);
+}
+
+.historique__detail {
+  padding: 0 0.9rem 0.8rem;
+}
+
+.historique__titre {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--encre-douce);
+  margin: 0.6rem 0 0.2rem;
+}
+
+.historique__code {
+  margin: 0;
+  padding: 0.8rem 1rem;
+  border-radius: var(--rayon-petit);
+  background: #26232b;
+  color: #f4efe6;
+  font-family: Consolas, "Cascadia Mono", "Courier New", monospace;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  overflow-x: auto;
+  white-space: pre;
+}

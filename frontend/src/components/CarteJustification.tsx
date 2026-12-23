@@ -30,6 +30,8 @@ interface ProprietesCarteJustification {
   maitrisesExactes?: Record<string, number>;
   /** Contenu ajouté en bas de la note (ex. bouton « Relever le défi »). */
   action?: ReactNode;
+  /** Phrase placée sous le titre (ex. « Si vous en faites votre objectif… », POURQUOI-1). */
+  preambule?: string;
 }
 
 /** Un facteur de la formule P2 : valeur et ce qu'elle mesure. */
@@ -44,7 +46,7 @@ function Facteur({ nom, valeur, explication }: { nom: string; valeur: number; ex
 }
 
 /** Note « Pourquoi cet exercice ? » ; n'affiche que les composantes présentes pour la politique utilisée. */
-export function CarteJustification({ recommandation, nomCompetence, maitrisesExactes, action }: ProprietesCarteJustification) {
+export function CarteJustification({ recommandation, nomCompetence, maitrisesExactes, action, preambule }: ProprietesCarteJustification) {
   const j = recommandation.justification;
   // Valeur exacte de l'état si elle existe ; sinon valeur de la justification (compétence non travaillée : L0).
   const maitriseAffichee = (competence: string, arrondie: number): number => maitrisesExactes?.[competence] ?? arrondie;
@@ -59,6 +61,7 @@ export function CarteJustification({ recommandation, nomCompetence, maitrisesExa
     return (
       <section className="note-tuteur">
         <h3>Recommandation</h3>
+        {preambule && <p className="note-tuteur__preambule">{preambule}</p>}
         <p>{messages[recommandation.statut]}</p>
       </section>
     );
@@ -66,6 +69,7 @@ export function CarteJustification({ recommandation, nomCompetence, maitrisesExa
   return (
     <section className="note-tuteur">
       <h3>{TITRE_POURQUOI}</h3>
+      {preambule && <p className="note-tuteur__preambule">{preambule}</p>}
       {motif.accroche && <p className="note-tuteur__accroche">{motif.accroche}</p>}
       {motif.phrases.map((phrase) => (
         <p key={phrase} className="note-tuteur__phrase">

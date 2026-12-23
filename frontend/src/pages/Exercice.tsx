@@ -3,7 +3,7 @@
  *
  * Parcours : POST /recommandations (exercice choisi par le tuteur, enregistré une fois par émission, B3 du
  * 17/12/2026 ; GET jusque-là) -> GET /exercices/{id} (énoncé,
- * sans tests) -> POST /interactions (correction isolée et mise à jour de la maîtrise) -> « Exercice suivant ».
+ * sans tests) -> POST /interactions (correction avec isolation par processus et mise à jour de la maîtrise) -> « Exercice suivant ».
  * Avec un objectif (journal du 13/12/2026) : la recommandation porte sur la compétence choisie et le tuteur
  * propose des prérequis à consolider. « Faire cet exercice » ouvre un détour par l'exercice d'un prérequis
  * (lu par l'aperçu : la recommandation de l'objectif, déjà enregistrée, ne l'est pas une deuxième fois), puis

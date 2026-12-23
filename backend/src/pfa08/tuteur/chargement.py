@@ -36,4 +36,5 @@ def charger_tuteur(stockage: Stockage, regle: RegleMaitrise | None = None) -> Tu
                     regle)
     tuteur.variantes = charger_variantes_demonstrateur(exercices)   # VAR-1 : hors recommandation
     tuteur.parcours_actif = bool(demonstrateur["parcours"]["finir_competence_en_cours"])   # PARCOURS-1
+    tuteur.reponses_max = int(demonstrateur["historique"]["reponses_max"])                 # HISTO-1
     return tuteur

@@ -4,6 +4,7 @@
  * Données lues par l'API seulement : GET /moi (compte), GET /competences (nom de l'objectif), GET /etat (résumé).
  * Actions : choisir ou abandonner l'objectif (gardé dans le navigateur, session/objectif.ts), changer de mot de
  * passe (les autres sessions sont fermées par l'API), se déconnecter partout (ferme aussi cette session).
+ * HISTO-1 (23/12/2026) : historique des réponses (GET /historique), sous la grille (components/HistoriqueReponses.tsx).
  */
 import { type FormEvent, useState } from "react";
 import { Link } from "react-router";
@@ -13,6 +14,7 @@ import { changerMotDePasse, deconnecterPartout, lireProfil } from "../api/compte
 import { lireEtat, lireReferentiel } from "../api/tuteur";
 import { ChampMotDePasse } from "../components/ChampMotDePasse";
 import { EncartLimites } from "../components/EncartLimites";
+import { HistoriqueReponses } from "../components/HistoriqueReponses";
 import { Chargement, MessageErreur } from "../components/Etat";
 import { MOT_DE_PASSE_LONGUEUR_MIN } from "../config";
 import { dateLongue } from "../format";
@@ -212,6 +214,7 @@ export function Profil({ apprenantId, objectif, choisirObjectif }: ProprietesPro
           </button>
         </section>
       </div>
+      <HistoriqueReponses apprenantId={apprenantId} nomCompetence={nomCompetence} />
       {/* Limites du démonstrateur (B1) : ici depuis UI-6, plus en bas de chaque écran. */}
       <EncartLimites />
     </div>

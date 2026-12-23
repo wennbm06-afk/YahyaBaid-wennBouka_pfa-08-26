@@ -6,6 +6,7 @@ Jalons : défini dans service.py au découpage du 11/12/2026 ; déplacé ici en 
 méthodes des incidents de correction l'ont allongé (service.py approchait 300 lignes).
 S8, B3 (17/12/2026) : traiter reçoit la version de l'état (tuteur/version_etat.py) ; méthode emettre
 (recommandation idempotente, tuteur/emission.py).
+HISTO-1 (23/12/2026) : méthode reponses_passees (historique détaillé, tuteur/historique.py).
 """
 from __future__ import annotations
 
@@ -14,6 +15,7 @@ from typing import Any, Callable, Protocol
 
 from pfa08.knowledge_tracing.etat import MiseAJour
 from pfa08.tuteur.emission import LigneRecommandation
+from pfa08.tuteur.historique import ReponsePassee
 from pfa08.tuteur.incidents import IncidentCorrection
 from pfa08.tuteur.version_etat import VersionEtat
 
@@ -51,6 +53,10 @@ class Stockage(Protocol):
 
     def historique(self, apprenant: str) -> list[tuple[str, bool]]:
         """Suite chronologique des (exercice_id, correct) de l'apprenant."""
+        ...
+
+    def reponses_passees(self, apprenant: str, limite: int) -> list[ReponsePassee]:
+        """Les `limite` dernières réponses comptées de l'apprenant, de la plus récente à la plus ancienne (HISTO-1)."""
         ...
 
     def enregistrer_recommandation(self, apprenant: str, exercice_id: str, politique: str, score: float,

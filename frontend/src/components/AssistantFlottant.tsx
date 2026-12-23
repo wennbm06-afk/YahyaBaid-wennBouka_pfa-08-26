@@ -2,12 +2,14 @@
  * Assistant flottant (étape UI-4, 22/12/2026) : un bouton toujours visible ouvre l'aide pédagogique dans un tiroir,
  * sur tous les écrans, au lieu d'un panneau fixe dans la colonne de l'exercice.
  *
- * * Ouvert puis non épinglé : le tiroir se referme avec Échap, le bouton de fermeture, ou un changement d'écran.
+ * * Ouvert puis non épinglé : le tiroir se referme avec Échap, le bouton de fermeture, un changement d'écran, ou
+ *   un clic ailleurs dans la page (ASSIST-1, 23/12/2026, demande du binôme).
  * * Épinglé : il reste ouvert à côté du travail, d'un écran à l'autre ; le choix est gardé dans le navigateur
  *   (CLE_STOCKAGE_ASSISTANT_EPINGLE). Sur un écran étroit, il recouvre la page (pas de place pour deux colonnes).
  * * Raccourci clavier : Alt + A ouvre ou ferme l'assistant.
  * L'exercice ouvert (session/exerciceCourant.tsx) est joint aux questions ; ailleurs, la question est générale.
- * Le contenu (question, niveaux, réponse citée) est celui de PanneauAide ; il est gardé quand on referme le tiroir.
+ * Le contenu (question, réponse citée) est celui de PanneauAide ; il est gardé quand on referme le tiroir, quelle
+ * qu'en soit la façon.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router";
@@ -75,6 +77,17 @@ export function AssistantFlottant({ apprenantId }: { apprenantId: string }) {
     if (!epingle) setOuvert(false);
     // Dépendance volontairement réduite à pathname : seul un changement d'écran doit refermer le tiroir.
   }, [pathname]);
+
+  // Non épinglé : un clic hors du tiroir le referme, sans reprendre le focus (il va là où l'on a cliqué). Phase de
+  // capture : le clic est vu même si un composant de la page (l'éditeur, par exemple) arrête sa propagation.
+  useEffect(() => {
+    if (!ouvert || epingle) return;
+    function surClic(e: PointerEvent): void {
+      if (tiroir.current && !tiroir.current.contains(e.target as Node)) setOuvert(false);
+    }
+    document.addEventListener("pointerdown", surClic, true);
+    return () => document.removeEventListener("pointerdown", surClic, true);
+  }, [ouvert, epingle]);
 
   // Échap referme (si non épinglé) ; Alt + A ouvre ou ferme, partout.
   useEffect(() => {

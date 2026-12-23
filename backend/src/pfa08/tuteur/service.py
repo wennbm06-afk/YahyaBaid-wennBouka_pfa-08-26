@@ -1,4 +1,4 @@
-"""Service du tuteur : réponse -> correction isolée -> mise à jour BKT persistée -> recommandation.
+"""Service du tuteur : réponse -> correction avec isolation par processus -> mise à jour BKT persistée -> recommandation.
 
 Rôle : la logique métier que l'API exécutait jusqu'ici dans ses routes (api/app.py jusqu'au 11/12/2026).
 Les routes HTTP (api/routes/) ne font plus que valider la requête, appeler ce service et mettre en forme
@@ -59,7 +59,7 @@ class CompetenceInconnue(LookupError):
 
 
 class Tuteur:
-    """Assemble correction isolée, suivi BKT et recommandation autour d'un stockage.
+    """Assemble correction avec isolation par processus, suivi BKT et recommandation autour d'un stockage.
 
     Paramètres :
         stockage : persistance des états de maîtrise et de l'historique (contrat Stockage).
@@ -87,6 +87,7 @@ class Tuteur:
         # PARCOURS-1 : finir la compétence commencée (tuteur/parcours.py) ; activé par demonstrateur.yaml. Les
         # corrections vues (CORR-1) sont fournies par l'API : apprenant -> identifiants.
         self.parcours_actif = False
+        self.reponses_max = 0       # HISTO-1 : fixé par chargement.py (historique.reponses_max)
         self.corrections_vues: Callable[[str], set[str]] = lambda apprenant_id: set()
         self.referentiel = referentiel
         # A priori Python : aucun paramètre ASSISTments transféré (expertise S1 §2.2).

@@ -15,7 +15,7 @@
 | `knowledge_tracing/configurations.py` | Configurations du suivi S6 (a priori BKT + règle), lues dans `backend/configs/evaluation_s6.yaml` | S6, testé ; non activé dans l'API |
 | `recommendation/` | Politiques P0–P2 (R0–R2 en S5, renommées en S6), scénarios de contrôle, simulateur indépendant | Réalisé en S5, testé |
 | `tutoring/` | Assistant RAG | S7–S8 |
-| `tuteur/service.py` | Orchestration du démonstrateur : correction isolée → mise à jour BKT persistée → recommandation (configuration K_ref) | Extrait des routes le 11/12/2026, comportement identique |
+| `tuteur/service.py` | Orchestration du démonstrateur : correction avec isolation par processus → mise à jour BKT persistée → recommandation (configuration K_ref) | Extrait des routes le 11/12/2026, comportement identique |
 | `tuteur/catalogue.py` | Vues publiques du référentiel et des exercices (liste blanche : jamais de tests ni de solution) | Étape 3, 11/12/2026 |
 | `tuteur/banque.py` | Banque du démonstrateur : réunion des fichiers listés dans `configs/demonstrateur.yaml` (v0 + v1, 45 exercices), identifiants uniques, version de chaque fichier gardée | 13/12/2026 |
 | `tuteur/objectif.py` | Objectif choisi par l'apprenant : exercice de l'objectif par la politique demandée sur une banque restreinte, prérequis du chemin non maîtrisés proposés (score P2) ; `politiques.py` n'est pas modifié | 13/12/2026 |

@@ -9,6 +9,8 @@
  * tuteur) ; l'objectif et les prérequis que le tuteur propose de consolider sont marqués sur la carte.
  * PARCOURS-1 (22/12/2026) : compteur « réussis / total » sur chaque compétence travaillée ; une compétence quittée
  * avant d'en avoir réussi tous les exercices (choix d'un objectif) est marquée « incomplète ».
+ * POURQUOI-1 (23/12/2026) : la compétence touchée est signalée au parent (surSelection), qui montre sous la carte
+ * le « Pourquoi cet exercice ? » de l'exercice qu'elle donnerait.
  * Jalons : refonte « carnet de progression » (journal du 12/12/2026) ; objectif choisi (13/12/2026).
  */
 import { useMemo, useState } from "react";
@@ -38,6 +40,8 @@ interface ProprietesCarteCompetences {
   prerequisProposes: string[];
   /** Choisit une compétence comme objectif ; null rend la main au tuteur. */
   surChoixObjectif: (competence: string | null) => void;
+  /** Facultatif : appelé quand l'apprenant touche une compétence (sa fiche s'ouvre). */
+  surSelection?: (competence: string) => void;
 }
 
 /** État d'une compétence, qui fixe sa couleur sur la carte et dans la légende. */
@@ -65,10 +69,16 @@ export function CarteCompetences({
   objectif,
   prerequisProposes,
   surChoixObjectif,
+  surSelection,
 }: ProprietesCarteCompetences) {
   const disposition = useMemo(() => disposer(competences, GEOMETRIE_CARTE), [competences]);
   const [selection, setSelection] = useState<string | null>(objectif ?? competenceVisee);
   const { rayon } = GEOMETRIE_CARTE;
+  /** Ouvre la fiche d'une compétence et le signale au parent. */
+  const choisir = (id: string): void => {
+    setSelection(id);
+    surSelection?.(id);
+  };
   const circonference = 2 * Math.PI * rayon;
 
   const valeur = (id: string) => maitrise[id] ?? maitriseInitiale;
@@ -129,11 +139,11 @@ export function CarteCompetences({
                 role="button"
                 aria-pressed={c.id === selection}
                 aria-label={`${c.id} ${c.nom} : ${pourcentage(valeur(c.id))}, ${LIBELLES_ETAT[e]}${estObjectif ? ", votre objectif" : ""}${propose ? ", prérequis proposé" : ""}${visee ? ", prochain défi" : ""}${compteur(c.id) ? `, ${compteur(c.id)} exercices réussis` : ""}${incomplete(c.id) ? `, ${P.LIBELLE_INCOMPLETE}` : ""}`}
-                onClick={() => setSelection(c.id)}
+                onClick={() => choisir(c.id)}
                 onKeyDown={(ev) => {
                   if (ev.key === "Enter" || ev.key === " ") {
                     ev.preventDefault();
-                    setSelection(c.id);
+                    choisir(c.id);
                   }
                 }}
               >

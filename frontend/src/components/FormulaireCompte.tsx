@@ -3,14 +3,16 @@
  *
  * Les règles de saisie sont vérifiées ici pour guider l'apprenant, puis par l'API, qui seule fait foi (pseudonyme
  * unique à la casse près : 409 ; identifiants faux : 401 ; trop de tentatives : 429). En cas de succès, la session
- * reçue est confiée à session/session.tsx et l'apprenant est conduit à son exercice.
+ * reçue est confiée à session/session.tsx ; App.tsx conduit alors l'apprenant à l'écran de bienvenue (après une
+ * inscription) ou à son exercice (ACCUEIL-1, 23/12/2026 : la navigation n'est plus faite ici, elle se croisait avec
+ * celle d'App.tsx et menait à la progression).
  */
 import { type FormEvent, useState } from "react";
-import { useNavigate } from "react-router";
 
 import { ErreurApi } from "../api/client";
 import { connecter, inscrire } from "../api/comptes";
 import { MOT_DE_PASSE_LONGUEUR_MIN } from "../config";
+import { noterSession } from "../session/bienvenue";
 import { pseudonymeValide } from "../session/pseudonyme";
 import { useSession } from "../session/session";
 import {
@@ -52,7 +54,6 @@ function messageDe(erreur: unknown, mode: ModeCompte): string {
 
 export function FormulaireCompte({ modeInitial = "connexion" }: { modeInitial?: ModeCompte }) {
   const { ouvrir, perdue } = useSession();
-  const naviguer = useNavigate();
   const [mode, setMode] = useState<ModeCompte>(modeInitial);
   const [pseudonyme, setPseudonyme] = useState("");
   const [motDePasse, setMotDePasse] = useState("");
@@ -86,8 +87,8 @@ export function FormulaireCompte({ modeInitial = "connexion" }: { modeInitial?: 
     setErreur(null);
     try {
       const session = await (inscription ? inscrire : connecter)(pseudonyme.trim(), motDePasse);
+      noterSession(window.localStorage, session.pseudonyme, inscription); // lu par App.tsx pour la destination
       ouvrir(session);
-      naviguer("/exercice");
     } catch (e) {
       setErreur(messageDe(e, mode));
     } finally {

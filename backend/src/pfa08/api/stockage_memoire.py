@@ -2,7 +2,7 @@
 
 Même contrat que StockagePostgres (tuteur/contrat_stockage.py) : idempotence par requete_id, sérialisation des
 mises à jour (verrou), incidents sans mise à jour (B2), états versionnés et émissions idempotentes (B3).
-Séparé de stockage.py le 17/12/2026 (S8, étape B3).
+Séparé de stockage.py le 17/12/2026 (S8, étape B3). HISTO-1 (23/12/2026) : réponses passées détaillées.
 """
 from __future__ import annotations
 
@@ -14,6 +14,7 @@ from typing import Any, Callable
 from pfa08.api.stockage_commun import Enregistrement
 from pfa08.knowledge_tracing.etat import MiseAJour
 from pfa08.tuteur.emission import LigneRecommandation, controler_emission
+from pfa08.tuteur.historique import ReponsePassee
 from pfa08.tuteur.incidents import IncidentCorrection
 from pfa08.tuteur.version_etat import VersionEtat
 
@@ -29,6 +30,7 @@ class StockageMemoire:
         self._prior: dict[tuple[str, str], float] = {}
         self._par_requete: dict[uuid.UUID, Enregistrement] = {}
         self._historique: dict[str, list[tuple[str, bool]]] = {}
+        self._reponses: dict[str, list[ReponsePassee]] = {}        # HISTO-1 : comme la table interaction
         self._n = 0
         self._incidents: list[tuple[IncidentCorrection, str]] = []      # (incident, code soumis)
 
@@ -45,6 +47,8 @@ class StockageMemoire:
             e = Enregistrement(self._n, correct, statut, competence, maj, modele, version=version)
             self._par_requete[requete_id] = e
             self._historique.setdefault(apprenant, []).append((exercice_id, correct))
+            self._reponses.setdefault(apprenant, []).append(
+                ReponsePassee(exercice_id, datetime.now(timezone.utc), correct, statut, reponse))
             return e
 
     def maitrises(self, apprenant: str) -> dict[str, float]:
@@ -52,6 +56,10 @@ class StockageMemoire:
 
     def historique(self, apprenant: str) -> list[tuple[str, bool]]:
         return list(self._historique.get(apprenant, []))
+
+    def reponses_passees(self, apprenant: str, limite: int) -> list[ReponsePassee]:
+        with self._verrou:
+            return list(reversed(self._reponses.get(apprenant, [])))[:limite]
 
     def enregistrer_recommandation(self, apprenant: str, exercice_id: str, politique: str, score: float, justification: dict):
         # Gardée depuis le 17/12/2026 (B3) : sans trace, l'idempotence de POST /recommandations n'était pas vérifiable

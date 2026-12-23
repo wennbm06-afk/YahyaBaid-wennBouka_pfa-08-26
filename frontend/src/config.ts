@@ -96,3 +96,11 @@ export const SEUILS_MOTIVATION = { decouverte: 0.3, presque: 0.75 } as const;
 
 /** Clé du stockage local où est gardé le thème choisi, « clair » ou « sombre » (THEME-1). */
 export const CLE_STOCKAGE_THEME = "pfa08.theme";
+
+/**
+ * Première visite (ACCUEIL-1, 23/12/2026) : clé posée à la première session ouverte dans ce navigateur (l'accueil
+ * s'ouvre ensuite sur « Se connecter ») et préfixe, suivi du pseudonyme, de la marque « écran de bienvenue à voir »
+ * posée à l'inscription. Voir session/bienvenue.ts.
+ */
+export const CLE_STOCKAGE_DEJA_VENU = "pfa08.deja-venu";
+export const PREFIXE_STOCKAGE_BIENVENUE = "pfa08.bienvenue.";

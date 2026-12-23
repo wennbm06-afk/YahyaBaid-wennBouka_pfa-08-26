@@ -132,3 +132,10 @@
 .note-tuteur__detail summary {
   cursor: pointer;
 }
+
+/* Phrase d'introduction de la note quand elle porte sur la compétence touchée sur la carte (POURQUOI-1). */
+.note-tuteur__preambule {
+  font-size: 0.92rem;
+  color: var(--encre-douce);
+  margin: 0 0 0.4rem;
+}

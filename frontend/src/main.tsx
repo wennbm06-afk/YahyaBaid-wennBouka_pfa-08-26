@@ -30,6 +30,8 @@ import "./styles/assistant.css";
 import "./styles/cours.css";
 import "./styles/correction.css";
 import "./styles/bouton-theme.css";
+import "./styles/bienvenue.css";
+import "./styles/historique.css";
 // Thème sombre en dernier : il redéfinit les variables et les quelques couleurs écrites en dur (THEME-1).
 import "./styles/sombre.css";
 

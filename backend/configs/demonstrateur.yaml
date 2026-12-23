@@ -55,6 +55,12 @@ variantes_exercices: domain_model/exercises/variantes_v1.yaml
 parcours:
   finir_competence_en_cours: true
 
+# Historique des réponses (HISTO-1, 23/12/2026, demande du binôme) : GET /historique renvoie les reponses_max
+# dernières réponses comptées de l'apprenant (son code, le verdict, la date), pour la page Profil. Choix
+# d'affichage : une séance de travail en produit bien moins ; au-delà, les plus anciennes ne sont pas montrées.
+historique:
+  reponses_max: 100
+
 # Objectif choisi par l'apprenant (pfa08/tuteur/objectif.py, journal du 13/12/2026). Le tuteur recommande un
 # exercice de l'objectif et PROPOSE, sans l'imposer, de consolider les prérequis non maîtrisés du chemin.
 # types_arcs_chemin : arcs remontés pour trouver ce chemin. Les arcs « approfondissement » en sont exclus :

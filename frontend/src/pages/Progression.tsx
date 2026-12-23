@@ -8,16 +8,18 @@
  * C'est aussi là que l'apprenant choisit son objectif : la fiche d'une compétence de la carte propose
  * « Travailler cette compétence », qui mène à l'exercice de cette compétence (journal du 13/12/2026).
  * Jalons : étape 4 (journal du 11/12/2026) ; refonte « carnet de progression » (12/12/2026) ; objectif (13/12/2026) ;
- * décision du tuteur lue dans l'API, distincte de l'estimation (B1, 16/12/2026).
+ * décision du tuteur lue dans l'API, distincte de l'estimation (B1, 16/12/2026) ; POURQUOI-1 (23/12/2026) : la note
+ * « Pourquoi cet exercice ? » suit la compétence touchée sur la carte (components/JustificationChoisie.tsx).
  */
-import { Link, useNavigate } from "react-router";
+import { useState } from "react";
+import { useNavigate } from "react-router";
 
 import { lireApercuRecommandation, lireEtat, lireReferentiel } from "../api/tuteur";
 import { BandeauObjectif } from "../components/BandeauObjectif";
 import { BarreMaitrise } from "../components/BarreMaitrise";
 import { CarteCompetences } from "../components/CarteCompetences";
-import { CarteJustification } from "../components/CarteJustification";
 import { Chargement, MessageErreur } from "../components/Etat";
+import { JustificationChoisie } from "../components/JustificationChoisie";
 import { pourcentage } from "../format";
 import { useAppel } from "../hooks/useAppel";
 
@@ -53,6 +55,8 @@ interface ProprietesProgression {
 export function Progression({ apprenantId, objectif, choisirObjectif }: ProprietesProgression) {
   const { chargement, donnees, erreur, relancer } = useAppel(() => chargerProgression(apprenantId, objectif), [apprenantId, objectif]);
   const naviguer = useNavigate();
+  // Compétence touchée sur la carte (null : aucune) ; la note sous la carte la suit (POURQUOI-1).
+  const [selection, setSelection] = useState<string | null>(null);
 
   if (chargement) return <Chargement texte="Ouverture de votre carnet…" />;
   if (erreur || !donnees) return <MessageErreur message={erreur ?? "Réponse vide"} relancer={relancer} />;
@@ -108,22 +112,20 @@ export function Progression({ apprenantId, objectif, choisirObjectif }: Propriet
           objectif={objectif}
           prerequisProposes={recommandation.prerequis_proposes.map((p) => p.competence)}
           surChoixObjectif={surChoixObjectif}
+          surSelection={setSelection}
         />
       </section>
 
       <div className="progression__bas">
         {/* Recommandation et état lus au même moment : mêmes maîtrises, affichées sans double arrondi. */}
-        <CarteJustification
+        <JustificationChoisie
+          apprenantId={apprenantId}
           recommandation={recommandation}
+          selection={selection}
+          competenceVisee={competenceVisee}
           nomCompetence={nomCompetence}
           maitrisesExactes={etat.maitrise}
-          action={
-            recommandation.statut === "ok" && (
-              <Link className="bouton" to="/exercice">
-                Relever le défi
-              </Link>
-            )
-          }
+          travailler={surChoixObjectif}
         />
 
         <section className="carte detail">

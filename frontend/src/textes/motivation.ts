@@ -32,3 +32,12 @@ export const RESTANTS = ["aucun exercice", "plus qu'un exercice", "encore deux e
 export const PHRASE_HASARD = "Le tuteur a tiré cet exercice au hasard parmi ceux qui vous sont accessibles, pour varier.";
 
 export const RESUME_DETAIL = "Comment le tuteur a choisi (détail du calcul)";
+
+/**
+ * Note sous la carte selon la compétence touchée (POURQUOI-1, 23/12/2026) : {c} : identifiant et nom de la
+ * compétence. L'aperçu n'enregistre rien : la phrase le dit au conditionnel.
+ */
+export const PREAMBULE_SELECTION = "Si vous travaillez {c}, voici l'exercice que le tuteur vous proposerait, et pourquoi :";
+export const CHARGEMENT_SELECTION = "Le tuteur regarde cette compétence…";
+export const BOUTON_TRAVAILLER = "Travailler cette compétence";
+export const BOUTON_RELEVER = "Relever le défi";

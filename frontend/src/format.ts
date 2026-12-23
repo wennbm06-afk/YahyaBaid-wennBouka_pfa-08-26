@@ -35,3 +35,8 @@ export const LIBELLES_ARC: Record<TypeArc, string> = {
 export function dateLongue(iso: string): string {
   return new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
 }
+
+/** Date et heure courtes d'un horodatage ISO : « 23 déc. 2026, 14:05 » (historique, HISTO-1). */
+export function dateHeure(iso: string): string {
+  return new Date(iso).toLocaleString("fr-FR", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+}

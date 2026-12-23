@@ -347,8 +347,9 @@ l'interface : `frontend/README.md`. Parcours testés de bout en bout : `docs/tes
 
 | Route | Rôle |
 | --- | --- |
-| `POST /interactions` | Soumettre le code d'un exercice : correction isolée, mise à jour de l'estimation (`requete_id` pour l'idempotence) |
+| `POST /interactions` | Soumettre le code d'un exercice : correction avec isolation par processus, mise à jour de l'estimation (`requete_id` pour l'idempotence) |
 | `GET /etat/{apprenant}` | Estimation par compétence, historique, compétences déclarées maîtrisées, avancement (exercices réussis sur le total) |
+| `GET /historique/{apprenant}` | Dernières réponses comptées, la plus récente d'abord : code envoyé par l'apprenant, verdict, date, correction vue (page Profil) ; jamais les tests ni la solution |
 | `POST /recommandations` (`apprenant_id`, `politique`, `objectif`, `emission_id`) | Exercice suivant et sa justification, enregistrés une seule fois par `emission_id` (autre demande sous le même identifiant : 409) |
 | `GET /recommandations/{apprenant}?politique=P2` | **Dépréciée** : même résultat, enregistré à chaque appel ; gardée pour compatibilité |
 | `GET /recommandations/{apprenant}?objectif=C05` | Exercice de la compétence choisie, prérequis proposés (non imposés), statut `objectif_atteint` une fois maîtrisée |

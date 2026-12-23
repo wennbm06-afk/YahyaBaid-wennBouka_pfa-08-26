@@ -21,6 +21,7 @@ import type {
   Sante,
   SoumissionReponse,
 } from "../types/api";
+import type { HistoriqueApprenant } from "../types/historique";
 import { requete } from "./client";
 
 /** GET /sante : vérifie que le backend répond. */
@@ -80,6 +81,11 @@ export function lireApercuRecommandation(apprenantId: string, objectif?: string 
   return requete<Recommandation>(
     `/recommandations/${encodeURIComponent(apprenantId)}/apercu${parametresRecommandation(objectif, politique)}`,
   );
+}
+
+/** GET /historique/{apprenant} : dernières réponses comptées, avec le code envoyé (HISTO-1, 23/12/2026). */
+export function lireHistorique(apprenantId: string): Promise<HistoriqueApprenant> {
+  return requete<HistoriqueApprenant>(`/historique/${encodeURIComponent(apprenantId)}`);
 }
 
 /** GET /etat/{apprenant} : maîtrise des compétences déjà travaillées et historique. */
