@@ -11,10 +11,14 @@
 #   PFA08_PG_DATA  dossier de données d'un cluster PostgreSQL local à démarrer s'il ne répond pas
 #   PFA08_PG_PORT  port de ce cluster (défaut : 5433) ; PFA08_PG_JOURNAL : son journal (défaut : $PFA08_PG_DATA/../trace.log)
 #   PFA08_PORT_API port de l'API (défaut : 8000) ; le frontend garde son propre réglage (vite.config.ts).
+#   PFA08_HOTE_API adresse d'écoute de l'API (défaut : 127.0.0.1, ce poste seul). 0.0.0.0 la rend joignable depuis
+#                  le Wi-Fi, pour l'application mobile (MOBILE-1, 24/12/2026) : à réserver à un réseau de confiance,
+#                  car le mot de passe et le jeton y circulent en clair (HTTP).
 set -euo pipefail
 RACINE="$(cd "$(dirname "$0")/../.." && pwd)"
 PY="${PFA08_PYTHON:-python}"
 PORT_API="${PFA08_PORT_API:-8000}"
+HOTE_API="${PFA08_HOTE_API:-127.0.0.1}"
 PORT_PG="${PFA08_PG_PORT:-5433}"
 FICHIER_DSN="${PFA08_DSN_FICHIER:-$HOME/.pfa08/dsn}"
 
@@ -74,7 +78,7 @@ if [ -n "${PFA08_PG_DATA:-}" ]; then
 fi
 
 # API : migrations appliquées au démarrage (stockage.initialiser()).
-"$PY" -X utf8 -m uvicorn --app-dir "$RACINE/backend/src" pfa08.api.app:app --port "$PORT_API" &
+"$PY" -X utf8 -m uvicorn --app-dir "$RACINE/backend/src" pfa08.api.app:app --host "$HOTE_API" --port "$PORT_API" &
 PIDS+=("$!")
 # Frontend : serveur Vite (dépendances installées par « npm install » dans frontend/). Lancé par node, sans npm
 # entre les deux : le PID gardé est celui du serveur lui-même, que l'arrêt atteint aussi sous Windows.
@@ -83,5 +87,6 @@ node node_modules/vite/bin/vite.js &
 PIDS+=("$!")
 cd "$RACINE"
 
+if [ "$HOTE_API" != "127.0.0.1" ]; then echo "API ouverte sur le réseau ($HOTE_API) : réseau de confiance seulement (HTTP en clair)."; fi
 echo "API : http://localhost:$PORT_API · frontend : voir l'adresse donnée par Vite ci-dessous · Ctrl+C pour tout arrêter."
 wait -n "${PIDS[@]}"             # le premier qui s'arrête fait tout arrêter ; son code de sortie est rendu

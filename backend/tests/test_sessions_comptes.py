@@ -38,6 +38,9 @@ def test_libelle_appareil():
     assert libelle_appareil(UA_EDGE) == "Edge · Windows"
     assert libelle_appareil(UA_FIREFOX_ANDROID) == "Firefox · Android"
     assert libelle_appareil(UA_SAFARI_IPHONE) == "Safari · iPhone"
+    # MOBILE-1 : en-tête de l'application mobile (mobile/src/api/client.ts)
+    assert libelle_appareil("PFA08Mobile/1.0 (Android)") == "Application mobile · Android"
+    assert libelle_appareil("PFA08Mobile/1.0 (iPhone)") == "Application mobile · iPhone"
     assert libelle_appareil("testclient") is None and libelle_appareil(None) is None and libelle_appareil("") is None
 
 

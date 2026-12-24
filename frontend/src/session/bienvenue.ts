@@ -12,7 +12,7 @@
  * Fonctions pures (stockage passé en argument) : testées sans navigateur dans bienvenue.test.ts.
  */
 import { CLE_STOCKAGE_DEJA_VENU, PREFIXE_STOCKAGE_BIENVENUE } from "../config";
-import type { ModeCompte } from "../components/FormulaireCompte";
+import type { ModeCompte } from "./compte";
 
 /** Ce que ce module utilise du stockage local (window.localStorage dans l'application). */
 export interface StockageBienvenue {

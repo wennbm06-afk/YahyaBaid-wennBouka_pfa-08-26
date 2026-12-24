@@ -6,6 +6,8 @@ Rôle : ce qui peut être montré d'une session sans rien livrer qui permette de
     (qui est la clé de la table) ni le jeton ; il ne sert qu'à désigner une session à fermer ;
   * appareil : un libellé grossier « navigateur · système » tiré de l'en-tête User-Agent à l'ouverture de la session.
     Seul ce libellé est gardé : ni l'en-tête complet, ni l'adresse IP (aucune donnée personnelle, protocole R11).
+MOBILE-1 (24/12/2026) : l'application mobile (mobile/, Expo) s'annonce « PFA08Mobile/<version> (<système>) » ; elle
+apparaît comme « Application mobile · Android » ou « · iPhone » au lieu d'un appareil inconnu.
 """
 from __future__ import annotations
 
@@ -16,8 +18,9 @@ from datetime import datetime
 LONGUEUR_IDENTIFIANT = 16
 PREFIXE_IDENTIFIANT = b"pfa08-session:"
 
-# Ordre important : Edge et Opera annoncent aussi « Chrome », Chrome annonce aussi « Safari ».
-NAVIGATEURS = (("Edg/", "Edge"), ("OPR/", "Opera"), ("Firefox/", "Firefox"), ("FxiOS/", "Firefox"),
+# Ordre important : l'application mobile d'abord (son en-tête peut contenir d'autres noms) ; Edge et Opera
+# annoncent aussi « Chrome », Chrome annonce aussi « Safari ».
+NAVIGATEURS = (("PFA08Mobile/", "Application mobile"), ("Edg/", "Edge"), ("OPR/", "Opera"), ("Firefox/", "Firefox"), ("FxiOS/", "Firefox"),
                ("CriOS/", "Chrome"), ("Chrome/", "Chrome"), ("Safari/", "Safari"))
 # Android annonce aussi « Linux », un iPhone annonce aussi « Mac OS X ».
 SYSTEMES = (("Windows", "Windows"), ("Android", "Android"), ("iPhone", "iPhone"), ("iPad", "iPad"),

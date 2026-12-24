@@ -198,7 +198,7 @@ flowchart TB
 - **Stockage** en mémoire par défaut, ou PostgreSQL (`PFA08_DSN`) : 10 tables dans `backend/sql/schema.sql` et 3
   ajoutées par migration (comptes, sessions, corrections vues). Chaque état est versionné et les recommandations
   sont idempotentes.
-- **Toutes les constantes sont dans `backend/configs/`** (et `frontend/src/config.ts`) ; aucune valeur n'est codée
+- **Toutes les constantes sont dans `backend/configs/`** (et `frontend/src/reglages.ts`) ; aucune valeur n'est codée
   en dur dans la logique.
 
 ## 6. Le domaine : 20 compétences Python
@@ -349,6 +349,7 @@ Variables et détails en tête du script.
 
 Tests de l'interface : `npm run tester` (Vitest) et `npm run verifier` (types), dans `frontend/`. Détails de
 l'interface : `frontend/README.md`. Parcours testés de bout en bout : `docs/test_parcours_apprenant.md`.
+Application mobile (Expo Go, en cours : connexion et accueil) : `mobile/README.md`, plan dans `docs/plan_mobile.md`.
 
 | Route | Rôle |
 | --- | --- |
@@ -444,7 +445,8 @@ backend/                tout le Python
 frontend/               interface apprenant (React + Vite + TypeScript) ; parle au backend uniquement par l'API
   src/pages/            accueil, exercice, progression, profil
   src/components/       éditeur (Monaco), carte, justification, mini-cours, correction, assistant, thème…
-  src/textes/           tous les textes affichés ; src/config.ts : tous les réglages
+  src/textes/           tous les textes affichés ; src/reglages.ts : les réglages (src/config.ts : adresse de l'API)
+mobile/                application mobile (Expo Go) : même API, code partagé avec frontend/src ; voir mobile/README.md
 reports/                toutes les sorties chiffrées et les figures citées dans les rapports
 docs/                   voir §13 ; docs/captures/ : captures d'écran datées
 data/splits/            manifestes de partition (versionnés) ; data/raw/ et data/processed/ ne le sont pas

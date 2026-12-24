@@ -6,14 +6,14 @@
  * reçue est confiée à session/session.tsx ; App.tsx conduit alors l'apprenant à l'écran de bienvenue (après une
  * inscription) ou à son exercice (ACCUEIL-1, 23/12/2026 : la navigation n'est plus faite ici, elle se croisait avec
  * celle d'App.tsx et menait à la progression).
+ * MOBILE-1 (24/12/2026) : contrôle de la saisie et message d'erreur sortis dans session/compte.ts (partagés avec
+ * l'application mobile), comportement inchangé.
  */
 import { type FormEvent, useState } from "react";
 
-import { ErreurApi } from "../api/client";
 import { connecter, inscrire } from "../api/comptes";
-import { MOT_DE_PASSE_LONGUEUR_MIN } from "../config";
 import { noterSession } from "../session/bienvenue";
-import { pseudonymeValide } from "../session/pseudonyme";
+import { controlerSaisie, messageErreurCompte, type ModeCompte } from "../session/compte";
 import { useSession } from "../session/session";
 import {
   AIDE_MOT_DE_PASSE,
@@ -23,12 +23,6 @@ import {
   BOUTON_CONNEXION_EN_COURS,
   BOUTON_INSCRIPTION,
   BOUTON_INSCRIPTION_EN_COURS,
-  ERREUR_CONFIRMATION,
-  ERREUR_IDENTIFIANTS,
-  ERREUR_MOT_DE_PASSE_COURT,
-  ERREUR_PSEUDONYME,
-  ERREUR_PSEUDONYME_PRIS,
-  ERREUR_TROP_DE_TENTATIVES,
   ETIQUETTE_CONFIRMATION,
   ETIQUETTE_MOT_DE_PASSE,
   ETIQUETTE_PSEUDONYME,
@@ -40,18 +34,7 @@ import {
 } from "../textes/compte";
 import { ChampMotDePasse } from "./ChampMotDePasse";
 
-export type ModeCompte = "connexion" | "inscription";
-
-/** Message lisible pour une erreur de l'API des comptes. */
-function messageDe(erreur: unknown, mode: ModeCompte): string {
-  if (erreur instanceof ErreurApi) {
-    if (erreur.code === 409) return ERREUR_PSEUDONYME_PRIS;
-    if (erreur.code === 401) return ERREUR_IDENTIFIANTS;
-    if (erreur.code === 429) return ERREUR_TROP_DE_TENTATIVES;
-    if (erreur.code === 422 && mode === "inscription") return erreur.message;
-  }
-  return erreur instanceof Error ? erreur.message : String(erreur);
-}
+export type { ModeCompte };
 
 export function FormulaireCompte({ modeInitial = "connexion" }: { modeInitial?: ModeCompte }) {
   const { ouvrir, perdue } = useSession();
@@ -69,17 +52,9 @@ export function FormulaireCompte({ modeInitial = "connexion" }: { modeInitial?: 
     setConfirmation("");
   }
 
-  /** Erreur de saisie à montrer avant tout appel, ou null. */
-  function controler(): string | null {
-    if (!pseudonymeValide(pseudonyme.trim())) return ERREUR_PSEUDONYME;
-    if (inscription && motDePasse.length < MOT_DE_PASSE_LONGUEUR_MIN) return ERREUR_MOT_DE_PASSE_COURT;
-    if (inscription && motDePasse !== confirmation) return ERREUR_CONFIRMATION;
-    return motDePasse === "" ? ERREUR_IDENTIFIANTS : null;
-  }
-
   async function valider(evenement: FormEvent): Promise<void> {
     evenement.preventDefault();
-    const probleme = controler();
+    const probleme = controlerSaisie(mode, { pseudonyme, motDePasse, confirmation });
     if (probleme) {
       setErreur(probleme);
       return;
@@ -91,7 +66,7 @@ export function FormulaireCompte({ modeInitial = "connexion" }: { modeInitial?: 
       noterSession(window.localStorage, session.pseudonyme, inscription); // lu par App.tsx pour la destination
       ouvrir(session);
     } catch (e) {
-      setErreur(messageDe(e, mode));
+      setErreur(messageErreurCompte(e, mode));
     } finally {
       setEnvoi(false);
       setMotDePasse("");

@@ -1,7 +1,7 @@
 # Plan de la version mobile (Expo Go) — MOBILE-0
 
-Écrit le 24/12/2026, à la demande du binôme (« adapte le projet pour une version mobile avec Expo Go »). Plan
-seulement : rien n'est codé avant sa validation. Chaque étape suit les règles de S8 (une étape à la fois, résumé,
+Écrit le 24/12/2026, à la demande du binôme (« adapte le projet pour une version mobile avec Expo Go »). Réalisation
+demandée le 24/12/2026 (« fais le plan mobile ») ; avancement : MOBILE-1 fait (journal). Chaque étape suit les règles de S8 (une étape à la fois, résumé,
 tests, journal, validation).
 
 ## 1. But et limites

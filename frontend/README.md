@@ -38,7 +38,7 @@ npm run dev          # interface sur http://localhost:5173
 | --- | --- | --- |
 | Adresse de l'API | `VITE_URL_API` dans `.env.development` (surcharge locale : `.env.development.local`, non versionné) | `http://127.0.0.1:8000` |
 | Origines autorisées par l'API | `backend/configs/demonstrateur.yaml` (`cors.origines_autorisees`) | `http://localhost:5173`, `http://127.0.0.1:5173` |
-| Format du pseudonyme, code initial de l'éditeur | `src/config.ts` | 3 à 32 caractères : lettres, chiffres, `-`, `_` |
+| Format du pseudonyme, code initial de l'éditeur | `src/reglages.ts` | 3 à 32 caractères : lettres, chiffres, `-`, `_` |
 
 ## Organisation
 
@@ -64,7 +64,8 @@ src/
   styles/       theme (variables), composants, accueil, exercice, justification, progression, carte, objectif,
                 aide, compte, assistant
   *.test.ts     tests Vitest, à côté du module testé
-  config.ts     tous les réglages du frontend (dont la géométrie de la carte)
+  config.ts     adresse de l'API (Vite) ; réexporte reglages.ts
+  reglages.ts   tous les autres réglages (dont la géométrie de la carte), partagés avec l'application mobile
   format.ts     pourcentages et libellés en français
 ```
 
@@ -111,7 +112,7 @@ L'écran de progression appelle `GET /recommandations/{id}/apercu`, même calcul
 progression n'ajoute rien à l'historique des recommandations.
 
 **Objectif (13/12/2026).** L'apprenant peut choisir la compétence à travailler (fiche de la carte). L'objectif est
-gardé dans le navigateur, une clé par pseudonyme (`PREFIXE_STOCKAGE_OBJECTIF` de `config.ts`), et envoyé à l'API
+gardé dans le navigateur, une clé par pseudonyme (`PREFIXE_STOCKAGE_OBJECTIF` de `reglages.ts`), et envoyé à l'API
 (`?objectif=`). Le calcul (exercice de l'objectif, prérequis proposés) est fait par le backend : l'interface ne
 parcourt pas le graphe elle-même. Un détour par un prérequis lit la recommandation par l'aperçu, pour ne pas
 enregistrer deux fois celle de l'objectif. « Laisser le tuteur choisir » efface l'objectif.
@@ -127,7 +128,7 @@ textes : `textes/bienvenue.ts`) explique le site en quatre étapes et propose de
 d'ouvrir la carte ; il n'est montré qu'une fois. Une session ouverte qui arrive sur l'accueil va à la bienvenue
 s'il reste à la voir, sinon à l'exercice (il est marqué vu dès son affichage) : c'est `App.tsx` seul qui décide (la navigation du formulaire se
 croisait avec la sienne et menait à la progression). Les deux marques sont gardées dans le navigateur
-(`CLE_STOCKAGE_DEJA_VENU`, `PREFIXE_STOCKAGE_BIENVENUE` de `config.ts`, logique dans `session/bienvenue.ts`) ;
+(`CLE_STOCKAGE_DEJA_VENU`, `PREFIXE_STOCKAGE_BIENVENUE` de `reglages.ts`, logique dans `session/bienvenue.ts`) ;
 rien n'est envoyé à l'API.
 
 **Note sous la carte (POURQUOI-1, 23/12/2026).** Toucher une compétence de la carte remplace « Pourquoi cet
