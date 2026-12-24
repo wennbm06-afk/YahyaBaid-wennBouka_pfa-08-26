@@ -4,10 +4,14 @@ Rôle : jouer, dans l'ordre, les appels de configs/instantane_api.yaml sur une a
 (StockageMemoire : aucun serveur, aucun état antérieur), et enregistrer pour chacun l'entrée, le code HTTP et
 le corps de la réponse ; enregistrer aussi le schéma OpenAPI. Deux instantanés se comparent appel par appel.
 Le bac à sable exécute réellement le code soumis : voir la limite de délai dans configs/instantane_api.yaml.
+RAG-9 bis (24/12/2026) : les champs dont la valeur change à chaque passage (champs_variables de configs/rejeu.yaml,
+par exemple la date d'une réponse dans GET /historique) sont neutralisés, sans quoi deux passages différeraient toujours.
 """
 from __future__ import annotations
 
 from typing import Any
+
+VALEUR_VARIABLE = "<variable>"
 
 from pfa08.tuteur.banque import charger_banque_demonstrateur
 
@@ -22,8 +26,22 @@ def preparer_corps(corps: dict[str, Any] | None) -> dict[str, Any] | None:
     return envoye
 
 
-def prendre_instantane(appels: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], dict[str, Any]]:
-    """Joue les appels sur une application neuve ; renvoie (réponses, schéma OpenAPI)."""
+def neutraliser(contenu: Any, champs: frozenset[str]) -> Any:
+    """Copie de contenu où la valeur de chaque clé de champs (à toute profondeur) est remplacée par VALEUR_VARIABLE."""
+    if isinstance(contenu, dict):
+        return {k: VALEUR_VARIABLE if k in champs and v is not None else neutraliser(v, champs) for k, v in contenu.items()}
+    if isinstance(contenu, list):
+        return [neutraliser(v, champs) for v in contenu]
+    return contenu
+
+
+def prendre_instantane(appels: list[dict[str, Any]], champs_variables: tuple[str, ...] = ()
+                       ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """Joue les appels sur une application neuve ; renvoie (réponses, schéma OpenAPI).
+
+    champs_variables : clés dont la valeur est neutralisée dans les réponses (voir neutraliser) ; vide par défaut.
+    """
+    champs = frozenset(champs_variables)
     from fastapi.testclient import TestClient
 
     from pfa08.api.app import creer_app
@@ -39,7 +57,7 @@ def prendre_instantane(appels: list[dict[str, Any]]) -> tuple[list[dict[str, Any
         except ValueError:
             contenu = r.text
         reponses.append({"n": i, "methode": appel["methode"], "chemin": appel["chemin"], "corps": appel.get("corps"),
-                         "statut_http": r.status_code, "reponse": contenu})
+                         "statut_http": r.status_code, "reponse": neutraliser(contenu, champs)})
     return reponses, client.get("/openapi.json").json()
 
 

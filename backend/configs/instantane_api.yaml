@@ -1,9 +1,12 @@
 # Instantané de non-régression de l'API — entrées (S8, étape A4 ; écrit le 16/12/2026).
-# 46 appels joués dans cet ordre (38 jusqu'au 16/12/2026 ; 4 ajoutés à la fin en S8, B3 ; 4 en RAG-4, 20/12/2026) sur une application neuve en mémoire (StockageMemoire) : l'état d'un appel
+# 49 appels joués dans cet ordre (38 jusqu'au 16/12/2026 ; 4 ajoutés à la fin en S8, B3 ; 4 en RAG-4, 20/12/2026 ;
+# 3 en RAG-9 bis, 24/12/2026) sur une application neuve en mémoire (StockageMemoire) : l'état d'un appel
 # dépend des précédents. Les réponses et le schéma OpenAPI sont enregistrés dans reports/rejeu/api/ par
 # backend/scripts/instantane_api.py ; la commande `comparer` rejoue les appels et signale tout écart.
 # Ce n'est PAS le jeu de l'étape 2 (11/12/2026 : 19 appels x 2 applications), qui n'a pas été versionné :
-# ce jeu-ci couvre toutes les routes actuelles, cas d'erreur compris.
+# ce jeu-ci couvrait toutes les routes au 20/12/2026, cas d'erreur compris. Non couvertes depuis : les routes des
+# comptes (UI-1 et SESSIONS-1 : elles demandent un jeton de session, qu'une liste d'appels fixe ne peut pas porter),
+# GET /cours, POST /corrections, GET /corrections, POST /essais ; elles ont leurs propres tests.
 # Champs : methode, chemin, corps (POST) ; dans un corps, solution_de: EX-... remplace code par la solution
 # de référence de cet exercice (lue dans la banque), pour ne pas recopier de code ici.
 # Limite connue : sur une machine très chargée, une bonne réponse peut dépasser le délai du bac à sable
@@ -62,3 +65,9 @@ appels:
   - {methode: POST, chemin: /aide, corps: {apprenant_id: bob, question: "Comment entraîner un réseau de neurones avec pytorch sur un GPU ?", niveau_aide: indice}}
   - {methode: POST, chemin: /aide, corps: {apprenant_id: bob, question: "boucle for", niveau_aide: solution}}
   - {methode: POST, chemin: /aide, corps: {apprenant_id: bob, question: "boucle for", niveau_aide: rappel, exercice_id: INCONNU}}
+  # ---------- RAG-9 bis (24/12/2026) : GET /historique, ajoutés à la fin pour ne rien changer aux 46 premiers.
+  # dora envoie une réponse fausse écrite ici (pas une solution : l'historique renvoie le code envoyé, et la liste
+  # blanche interdit toute solution dans une réponse) ; carol n'a rien envoyé (historique vide).
+  - {methode: POST, chemin: /interactions, corps: {apprenant_id: dora, exercice_id: EX-C01-01, code: "x = 0"}}
+  - {methode: GET, chemin: /historique/dora}
+  - {methode: GET, chemin: /historique/carol}

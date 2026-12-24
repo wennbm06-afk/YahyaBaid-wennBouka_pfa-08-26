@@ -81,3 +81,11 @@ La colonne RAG-8 applique l'ancienne configuration aux mêmes questions, pour co
 3. **Améliorer l'abstention**, dans une étape suivante et sur un jeu v4. Pistes : seuil relatif (écart entre le premier
    et le dixième passage) plutôt qu'absolu, ou combinaison avec la couverture par mots.
 4. **Faire valider par l'encadrant** l'écart au plan RAG (un modèle téléchargé au temps 1).
+
+## 7. Décisions prises (24/12/2026, RAG-9 bis)
+
+1. **Oui** (binôme) : la recherche par le sens reste active, valeurs inchangées.
+2. **Oui** (binôme) : instantané de l'API repris (49 appels, dont 3 nouveaux pour `GET /historique`), 0 écart ensuite.
+   `test_abstention_hors_corpus` (question PyTorch) est marqué comme limite connue (xfail strict).
+3. **À faire** : amélioration de l'abstention, sur un jeu v4 figé avant tout essai.
+4. **En attente** : validation par l'encadrant de l'écart au plan RAG.

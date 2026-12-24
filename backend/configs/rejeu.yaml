@@ -61,3 +61,6 @@ api:
   appels: backend/configs/instantane_api.yaml
   instantane: reports/rejeu/api/instantane.json
   openapi: reports/rejeu/api/openapi.json
+  # RAG-9 bis (24/12/2026) : champs dont la valeur change à chaque passage (date de la réponse, GET /historique) ;
+  # leur valeur est remplacée par « <variable> » dans l'instantané, le champ lui-même reste comparé.
+  champs_variables: [horodatage]

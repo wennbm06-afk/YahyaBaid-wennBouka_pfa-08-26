@@ -59,7 +59,7 @@ Tolérances fixées le 16/12/2026, avant toute régénération : `backend/config
 
 ## Non-régression de l'API
 
-    python backend/scripts/instantane_api.py comparer      # 46 appels et schéma OpenAPI (reports/rejeu/api/)
+    python backend/scripts/instantane_api.py comparer      # 49 appels et schéma OpenAPI (reports/rejeu/api/)
 
 ## Tests
 

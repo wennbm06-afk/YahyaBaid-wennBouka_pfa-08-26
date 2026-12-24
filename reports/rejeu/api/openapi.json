@@ -1,6 +1,28 @@
 {
  "components": {
   "schemas": {
+   "ChangementMotDePasse": {
+    "properties": {
+     "ancien": {
+      "maxLength": 256,
+      "minLength": 1,
+      "title": "Ancien",
+      "type": "string"
+     },
+     "nouveau": {
+      "maxLength": 256,
+      "minLength": 1,
+      "title": "Nouveau",
+      "type": "string"
+     }
+    },
+    "required": [
+     "ancien",
+     "nouveau"
+    ],
+    "title": "ChangementMotDePasse",
+    "type": "object"
+   },
    "Citation": {
     "properties": {
      "document": {
@@ -67,6 +89,79 @@
     "title": "CompetencePublique",
     "type": "object"
    },
+   "CorrectionPublique": {
+    "properties": {
+     "competence_id": {
+      "title": "Competence Id",
+      "type": "string"
+     },
+     "exercice_id": {
+      "title": "Exercice Id",
+      "type": "string"
+     },
+     "exercice_similaire": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Autre exercice de la même compétence à faire pour valider ; None s'il n'en reste aucun",
+      "title": "Exercice Similaire"
+     },
+     "solution": {
+      "description": "Solution de référence de l'exercice ; les tests ne sont jamais renvoyés",
+      "title": "Solution",
+      "type": "string"
+     }
+    },
+    "required": [
+     "exercice_id",
+     "competence_id",
+     "solution",
+     "exercice_similaire"
+    ],
+    "title": "CorrectionPublique",
+    "type": "object"
+   },
+   "CoursPublic": {
+    "properties": {
+     "competence_id": {
+      "title": "Competence Id",
+      "type": "string"
+     },
+     "document": {
+      "title": "Document",
+      "type": "string"
+     },
+     "etapes": {
+      "items": {
+       "$ref": "#/components/schemas/EtapeCoursPublique"
+      },
+      "title": "Etapes",
+      "type": "array"
+     },
+     "nom": {
+      "title": "Nom",
+      "type": "string"
+     },
+     "version": {
+      "title": "Version",
+      "type": "string"
+     }
+    },
+    "required": [
+     "competence_id",
+     "nom",
+     "document",
+     "version",
+     "etapes"
+    ],
+    "title": "CoursPublic",
+    "type": "object"
+   },
    "DemandeAide": {
     "properties": {
      "apprenant_id": {
@@ -105,6 +200,48 @@
      "niveau_aide"
     ],
     "title": "DemandeAide",
+    "type": "object"
+   },
+   "DemandeCorrection": {
+    "properties": {
+     "apprenant_id": {
+      "title": "Apprenant Id",
+      "type": "string"
+     },
+     "exercice_id": {
+      "title": "Exercice Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "apprenant_id",
+     "exercice_id"
+    ],
+    "title": "DemandeCorrection",
+    "type": "object"
+   },
+   "DemandeEssai": {
+    "properties": {
+     "apprenant_id": {
+      "title": "Apprenant Id",
+      "type": "string"
+     },
+     "code": {
+      "maxLength": 20000,
+      "title": "Code",
+      "type": "string"
+     },
+     "exercice_id": {
+      "title": "Exercice Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "apprenant_id",
+     "exercice_id",
+     "code"
+    ],
+    "title": "DemandeEssai",
     "type": "object"
    },
    "DemandeRecommandation": {
@@ -148,6 +285,46 @@
      "emission_id"
     ],
     "title": "DemandeRecommandation",
+    "type": "object"
+   },
+   "EtapeCoursPublique": {
+    "properties": {
+     "code": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Code"
+     },
+     "passage_id": {
+      "title": "Passage Id",
+      "type": "string"
+     },
+     "texte": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Texte"
+     },
+     "titre_section": {
+      "title": "Titre Section",
+      "type": "string"
+     }
+    },
+    "required": [
+     "passage_id",
+     "titre_section"
+    ],
+    "title": "EtapeCoursPublique",
     "type": "object"
    },
    "EtatMaitrise": {
@@ -272,6 +449,28 @@
     "title": "HTTPValidationError",
     "type": "object"
    },
+   "Identifiants": {
+    "properties": {
+     "mot_de_passe": {
+      "maxLength": 256,
+      "minLength": 1,
+      "title": "Mot De Passe",
+      "type": "string"
+     },
+     "pseudonyme": {
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Pseudonyme",
+      "type": "string"
+     }
+    },
+    "required": [
+     "pseudonyme",
+     "mot_de_passe"
+    ],
+    "title": "Identifiants",
+    "type": "object"
+   },
    "IncidentPublic": {
     "description": "Incident de correction tel que l'apprenant le voit : sans la cause détaillée (qui peut citer les tests).",
     "properties": {
@@ -364,6 +563,32 @@
      "direct"
     ],
     "title": "PrerequisPropose",
+    "type": "object"
+   },
+   "ProfilPublic": {
+    "properties": {
+     "cree_le": {
+      "format": "date-time",
+      "title": "Cree Le",
+      "type": "string"
+     },
+     "pseudonyme": {
+      "title": "Pseudonyme",
+      "type": "string"
+     },
+     "sessions_actives": {
+      "description": "Sessions non expirées du compte, celle-ci comprise",
+      "minimum": 0.0,
+      "title": "Sessions Actives",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "pseudonyme",
+     "cree_le",
+     "sessions_actives"
+    ],
+    "title": "ProfilPublic",
     "type": "object"
    },
    "Recommandation": {
@@ -500,6 +725,59 @@
     "title": "ReponseAide",
     "type": "object"
    },
+   "ResultatEssai": {
+    "properties": {
+     "compte": {
+      "const": false,
+      "default": false,
+      "description": "Toujours faux : un essai n'est ni enregistré ni compté",
+      "title": "Compte",
+      "type": "boolean"
+     },
+     "correct": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "None si le verdict ne porte pas sur la réponse (incident)",
+      "title": "Correct"
+     },
+     "statut_execution": {
+      "enum": [
+       "ok",
+       "echec_test",
+       "erreur",
+       "timeout",
+       "erreur_correcteur",
+       "incident_technique"
+      ],
+      "title": "Statut Execution",
+      "type": "string"
+     },
+     "verdict": {
+      "enum": [
+       "correct",
+       "incorrect",
+       "temps_depasse",
+       "erreur_correcteur",
+       "incident_technique"
+      ],
+      "title": "Verdict",
+      "type": "string"
+     }
+    },
+    "required": [
+     "correct",
+     "statut_execution",
+     "verdict"
+    ],
+    "title": "ResultatEssai",
+    "type": "object"
+   },
    "ResultatInteraction": {
     "properties": {
      "correct": {
@@ -585,6 +863,92 @@
      "declaree_maitrisee"
     ],
     "title": "ResultatInteraction",
+    "type": "object"
+   },
+   "SessionPublique": {
+    "properties": {
+     "expire_le": {
+      "format": "date-time",
+      "title": "Expire Le",
+      "type": "string"
+     },
+     "jeton": {
+      "description": "À envoyer dans l'en-tête Authorization: Bearer <jeton> ; montré une seule fois",
+      "title": "Jeton",
+      "type": "string"
+     },
+     "pseudonyme": {
+      "description": "Forme choisie à l'inscription : identifiant d'apprenant à utiliser",
+      "title": "Pseudonyme",
+      "type": "string"
+     }
+    },
+    "required": [
+     "pseudonyme",
+     "jeton",
+     "expire_le"
+    ],
+    "title": "SessionPublique",
+    "type": "object"
+   },
+   "SessionVisiblePublique": {
+    "description": "Une session ouverte du compte (GET /moi/sessions, SESSIONS-1) : ni jeton ni empreinte.",
+    "properties": {
+     "actuelle": {
+      "description": "Vrai pour la session qui fait cette requête",
+      "title": "Actuelle",
+      "type": "boolean"
+     },
+     "appareil": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "« navigateur · système » ; null si inconnu (session ouverte avant le 23/12/2026)",
+      "title": "Appareil"
+     },
+     "cree_le": {
+      "format": "date-time",
+      "title": "Cree Le",
+      "type": "string"
+     },
+     "expire_le": {
+      "format": "date-time",
+      "title": "Expire Le",
+      "type": "string"
+     },
+     "identifiant": {
+      "description": "Désigne la session à fermer (POST /moi/sessions/{identifiant}/fermer)",
+      "title": "Identifiant",
+      "type": "string"
+     },
+     "vue_le": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Dernière activité connue, à quelques minutes près",
+      "title": "Vue Le"
+     }
+    },
+    "required": [
+     "identifiant",
+     "appareil",
+     "cree_le",
+     "vue_le",
+     "expire_le",
+     "actuelle"
+    ],
+    "title": "SessionVisiblePublique",
     "type": "object"
    },
    "SoumissionReponse": {
@@ -674,7 +1038,7 @@
  "paths": {
   "/aide": {
    "post": {
-    "description": "Renvoie des extraits cités du tutoriel, ou une abstention.\n\nRéponses : 200 (abstention=true si aucun passage ne couvre assez la question, ou si le garde-fou refuse) ;\n404 si exercice_id est donné et inconnu ; 422 si l'entrée est invalide (niveau_aide hors des quatre niveaux,\nquestion plus longue que la limite de configs/rag.yaml).",
+    "description": "Renvoie des extraits cités du tutoriel, ou une abstention.\n\nRéponses : 200 (abstention=true si aucun passage ne couvre assez la question, ou si le garde-fou refuse) ;\n404 si exercice_id est donné et inconnu ; 422 si l'entrée est invalide (niveau_aide hors des quatre niveaux,\nquestion plus longue que la limite de configs/rag.yaml) ; UI-1 : 401/403 si apprenant_id est un compte et que\nla requête n'en porte pas la session (api/acces.py).",
     "operationId": "demander_aide_aide_post",
     "requestBody": {
      "content": {
@@ -730,9 +1094,213 @@
     "summary": "Lister Competences"
    }
   },
+  "/comptes": {
+   "post": {
+    "description": "Crée un compte au pseudonyme unique (à la casse près) et ouvre sa première session.",
+    "operationId": "inscrire_comptes_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Identifiants"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SessionPublique"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Inscrire",
+    "tags": [
+     "comptes"
+    ]
+   }
+  },
+  "/corrections": {
+   "post": {
+    "description": "Renvoie la solution de référence et l'exercice similaire. Réponses : 200 ; 404 exercice inconnu ; 401/403.",
+    "operationId": "montrer_correction_corrections_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DemandeCorrection"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CorrectionPublique"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Montrer Correction"
+   }
+  },
+  "/corrections/{apprenant_id}": {
+   "get": {
+    "description": "Identifiants des exercices dont l'apprenant a vu la correction, triés. Réponses : 200 ; 401/403.",
+    "operationId": "corrections_vues_corrections__apprenant_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "apprenant_id",
+      "required": true,
+      "schema": {
+       "title": "Apprenant Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "type": "string"
+         },
+         "title": "Response Corrections Vues Corrections  Apprenant Id  Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Corrections Vues"
+   }
+  },
+  "/cours/{competence_id}": {
+   "get": {
+    "description": "Renvoie les étapes du mini-cours de la compétence (liste vide si le tutoriel ne la couvre pas).\n\nRéponses : 200 ; 404 si la compétence n'existe pas dans le référentiel.",
+    "operationId": "lire_cours_cours__competence_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "competence_id",
+      "required": true,
+      "schema": {
+       "title": "Competence Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CoursPublic"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Lire Cours"
+   }
+  },
+  "/essais": {
+   "post": {
+    "description": "Corrige le code sans l'enregistrer ni toucher à l'estimation BKT. Réponses : 200 ; 404 ; 422 ; 401/403.",
+    "operationId": "essayer_essais_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DemandeEssai"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultatEssai"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Essayer"
+   }
+  },
   "/etat/{apprenant_id}": {
    "get": {
-    "description": "Renvoie {\"apprenant_id\", \"maitrise\": {competence: prior}, \"historique\": [[exercice_id, correct], ...],\n\"declarees_maitrisees\": [competence, ...]} (décision du tuteur, ajoutée le 16/12/2026, étape B1).\n\nUn apprenant inconnu obtient une maîtrise et un historique vides (200, pas 404).",
+    "description": "Renvoie {\"apprenant_id\", \"maitrise\": {competence: prior}, \"historique\": [[exercice_id, correct], ...],\n\"declarees_maitrisees\": [competence, ...]} (décision du tuteur, ajoutée le 16/12/2026, étape B1),\n\"avancement\": {competence: {\"valides\", \"total\"}}} (exercices de la banque réussis, PARCOURS-1, 22/12/2026).\n\nUn apprenant inconnu obtient une maîtrise et un historique vides (200, pas 404).\nUI-1 : 401/403 si apprenant_id est un compte et que la requête n'en porte pas la session (api/acces.py).",
     "operationId": "etat_etat__apprenant_id__get",
     "parameters": [
      {
@@ -859,9 +1427,47 @@
     "summary": "Lire Exercice"
    }
   },
+  "/historique/{apprenant_id}": {
+   "get": {
+    "description": "Réponses comptées de la plus récente à la plus ancienne, au plus reponses_max (configs/demonstrateur.yaml).\n\nUn apprenant inconnu obtient une liste vide (200, pas 404), comme pour GET /etat.",
+    "operationId": "historique_historique__apprenant_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "apprenant_id",
+      "required": true,
+      "schema": {
+       "title": "Apprenant Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Historique"
+   }
+  },
   "/interactions": {
    "post": {
-    "description": "Corrige la soumission et renvoie le verdict et, s'il porte sur la réponse, la mise à jour de la maîtrise.\n\nRéponses : 200 avec ResultatInteraction (verdict pédagogique, ou incident : maitrise et interaction_id à None) ;\n404 si l'exercice est inconnu ; 409 si la requête rejouée après un incident porte un autre code ;\n422 si l'entrée est invalide (champ manquant, code de plus de 20 000 caractères, requete_id non UUID).",
+    "description": "Corrige la soumission et renvoie le verdict et, s'il porte sur la réponse, la mise à jour de la maîtrise.\n\nRéponses : 200 avec ResultatInteraction (verdict pédagogique, ou incident : maitrise et interaction_id à None) ;\n404 si l'exercice est inconnu ; 409 si la requête rejouée après un incident porte un autre code ;\n422 si l'entrée est invalide (champ manquant, code de plus de 20 000 caractères, requete_id non UUID) ;\nUI-1 : 401/403 si apprenant_id est un compte et que la requête n'en porte pas la session (api/acces.py).\nCORR-1 : 409 si l'apprenant a vu la correction de cet exercice (essai possible par POST /essais, non compté).",
     "operationId": "soumettre_interactions_post",
     "requestBody": {
      "content": {
@@ -896,6 +1502,155 @@
      }
     },
     "summary": "Soumettre"
+   }
+  },
+  "/moi": {
+   "get": {
+    "description": "Profil du compte connecté : pseudonyme, date de création, nombre de sessions ouvertes.",
+    "operationId": "profil_moi_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ProfilPublic"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Profil",
+    "tags": [
+     "comptes"
+    ]
+   }
+  },
+  "/moi/deconnexion-autres": {
+   "post": {
+    "description": "Ferme toutes les sessions du compte connecté sauf celle de la requête.",
+    "operationId": "deconnecter_autres_moi_deconnexion_autres_post",
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Deconnecter Autres",
+    "tags": [
+     "comptes"
+    ]
+   }
+  },
+  "/moi/deconnexion-partout": {
+   "post": {
+    "description": "Ferme toutes les sessions du compte connecté, celle-ci comprise.",
+    "operationId": "deconnecter_partout_moi_deconnexion_partout_post",
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Deconnecter Partout",
+    "tags": [
+     "comptes"
+    ]
+   }
+  },
+  "/moi/mot-de-passe": {
+   "post": {
+    "description": "Change le mot de passe (ancien exigé) ; les autres sessions du compte sont fermées.",
+    "operationId": "changer_mot_de_passe_moi_mot_de_passe_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ChangementMotDePasse"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Changer Mot De Passe",
+    "tags": [
+     "comptes"
+    ]
+   }
+  },
+  "/moi/sessions": {
+   "get": {
+    "description": "Sessions ouvertes du compte connecté : celle de la requête d'abord, puis la plus récemment active.",
+    "operationId": "sessions_moi_sessions_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/SessionVisiblePublique"
+         },
+         "title": "Response Sessions Moi Sessions Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Sessions",
+    "tags": [
+     "comptes"
+    ]
+   }
+  },
+  "/moi/sessions/{identifiant}/fermer": {
+   "post": {
+    "description": "Ferme une session du compte connecté (un autre appareil, ou celle-ci) ; 404 si l'identifiant est inconnu.",
+    "operationId": "fermer_session_moi_sessions__identifiant__fermer_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "identifiant",
+      "required": true,
+      "schema": {
+       "title": "Identifiant",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Fermer Session",
+    "tags": [
+     "comptes"
+    ]
    }
   },
   "/recommandations": {
@@ -1095,6 +1850,63 @@
      }
     },
     "summary": "Sante"
+   }
+  },
+  "/sessions": {
+   "post": {
+    "description": "Ouvre une session ; le message d'échec ne dit pas si c'est le pseudonyme ou le mot de passe qui est faux.",
+    "operationId": "connecter_sessions_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Identifiants"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SessionPublique"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Connecter",
+    "tags": [
+     "comptes"
+    ]
+   }
+  },
+  "/sessions/deconnexion": {
+   "post": {
+    "description": "Ferme la session de la requête ; sans session valide, ne fait rien (déconnexion toujours possible).",
+    "operationId": "deconnecter_sessions_deconnexion_post",
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Deconnecter",
+    "tags": [
+     "comptes"
+    ]
    }
   }
  }

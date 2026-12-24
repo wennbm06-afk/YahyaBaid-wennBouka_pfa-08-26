@@ -964,6 +964,68 @@
   "n": 9,
   "reponse": {
    "apprenant_id": "alice",
+   "avancement": {
+    "C01": {
+     "total": 3,
+     "valides": 0
+    },
+    "C02": {
+     "total": 3,
+     "valides": 0
+    },
+    "C03": {
+     "total": 3,
+     "valides": 0
+    },
+    "C04": {
+     "total": 3,
+     "valides": 0
+    },
+    "C05": {
+     "total": 3,
+     "valides": 0
+    },
+    "C06": {
+     "total": 3,
+     "valides": 0
+    },
+    "C07": {
+     "total": 3,
+     "valides": 0
+    },
+    "C08": {
+     "total": 3,
+     "valides": 0
+    },
+    "C09": {
+     "total": 3,
+     "valides": 0
+    },
+    "C11": {
+     "total": 3,
+     "valides": 0
+    },
+    "C12": {
+     "total": 3,
+     "valides": 0
+    },
+    "C13": {
+     "total": 3,
+     "valides": 0
+    },
+    "C16": {
+     "total": 3,
+     "valides": 0
+    },
+    "C19": {
+     "total": 3,
+     "valides": 0
+    },
+    "C20": {
+     "total": 3,
+     "valides": 0
+    }
+   },
    "declarees_maitrisees": [],
    "historique": [],
    "maitrise": {}
@@ -1300,6 +1362,68 @@
   "n": 22,
   "reponse": {
    "apprenant_id": "alice",
+   "avancement": {
+    "C01": {
+     "total": 3,
+     "valides": 0
+    },
+    "C02": {
+     "total": 3,
+     "valides": 0
+    },
+    "C03": {
+     "total": 3,
+     "valides": 0
+    },
+    "C04": {
+     "total": 3,
+     "valides": 0
+    },
+    "C05": {
+     "total": 3,
+     "valides": 1
+    },
+    "C06": {
+     "total": 3,
+     "valides": 0
+    },
+    "C07": {
+     "total": 3,
+     "valides": 1
+    },
+    "C08": {
+     "total": 3,
+     "valides": 0
+    },
+    "C09": {
+     "total": 3,
+     "valides": 0
+    },
+    "C11": {
+     "total": 3,
+     "valides": 0
+    },
+    "C12": {
+     "total": 3,
+     "valides": 0
+    },
+    "C13": {
+     "total": 3,
+     "valides": 0
+    },
+    "C16": {
+     "total": 3,
+     "valides": 0
+    },
+    "C19": {
+     "total": 3,
+     "valides": 0
+    },
+    "C20": {
+     "total": 3,
+     "valides": 0
+    }
+   },
    "declarees_maitrisees": [],
    "historique": [
     [
@@ -1332,23 +1456,39 @@
   "methode": "GET",
   "n": 23,
   "reponse": {
-   "exercice_id": "EX-C01-01",
+   "exercice_id": "EX-C07-02",
    "justification": {
-    "besoin": 0.8,
-    "competence": "C01",
-    "difficulte": 1,
+    "besoin": 0.692,
+    "competence": "C07",
+    "difficulte": 2,
     "difficulte_cible": 1,
     "diversite": 1.0,
-    "maitrise": 0.2,
+    "maitrise": 0.308,
     "mode_graphe": "livre",
-    "preparation": 1.0,
-    "prerequis": [],
-    "score": 0.8
+    "parcours": {
+     "competence": "C07",
+     "total": 3,
+     "valides": 1
+    },
+    "preparation": 0.111,
+    "prerequis": [
+     {
+      "maitrise": 0.2,
+      "source": "C03",
+      "type": "obligatoire"
+     },
+     {
+      "maitrise": 0.308,
+      "source": "C05",
+      "type": "recommandee"
+     }
+    ],
+    "score": 0.0768
    },
    "objectif": null,
    "politique": "P2",
    "prerequis_proposes": [],
-   "score": 0.8,
+   "score": 0.07680926834985795,
    "statut": "ok"
   },
   "statut_http": 200
@@ -1359,23 +1499,39 @@
   "methode": "GET",
   "n": 24,
   "reponse": {
-   "exercice_id": "EX-C01-01",
+   "exercice_id": "EX-C07-02",
    "justification": {
-    "besoin": 0.8,
-    "competence": "C01",
-    "difficulte": 1,
+    "besoin": 0.692,
+    "competence": "C07",
+    "difficulte": 2,
     "difficulte_cible": 1,
     "diversite": 1.0,
-    "maitrise": 0.2,
+    "maitrise": 0.308,
     "mode_graphe": "livre",
-    "preparation": 1.0,
-    "prerequis": [],
-    "score": 0.8
+    "parcours": {
+     "competence": "C07",
+     "total": 3,
+     "valides": 1
+    },
+    "preparation": 0.111,
+    "prerequis": [
+     {
+      "maitrise": 0.2,
+      "source": "C03",
+      "type": "obligatoire"
+     },
+     {
+      "maitrise": 0.308,
+      "source": "C05",
+      "type": "recommandee"
+     }
+    ],
+    "score": 0.0768
    },
    "objectif": null,
    "politique": "P2",
    "prerequis_proposes": [],
-   "score": 0.8,
+   "score": 0.07680926834985795,
    "statut": "ok"
   },
   "statut_http": 200
@@ -1636,6 +1792,68 @@
   "n": 33,
   "reponse": {
    "apprenant_id": "bob",
+   "avancement": {
+    "C01": {
+     "total": 3,
+     "valides": 1
+    },
+    "C02": {
+     "total": 3,
+     "valides": 0
+    },
+    "C03": {
+     "total": 3,
+     "valides": 0
+    },
+    "C04": {
+     "total": 3,
+     "valides": 0
+    },
+    "C05": {
+     "total": 3,
+     "valides": 0
+    },
+    "C06": {
+     "total": 3,
+     "valides": 0
+    },
+    "C07": {
+     "total": 3,
+     "valides": 0
+    },
+    "C08": {
+     "total": 3,
+     "valides": 0
+    },
+    "C09": {
+     "total": 3,
+     "valides": 0
+    },
+    "C11": {
+     "total": 3,
+     "valides": 0
+    },
+    "C12": {
+     "total": 3,
+     "valides": 1
+    },
+    "C13": {
+     "total": 3,
+     "valides": 0
+    },
+    "C16": {
+     "total": 3,
+     "valides": 0
+    },
+    "C19": {
+     "total": 3,
+     "valides": 0
+    },
+    "C20": {
+     "total": 3,
+     "valides": 0
+    }
+   },
    "declarees_maitrisees": [],
    "historique": [
     [
@@ -1678,6 +1896,11 @@
     "difficulte_cible": 1,
     "maitrise": 0.1743,
     "mode_graphe": "livre",
+    "parcours": {
+     "competence": "C06",
+     "total": 3,
+     "valides": 0
+    },
     "prerequis": [
      {
       "maitrise": 0.2,
@@ -1700,29 +1923,24 @@
   "methode": "GET",
   "n": 35,
   "reponse": {
-   "exercice_id": "EX-C19-03",
+   "exercice_id": "EX-C06-02",
    "justification": {
-    "competence": "C19",
-    "difficulte": 3,
+    "competence": "C06",
+    "difficulte": 2,
     "difficulte_cible": 1,
-    "maitrise": 0.2,
+    "maitrise": 0.1743,
     "mode_graphe": "livre",
-    "nb_candidats": 44,
+    "nb_candidats": 2,
+    "parcours": {
+     "competence": "C06",
+     "total": 3,
+     "valides": 0
+    },
     "prerequis": [
      {
       "maitrise": 0.2,
-      "source": "C09",
-      "type": "approfondissement"
-     },
-     {
-      "maitrise": 0.66,
-      "source": "C12",
+      "source": "C05",
       "type": "obligatoire"
-     },
-     {
-      "maitrise": 0.2,
-      "source": "C13",
-      "type": "recommandee"
      }
     ]
    },
@@ -1801,6 +2019,68 @@
   "n": 37,
   "reponse": {
    "apprenant_id": "bob",
+   "avancement": {
+    "C01": {
+     "total": 3,
+     "valides": 1
+    },
+    "C02": {
+     "total": 3,
+     "valides": 0
+    },
+    "C03": {
+     "total": 3,
+     "valides": 0
+    },
+    "C04": {
+     "total": 3,
+     "valides": 0
+    },
+    "C05": {
+     "total": 3,
+     "valides": 0
+    },
+    "C06": {
+     "total": 3,
+     "valides": 0
+    },
+    "C07": {
+     "total": 3,
+     "valides": 0
+    },
+    "C08": {
+     "total": 3,
+     "valides": 0
+    },
+    "C09": {
+     "total": 3,
+     "valides": 0
+    },
+    "C11": {
+     "total": 3,
+     "valides": 0
+    },
+    "C12": {
+     "total": 3,
+     "valides": 1
+    },
+    "C13": {
+     "total": 3,
+     "valides": 0
+    },
+    "C16": {
+     "total": 3,
+     "valides": 0
+    },
+    "C19": {
+     "total": 3,
+     "valides": 0
+    },
+    "C20": {
+     "total": 3,
+     "valides": 0
+    }
+   },
    "declarees_maitrisees": [],
    "historique": [
     [
@@ -1866,29 +2146,34 @@
   "methode": "POST",
   "n": 39,
   "reponse": {
-   "exercice_id": "EX-C02-01",
+   "exercice_id": "EX-C06-02",
    "justification": {
-    "besoin": 0.8,
-    "competence": "C02",
-    "difficulte": 1,
+    "besoin": 0.8257,
+    "competence": "C06",
+    "difficulte": 2,
     "difficulte_cible": 1,
     "diversite": 1.0,
-    "maitrise": 0.2,
+    "maitrise": 0.1743,
     "mode_graphe": "livre",
-    "preparation": 0.66,
+    "parcours": {
+     "competence": "C06",
+     "total": 3,
+     "valides": 0
+    },
+    "preparation": 0.2,
     "prerequis": [
      {
-      "maitrise": 0.66,
-      "source": "C01",
+      "maitrise": 0.2,
+      "source": "C05",
       "type": "obligatoire"
      }
     ],
-    "score": 0.528
+    "score": 0.1651
    },
    "objectif": null,
    "politique": "P2",
    "prerequis_proposes": [],
-   "score": 0.5279999999999999,
+   "score": 0.16514285714285715,
    "statut": "ok"
   },
   "statut_http": 200
@@ -1903,29 +2188,34 @@
   "methode": "POST",
   "n": 40,
   "reponse": {
-   "exercice_id": "EX-C02-01",
+   "exercice_id": "EX-C06-02",
    "justification": {
-    "besoin": 0.8,
-    "competence": "C02",
-    "difficulte": 1,
+    "besoin": 0.8257,
+    "competence": "C06",
+    "difficulte": 2,
     "difficulte_cible": 1,
     "diversite": 1.0,
-    "maitrise": 0.2,
+    "maitrise": 0.1743,
     "mode_graphe": "livre",
-    "preparation": 0.66,
+    "parcours": {
+     "competence": "C06",
+     "total": 3,
+     "valides": 0
+    },
+    "preparation": 0.2,
     "prerequis": [
      {
-      "maitrise": 0.66,
-      "source": "C01",
+      "maitrise": 0.2,
+      "source": "C05",
       "type": "obligatoire"
      }
     ],
-    "score": 0.528
+    "score": 0.1651
    },
    "objectif": null,
    "politique": "P2",
    "prerequis_proposes": [],
-   "score": 0.5279999999999999,
+   "score": 0.16514285714285715,
    "statut": "ok"
   },
   "statut_http": 200
@@ -1984,16 +2274,16 @@
    "citations": [
     {
      "document": "tutoriel_python_fr",
-     "passage_id": "controlflow#4.5",
+     "passage_id": "controlflow#4.4",
      "version": "3.15.3"
     },
     {
      "document": "tutoriel_python_fr",
-     "passage_id": "controlflow#4.4",
+     "passage_id": "controlflow#4.5",
      "version": "3.15.3"
     }
    ],
-   "reponse": "« La clause \"else\" au sein des boucles » (controlflow#4.5)\nDans une boucle \"for\" ou \"while\", l'instruction \"break\" peut être\ncouplée à la clause \"else\". Si la boucle finit sans exécuter le\n\"break\", alors la clause \"else\" s'exécute.\n\nDans les deux types de boucles, la clause \"else\" n'est **pas**\nexécutée si la boucle a été interrompue par un \"break\". Bien sûr,\nd'autres façons de terminer une boucle de manière prématurée, comme\navec \"return\" ou le déclenchement d'une exception, vont aussi ignorer\nl'exécution de la clause \"else\".\n\nLorsqu'elle utilisée dans une boucle, la clause \"else\" est donc plus\nproche de celle associée à une instruction \"try\" que de celle associée\nà une instruction \"if\" : la clause \"else\" d'une instruction \"try\"\ns'exécute lorsqu'aucune exception n'est déclenchée, et celle d'une\nboucle lorsqu'aucun \"break\" n'intervient. Pour plus d'informations sur\nl'instruction \"try\" et le traitement des exceptions, consultez la\nsection Gestion des exceptions.\n\n« Les instructions \"break\" et \"continue\" » (controlflow#4.4)\nL'instruction \"break\" interrompt la boucle \"for\" ou \"while\" la plus\nproche :\n\n>>> for n in range(2, 10):\n   ...     for x in range(2, n):\n   ...         if n % x == 0:\n   ...             print(f\"{n} equals {x} * {n//x}\")\n   ...             break\n   ...\n   4 equals 2 * 2\n   6 equals 2 * 3\n   8 equals 2 * 4\n   9 equals 3 * 3\n\nL'instruction \"continue\" fait …"
+   "reponse": "« Les instructions \"break\" et \"continue\" » (controlflow#4.4)\nL'instruction \"break\" interrompt la boucle \"for\" ou \"while\" la plus\nproche :\n\n>>> for n in range(2, 10):\n   ...     for x in range(2, n):\n   ...         if n % x == 0:\n   ...             print(f\"{n} equals {x} * {n//x}\")\n   ...             break\n   ...\n   4 equals 2 * 2\n   6 equals 2 * 3\n   8 equals 2 * 4\n   9 equals 3 * 3\n\nL'instruction \"continue\" fait passer la boucle à son itération\nsuivante :\n\n>>> for num in range(2, 10):\n   ...     if num % 2 == 0:\n   ...         print(f\"Found an even number {num}\")\n   ...         continue\n   ...     print(f\"Found an odd number {num}\")\n   ...\n   Found an even number 2\n   Found an odd number 3\n   Found an even number 4\n   Found an odd number 5\n   Found an even number 6\n   Found an odd number 7\n   Found an even number 8\n   Found an odd number 9\n\n« La clause \"else\" au sein des boucles » (controlflow#4.5)\nDans une boucle \"for\" ou \"while\", l'instruction \"break\" peut être\ncouplée à la clause \"else\". Si la boucle finit sans exécuter le\n\"break\", alors la clause \"else\" s'exécute.\n\nDans les deux types de boucles, la clause \"else\" n'est **pas**\nexécutée si la boucle a été interrompue par un \"break\". Bien sûr,\nd'autres façons de terminer une boucle de manière prématurée, comme\navec \"return\" ou le déclenchement d'une exception, vont aussi ignorer\nl'exécution de la clause \"else\". …"
   },
   "statut_http": 200
  },
@@ -2007,9 +2297,15 @@
   "methode": "POST",
   "n": 44,
   "reponse": {
-   "abstention": true,
-   "citations": [],
-   "reponse": "Je ne trouve pas de passage du tutoriel qui réponde à cette question. Demande à ton enseignant ou reformule la question."
+   "abstention": false,
+   "citations": [
+    {
+     "document": "tutoriel_python_fr",
+     "passage_id": "whatnow#13",
+     "version": "3.15.3"
+    }
+   ],
+   "reponse": "« Pour aller plus loin » (whatnow#13)\nLa lecture de ce tutoriel a probablement renforcé votre intérêt pour\nPython et vous devez être impatient de l'utiliser pour résoudre des\nvrais problèmes. Où aller pour en apprendre plus ?"
   },
   "statut_http": 200
  },
@@ -2054,5 +2350,70 @@
    "detail": "exercice inconnu"
   },
   "statut_http": 404
+ },
+ {
+  "chemin": "/interactions",
+  "corps": {
+   "apprenant_id": "dora",
+   "code": "x = 0",
+   "exercice_id": "EX-C01-01"
+  },
+  "methode": "POST",
+  "n": 47,
+  "reponse": {
+   "correct": false,
+   "declaree_maitrisee": false,
+   "incident": null,
+   "interaction_id": 9,
+   "maitrise": {
+    "competence_id": "C01",
+    "config_bkt": "bkt-v1-apriori:ffe6e91759c5",
+    "l_posterior": 0.028571428571428574,
+    "l_prior_suivant": 0.1742857142857143,
+    "modele": "bkt-v1-apriori",
+    "p_predite": 0.30000000000000004,
+    "version_correcteur": "correcteur-v2"
+   },
+   "statut_execution": "erreur",
+   "verdict": "incorrect"
+  },
+  "statut_http": 200
+ },
+ {
+  "chemin": "/historique/dora",
+  "corps": null,
+  "methode": "GET",
+  "n": 48,
+  "reponse": {
+   "apprenant_id": "dora",
+   "reponses": [
+    {
+     "code": "x = 0",
+     "competence": "C01",
+     "comptee": true,
+     "correct": false,
+     "correction_vue": false,
+     "enonce": "Créez une variable prenom qui contient le texte 'Ada' et une variable age qui contient le nombre entier 36.",
+     "exercice_id": "EX-C01-01",
+     "horodatage": "<variable>",
+     "origine": "EX-C01-01",
+     "statut_execution": "erreur"
+    }
+   ],
+   "reponses_max": 100
+  },
+  "statut_http": 200
+ },
+ {
+  "chemin": "/historique/carol",
+  "corps": null,
+  "methode": "GET",
+  "n": 49,
+  "reponse": {
+   "apprenant_id": "carol",
+   "reponses": [],
+   "reponses_max": 100
+  },
+  "statut_http": 200
  }
 ]

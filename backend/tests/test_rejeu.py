@@ -107,8 +107,17 @@ def test_comparaison_d_instantanes_detecte_un_ecart():
     assert comparer_instantanes(ref, [{**ref[0], "statut_http": 500}], {}, {"a": 1})[-1] == "schéma OpenAPI différent"
 
 
+def test_neutralisation_des_champs_variables():
+    from pfa08.rejeu.instantane import VALEUR_VARIABLE, neutraliser
+    contenu = {"reponses": [{"horodatage": "2026-12-24T10:00:00", "code": "x = 0"}], "horodatage": None}
+    assert neutraliser(contenu, frozenset({"horodatage"})) == {
+        "reponses": [{"horodatage": VALEUR_VARIABLE, "code": "x = 0"}], "horodatage": None}   # None reste visible
+    assert neutraliser(contenu, frozenset()) == contenu
+
+
 def test_instantane_versionne_complet():
     instantane = json.loads((RACINE_PROJET / CONFIG["api"]["instantane"]).read_text(encoding="utf-8"))
     appels = yaml.safe_load((RACINE_PROJET / CONFIG["api"]["appels"]).read_text(encoding="utf-8"))["appels"]
-    assert len(instantane) == len(appels) == 46          # 38 jusqu'au 16/12/2026 ; + 4 POST /recommandations (B3) ; + 4 POST /aide (RAG-4)
+    # 38 jusqu'au 16/12/2026 ; + 4 POST /recommandations (B3) ; + 4 POST /aide (RAG-4) ; + 3 pour GET /historique (RAG-9 bis)
+    assert len(instantane) == len(appels) == 49
     assert (RACINE_PROJET / CONFIG["api"]["openapi"]).is_file()

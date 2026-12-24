@@ -72,6 +72,10 @@ def test_reponse_citee_depuis_le_corpus(client):
         assert c["passage_id"].split("#")[0] in {f["fichier"].removeprefix("textes/").removesuffix(".txt") for f in MANIFESTE["textes"]}
 
 
+# RAG-9 bis (24/12/2026) : limite connue, ACCEPTÉE par le binôme avec la recherche par le sens (docs/evaluation_rag_v3.md,
+# § 5 : abstention lointaine 1/2 sur la partie test v3). Le seuil n'est pas réajusté sur une question déjà vue ;
+# l'abstention sera reprise sur un jeu v4. xfail strict : si l'assistant s'abstient de nouveau, le test le signale.
+@pytest.mark.xfail(strict=True, reason="RAG-9 : la recherche par le sens répond à cette question hors corpus (limite mesurée, v3)")
 def test_abstention_hors_corpus(client):
     corps = _aide(client, "Comment entraîner un réseau de neurones avec pytorch sur un GPU ?").json()
     assert corps == {"reponse": lire_config()["reponse"]["message_abstention"], "citations": [], "abstention": True}
