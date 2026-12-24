@@ -59,6 +59,10 @@ class Stockage(Protocol):
         """Les `limite` dernières réponses comptées de l'apprenant, de la plus récente à la plus ancienne (HISTO-1)."""
         ...
 
+    def incidents_passes(self, apprenant: str, limite: int) -> list[ReponsePassee]:
+        """Les `limite` derniers incidents de l'apprenant (comptee = faux, statut = verdict), le plus récent d'abord (HISTO-2)."""
+        ...
+
     def enregistrer_recommandation(self, apprenant: str, exercice_id: str, politique: str, score: float,
                                    justification: dict) -> None:
         """Garde la trace d'une recommandation émise (sans effet en mémoire)."""

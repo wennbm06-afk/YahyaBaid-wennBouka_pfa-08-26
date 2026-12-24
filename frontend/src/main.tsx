@@ -32,6 +32,8 @@ import "./styles/correction.css";
 import "./styles/bouton-theme.css";
 import "./styles/bienvenue.css";
 import "./styles/historique.css";
+import "./styles/sessions.css";
+import "./styles/vitrine.css";
 // Thème sombre en dernier : il redéfinit les variables et les quelques couleurs écrites en dur (THEME-1).
 import "./styles/sombre.css";
 

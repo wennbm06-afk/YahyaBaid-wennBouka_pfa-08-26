@@ -30,3 +30,14 @@ class ProfilPublic(BaseModel):
 class ChangementMotDePasse(BaseModel):
     ancien: str = Field(min_length=1, max_length=256)
     nouveau: str = Field(min_length=1, max_length=256)
+
+
+class SessionVisiblePublique(BaseModel):
+    """Une session ouverte du compte (GET /moi/sessions, SESSIONS-1) : ni jeton ni empreinte."""
+
+    identifiant: str = Field(description="Désigne la session à fermer (POST /moi/sessions/{identifiant}/fermer)")
+    appareil: str | None = Field(description="« navigateur · système » ; null si inconnu (session ouverte avant le 23/12/2026)")
+    cree_le: datetime
+    vue_le: datetime | None = Field(description="Dernière activité connue, à quelques minutes près")
+    expire_le: datetime
+    actuelle: bool = Field(description="Vrai pour la session qui fait cette requête")

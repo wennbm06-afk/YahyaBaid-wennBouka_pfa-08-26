@@ -128,3 +128,14 @@ button.historique__filtre:hover:not(:disabled) {
   overflow-x: auto;
   white-space: pre;
 }
+
+/* Réponse non comptée (incident, HISTO-2) : en gris, ni juste ni fausse. */
+.historique__ligne--incident {
+  border-left-color: var(--apriori);
+  border-left-style: dashed;
+}
+
+.historique__verdict--incident {
+  background: var(--papier-fonce);
+  color: var(--encre-douce);
+}

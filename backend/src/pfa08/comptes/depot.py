@@ -4,11 +4,12 @@ Le pseudonyme est unique SANS tenir compte de la casse (« Alice » et « alice 
 conservé tel qu'il a été choisi, et c'est cette forme qui sert d'identifiant d'apprenant. Les sessions sont rangées
 par empreinte de jeton (mots_de_passe.empreinte_jeton), jamais par jeton.
 La version PostgreSQL du même contrat est dans depot_postgres.py (table compte et session_compte).
+SESSIONS-1 (23/12/2026) : appareil et dernière activité d'une session ; liste des sessions d'un compte.
 """
 from __future__ import annotations
 
 import threading
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 from typing import Protocol
 
@@ -25,6 +26,8 @@ class SessionStockee:
     pseudonyme: str
     cree_le: datetime
     expire_le: datetime
+    appareil: str | None = None       # SESSIONS-1 : libellé « navigateur · système » (comptes/sessions.py)
+    vue_le: datetime | None = None    # SESSIONS-1 : dernière activité connue
 
 
 class DepotComptes(Protocol):
@@ -47,6 +50,12 @@ class DepotComptes(Protocol):
 
     def compter_sessions(self, pseudonyme: str, maintenant: datetime) -> int:
         """Nombre de sessions non expirées du compte."""
+
+    def sessions(self, pseudonyme: str) -> list[tuple[str, SessionStockee]]:
+        """(empreinte, session) de toutes les sessions du compte, expirées comprises."""
+
+    def marquer_vue(self, empreinte: str, quand: datetime) -> None:
+        """Note la dernière activité de la session."""
 
 
 class DepotComptesMemoire:
@@ -94,3 +103,13 @@ class DepotComptesMemoire:
     def compter_sessions(self, pseudonyme: str, maintenant: datetime) -> int:
         with self._verrou:
             return sum(1 for s in self._sessions.values() if s.pseudonyme == pseudonyme and s.expire_le > maintenant)
+
+    def sessions(self, pseudonyme: str) -> list[tuple[str, SessionStockee]]:
+        with self._verrou:
+            return [(e, s) for e, s in self._sessions.items() if s.pseudonyme == pseudonyme]
+
+    def marquer_vue(self, empreinte: str, quand: datetime) -> None:
+        with self._verrou:
+            s = self._sessions.get(empreinte)
+            if s is not None:
+                self._sessions[empreinte] = replace(s, vue_le=quand)

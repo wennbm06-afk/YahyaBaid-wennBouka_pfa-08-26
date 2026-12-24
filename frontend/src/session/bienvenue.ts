@@ -1,11 +1,13 @@
 /**
- * Première visite (ACCUEIL-1, 23/12/2026) : ce que le navigateur retient pour accueillir un nouveau venu.
+ * Première visite (ACCUEIL-1, puis ACCUEIL-2, 23/12/2026) : ce que le navigateur retient pour accueillir un nouveau venu.
  *
  * Rôle : seul module qui lit ou écrit ces deux marques du stockage local.
- *  - CLE_STOCKAGE_DEJA_VENU : posée à la première session ouverte dans ce navigateur. Sans elle, l'accueil
- *    s'ouvre sur « Créer un compte » au lieu de « Se connecter ».
- *  - PREFIXE_STOCKAGE_BIENVENUE + pseudonyme : posée à l'inscription, retirée quand l'écran de bienvenue est
- *    fermé. Tant qu'elle existe, une session ouverte est conduite à /bienvenue plutôt qu'à l'exercice.
+ *  - CLE_STOCKAGE_DEJA_VENU : posée à la première session ouverte dans ce navigateur. Sans elle, la vitrine met
+ *    « Créer mon compte » en premier, et l'accueil (/) s'ouvre sur « Créer un compte ».
+ *  - PREFIXE_STOCKAGE_BIENVENUE + pseudonyme : posée à l'inscription, retirée quand l'accueil de l'apprenant
+ *    s'est affiché une fois. Tant qu'elle existe, cet accueil dit « Bienvenue » et ouvre le mode d'emploi.
+ * Depuis ACCUEIL-2, toute session ouverte est conduite à l'accueil de l'apprenant (CHEMIN_ACCUEIL), à chaque
+ * connexion et pas seulement la première fois.
  * Rien n'est envoyé à l'API : c'est un confort d'affichage, propre au navigateur.
  * Fonctions pures (stockage passé en argument) : testées sans navigateur dans bienvenue.test.ts.
  */
@@ -22,10 +24,8 @@ export interface StockageBienvenue {
 /** Valeur écrite dans les marques : seule leur présence compte. */
 const OUI = "oui";
 
-/** Chemins vers lesquels une session ouverte est conduite. */
-export const CHEMIN_BIENVENUE = "/bienvenue";
-export const CHEMIN_EXERCICE = "/exercice";
-export const CHEMIN_PROGRESSION = "/progression";
+/** Accueil de l'apprenant connecté : destination de toute session ouverte (ACCUEIL-2). */
+export const CHEMIN_ACCUEIL = "/accueil";
 
 /** Onglet ouvert par défaut sur l'accueil : « Créer un compte » si aucune session n'a jamais été ouverte ici. */
 export function modeAccueilParDefaut(stockage: StockageBienvenue): ModeCompte {
@@ -49,9 +49,4 @@ export function bienvenueAVoir(stockage: StockageBienvenue, pseudonyme: string):
 /** L'écran de bienvenue a été fermé : il ne sera plus montré d'office à ce pseudonyme. */
 export function bienvenueVue(stockage: StockageBienvenue, pseudonyme: string): void {
   stockage.removeItem(PREFIXE_STOCKAGE_BIENVENUE + pseudonyme);
-}
-
-/** Où conduire une session ouverte qui arrive sur un écran public (accueil, inscription). */
-export function destinationApresConnexion(stockage: StockageBienvenue, pseudonyme: string): string {
-  return bienvenueAVoir(stockage, pseudonyme) ? CHEMIN_BIENVENUE : CHEMIN_EXERCICE;
 }

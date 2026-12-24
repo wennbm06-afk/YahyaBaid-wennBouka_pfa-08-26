@@ -10,6 +10,9 @@ Règles (valeurs dans configs/demonstrateur.yaml, section comptes) :
     `blocage_s` secondes (compteur en mémoire du processus, remis à zéro par une connexion réussie). Le message
     d'échec ne dit pas si c'est le pseudonyme ou le mot de passe qui est faux.
 Aucune donnée personnelle n'est demandée : un pseudonyme et un mot de passe seulement.
+SESSIONS-1 (23/12/2026) : chaque session garde un libellé d'appareil et sa dernière activité (mise à jour au plus
+toutes les `activite_pas_s` secondes, pour ne pas écrire en base à chaque requête) ; le titulaire voit ses sessions
+ouvertes, ferme l'une d'elles ou toutes les autres (comptes/sessions.py).
 """
 from __future__ import annotations
 
@@ -21,6 +24,7 @@ from typing import Callable
 
 from pfa08.comptes import mots_de_passe
 from pfa08.comptes.depot import Compte, DepotComptes, SessionStockee
+from pfa08.comptes.sessions import SessionVisible, identifiant_public
 
 
 class ErreurCompte(Exception):
@@ -88,11 +92,12 @@ class ServiceComptes:
             raise MotDePasseInvalide(f"mot de passe de {mini} à {maxi} caractères")
 
     # ---------- sessions
-    def _ouvrir(self, pseudonyme: str) -> SessionOuverte:
+    def _ouvrir(self, pseudonyme: str, appareil: str | None) -> SessionOuverte:
         maintenant = self.horloge()
         jeton = mots_de_passe.nouveau_jeton()
         expire = maintenant + timedelta(hours=self.config["duree_session_h"])
-        self.depot.ajouter_session(mots_de_passe.empreinte_jeton(jeton), SessionStockee(pseudonyme, maintenant, expire))
+        self.depot.ajouter_session(mots_de_passe.empreinte_jeton(jeton),
+                                   SessionStockee(pseudonyme, maintenant, expire, appareil, maintenant))
         return SessionOuverte(pseudonyme, jeton, expire)
 
     def pseudonyme_de(self, jeton: str) -> str | None:
@@ -101,9 +106,12 @@ class ServiceComptes:
         session = self.depot.session(empreinte)
         if session is None:
             return None
-        if session.expire_le <= self.horloge():
+        maintenant = self.horloge()
+        if session.expire_le <= maintenant:
             self.depot.supprimer_session(empreinte)
             return None
+        if session.vue_le is None or (maintenant - session.vue_le).total_seconds() >= self.config["activite_pas_s"]:
+            self.depot.marquer_vue(empreinte, maintenant)
         return session.pseudonyme
 
     def est_compte(self, pseudonyme: str) -> bool:
@@ -111,7 +119,7 @@ class ServiceComptes:
         return self.depot.compte(pseudonyme) is not None
 
     # ---------- actions
-    def inscrire(self, pseudonyme: str, mot_de_passe: str) -> SessionOuverte:
+    def inscrire(self, pseudonyme: str, mot_de_passe: str, appareil: str | None = None) -> SessionOuverte:
         """Crée le compte et ouvre sa première session. Lève PseudonymeInvalide, MotDePasseInvalide, PseudonymePris."""
         self._controler_pseudonyme(pseudonyme)
         self._controler_mot_de_passe(mot_de_passe)
@@ -120,9 +128,9 @@ class ServiceComptes:
         compte = Compte(pseudonyme, mots_de_passe.hacher(mot_de_passe, self.config["scrypt"]), self.horloge())
         if not self.depot.creer_compte(compte):
             raise PseudonymePris("pseudonyme déjà utilisé")
-        return self._ouvrir(pseudonyme)
+        return self._ouvrir(pseudonyme, appareil)
 
-    def connecter(self, pseudonyme: str, mot_de_passe: str) -> SessionOuverte:
+    def connecter(self, pseudonyme: str, mot_de_passe: str, appareil: str | None = None) -> SessionOuverte:
         """Ouvre une session. Lève IdentifiantsInvalides (sans dire lequel) ou TropDeTentatives."""
         cle = pseudonyme.casefold()
         self._controler_blocage(cle)
@@ -132,13 +140,40 @@ class ServiceComptes:
             raise IdentifiantsInvalides("pseudonyme ou mot de passe incorrect")
         with self._verrou:
             self._echecs.pop(cle, None)
-        return self._ouvrir(compte.pseudonyme)
+        return self._ouvrir(compte.pseudonyme, appareil)
 
     def deconnecter(self, jeton: str) -> None:
         self.depot.supprimer_session(mots_de_passe.empreinte_jeton(jeton))
 
     def deconnecter_partout(self, pseudonyme: str) -> None:
         self.depot.supprimer_sessions(pseudonyme)
+
+    def sessions(self, pseudonyme: str, jeton: str) -> list[SessionVisible]:
+        """Sessions ouvertes du compte, la session de la requête d'abord, puis la plus récemment active.
+
+        Les sessions expirées sont effacées au passage (elles ne sont plus utilisables).
+        """
+        maintenant, actuelle = self.horloge(), mots_de_passe.empreinte_jeton(jeton)
+        visibles = []
+        for empreinte, s in self.depot.sessions(pseudonyme):
+            if s.expire_le <= maintenant:
+                self.depot.supprimer_session(empreinte)
+                continue
+            visibles.append(SessionVisible(identifiant_public(empreinte), s.appareil, s.cree_le, s.vue_le, s.expire_le,
+                                           empreinte == actuelle))
+        return sorted(visibles, key=lambda v: (not v.actuelle, -(v.vue_le or v.cree_le).timestamp()))
+
+    def fermer_session(self, pseudonyme: str, identifiant: str) -> bool:
+        """Ferme la session du compte qui porte cet identifiant public ; faux si aucune ne le porte."""
+        for empreinte, _ in self.depot.sessions(pseudonyme):
+            if identifiant_public(empreinte) == identifiant:
+                self.depot.supprimer_session(empreinte)
+                return True
+        return False
+
+    def deconnecter_autres(self, pseudonyme: str, jeton: str) -> None:
+        """Ferme toutes les sessions du compte sauf celle de ce jeton."""
+        self.depot.supprimer_sessions(pseudonyme, sauf=mots_de_passe.empreinte_jeton(jeton))
 
     def changer_mot_de_passe(self, pseudonyme: str, jeton: str, ancien: str, nouveau: str) -> None:
         """Change le mot de passe ; les AUTRES sessions du compte sont fermées, celle-ci reste ouverte."""

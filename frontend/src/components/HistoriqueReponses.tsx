@@ -3,7 +3,8 @@
  *
  * Lit GET /historique (la plus récente d'abord). Chaque réponse est une ligne repliée : date, verdict, compétence,
  * exercice (et son origine pour une variante), marque « correction vue » ; ouverte, elle montre l'énoncé et le code
- * envoyé. Le filtre « À revoir » ne garde que les réponses qui n'ont pas passé les tests.
+ * envoyé. Le filtre « À revoir » ne garde que les réponses qui n'ont pas passé les tests, ou qui n'ont pas été
+ * comptées (incident, HISTO-2 : à renvoyer).
  */
 import { useState } from "react";
 
@@ -24,11 +25,11 @@ interface Props {
 /** Une réponse, repliée par défaut. */
 function Ligne({ r, nomCompetence }: { r: ReponseHistorique; nomCompetence: (id: string) => string }) {
   return (
-    <li className={`historique__ligne historique__ligne--${r.correct ? "juste" : "faux"}`}>
+    <li className={`historique__ligne historique__ligne--${!r.comptee ? "incident" : r.correct ? "juste" : "faux"}`}>
       <details>
         <summary className="historique__resume">
           <span className="historique__date">{dateHeure(r.horodatage)}</span>
-          <span className={`historique__verdict historique__verdict--${r.correct ? "juste" : "faux"}`}>
+          <span className={`historique__verdict historique__verdict--${!r.comptee ? "incident" : r.correct ? "juste" : "faux"}`}>
             {T.LIBELLES_VERDICT[r.statut_execution]}
           </span>
           <span className="historique__exercice">
@@ -66,6 +67,7 @@ export function HistoriqueReponses({ apprenantId, nomCompetence }: Props) {
     const { reponses, reponses_max } = donnees;
     const montrees = filtre === "erreurs" ? reponses.filter((r) => !r.correct) : reponses;
     const justes = reponses.filter((r) => r.correct).length;
+    const comptees = reponses.filter((r) => r.comptee).length;
     contenu =
       reponses.length === 0 ? (
         <p>{T.AUCUNE_REPONSE}</p>
@@ -80,7 +82,7 @@ export function HistoriqueReponses({ apprenantId, nomCompetence }: Props) {
                 </button>
               ))}
             </div>
-            <span className="note">{T.RESUME_HISTORIQUE.replace("{n}", String(justes)).replace("{t}", String(reponses.length))}</span>
+            <span className="note">{T.RESUME_HISTORIQUE.replace("{n}", String(justes)).replace("{t}", String(comptees))}</span>
           </div>
           {montrees.length === 0 ? (
             <p>{T.AUCUNE_ERREUR}</p>

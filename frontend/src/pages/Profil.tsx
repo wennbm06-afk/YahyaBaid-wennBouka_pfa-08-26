@@ -5,27 +5,28 @@
  * Actions : choisir ou abandonner l'objectif (gardé dans le navigateur, session/objectif.ts), changer de mot de
  * passe (les autres sessions sont fermées par l'API), se déconnecter partout (ferme aussi cette session).
  * HISTO-1 (23/12/2026) : historique des réponses (GET /historique), sous la grille (components/HistoriqueReponses.tsx).
+ * SESSIONS-1 (23/12/2026) : la carte Sécurité liste les appareils connectés (components/SessionsOuvertes.tsx).
  */
 import { type FormEvent, useState } from "react";
 import { Link } from "react-router";
 
 import { ErreurApi } from "../api/client";
-import { changerMotDePasse, deconnecterPartout, lireProfil } from "../api/comptes";
+import { changerMotDePasse, lireProfil } from "../api/comptes";
 import { lireEtat, lireReferentiel } from "../api/tuteur";
 import { ChampMotDePasse } from "../components/ChampMotDePasse";
 import { EncartLimites } from "../components/EncartLimites";
 import { HistoriqueReponses } from "../components/HistoriqueReponses";
+import { SessionsOuvertes } from "../components/SessionsOuvertes";
+import { TITRE_SECURITE } from "../textes/sessions";
 import { Chargement, MessageErreur } from "../components/Etat";
 import { MOT_DE_PASSE_LONGUEUR_MIN } from "../config";
 import { dateLongue } from "../format";
 import { useAppel } from "../hooks/useAppel";
-import { useSession } from "../session/session";
 import {
   AIDE_MOT_DE_PASSE,
   BOUTON_CHANGER,
   BOUTON_CHANGER_EN_COURS,
   BOUTON_CHOISIR_OBJECTIF,
-  BOUTON_DECONNEXION_PARTOUT,
   BOUTON_LAISSER_TUTEUR,
   ERREUR_ANCIEN,
   ERREUR_CONFIRMATION,
@@ -44,13 +45,11 @@ import {
   OBJECTIF_CHOISI,
   SUCCES_MOT_DE_PASSE,
   SURTITRE_PROFIL,
-  TEXTE_SECURITE,
   TITRE_COMPTE,
   TITRE_MOT_DE_PASSE,
   TITRE_OBJECTIF,
   TITRE_PROFIL,
   TITRE_RACCOURCIS,
-  TITRE_SECURITE,
 } from "../textes/compte";
 
 interface ProprietesProfil {
@@ -106,28 +105,16 @@ function ChangementMotDePasse({ surChangement }: { surChangement: () => void }) 
 }
 
 export function Profil({ apprenantId, objectif, choisirObjectif }: ProprietesProfil) {
-  const { fermer } = useSession();
   const { chargement, donnees, erreur, relancer } = useAppel(
     () => Promise.all([lireProfil(), lireReferentiel(), lireEtat(apprenantId)]).then(([profil, referentiel, etat]) => ({ profil, referentiel, etat })),
     [apprenantId],
   );
-  const [fermeture, setFermeture] = useState(false);
-
   if (chargement && !donnees) return <Chargement texte="Chargement de votre profil…" />;
   if (erreur || !donnees) return <MessageErreur message={erreur ?? "Réponse vide"} relancer={relancer} />;
 
   const { profil, referentiel, etat } = donnees;
   const nomCompetence = (id: string) => referentiel.competences.find((c) => c.id === id)?.nom ?? id;
   const noyau = referentiel.competences.filter((c) => c.noyau).length;
-
-  async function toutFermer(): Promise<void> {
-    setFermeture(true);
-    try {
-      await deconnecterPartout();
-    } finally {
-      await fermer();
-    }
-  }
 
   return (
     <div className="profil-page">
@@ -208,10 +195,7 @@ export function Profil({ apprenantId, objectif, choisirObjectif }: ProprietesPro
 
         <section className="carte">
           <h3 className="carte__titre">{TITRE_SECURITE}</h3>
-          <p>{TEXTE_SECURITE}</p>
-          <button type="button" className="secondaire" onClick={toutFermer} disabled={fermeture}>
-            {BOUTON_DECONNEXION_PARTOUT}
-          </button>
+          <SessionsOuvertes surChangement={relancer} />
         </section>
       </div>
       <HistoriqueReponses apprenantId={apprenantId} nomCompetence={nomCompetence} />

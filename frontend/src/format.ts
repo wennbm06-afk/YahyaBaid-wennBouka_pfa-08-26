@@ -36,6 +36,18 @@ export function dateLongue(iso: string): string {
   return new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
 }
 
+/**
+ * Ancienneté lisible d'un horodatage ISO (sessions, SESSIONS-1) : « à l'instant », « il y a 5 min », « il y a 3 h »,
+ * puis la date et l'heure au-delà d'un jour. `maintenant` en millisecondes (Date.now() par défaut, fixé dans les tests).
+ */
+export function ilYa(iso: string, maintenant: number = Date.now()): string {
+  const minutes = Math.floor((maintenant - new Date(iso).getTime()) / 60000);
+  if (minutes < 1) return "à l'instant";
+  if (minutes < 60) return `il y a ${minutes} min`;
+  if (minutes < 24 * 60) return `il y a ${Math.floor(minutes / 60)} h`;
+  return dateHeure(iso);
+}
+
 /** Date et heure courtes d'un horodatage ISO : « 23 déc. 2026, 14:05 » (historique, HISTO-1). */
 export function dateHeure(iso: string): string {
   return new Date(iso).toLocaleString("fr-FR", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });

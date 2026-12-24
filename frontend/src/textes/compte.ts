@@ -21,6 +21,12 @@ export const BOUTON_INSCRIPTION_EN_COURS = "Création du compte…";
 
 export const AIDE_PSEUDONYME = "3 à 32 caractères : lettres sans accent, chiffres, « - » ou « _ ». Ni nom réel ni adresse électronique.";
 export const AIDE_MOT_DE_PASSE = `Au moins ${MOT_DE_PASSE_LONGUEUR_MIN} caractères.`;
+/**
+ * Avertissement à l'inscription (MDP-1, 23/12/2026) : sans adresse électronique (aucune donnée personnelle), un mot
+ * de passe oublié ne peut pas être récupéré ; le compte d'un binôme a déjà été perdu ainsi (journal, BDD-1).
+ */
+export const AVERTISSEMENT_RECUPERATION =
+  "Notez bien votre mot de passe : sans adresse e-mail, il ne peut pas être récupéré, et vos progrès resteraient dans ce compte.";
 export const NOTE_CONFIDENTIALITE =
   "Votre pseudonyme est unique : personne d'autre ne peut ouvrir votre carnet. Le mot de passe est chiffré (haché) sur le serveur et n'est jamais affiché.";
 
@@ -56,9 +62,7 @@ export const BOUTON_CHANGER = "Changer le mot de passe";
 export const BOUTON_CHANGER_EN_COURS = "Modification…";
 export const SUCCES_MOT_DE_PASSE = "Mot de passe changé. Vos autres sessions ont été fermées.";
 export const ERREUR_ANCIEN = "Mot de passe actuel incorrect.";
-export const TITRE_SECURITE = "Sécurité";
-export const TEXTE_SECURITE = "Vous avez oublié de vous déconnecter sur un autre appareil ? Fermez toutes vos sessions d'un coup.";
-export const BOUTON_DECONNEXION_PARTOUT = "Se déconnecter partout";
+// Carte « Sécurité » : textes dans textes/sessions.ts depuis SESSIONS-1 (23/12/2026).
 export const TITRE_RACCOURCIS = "Raccourcis";
 export const LIEN_PROGRESSION = "Voir ma progression";
 export const LIEN_EXERCICE = "Reprendre un exercice";

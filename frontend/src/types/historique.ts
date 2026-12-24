@@ -4,8 +4,11 @@
  */
 import type { StatutExecution } from "./api";
 
-/** Verdict gardé pour une réponse comptée (table interaction) : un incident technique n'est pas une réponse. */
-export type StatutReponse = Extract<StatutExecution, "ok" | "echec_test" | "erreur" | "timeout">;
+/**
+ * Verdict d'une réponse de l'historique : celui de l'exécution pour une réponse comptée ; pour une réponse non comptée
+ * (HISTO-2, 23/12/2026), « incident_technique » ou « erreur_correcteur ».
+ */
+export type StatutReponse = StatutExecution;
 
 /** Une réponse comptée de GET /historique (HISTO-1, 23/12/2026) : jamais les tests ni la solution. */
 export interface ReponseHistorique {
@@ -21,6 +24,8 @@ export interface ReponseHistorique {
   /** Code envoyé par l'apprenant. */
   code: string;
   correction_vue: boolean;
+  /** Faux pour une réponse arrêtée par un incident : elle n'a pas changé l'estimation (HISTO-2). */
+  comptee: boolean;
 }
 
 /** Réponse de GET /historique/{apprenant_id} : la plus récente d'abord, au plus reponses_max. */

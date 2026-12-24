@@ -49,7 +49,7 @@ src/
     tuteur.ts     une fonction par route du tuteur
     comptes.ts    inscription, connexion, déconnexion, profil (UI-2, 22/12/2026)
   types/api.ts  types des données échangées (miroir de backend/src/pfa08/api/contrats.py)
-  pages/        un fichier par écran : Accueil (connexion, inscription), Exercice, Progression, Profil
+  pages/        un fichier par écran : Vitrine, Accueil (connexion, inscription), AccueilApprenant, Exercice, Progression, Profil
   components/   EditeurCode (Monaco, thème « carnet »), CarteCompetences, CarteJustification, ResultatSoumission,
                 BandeauObjectif, PrerequisProposes, BarreMaitrise, Difficulte, Logo, Etat, FormulaireCompte,
                 ChampMotDePasse, MenuCompte, AssistantFlottant, PanneauAide, ReponseMiseEnForme
@@ -86,11 +86,12 @@ ramenait Monaco à la 0.53. À retirer quand une version de Monaco embarquera un
 
 | Écran | Contenu | Appels à l'API |
 | --- | --- | --- |
-| Accueil (`/`, `/inscription`) | Présentation, onglets « Se connecter » et « Créer un compte » (pseudonyme unique, mot de passe) | `POST /sessions`, `POST /comptes` |
+| Vitrine (`/`) | Page publique : accroche, scène animée, quatre étapes, fonctions, encart d'honnêteté, « Créer mon compte » ou « Me connecter » (en premier pour un navigateur déjà venu) | aucun |
+| Connexion (`/connexion`, `/inscription`) | Onglets « Se connecter » et « Créer un compte » (pseudonyme unique, mot de passe, avertissement : mot de passe non récupérable) | `POST /sessions`, `POST /comptes` |
+| Accueil (`/accueil`) | Après chaque connexion et par le menu : « Bienvenue » la première fois, « Bonjour » ou « Bonsoir » ensuite ; prochain défi, parcours, dernière réponse, conseil du jour, mode d'emploi | `GET /competences`, `GET /etat/{id}`, `GET /recommandations/{id}/apercu`, `GET /historique/{id}` |
 | Exercice (`/exercice`) | Bandeau d'objectif, défi (compétence, difficulté, énoncé), note du tuteur (formule P2 en facteurs), prérequis proposés si un objectif est choisi (détour possible), éditeur, « Soumettre », résultat avec la maîtrise avant → après | `GET /recommandations/{id}[?objectif=]` (en détour : `/apercu`), `GET /exercices/{id}`, `GET /competences`, `GET /etat/{id}`, `POST /interactions` |
-| Bienvenue (`/bienvenue`) | Montré une fois après l'inscription : but du site en quatre étapes, « Laisser le tuteur choisir » ou « Voir la carte des compétences » | aucun |
 | Progression (`/progression`) | Chiffres clés, bandeau d'objectif, carte des 15 compétences du noyau reliées par leurs prérequis (anneau = maîtrise, fiche au clic avec « Travailler cette compétence », objectif et prérequis proposés marqués), « Pourquoi cet exercice ? » de la compétence touchée (prochain défi sinon), détail par compétence | `GET /competences`, `GET /etat/{id}`, `GET /recommandations/{id}/apercu[?objectif=]` |
-| Profil (`/profil`) | Compte (date de création, sessions ouvertes, résumé), objectif, changement de mot de passe, « Se déconnecter partout », historique des réponses (filtre « À revoir », code et énoncé dépliables), limites du démonstrateur (dépliables ; en bas de chaque écran jusqu'au 22/12/2026) | `GET /moi`, `GET /competences`, `GET /etat/{id}`, `GET /historique/{id}`, `POST /moi/mot-de-passe`, `POST /moi/deconnexion-partout` |
+| Profil (`/profil`) | Compte (date de création, résumé), objectif, changement de mot de passe, appareils connectés (session courante marquée, « Fermer », « Fermer les autres sessions », « Tout fermer »), historique des réponses (filtre « À revoir », code et énoncé dépliables), limites du démonstrateur (dépliables ; en bas de chaque écran jusqu'au 22/12/2026) | `GET /moi`, `GET /competences`, `GET /etat/{id}`, `GET /historique/{id}`, `POST /moi/mot-de-passe`, `GET /moi/sessions`, `POST /moi/sessions/{id}/fermer`, `POST /moi/deconnexion-autres`, `POST /moi/deconnexion-partout` |
 | Correction (sur l'exercice) | « Voir la correction » (confirmation : l'exercice ne sera plus compté), solution de référence, « Essayer mon code (non compté) », « Valider sur un exercice similaire » | `POST /corrections`, `POST /essais`, `GET /corrections/{id}` |
 | Thème (en-tête, tous les écrans) | Bouton ☾ / ☀ : mode sombre ou clair, gardé dans le stockage local (`CLE_STOCKAGE_THEME`) ; sans choix, suit le système ; l'éditeur Monaco change de thème avec la page (`styles/sombre.css`, `styles/bouton-theme.css`) | aucun |
 | Mini-cours (avant chaque exercice) | Lecteur façon vidéo : phrase citée du tutoriel en sous-titre, exemple qui s'écrit dans une console ; lecture, pause, étapes, vitesse, « Passer le cours », « Commencer l'exercice » ; « Revoir le mini-cours » depuis l'exercice | `GET /cours/{competence}` |
@@ -120,7 +121,7 @@ enregistrer deux fois celle de l'objectif. « Laisser le tuteur choisir » effac
 objectif est entourée de pointillés et marquée « incomplète » (textes : `textes/parcours.ts`). La règle elle-même
 (finir la compétence commencée) est appliquée par le backend ; « Pourquoi cet exercice ? » l'explique en mots.
 
-**Première visite (ACCUEIL-1, 23/12/2026).** Un navigateur où aucune session n'a jamais été ouverte présente
+**Première visite (ACCUEIL-1, 23/12/2026 ; remplacé par ACCUEIL-2, voir plus bas).** Un navigateur où aucune session n'a jamais été ouverte présente
 l'accueil sur l'onglet « Créer un compte ». Juste après l'inscription, l'écran `/bienvenue` (`pages/Bienvenue.tsx`,
 textes : `textes/bienvenue.ts`) explique le site en quatre étapes et propose de laisser le tuteur choisir ou
 d'ouvrir la carte ; il n'est montré qu'une fois. Une session ouverte qui arrive sur l'accueil va à la bienvenue
@@ -139,6 +140,13 @@ date, verdict, compétence, exercice (et son origine pour une variante), marque 
 réponse montre l'énoncé et le code envoyé. « À revoir » ne garde que les réponses qui n'ont pas passé les tests.
 Un essai fait dans le panneau de correction et un incident technique ne sont pas des réponses : ils n'y sont pas
 (`components/HistoriqueReponses.tsx`, types : `types/historique.ts`).
+
+**Vitrine et accueil (VITRINE-1, ACCUEIL-2, 23/12/2026).** `/` est une vitrine publique (`pages/Vitrine.tsx`) ; toute
+connexion mène à l'accueil `/accueil` (`pages/AccueilApprenant.tsx`), aussi ouvert par « Accueil » dans le menu : salutation
+selon la première visite et l'heure (`accueil/accueil.ts`), prochain défi lu par l'aperçu (rien n'est enregistré), parcours,
+dernière réponse, conseil du jour. `/bienvenue` redirige vers `/accueil`. Les incidents de correction figurent dans
+l'historique, marqués non comptés (HISTO-2) ; « Compétence bouclée ! » apparaît quand tous les exercices d'une
+compétence sont réussis (FIN-1, `components/CompetenceTerminee.tsx`), sans la confondre avec la décision du tuteur.
 
 **Assistant (ASSIST-1, 23/12/2026).** Non épinglé, il se referme aussi par un clic ailleurs dans la page ; la
 question et la réponse restent quand on le rouvre. Épinglé, il reste ouvert. Le bouton « Copier » est posé dans

@@ -31,6 +31,7 @@ class StockageMemoire:
         self._par_requete: dict[uuid.UUID, Enregistrement] = {}
         self._historique: dict[str, list[tuple[str, bool]]] = {}
         self._reponses: dict[str, list[ReponsePassee]] = {}        # HISTO-1 : comme la table interaction
+        self._incidents_par_apprenant: dict[str, list[ReponsePassee]] = {}   # HISTO-2 : comme incident_correction
         self._n = 0
         self._incidents: list[tuple[IncidentCorrection, str]] = []      # (incident, code soumis)
 
@@ -61,6 +62,10 @@ class StockageMemoire:
         with self._verrou:
             return list(reversed(self._reponses.get(apprenant, [])))[:limite]
 
+    def incidents_passes(self, apprenant: str, limite: int) -> list[ReponsePassee]:
+        with self._verrou:
+            return list(reversed(self._incidents_par_apprenant.get(apprenant, [])))[:limite]
+
     def enregistrer_recommandation(self, apprenant: str, exercice_id: str, politique: str, score: float, justification: dict):
         # Gardée depuis le 17/12/2026 (B3) : sans trace, l'idempotence de POST /recommandations n'était pas vérifiable
         # en mémoire. Ne change aucune réponse de l'API (aucune route ne relit cet historique).
@@ -82,6 +87,8 @@ class StockageMemoire:
             i = IncidentCorrection(len(self._incidents) + 1, requete_id, competence, verdict,
                                    datetime.now(timezone.utc), detail, version_correcteur)
             self._incidents.append((i, reponse))
+            self._incidents_par_apprenant.setdefault(apprenant, []).append(
+                ReponsePassee(exercice_id, i.horodatage, False, verdict, reponse, comptee=False))
             return i
 
     def incidents(self) -> list[IncidentCorrection]:

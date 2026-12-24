@@ -3,7 +3,7 @@
 Vérifie : la plus récente d'abord, avec le code envoyé, le verdict, la compétence et l'énoncé ; une variante garde
 son exercice d'origine ; la correction vue est marquée ; la limite reponses_max est appliquée ; un apprenant inconnu
 a une liste vide ; un compte n'est lisible qu'avec sa session (401/403) ; ni tests ni solution de référence dans la
-réponse, même après une réponse fausse.
+réponse, même après une réponse fausse ; un incident figure, non compté, sans son détail (HISTO-2).
 """
 from __future__ import annotations
 
@@ -82,3 +82,22 @@ def test_compte_lisible_seulement_avec_sa_session(client):
     assert client.get("/historique/histo", headers={"Authorization": f"Bearer {autre['jeton']}"}).status_code == 403
     r = client.get("/historique/histo", headers=entete)
     assert r.status_code == 200 and r.json()["reponses"][0]["code"] == "prenom = 'Ada'"
+
+
+def test_incident_montre_non_compte_sans_son_detail(client, monkeypatch):
+    # HISTO-2 : une réponse arrêtée par un incident figure dans l'historique, marquée non comptée ; le détail de
+    # l'incident (ici volontairement les tests de l'exercice) ne sort pas.
+    from pfa08.domain_model.sandbox import ResultatExecution
+    soumettre(client, "h5", "EX-C01-01", "prenom = 'Bob'")
+    with monkeypatch.context() as m:
+        m.setattr("pfa08.tuteur.service.executer",
+                  lambda *a, **k: ResultatExecution(False, "erreur_correcteur", EX["tests"], EX["tests"]))
+        client.post("/interactions", json={"apprenant_id": "h5", "exercice_id": "EX-C01-01", "code": "prenom = 'Ada'"})
+    r = client.get("/historique/h5")
+    incident, comptee = r.json()["reponses"]
+    assert incident["comptee"] is False and incident["statut_execution"] == "erreur_correcteur"
+    assert incident["code"] == "prenom = 'Ada'" and incident["correct"] is False
+    assert comptee["comptee"] is True and comptee["statut_execution"] == "echec_test"
+    for ligne in EX["tests"].splitlines():
+        if ligne.strip():
+            assert ligne.strip() not in r.text

@@ -79,6 +79,9 @@ comptes:
   mot_de_passe_longueur_min: 8
   mot_de_passe_longueur_max: 128
   duree_session_h: 12                        # une séance de travail ; au-delà, se reconnecter
+  # SESSIONS-1 (23/12/2026) : « dernière activité » d'une session notée au plus toutes les 5 minutes (une écriture
+  # en base par session et par pas, et non à chaque requête) : la précision affichée est donc de 5 minutes.
+  activite_pas_s: 300
   essais_max: 5                              # échecs de connexion d'affilée avant blocage temporaire
   blocage_s: 300
   # scrypt : n = 2^14, r = 8, p = 1 (paramètres interactifs recommandés par l'auteur de scrypt), clé de 32 octets.

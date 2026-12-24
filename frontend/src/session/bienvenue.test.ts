@@ -1,19 +1,10 @@
 /**
- * Tests de la première visite (ACCUEIL-1, 23/12/2026) : onglet de l'accueil selon ce que le navigateur a vu,
- * bienvenue à voir après une inscription seulement, une seule fois, et rangée par pseudonyme.
+ * Tests de la première visite (ACCUEIL-1, ACCUEIL-2, 23/12/2026) : onglet de l'accueil selon ce que le navigateur a
+ * vu ; « Bienvenue » à voir après une inscription seulement, une seule fois, et rangé par pseudonyme.
  */
 import { describe, expect, it } from "vitest";
 
-import {
-  bienvenueAVoir,
-  bienvenueVue,
-  CHEMIN_BIENVENUE,
-  CHEMIN_EXERCICE,
-  destinationApresConnexion,
-  modeAccueilParDefaut,
-  noterSession,
-  type StockageBienvenue,
-} from "./bienvenue";
+import { bienvenueAVoir, bienvenueVue, modeAccueilParDefaut, noterSession, type StockageBienvenue } from "./bienvenue";
 
 function fauxStockage(): StockageBienvenue {
   const valeurs = new Map<string, string>();
@@ -32,19 +23,18 @@ describe("première visite", () => {
     expect(modeAccueilParDefaut(stockage)).toBe("connexion");
   });
 
-  it("après une inscription, conduit une seule fois à la bienvenue, puis à l'exercice", () => {
+  it("après une inscription, « Bienvenue » une seule fois", () => {
     const stockage = fauxStockage();
     noterSession(stockage, "lina", true);
-    expect(destinationApresConnexion(stockage, "lina")).toBe(CHEMIN_BIENVENUE);
+    expect(bienvenueAVoir(stockage, "lina")).toBe(true);
     bienvenueVue(stockage, "lina");
-    expect(destinationApresConnexion(stockage, "lina")).toBe(CHEMIN_EXERCICE);
+    expect(bienvenueAVoir(stockage, "lina")).toBe(false);
   });
 
-  it("après une simple connexion, conduit à l'exercice", () => {
+  it("après une simple connexion, pas de « Bienvenue »", () => {
     const stockage = fauxStockage();
     noterSession(stockage, "lina", false);
     expect(bienvenueAVoir(stockage, "lina")).toBe(false);
-    expect(destinationApresConnexion(stockage, "lina")).toBe(CHEMIN_EXERCICE);
   });
 
   it("range la bienvenue par pseudonyme", () => {

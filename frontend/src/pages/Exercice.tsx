@@ -17,27 +17,29 @@
  * « Passer » possible ; « Revoir le mini-cours » le rouvre.
  * CORR-1 (22/12/2026) : « Voir la correction » (components/PanneauCorrection.tsx) ; l'exercice n'est ensuite plus
  * compté et « Valider sur un exercice similaire » ouvre un autre exercice de la même compétence.
+ * DECOUPE-1 (23/12/2026) : énoncé, poste de travail et « Objectif atteint » sortis dans components/ (EnonceExercice,
+ * PosteTravail, ObjectifAtteint) ; FIN-1 : « Compétence bouclée » après une réponse juste (CompetenceTerminee).
  * Jalons : étape 4 (journal du 11/12/2026) ; refonte « carnet de progression » (12/12/2026) ; objectif (13/12/2026).
  */
 import { useMemo, useState } from "react";
-import { Link } from "react-router";
 
 import { soumettreReponse } from "../api/tuteur";
 import { BandeauObjectif } from "../components/BandeauObjectif";
 import { CarteJustification } from "../components/CarteJustification";
+import { CompetenceTerminee } from "../components/CompetenceTerminee";
 import { ContexteExercice } from "../components/ContexteExercice";
-import { Difficulte } from "../components/Difficulte";
-import { EditeurCode } from "../components/EditeurCode";
+import { EnonceExercice } from "../components/EnonceExercice";
 import { Chargement, MessageErreur } from "../components/Etat";
 import { IncidentSoumission } from "../components/IncidentSoumission";
 import { MiniCours } from "../components/MiniCours";
+import { ObjectifAtteint } from "../components/ObjectifAtteint";
 import { PanneauCorrection } from "../components/PanneauCorrection";
+import { PosteTravail } from "../components/PosteTravail";
 import { PrerequisProposes } from "../components/PrerequisProposes";
 import { ResultatSoumission } from "../components/ResultatSoumission";
 import { CODE_INITIAL } from "../config";
 import { useAppel } from "../hooks/useAppel";
 import { useDeclarerExercice } from "../session/exerciceCourant";
-import { BOUTON_REVOIR } from "../textes/cours";
 import type { CorrectionPublique, PrerequisPropose, ResultatInteraction } from "../types/api";
 import { chargerExercice, estJugee } from "./donneesExercice";
 
@@ -133,20 +135,7 @@ export function Exercice({ apprenantId, objectif, choisirObjectif }: ProprietesE
         {bandeau}
         <div className="exercice exercice--vide">
           {recommandation.statut === "objectif_atteint" && objectif ? (
-            <section className="carte objectif-atteint">
-              <h3 className="carte__titre">Objectif atteint</h3>
-              <p>
-                <strong>{objectif} · {nomCompetence(objectif)}</strong> est maîtrisée selon le tuteur. Bravo ! Quelle est la suite ?
-              </p>
-              <div className="objectif-atteint__actions">
-                <Link className="bouton" to="/progression">
-                  Choisir un nouvel objectif
-                </Link>
-                <button type="button" className="secondaire" onClick={() => choisirObjectif(null)}>
-                  Laisser le tuteur choisir
-                </button>
-              </div>
-            </section>
+            <ObjectifAtteint objectif={objectif} nomCompetence={nomCompetence} laisserLeTuteur={() => choisirObjectif(null)} />
           ) : (
             <CarteJustification recommandation={recommandation} nomCompetence={nomCompetence} maitrisesExactes={etat.maitrise} />
           )}
@@ -205,21 +194,7 @@ export function Exercice({ apprenantId, objectif, choisirObjectif }: ProprietesE
       {bandeau}
       <div className="exercice">
         <aside className="exercice__defi">
-          <section className="carte defi">
-            <div className="defi__meta">
-              <span className="pastille">{exercice.competence}</span>
-              <Difficulte niveau={exercice.difficulte} />
-            </div>
-            <h2 className="defi__titre">{nomCompetence(exercice.competence)}</h2>
-            <p className="defi__identifiant">Exercice {exercice.id}</p>
-            <p className="enonce">{exercice.enonce}</p>
-            {exercice.prerequis_mobilises.length > 0 && (
-              <p className="note">Mobilise aussi : {exercice.prerequis_mobilises.map((id) => `${id} · ${nomCompetence(id)}`).join(", ")}</p>
-            )}
-            <button type="button" className="secondaire defi__revoir" onClick={() => setCoursVuPour(null)}>
-              {BOUTON_REVOIR}
-            </button>
-          </section>
+          <EnonceExercice exercice={exercice} nomCompetence={nomCompetence} revoirCours={() => setCoursVuPour(null)} />
           <ContexteExercice
             similaire={similaire !== null}
             detour={detour}
@@ -233,26 +208,8 @@ export function Exercice({ apprenantId, objectif, choisirObjectif }: ProprietesE
         </aside>
 
         <div className="exercice__travail">
-          <section className="carte poste">
-            <div className="poste__onglet">
-              <span className="poste__fichier">solution.py</span>
-              <span className="note">Python 3 · tabulation = 4 espaces</span>
-            </div>
-            <EditeurCode valeur={code} surChangement={setCode} lectureSeule={envoi} />
-            <div className="actions">
-              <p className="note actions__aide">Votre code est exécuté et testé sur le serveur, dans un bac à sable.</p>
-              {resultat && (
-                <button type="button" className="secondaire" onClick={exerciceSuivant}>
-                  {detour ? "Revenir à l'objectif" : "Exercice suivant"}
-                </button>
-              )}
-              {!nonCompte && (
-                <button type="button" onClick={() => soumettre()} disabled={envoi || code.trim() === ""}>
-                  {envoi ? "Correction en cours…" : "Soumettre"}
-                </button>
-              )}
-            </div>
-          </section>
+          <PosteTravail code={code} surChangement={setCode} envoi={envoi} aResultat={resultat !== null} enDetour={detour !== null}
+                        nonCompte={nonCompte} soumettre={() => void soumettre()} suivant={exerciceSuivant} />
 
           <PanneauCorrection
             key={exercice.id}
@@ -284,6 +241,9 @@ export function Exercice({ apprenantId, objectif, choisirObjectif }: ProprietesE
               seuil={referentiel.seuil_maitrise}
               nomCompetence={nomCompetence(resultat.maitrise.competence_id)}
             />
+          )}
+          {resultat && estJugee(resultat) && resultat.correct && (
+            <CompetenceTerminee key={resultat.interaction_id} apprenantId={apprenantId} competence={exercice.competence} nomCompetence={nomCompetence} />
           )}
         </div>
       </div>

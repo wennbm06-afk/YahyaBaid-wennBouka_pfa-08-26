@@ -18,6 +18,7 @@ import { useSession } from "../session/session";
 import {
   AIDE_MOT_DE_PASSE,
   AIDE_PSEUDONYME,
+  AVERTISSEMENT_RECUPERATION,
   BOUTON_CONNEXION,
   BOUTON_CONNEXION_EN_COURS,
   BOUTON_INSCRIPTION,
@@ -142,6 +143,11 @@ export function FormulaireCompte({ modeInitial = "connexion" }: { modeInitial?: 
         />
         {inscription && (
           <ChampMotDePasse id="compte-confirmation" etiquette={ETIQUETTE_CONFIRMATION} valeur={confirmation} surChangement={setConfirmation} autoComplete="new-password" desactive={envoi} />
+        )}
+        {inscription && (
+          <p className="compte__avertissement" role="note">
+            {AVERTISSEMENT_RECUPERATION}
+          </p>
         )}
         {erreur && (
           <p className="erreur-champ" role="alert">

@@ -323,9 +323,14 @@ npm install                                                  # une fois
 npm run dev                                                  # interface sur http://localhost:5173
 ```
 
+**Ou en une commande** (Git Bash sous Windows, ou Linux) : `bash backend/scripts/demarrer_demo.sh` lance l'API et
+l'interface (et un cluster PostgreSQL local si `PFA08_PG_DATA` est donné) ; Ctrl+C arrête ce qu'il a lancé. La chaîne
+de connexion vient de `PFA08_DSN` ou d'un fichier hors du dépôt (`~/.pfa08/dsn`) : aucun mot de passe dans le dépôt.
+Variables et détails en tête du script.
+
 **Visite guidée**, à l'adresse http://localhost:5173 :
 
-1. **Accueil** : « Créer un compte » (pseudonyme unique de 3 à 32 caractères : lettres sans accent, chiffres, `-`,
+1. **Vitrine** (`/`), puis **Créer un compte** : « Créer un compte » (pseudonyme unique de 3 à 32 caractères : lettres sans accent, chiffres, `-`,
    `_` ; ni nom ni courriel ; mot de passe d'au moins 8 caractères), ou « Se connecter ».
 2. **Mini-cours**, puis **exercice** : pour un nouvel apprenant, `EX-C01-01` (variables), avec « Pourquoi cet
    exercice ? » en mots (le calcul P2 reste dépliable).
@@ -349,7 +354,7 @@ l'interface : `frontend/README.md`. Parcours testés de bout en bout : `docs/tes
 | --- | --- |
 | `POST /interactions` | Soumettre le code d'un exercice : correction avec isolation par processus, mise à jour de l'estimation (`requete_id` pour l'idempotence) |
 | `GET /etat/{apprenant}` | Estimation par compétence, historique, compétences déclarées maîtrisées, avancement (exercices réussis sur le total) |
-| `GET /historique/{apprenant}` | Dernières réponses comptées, la plus récente d'abord : code envoyé par l'apprenant, verdict, date, correction vue (page Profil) ; jamais les tests ni la solution |
+| `GET /historique/{apprenant}` | Dernières réponses, la plus récente d'abord : code envoyé par l'apprenant, verdict, date, correction vue, incidents marqués non comptés (page Profil) ; jamais les tests ni la solution |
 | `POST /recommandations` (`apprenant_id`, `politique`, `objectif`, `emission_id`) | Exercice suivant et sa justification, enregistrés une seule fois par `emission_id` (autre demande sous le même identifiant : 409) |
 | `GET /recommandations/{apprenant}?politique=P2` | **Dépréciée** : même résultat, enregistré à chaque appel ; gardée pour compatibilité |
 | `GET /recommandations/{apprenant}?objectif=C05` | Exercice de la compétence choisie, prérequis proposés (non imposés), statut `objectif_atteint` une fois maîtrisée |
@@ -362,6 +367,7 @@ l'interface : `frontend/README.md`. Parcours testés de bout en bout : `docs/tes
 | `POST /essais` | Exécute un code dans le bac à sable sans rien enregistrer |
 | `POST /comptes`, `POST /sessions` | Inscription (pseudonyme unique) et connexion ; renvoient un jeton de session |
 | `POST /sessions/deconnexion`, `GET /moi`, `POST /moi/mot-de-passe`, `POST /moi/deconnexion-partout` | Déconnexion, profil, mot de passe, fermeture de toutes les sessions |
+| `GET /moi/sessions`, `POST /moi/sessions/{id}/fermer`, `POST /moi/deconnexion-autres` | Appareils connectés (appareil, dernière activité, session courante marquée ; jamais le jeton), fermeture d'une session, des autres |
 
 Les données d'un compte ne sont accessibles qu'avec sa session (`Authorization: Bearer <jeton>`) : 401 sans
 session, 403 avec celle d'un autre compte. Seule l'empreinte du jeton est conservée. Un identifiant sans compte

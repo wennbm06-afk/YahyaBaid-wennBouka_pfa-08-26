@@ -248,3 +248,28 @@
 .resultat--incident .resultat__icone {
   background: var(--lavande);
 }
+
+/* Compétence bouclée (FIN-1, 23/12/2026) : tous les exercices réussis. */
+.competence-terminee {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+  border: 2px solid var(--sauge);
+  background: var(--sauge-pale);
+  animation: entre 0.5s ease both;
+}
+
+.competence-terminee__icone {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  color: var(--carte);
+  background: var(--sauge);
+}
+
+.competence-terminee p {
+  margin: 0.2rem 0 0;
+}

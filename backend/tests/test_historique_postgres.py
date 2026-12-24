@@ -22,3 +22,17 @@ def test_historique_relu_apres_redemarrage(dsn):
     assert reponses[1]["horodatage"] <= reponses[0]["horodatage"]
     redemarre.app.state.tuteur.reponses_max = 1
     assert len(redemarre.get(f"/historique/{apprenant}").json()["reponses"]) == 1
+
+
+def test_incident_relu_non_compte(dsn, monkeypatch):
+    # HISTO-2 : l'incident est relu de incident_correction, marqué non compté, le plus récent d'abord.
+    from pfa08.domain_model.sandbox import ResultatExecution
+    apprenant = f"pg-histo-{uuid.uuid4().hex[:8]}"
+    c = client(dsn)
+    assert c.post("/interactions", json={"apprenant_id": apprenant, "exercice_id": "EX-C01-01", "code": "prenom = 1"}).status_code == 200
+    monkeypatch.setattr("pfa08.tuteur.service.executer",
+                        lambda *a, **k: ResultatExecution(False, "incident_technique", "trace", "trace"))
+    c.post("/interactions", json={"apprenant_id": apprenant, "exercice_id": "EX-C01-01", "code": "prenom = 2"})
+    reponses = client(dsn).get(f"/historique/{apprenant}").json()["reponses"]
+    assert [(r["code"], r["comptee"], r["statut_execution"]) for r in reponses] == [
+        ("prenom = 2", False, "incident_technique"), ("prenom = 1", True, "echec_test")]

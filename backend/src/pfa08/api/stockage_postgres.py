@@ -13,7 +13,8 @@ Garanties :
      BKT, verdict et version du correcteur, écrits dans la même transaction que l'interaction ;
   7. émissions (B3) : une recommandation émise par POST /recommandations est écrite avec sa réponse dans une seule
      transaction, sous verrou de son identifiant ; la même émission renvoie la réponse gardée.
-HISTO-1 (23/12/2026) : reponses_passees relit la table interaction (lecture seule, aucun changement du schéma).
+HISTO-1 (23/12/2026) : reponses_passees relit la table interaction (lecture seule, aucun changement du schéma) ;
+HISTO-2 : incidents_passes relit incident_correction de la même façon.
 Séparé de stockage.py le 17/12/2026 (S8, étape B3).
 """
 from __future__ import annotations
@@ -60,6 +61,8 @@ class StockagePostgres:
             cur.execute((RACINE_BACKEND / "sql/migration_s8_versions.sql").read_text(encoding="utf-8"))
             # UI-1 (22/12/2026) : comptes et sessions des apprenants (ajout seul, idempotent).
             cur.execute((RACINE_BACKEND / "sql/migration_comptes.sql").read_text(encoding="utf-8"))
+            # SESSIONS-1 (23/12/2026) : appareil et dernière activité des sessions (ajout seul, idempotent).
+            cur.execute((RACINE_BACKEND / "sql/migration_sessions.sql").read_text(encoding="utf-8"))
             # CORR-1 (22/12/2026) : corrections vues, table ajoutée seule.
             cur.execute((RACINE_BACKEND / "sql/migration_corrections.sql").read_text(encoding="utf-8"))
             for c in comp["competences"]:
@@ -160,6 +163,13 @@ class StockagePostgres:
             cur.execute("""SELECT exercice_id, horodatage, correct, statut_execution, reponse FROM interaction
                            WHERE apprenant_id=%s ORDER BY interaction_id DESC LIMIT %s""", (uuid_apprenant(apprenant), limite))
             return [ReponsePassee(e, h, bool(c), s, r) for e, h, c, s, r in cur.fetchall()]
+
+    def incidents_passes(self, apprenant: str, limite: int) -> list[ReponsePassee]:
+        """HISTO-2 (23/12/2026) : lecture seule de incident_correction (verdict et code, jamais le détail)."""
+        with self._cx() as cx, cx.cursor() as cur:
+            cur.execute("""SELECT exercice_id, horodatage, verdict, reponse FROM incident_correction
+                           WHERE apprenant_id=%s ORDER BY incident_id DESC LIMIT %s""", (uuid_apprenant(apprenant), limite))
+            return [ReponsePassee(e, h, False, v, r, comptee=False) for e, h, v, r in cur.fetchall()]
 
     def enregistrer_recommandation(self, apprenant: str, exercice_id: str, politique: str, score: float, justification: dict):
         aid = uuid_apprenant(apprenant)

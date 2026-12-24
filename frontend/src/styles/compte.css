@@ -265,3 +265,12 @@
     display: none;
   }
 }
+
+/* Avertissement à l'inscription : mot de passe non récupérable (MDP-1, 23/12/2026). */
+.compte__avertissement {
+  font-size: 0.88rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: var(--rayon-petit);
+  border-left: 4px solid var(--miel);
+  background: var(--miel-pale);
+}
