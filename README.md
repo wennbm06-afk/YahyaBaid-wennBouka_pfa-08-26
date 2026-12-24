@@ -9,6 +9,7 @@ BAID Yahya · BOUKA WENN / encadrant : Pr. Mohammed MESTARI
 ![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/API-FastAPI-009688?logo=fastapi&logoColor=white)
 ![React](https://img.shields.io/badge/Interface-React%20%2B%20TypeScript-61DAFB?logo=react&logoColor=black)
+![Mobile](https://img.shields.io/badge/Mobile-Expo%20Go-000020?logo=expo&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/Stockage-PostgreSQL-4169E1?logo=postgresql&logoColor=white)
 [![Ouvrir dans Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/wennbm06-afk/YahyaBaid-wennBouka_pfa-08-26/blob/main/notebooks/PFA08_tester_les_scripts.ipynb)
 
@@ -170,6 +171,9 @@ flowchart TB
     subgraph NAV["Navigateur"]
         UI["Interface apprenant<br/>React + Vite + TypeScript<br/>pages · composants · textes · thème"]
     end
+    subgraph TEL["Téléphone (Expo Go)"]
+        MOB["Application mobile<br/>React Native + expo-router<br/>onglets · textes et règles du web partagés"]
+    end
     subgraph BACK["backend/ (Python)"]
         API["api/<br/>routes FastAPI, contrats, accès"]
         TUT["tuteur/<br/>service, banque, variantes,<br/>objectif, parcours"]
@@ -181,6 +185,7 @@ flowchart TB
     end
     DB[("PostgreSQL<br/>13 tables")]
     UI -- "HTTP / JSON uniquement" --> API
+    MOB -- "HTTP / JSON (Wi-Fi local)" --> API
     API --> TUT
     API --> RAG
     API --> CMP
@@ -191,6 +196,8 @@ flowchart TB
     CMP --> DB
 ```
 
+- **Le web et le mobile ne parlent au backend que par l'API**, la même pour les deux. Le mobile reprend les textes,
+  les règles et les appels de `frontend/src` sans les recopier (Metro ne remplace que `config.ts` et `api/client.ts`).
 - **Le frontend ne parle au backend que par l'API.** Il ne reçoit jamais les tests ni les solutions des exercices,
   sauf par `POST /corrections` (bouton « Voir la correction », écart à valider par l'encadrant).
 - **Le code de l'apprenant est exécuté à part** : processus séparé, limites de temps (5 s) et de mémoire (256 Mo).
@@ -265,7 +272,7 @@ timeline
 | S5 | Recommandation | P2 respecte 10 scénarios sur 10, P1 8, P0 1 (R2, R1, R0 dans le rapport n° 5) ; **mais face à un apprenant simulé, aucune politique ne mène à la maîtrise** (BKT surestime la maîtrise) ; PostgreSQL branché | `reports/s5/`, `docs/protocole_s5.md` |
 | S6 | Correctifs du suivi | Protocole scellé avant les correctifs ; évaluation unique : (a) preuve sur un exercice difficile **inefficace** (redondante avec les paliers de difficulté de P1 et P2, diagnostic post hoc) ; (b) a priori prudents (L0, T et G modifiés, plus large que la « transition plus faible » annoncée au rapport n° 5) **partiel** : fausses maîtrises −28 % (50 % visés), compétences maîtrisées +0,07 sur 15 ; l'apprenant simulé ne maîtrise toujours presque rien (0,82 sur 15 ; oracle 15) | `reports/s6/`, `docs/protocole_s6.md` |
 | S7 | Démonstrateur | Python passé sous `backend/`, API découpée (routes / service métier), interface apprenant React + TypeScript, banque v1 (39 exercices, 3 par compétence du noyau, **à valider**), mode objectif ; expertise S7 : validation partielle, sous condition de clore E1 à E4 | `backend/`, `frontend/`, `docs/captures/` |
-| S8 | Intégrité, RAG, interface | E3 et E4 clos ; E1 et E2 encore ouverts (rejeu de niveau 2 et PV non signé). Corrections : limites affichées (B1), incidents sans mise à jour BKT (B2), états versionnés et recommandations idempotentes (B3), correctif (a) en garde-fou configurable (B4) ; bac à sable conteneur prêt, non activé (E8). RAG-0 à RAG-9 (blocage levé par le binôme le 20/12). Interface : comptes, Profil, assistant épinglable, mini-cours, correction et variantes, raison en mots, mode sombre, parcours par compétence (fonctions demandées par le binôme, **à valider par l'encadrant**) | `docs/suivi_s8.md`, `docs/journal_decisions.md`, `reports/rag/` |
+| S8 | Intégrité, RAG, interface | E3 et E4 clos ; E1 et E2 encore ouverts (rejeu de niveau 2 et PV non signé). Corrections : limites affichées (B1), incidents sans mise à jour BKT (B2), états versionnés et recommandations idempotentes (B3), correctif (a) en garde-fou configurable (B4) ; bac à sable conteneur prêt, non activé (E8). RAG-0 à RAG-9 (blocage levé par le binôme le 20/12). Interface : comptes, Profil, assistant épinglable, mini-cours, correction et variantes, raison en mots, mode sombre, parcours par compétence ; application mobile Expo Go, MOBILE-0 à MOBILE-4 (fonctions demandées par le binôme, **à valider par l'encadrant** ; essai sur téléphone : connexion et accueil seulement pour l'instant) | `docs/suivi_s8.md`, `docs/journal_decisions.md`, `reports/rag/` |
 | S9 → S12 | Campagne unique du protocole S7 (après clôture de E1 à E4), traces Python (R11), intégration | à venir | — |
 
 Le résultat négatif de S5 est assumé : le protocole était scellé avant l'expérience, et les correctifs ont été
@@ -349,8 +356,19 @@ Variables et détails en tête du script.
 
 Tests de l'interface : `npm run tester` (Vitest) et `npm run verifier` (types), dans `frontend/`. Détails de
 l'interface : `frontend/README.md`. Parcours testés de bout en bout : `docs/test_parcours_apprenant.md`.
-Application mobile (Expo Go : connexion, accueil, exercice, progression, profil, assistant) : `mobile/README.md`, plan
-dans `docs/plan_mobile.md`.
+**Sur téléphone (Expo Go)** : les mêmes écrans en onglets (Accueil, Exercice, Progression, Profil), l'assistant
+ouvert par-dessus, le bouton ☾ / ☀ dans la barre de titre. L'éditeur n'a pas de coloration syntaxique, mais une
+rangée de touches rapides (`⇥`, `:`, parenthèses, guillemets…) et l'indentation reprise après un retour à la ligne.
+
+```bash
+PFA08_HOTE_API=0.0.0.0 bash backend/scripts/demarrer_demo.sh   # API ouverte sur le Wi-Fi local
+cd mobile && npm install && npm start                          # QR code à scanner avec Expo Go
+```
+
+L'adresse de l'API vue du téléphone va dans `mobile/.env.local` (non versionné ; modèle : `.env.example`).
+**Limite** : en HTTP, le mot de passe et le jeton circulent en clair sur le Wi-Fi ; à réserver à un réseau de
+confiance. Détails : `mobile/README.md` ; plan : `docs/plan_mobile.md`. Tests du mobile : `npm run tester` et
+`npx tsc --noEmit`, dans `mobile/`.
 
 | Route | Rôle |
 | --- | --- |
@@ -448,6 +466,9 @@ frontend/               interface apprenant (React + Vite + TypeScript) ; parle 
   src/components/       éditeur (Monaco), carte, justification, mini-cours, correction, assistant, thème…
   src/textes/           tous les textes affichés ; src/reglages.ts : les réglages (src/config.ts : adresse de l'API)
 mobile/                application mobile (Expo Go) : même API, code partagé avec frontend/src ; voir mobile/README.md
+  app/                  écrans (expo-router) : connexion, (onglets)/ accueil, exercice, progression, profil ; assistant
+  src/composants/       éditeur à touches rapides, carte SVG, exercice/, profil/, thème…
+  src/session/          session et objectif gardés dans le trousseau chiffré du téléphone
 reports/                toutes les sorties chiffrées et les figures citées dans les rapports
 docs/                   voir §13 ; docs/captures/ : captures d'écran datées
 data/splits/            manifestes de partition (versionnés) ; data/raw/ et data/processed/ ne le sont pas
