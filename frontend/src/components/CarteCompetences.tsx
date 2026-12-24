@@ -12,13 +12,26 @@
  * POURQUOI-1 (23/12/2026) : la compétence touchée est signalée au parent (surSelection), qui montre sous la carte
  * le « Pourquoi cet exercice ? » de l'exercice qu'elle donnerait.
  * Jalons : refonte « carnet de progression » (journal du 12/12/2026) ; objectif choisi (13/12/2026).
+ * MOBILE-3 (24/12/2026) : règles de lecture (état, incomplète, compteur, arc, description) dans carte/lecture.ts,
+ * partagées avec l'application mobile.
  */
 import { useMemo, useState } from "react";
 
 import { disposer } from "../carte/disposition";
+import {
+  cheminArc,
+  compteurCompetence,
+  descriptionNoeud,
+  type EtatCompetence,
+  estIncomplete,
+  etatCompetence,
+  etiquetteCarte,
+  LIBELLES_ETAT,
+} from "../carte/lecture";
 import { GEOMETRIE_CARTE, LONGUEUR_ETIQUETTE_CARTE } from "../config";
 import { LIBELLES_ARC, pourcentage } from "../format";
 import * as P from "../textes/parcours";
+import * as T from "../textes/progression";
 import type { AvancementParcours, CompetencePublique } from "../types/api";
 
 interface ProprietesCarteCompetences {
@@ -45,19 +58,6 @@ interface ProprietesCarteCompetences {
 }
 
 /** État d'une compétence, qui fixe sa couleur sur la carte et dans la légende. */
-type EtatCompetence = "maitrisee" | "en-cours" | "a-priori";
-
-const LIBELLES_ETAT: Record<EtatCompetence, string> = {
-  maitrisee: "déclarée maîtrisée",
-  "en-cours": "en cours",
-  "a-priori": "pas encore travaillée",
-};
-
-/** Coupe un nom trop long pour tenir sous son nœud. */
-function etiquette(nom: string): string {
-  return nom.length > LONGUEUR_ETIQUETTE_CARTE ? `${nom.slice(0, LONGUEUR_ETIQUETTE_CARTE - 1).trimEnd()}…` : nom;
-}
-
 /** Carte du noyau, légende et fiche de la compétence choisie. */
 export function CarteCompetences({
   competences,
@@ -82,16 +82,10 @@ export function CarteCompetences({
   const circonference = 2 * Math.PI * rayon;
 
   const valeur = (id: string) => maitrise[id] ?? maitriseInitiale;
-  const etat = (id: string): EtatCompetence =>
-    !(id in maitrise) ? "a-priori" : declarees.includes(id) ? "maitrisee" : "en-cours";
+  const etat = (id: string): EtatCompetence => etatCompetence(id, maitrise, declarees);
   const choisie = competences.find((c) => c.id === selection) ?? null;
-  // Travaillée, pas finie, et ni l'exercice prochain ni l'objectif : l'apprenant l'a quittée (PARCOURS-1).
-  const incomplete = (id: string) => {
-    const a = avancement[id];
-    return id in maitrise && a !== undefined && a.valides < a.total && id !== competenceVisee && id !== objectif;
-  };
-  const compteur = (id: string) => (id in maitrise && avancement[id] ? `${avancement[id].valides}/${avancement[id].total}` : null);
-
+  const incomplete = (id: string) => estIncomplete(id, maitrise, avancement, competenceVisee, objectif);
+  const compteur = (id: string) => compteurCompetence(id, maitrise, avancement);
   return (
     <figure className="carte-competences">
       <div className="carte-competences__defilement">
@@ -99,19 +93,17 @@ export function CarteCompetences({
           viewBox={`0 0 ${disposition.largeur} ${disposition.hauteur}`}
           style={{ minWidth: `${disposition.largeur * 0.72}px` }}
           role="group"
-          aria-label="Carte des compétences du noyau, reliées par leurs prérequis"
+          aria-label={T.ARIA_CARTE}
         >
           {disposition.arcs.map((arc) => {
             const a = disposition.noeuds.get(arc.source)!;
             const b = disposition.noeuds.get(arc.cible)!;
-            // Courbe de Bézier horizontale : départ au bord droit de la source, arrivée au bord gauche de la cible.
-            const x1 = a.x + rayon, x2 = b.x - rayon, dx = (x2 - x1) / 2;
             const actif = arc.cible === selection || arc.source === selection;
             return (
               <path
                 key={`${arc.source}-${arc.cible}`}
                 className={`arc arc--${arc.type}${actif ? " arc--actif" : ""}`}
-                d={`M ${x1} ${a.y} C ${x1 + dx} ${a.y}, ${x2 - dx} ${b.y}, ${x2} ${b.y}`}
+                d={cheminArc(a, b, rayon)}
               />
             );
           })}
@@ -138,7 +130,10 @@ export function CarteCompetences({
                 tabIndex={0}
                 role="button"
                 aria-pressed={c.id === selection}
-                aria-label={`${c.id} ${c.nom} : ${pourcentage(valeur(c.id))}, ${LIBELLES_ETAT[e]}${estObjectif ? ", votre objectif" : ""}${propose ? ", prérequis proposé" : ""}${visee ? ", prochain défi" : ""}${compteur(c.id) ? `, ${compteur(c.id)} exercices réussis` : ""}${incomplete(c.id) ? `, ${P.LIBELLE_INCOMPLETE}` : ""}`}
+                aria-label={descriptionNoeud({
+                  id: c.id, nom: c.nom, valeur: valeur(c.id), etat: e, objectif: estObjectif, propose, visee,
+                  compteur: compteur(c.id), incomplete: incomplete(c.id),
+                })}
                 onClick={() => choisir(c.id)}
                 onKeyDown={(ev) => {
                   if (ev.key === "Enter" || ev.key === " ") {
@@ -168,12 +163,12 @@ export function CarteCompetences({
                   </text>
                 )}
                 <text className="noeud__nom" y={rayon + 17}>
-                  {etiquette(c.nom)}
+                  {etiquetteCarte(c.nom, LONGUEUR_ETIQUETTE_CARTE)}
                 </text>
                 {/* Un seul drapeau : « objectif » prime sur « prochain défi » (l'exercice de l'objectif est le défi). */}
                 {(estObjectif || visee) && (
                   <text className={`noeud__drapeau${estObjectif ? " noeud__drapeau--objectif" : ""}`} y={-rayon - 15}>
-                    {estObjectif ? "objectif" : "prochain défi"}
+                    {estObjectif ? T.DRAPEAU_OBJECTIF : T.DRAPEAU_DEFI}
                   </text>
                 )}
               </g>
@@ -188,9 +183,9 @@ export function CarteCompetences({
             {LIBELLES_ETAT[e]}
           </span>
         ))}
-        <span className="legende__item legende__item--arc-obligatoire">prérequis obligatoire</span>
-        <span className="legende__item legende__item--arc-recommandee">recommandé</span>
-        {prerequisProposes.length > 0 && <span className="legende__item legende__item--propose">prérequis proposé</span>}
+        <span className="legende__item legende__item--arc-obligatoire">{T.LEGENDE_OBLIGATOIRE}</span>
+        <span className="legende__item legende__item--arc-recommandee">{T.LEGENDE_RECOMMANDE}</span>
+        {prerequisProposes.length > 0 && <span className="legende__item legende__item--propose">{T.LEGENDE_PROPOSE}</span>}
         {competences.some((c) => incomplete(c.id)) && (
           <span className="legende__item legende__item--incomplete">{P.LEGENDE_INCOMPLETE}</span>
         )}
@@ -207,7 +202,7 @@ export function CarteCompetences({
           <p className="note">
             {LIBELLES_ETAT[etat(choisie.id)]}
             {choisie.prerequis.length > 0 &&
-              ` · s'appuie sur ${choisie.prerequis.map((p) => `${p.source} (${LIBELLES_ARC[p.type]})`).join(", ")}`}
+              T.FICHE_APPUI.replace("{p}", choisie.prerequis.map((p) => `${p.source} (${LIBELLES_ARC[p.type]})`).join(", "))}
           </p>
           {avancement[choisie.id] && (
             <p className="note">
@@ -218,11 +213,11 @@ export function CarteCompetences({
           <div className="fiche__actions">
             {choisie.id === objectif ? (
               <button type="button" className="secondaire" onClick={() => surChoixObjectif(null)}>
-                Laisser le tuteur choisir
+                {T.BOUTON_LAISSER_FICHE}
               </button>
             ) : (
               <button type="button" onClick={() => surChoixObjectif(choisie.id)}>
-                Travailler cette compétence
+                {T.BOUTON_TRAVAILLER_FICHE}
               </button>
             )}
           </div>

@@ -4,10 +4,12 @@
  *
  * Les règles de saisie guident l'apprenant ; l'API seule fait foi (pseudonyme unique à la casse près : 409 ;
  * identifiants faux : 401 ; trop de tentatives : 429). Testées dans compte.test.ts.
+ * MOBILE-3 (24/12/2026) : règles du changement de mot de passe (page Profil) ajoutées, sorties de pages/Profil.tsx.
  */
 import { ErreurApi } from "../api/client";
 import { MOT_DE_PASSE_LONGUEUR_MIN } from "../config";
 import {
+  ERREUR_ANCIEN,
   ERREUR_CONFIRMATION,
   ERREUR_IDENTIFIANTS,
   ERREUR_MOT_DE_PASSE_COURT,
@@ -44,5 +46,18 @@ export function messageErreurCompte(erreur: unknown, mode: ModeCompte): string {
     if (erreur.code === 429) return ERREUR_TROP_DE_TENTATIVES;
     if (erreur.code === 422 && mode === "inscription") return erreur.message;
   }
+  return erreur instanceof Error ? erreur.message : String(erreur);
+}
+
+/** Erreur de saisie d'un changement de mot de passe, ou null si la demande peut être envoyée. */
+export function controlerChangement(nouveau: string, confirmation: string): string | null {
+  if (nouveau.length < MOT_DE_PASSE_LONGUEUR_MIN) return ERREUR_MOT_DE_PASSE_COURT;
+  if (nouveau !== confirmation) return ERREUR_CONFIRMATION;
+  return null;
+}
+
+/** Message lisible pour une erreur du changement de mot de passe (401 : mot de passe actuel faux). */
+export function messageErreurChangement(erreur: unknown): string {
+  if (erreur instanceof ErreurApi && erreur.code === 401) return ERREUR_ANCIEN;
   return erreur instanceof Error ? erreur.message : String(erreur);
 }

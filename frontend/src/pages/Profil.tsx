@@ -6,11 +6,11 @@
  * passe (les autres sessions sont fermées par l'API), se déconnecter partout (ferme aussi cette session).
  * HISTO-1 (23/12/2026) : historique des réponses (GET /historique), sous la grille (components/HistoriqueReponses.tsx).
  * SESSIONS-1 (23/12/2026) : la carte Sécurité liste les appareils connectés (components/SessionsOuvertes.tsx).
+ * MOBILE-3 (24/12/2026) : règles du changement de mot de passe dans session/compte.ts (partagées avec le mobile).
  */
 import { type FormEvent, useState } from "react";
 import { Link } from "react-router";
 
-import { ErreurApi } from "../api/client";
 import { changerMotDePasse, lireProfil } from "../api/comptes";
 import { lireEtat, lireReferentiel } from "../api/tuteur";
 import { ChampMotDePasse } from "../components/ChampMotDePasse";
@@ -19,18 +19,16 @@ import { HistoriqueReponses } from "../components/HistoriqueReponses";
 import { SessionsOuvertes } from "../components/SessionsOuvertes";
 import { TITRE_SECURITE } from "../textes/sessions";
 import { Chargement, MessageErreur } from "../components/Etat";
-import { MOT_DE_PASSE_LONGUEUR_MIN } from "../config";
 import { dateLongue } from "../format";
 import { useAppel } from "../hooks/useAppel";
+import { controlerChangement, messageErreurChangement } from "../session/compte";
 import {
   AIDE_MOT_DE_PASSE,
   BOUTON_CHANGER,
   BOUTON_CHANGER_EN_COURS,
   BOUTON_CHOISIR_OBJECTIF,
   BOUTON_LAISSER_TUTEUR,
-  ERREUR_ANCIEN,
-  ERREUR_CONFIRMATION,
-  ERREUR_MOT_DE_PASSE_COURT,
+  CHARGEMENT_PROFIL,
   ETIQUETTE_ANCIEN,
   ETIQUETTE_CONFIRMATION,
   ETIQUETTE_NOUVEAU,
@@ -68,8 +66,8 @@ function ChangementMotDePasse({ surChangement }: { surChangement: () => void }) 
 
   async function valider(e: FormEvent): Promise<void> {
     e.preventDefault();
-    if (nouveau.length < MOT_DE_PASSE_LONGUEUR_MIN) return setMessage({ ok: false, texte: ERREUR_MOT_DE_PASSE_COURT });
-    if (nouveau !== confirmation) return setMessage({ ok: false, texte: ERREUR_CONFIRMATION });
+    const probleme = controlerChangement(nouveau, confirmation);
+    if (probleme) return setMessage({ ok: false, texte: probleme });
     setEnvoi(true);
     setMessage(null);
     try {
@@ -80,8 +78,7 @@ function ChangementMotDePasse({ surChangement }: { surChangement: () => void }) 
       setConfirmation("");
       surChangement();
     } catch (err) {
-      const texte = err instanceof ErreurApi && err.code === 401 ? ERREUR_ANCIEN : err instanceof Error ? err.message : String(err);
-      setMessage({ ok: false, texte });
+      setMessage({ ok: false, texte: messageErreurChangement(err) });
     } finally {
       setEnvoi(false);
     }
@@ -109,7 +106,7 @@ export function Profil({ apprenantId, objectif, choisirObjectif }: ProprietesPro
     () => Promise.all([lireProfil(), lireReferentiel(), lireEtat(apprenantId)]).then(([profil, referentiel, etat]) => ({ profil, referentiel, etat })),
     [apprenantId],
   );
-  if (chargement && !donnees) return <Chargement texte="Chargement de votre profil…" />;
+  if (chargement && !donnees) return <Chargement texte={CHARGEMENT_PROFIL} />;
   if (erreur || !donnees) return <MessageErreur message={erreur ?? "Réponse vide"} relancer={relancer} />;
 
   const { profil, referentiel, etat } = donnees;

@@ -16,6 +16,7 @@ import type { ReactNode } from "react";
 import { decimal, LIBELLES_ARC, pourcentage } from "../format";
 import { motivation } from "../justification/motivation";
 import { RESUME_DETAIL, TITRE_POURQUOI } from "../textes/motivation";
+import * as E from "../textes/exercice";
 import type { Recommandation } from "../types/api";
 
 interface ProprietesCarteJustification {
@@ -54,13 +55,13 @@ export function CarteJustification({ recommandation, nomCompetence, maitrisesExa
 
   if (recommandation.statut !== "ok") {
     const messages: Record<Exclude<Recommandation["statut"], "ok">, string> = {
-      termine: "Le tuteur déclare maîtrisées toutes les compétences du noyau : le parcours est terminé. Bravo !",
-      objectif_atteint: `Le tuteur déclare votre objectif ${recommandation.objectif ?? ""} maîtrisé. Choisissez-en un autre sur la carte, ou laissez le tuteur choisir.`,
-      aucun_candidat: "Aucun exercice n'est accessible pour le moment : la banque d'exercices est encore en cours de constitution.",
+      termine: E.STATUT_TERMINE,
+      objectif_atteint: E.STATUT_OBJECTIF_ATTEINT.replace("{o}", recommandation.objectif ?? ""),
+      aucun_candidat: E.STATUT_AUCUN_CANDIDAT,
     };
     return (
       <section className="note-tuteur">
-        <h3>Recommandation</h3>
+        <h3>{E.TITRE_RECOMMANDATION}</h3>
         {preambule && <p className="note-tuteur__preambule">{preambule}</p>}
         <p>{messages[recommandation.statut]}</p>
       </section>
@@ -78,29 +79,29 @@ export function CarteJustification({ recommandation, nomCompetence, maitrisesExa
       ))}
       <details className="note-tuteur__detail">
         <summary>
-          {RESUME_DETAIL} <span className="note-tuteur__politique">politique {recommandation.politique}</span>
+          {RESUME_DETAIL} <span className="note-tuteur__politique">{E.PREFIXE_POLITIQUE} {recommandation.politique}</span>
         </summary>
       <ul className="justification">
         {j.competence && (
           <li>
-            Compétence travaillée : <strong>{j.competence} · {nomCompetence(j.competence)}</strong>
-            {j.maitrise !== undefined && <> — connaissance estimée {pourcentage(maitriseAffichee(j.competence, j.maitrise))}</>}
+            {E.DETAIL_COMPETENCE}<strong>{j.competence} · {nomCompetence(j.competence)}</strong>
+            {j.maitrise !== undefined && <>{E.DETAIL_CONNAISSANCE}{pourcentage(maitriseAffichee(j.competence, j.maitrise))}</>}
           </li>
         )}
         {j.difficulte !== undefined && (
           <li>
-            Difficulté {j.difficulte}
-            {j.difficulte_cible !== undefined && <> (difficulté visée pour ce niveau estimé : {j.difficulte_cible})</>}
+            {E.DETAIL_DIFFICULTE}{j.difficulte}
+            {j.difficulte_cible !== undefined && E.DETAIL_DIFFICULTE_CIBLE.replace("{d}", String(j.difficulte_cible))}
           </li>
         )}
         {j.prerequis && j.prerequis.length > 0 && (
           <li>
-            Prérequis :{" "}
+            {E.DETAIL_PREREQUIS}
             {j.prerequis.map((p) => `${p.source} (${LIBELLES_ARC[p.type]}, ${pourcentage(maitriseAffichee(p.source, p.maitrise))})`).join(", ")}
           </li>
         )}
-        {j.score === undefined && j.besoin !== undefined && <li>Besoin (1 − connaissance estimée) : {decimal(j.besoin)}</li>}
-        {j.nb_candidats !== undefined && <li>Tirage au hasard parmi {j.nb_candidats} exercices accessibles</li>}
+        {j.score === undefined && j.besoin !== undefined && <li>{E.DETAIL_BESOIN}{decimal(j.besoin)}</li>}
+        {j.nb_candidats !== undefined && <li>{E.DETAIL_HASARD.replace("{n}", String(j.nb_candidats))}</li>}
       </ul>
       {j.score !== undefined && j.besoin !== undefined && j.preparation !== undefined && j.diversite !== undefined && (
         <div
@@ -108,16 +109,16 @@ export function CarteJustification({ recommandation, nomCompetence, maitrisesExa
           role="group"
           aria-label={`Score = besoin ${decimal(j.besoin)} × préparation ${decimal(j.preparation)} × diversité ${decimal(j.diversite)} = ${decimal(j.score)}`}
         >
-          <Facteur nom="besoin" valeur={j.besoin} explication="ce qu'il reste à apprendre" />
+          <Facteur nom={E.FACTEURS.besoin.nom} valeur={j.besoin} explication={E.FACTEURS.besoin.explication} />
           <span className="formule__operateur" aria-hidden="true">×</span>
-          <Facteur nom="préparation" valeur={j.preparation} explication="prérequis acquis" />
+          <Facteur nom={E.FACTEURS.preparation.nom} valeur={j.preparation} explication={E.FACTEURS.preparation.explication} />
           <span className="formule__operateur" aria-hidden="true">×</span>
-          <Facteur nom="diversité" valeur={j.diversite} explication="varier après des échecs" />
+          <Facteur nom={E.FACTEURS.diversite.nom} valeur={j.diversite} explication={E.FACTEURS.diversite.explication} />
           <span className="formule__operateur" aria-hidden="true">=</span>
           <div className="facteur facteur--score">
             <span className="facteur__valeur">{decimal(j.score)}</span>
-            <span className="facteur__nom">score</span>
-            <span className="facteur__explication">{recommandation.objectif ? "pour votre objectif" : "le plus élevé l'emporte"}</span>
+            <span className="facteur__nom">{E.FACTEURS.score.nom}</span>
+            <span className="facteur__explication">{recommandation.objectif ? E.FACTEURS.score.objectif : E.FACTEURS.score.sansObjectif}</span>
           </div>
         </div>
       )}

@@ -8,3 +8,6 @@ export * from "../../frontend/src/reglages";
 
 /** Adresse de l'API vue depuis le téléphone (ex. http://192.168.1.20:8000), sans barre oblique finale. */
 export const URL_API: string = (process.env.EXPO_PUBLIC_URL_API ?? "").replace(/\/+$/, "");
+
+/** Réglages propres au téléphone (éditeur de code) : reglagesMobile.ts. */
+export * from "./reglagesMobile";

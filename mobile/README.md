@@ -1,14 +1,33 @@
 # Application mobile (Expo Go)
 
 Application mobile du tuteur Python (PFA 08), ouverte avec **Expo Go** sur Android ou iPhone. Elle parle au même
-backend que l'interface web, et seulement par son API HTTP. Plan : `docs/plan_mobile.md`. Étape en cours : MOBILE-1.
+backend que l'interface web, et seulement par son API HTTP. Plan : `docs/plan_mobile.md` (étapes MOBILE-1 à
+MOBILE-4 faites, journal du 24/12/2026).
+
+Après la connexion, quatre onglets (comme le menu du web) et l'**Assistant**, ouvert depuis la barre de titre de
+chaque onglet.
 
 | Écran | Contenu | Appels à l'API |
 | --- | --- | --- |
 | Connexion (`connexion`) | Onglets « Se connecter » et « Créer un compte », avertissement « mot de passe non récupérable » | `POST /sessions`, `POST /comptes` |
-| Accueil (`accueil`) | « Bienvenue » la première fois, puis « Bonjour » ou « Bonsoir » ; prochain défi, parcours, dernière réponse, conseil du jour, mode d'emploi, « Se déconnecter » | `GET /competences`, `GET /etat/{id}`, `GET /recommandations/{id}/apercu`, `GET /historique/{id}`, `POST /sessions/deconnexion` |
+| Accueil (onglet) | « Bienvenue » la première fois, puis « Bonjour » ou « Bonsoir » ; prochain défi (« Relever le défi », « Choisir sur la carte »), parcours, dernière réponse, conseil du jour, mode d'emploi | `GET /competences`, `GET /etat/{id}`, `GET /recommandations/{id}/apercu`, `GET /historique/{id}` |
+| Exercice (onglet) | Bandeau de l'objectif, mini-cours animé (lecture, pause, vitesse, « Passer »), énoncé, éditeur avec touches rapides, « Soumettre », résultat (estimation BKT avant → après), incident et « Renvoyer », « Voir la correction » et essai non compté, exercice similaire, détour par un prérequis, « Compétence bouclée », « Pourquoi cet exercice ? » | `POST /recommandations`, `GET /exercices/{id}`, `GET /cours/{competence}`, `POST /interactions`, `POST /corrections`, `GET /corrections/{id}`, `POST /essais` |
+| Progression (onglet) | Chiffres, carte des compétences (toucher un nœud ouvre sa fiche ; « Travailler cette compétence » en fait l'objectif), note du tuteur de la compétence touchée, détail par compétence | `GET /competences`, `GET /etat/{id}`, `GET /recommandations/{id}/apercu` |
+| Profil (onglet) | Compte, objectif, raccourcis, changement du mot de passe, appareils connectés (ce téléphone : « Application mobile »), historique des réponses (« À revoir »), limites du démonstrateur, « Se déconnecter » | `GET /moi`, `POST /moi/mot-de-passe`, `GET /moi/sessions`, `POST /moi/sessions/{id}/fermer`, `POST /moi/deconnexion-autres`, `POST /moi/deconnexion-partout`, `GET /historique/{id}`, `POST /sessions/deconnexion` |
+| Assistant (`assistant`) | Question libre ; réponse tirée du tutoriel officiel, mise en forme (« Copier » sur le code), toujours avec ses sources ; l'exercice ouvert est joint depuis l'onglet Exercice | `POST /aide` |
 
-Les exercices, la carte, le profil et l'assistant arrivent aux étapes MOBILE-2 et MOBILE-3.
+Le thème (clair ou sombre) se change par le bouton ☾ / ☀ de la barre de titre, comme sur le web ; le choix est
+gardé sur le téléphone, et sans choix l'application suit le thème du téléphone. Les onglets restent ouverts quand on en change : le code tapé
+est gardé ; l'accueil, la carte et le profil sont relus à chaque retour.
+
+### Différences avec le web
+
+- **Une colonne** : l'énoncé, puis l'éditeur et le résultat, puis la correction et « Pourquoi cet exercice ? ».
+- **Éditeur** : pas de coloration syntaxique ; à la place, une rangée de touches rapides au-dessus du clavier (`⇥`
+  pour indenter, `:`, parenthèses, crochets, guillemets…) et l'indentation reprise après un retour à la ligne (un
+  niveau de plus après `:`). Réglages : `src/reglagesMobile.ts`.
+- **Assistant** : un écran ouvert par-dessus les onglets, au lieu du tiroir flottant (ni épingle ni raccourci clavier).
+- **Limite propre au téléphone**, affichée dans Profil : l'API est jointe en HTTP sur le Wi-Fi local (voir plus bas).
 
 ## Lancer
 
@@ -38,12 +57,15 @@ Les exercices, la carte, le profil et l'assistant arrivent aux étapes MOBILE-2 
 
 ## Organisation
 
-- `app/` : un fichier par écran (expo-router).
-- `src/` : configuration, client HTTP, session (trousseau chiffré du téléphone), thème, composants, textes propres au
-  mobile.
+- `app/` : un fichier par écran (expo-router) ; `app/(onglets)/` : les quatre onglets et leur barre.
+- `src/` : configuration (`config.ts`, `reglagesMobile.ts`), client HTTP, session (trousseau chiffré du téléphone),
+  objectif choisi et dernier onglet (contextes), thème, composants (`composants/exercice/`, `carte/`, `profil/`),
+  saisie du code (`editeur/saisie.ts`), identifiants aléatoires (`outils/`), textes propres au mobile.
 - **Code partagé avec le web**, importé tel quel depuis `frontend/src` : types, textes, appels de l'API (routes),
-  formats, règles d'affichage (salutation, conseil du jour, « Pourquoi cet exercice ? »), règles du formulaire de
-  compte et de la première visite. Un texte ou une route ne s'écrit qu'une fois.
+  formats, chargement de l'exercice (`pages/donneesExercice.ts`), calcul de l'animation des mini-cours, mise en
+  forme des réponses de l'assistant, disposition et lecture de la carte (`carte/`), « Pourquoi cet exercice ? »,
+  règles des formulaires de compte et de mot de passe, message d'un essai, tracés des pictogrammes (`icones/`),
+  règle de l'objectif. Un texte, une route ou une règle ne s'écrit qu'une fois.
 - **Deux fichiers du web sont remplacés** par leur équivalent mobile (`metro.config.js`) : `config.ts` (l'adresse de
   l'API vient de `EXPO_PUBLIC_URL_API`) et `api/client.ts` (même contrat ; en-tête « PFA08Mobile », que le backend
   affiche « Application mobile · Android » dans « Appareils connectés »).
@@ -52,8 +74,9 @@ Les exercices, la carte, le profil et l'assistant arrivent aux étapes MOBILE-2 
 
 ```bash
 npm run verifier     # TypeScript, sans variable ni paramètre inutilisé
-npm run tester       # tests des fonctions propres au mobile (node --test)
+npm run tester       # tests des fonctions propres au mobile (node --test) : en-tête, saisie du code, identifiants
 ```
 
 Les règles partagées sont testées côté web (`cd frontend && npx vitest run`). L'essai sur un vrai téléphone, dans
-Expo Go, se fait à la main.
+Expo Go, se fait à la main : un test passé par un script n'est pas un élève, et aucune capture d'écran du téléphone
+n'est jointe ici (elles se prennent sur l'appareil).

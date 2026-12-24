@@ -13,6 +13,7 @@ import { useEffect, useState } from "react";
 
 import { LIBELLES_STATUT, pourcentage } from "../format";
 import type { EtatMaitrise, ResultatInteraction } from "../types/api";
+import * as E from "../textes/exercice";
 
 interface ProprietesResultatSoumission {
   /** Résultat d'un verdict pédagogique : maitrise et correct sont renseignés (les incidents ont leur composant). */
@@ -44,16 +45,14 @@ export function ResultatSoumission({ resultat, maitriseAvant, seuil, nomCompeten
         {resultat.correct ? "✓" : "↻"}
       </div>
       <div className="resultat__corps">
-        <h3>{resultat.correct ? "Réussi !" : "Pas encore"}</h3>
+        <h3>{resultat.correct ? E.TITRE_REUSSI : E.TITRE_PAS_ENCORE}</h3>
         <p>
           {LIBELLES_STATUT[resultat.statut_execution]}.
-          {!resultat.correct && " Relisez l'énoncé, corrigez, et soumettez à nouveau."}
+          {!resultat.correct && E.CONSEIL_ECHEC}
         </p>
         <div className="evolution">
           <div className="evolution__libelle">
-            <span>
-              Connaissance estimée de {m.competence_id} · {nomCompetence}
-            </span>
+            <span>{E.LIBELLE_CONNAISSANCE.replace("{c}", `${m.competence_id} · ${nomCompetence}`)}</span>
             <span className="evolution__valeurs">
               {pourcentage(maitriseAvant)} <span aria-hidden="true">→</span>
               <span className="visuellement-cache">devient</span> <strong>{pourcentage(apres)}</strong>
@@ -72,21 +71,21 @@ export function ResultatSoumission({ resultat, maitriseAvant, seuil, nomCompeten
           </div>
           <dl className="mesures">
             <div>
-              <dt>Probabilité de réussite prévue avant cette réponse</dt>
+              <dt>{E.LIBELLE_PREVISION}</dt>
               <dd>{pourcentage(m.p_predite)}</dd>
             </div>
             <div>
-              <dt>Connaissance estimée après cette réponse (modèle BKT)</dt>
+              <dt>{E.LIBELLE_ESTIMATION_APRES}</dt>
               <dd>{pourcentage(apres)}</dd>
             </div>
             <div>
-              <dt>Décision du tuteur (seuil de décision {pourcentage(seuil)})</dt>
-              <dd>{resultat.declaree_maitrisee ? "déclarée maîtrisée" : "pas encore déclarée maîtrisée"}</dd>
+              <dt>{E.LIBELLE_DECISION.replace("{s}", pourcentage(seuil))}</dt>
+              <dd>{resultat.declaree_maitrisee ? E.DECISION_OUI : E.DECISION_NON}</dd>
             </div>
           </dl>
         </div>
         {resultat.statut_execution === "timeout" && (
-          <p className="note">Le code a dépassé le temps autorisé : vérifiez qu'aucune boucle ne tourne sans fin.</p>
+          <p className="note">{E.NOTE_TEMPS_DEPASSE}</p>
         )}
       </div>
     </section>

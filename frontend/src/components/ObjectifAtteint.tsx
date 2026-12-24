@@ -4,6 +4,7 @@
  * et rendu inchangés.
  */
 import { Link } from "react-router";
+import * as E from "../textes/exercice";
 
 interface Props {
   objectif: string;
@@ -14,16 +15,16 @@ interface Props {
 export function ObjectifAtteint({ objectif, nomCompetence, laisserLeTuteur }: Props) {
   return (
     <section className="carte objectif-atteint">
-      <h3 className="carte__titre">Objectif atteint</h3>
+      <h3 className="carte__titre">{E.TITRE_OBJECTIF_ATTEINT}</h3>
       <p>
-        <strong>{objectif} · {nomCompetence(objectif)}</strong> est maîtrisée selon le tuteur. Bravo ! Quelle est la suite ?
+        <strong>{objectif} · {nomCompetence(objectif)}</strong>{E.TEXTE_OBJECTIF_ATTEINT}
       </p>
       <div className="objectif-atteint__actions">
         <Link className="bouton" to="/progression">
-          Choisir un nouvel objectif
+          {E.BOUTON_NOUVEL_OBJECTIF}
         </Link>
         <button type="button" className="secondaire" onClick={laisserLeTuteur}>
-          Laisser le tuteur choisir
+          {E.BOUTON_LAISSER_TUTEUR}
         </button>
       </div>
     </section>

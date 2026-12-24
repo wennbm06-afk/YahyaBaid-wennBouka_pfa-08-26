@@ -8,6 +8,7 @@
  */
 import { LIBELLES_STATUT } from "../format";
 import type { IncidentPublic, Verdict } from "../types/api";
+import * as E from "../textes/exercice";
 
 interface ProprietesIncidentSoumission {
   verdict: Extract<Verdict, "erreur_correcteur" | "incident_technique">;
@@ -27,15 +28,12 @@ export function IncidentSoumission({ verdict, incident, renvoyer, envoi }: Propr
         !
       </div>
       <div className="resultat__corps">
-        <h3>Réponse non jugée</h3>
-        <p>
-          {LIBELLES_STATUT[verdict]} (incident n° {incident.incident_id}, {heure}). Cette soumission n'est comptée ni comme
-          réussie ni comme ratée : la connaissance estimée ne change pas.
-        </p>
-        {verdict === "erreur_correcteur" && <p className="note">Le défaut vient de l'exercice, pas de votre réponse.</p>}
+        <h3>{E.TITRE_NON_JUGEE}</h3>
+        <p>{E.TEXTE_INCIDENT.replace("{t}", LIBELLES_STATUT[verdict]).replace("{n}", String(incident.incident_id)).replace("{h}", heure)}</p>
+        {verdict === "erreur_correcteur" && <p className="note">{E.NOTE_ERREUR_CORRECTEUR}</p>}
         {incident.rejouable && renvoyer && (
           <button type="button" className="secondaire" onClick={renvoyer} disabled={envoi}>
-            {envoi ? "Correction en cours…" : "Renvoyer la même réponse"}
+            {envoi ? E.BOUTON_SOUMISSION_EN_COURS : E.BOUTON_RENVOYER}
           </button>
         )}
       </div>

@@ -349,7 +349,8 @@ Variables et détails en tête du script.
 
 Tests de l'interface : `npm run tester` (Vitest) et `npm run verifier` (types), dans `frontend/`. Détails de
 l'interface : `frontend/README.md`. Parcours testés de bout en bout : `docs/test_parcours_apprenant.md`.
-Application mobile (Expo Go, en cours : connexion et accueil) : `mobile/README.md`, plan dans `docs/plan_mobile.md`.
+Application mobile (Expo Go : connexion, accueil, exercice, progression, profil, assistant) : `mobile/README.md`, plan
+dans `docs/plan_mobile.md`.
 
 | Route | Rôle |
 | --- | --- |

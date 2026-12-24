@@ -4,6 +4,7 @@
  * l'exercice n'est plus compté (correction vue, CORR-1).
  */
 import { EditeurCode } from "./EditeurCode";
+import * as E from "../textes/exercice";
 
 interface Props {
   code: string;
@@ -22,20 +23,20 @@ export function PosteTravail({ code, surChangement, envoi, aResultat, enDetour, 
   return (
     <section className="carte poste">
       <div className="poste__onglet">
-        <span className="poste__fichier">solution.py</span>
-        <span className="note">Python 3 · tabulation = 4 espaces</span>
+        <span className="poste__fichier">{E.NOM_FICHIER}</span>
+        <span className="note">{E.NOTE_EDITEUR}</span>
       </div>
       <EditeurCode valeur={code} surChangement={surChangement} lectureSeule={envoi} />
       <div className="actions">
-        <p className="note actions__aide">Votre code est exécuté et testé sur le serveur, dans un bac à sable.</p>
+        <p className="note actions__aide">{E.NOTE_BAC_A_SABLE}</p>
         {aResultat && (
           <button type="button" className="secondaire" onClick={suivant}>
-            {enDetour ? "Revenir à l'objectif" : "Exercice suivant"}
+            {enDetour ? E.BOUTON_REVENIR_OBJECTIF : E.BOUTON_EXERCICE_SUIVANT}
           </button>
         )}
         {!nonCompte && (
           <button type="button" onClick={soumettre} disabled={envoi || code.trim() === ""}>
-            {envoi ? "Correction en cours…" : "Soumettre"}
+            {envoi ? E.BOUTON_SOUMISSION_EN_COURS : E.BOUTON_SOUMETTRE}
           </button>
         )}
       </div>

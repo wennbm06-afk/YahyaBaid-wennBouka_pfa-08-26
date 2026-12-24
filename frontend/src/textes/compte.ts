@@ -43,6 +43,7 @@ export const MENU_PROFIL = "Mon profil";
 
 // ---------- page de profil (UI-3)
 export const TITRE_PROFIL = "Mon profil";
+export const CHARGEMENT_PROFIL = "Chargement de votre profil…";
 export const SURTITRE_PROFIL = "Compte";
 export const TITRE_COMPTE = "Mon compte";
 export const LIBELLE_MEMBRE_DEPUIS = "Membre depuis le";

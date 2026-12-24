@@ -8,6 +8,7 @@
 import { BOUTON_RETOUR_TUTEUR, TEXTE_SIMILAIRE, TITRE_SIMILAIRE } from "../textes/correction";
 import type { PrerequisPropose, Recommandation } from "../types/api";
 import { CarteJustification } from "./CarteJustification";
+import * as E from "../textes/exercice";
 
 interface ProprietesContexte {
   similaire: boolean;
@@ -33,13 +34,14 @@ export function ContexteExercice({ similaire, detour, objectif, recommandation, 
         </section>
       ) : detour && objectif ? (
         <section className="carte detour">
-          <h3 className="carte__titre">Détour par un prérequis</h3>
+          <h3 className="carte__titre">{E.TITRE_DETOUR}</h3>
           <p>
-            Vous consolidez <strong>{detour.competence} · {nomCompetence(detour.competence)}</strong>, sur le chemin de votre
-            objectif {objectif} · {nomCompetence(objectif)}.
+            {E.TEXTE_DETOUR_DEBUT}
+            <strong>{detour.competence} · {nomCompetence(detour.competence)}</strong>
+            {E.TEXTE_DETOUR_FIN.replace("{o}", `${objectif} · ${nomCompetence(objectif)}`)}
           </p>
           <button type="button" className="secondaire" onClick={surRetour}>
-            Revenir à l'objectif
+            {E.BOUTON_REVENIR_OBJECTIF}
           </button>
         </section>
       ) : (

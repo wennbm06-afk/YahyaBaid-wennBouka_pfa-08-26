@@ -6,38 +6,18 @@
  */
 import { Redirect, useRouter } from "expo-router";
 import { useState } from "react";
-import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { connecter, inscrire } from "../../frontend/src/api/comptes";
 import { modeAccueilParDefaut, noterSession } from "../../frontend/src/session/bienvenue";
 import { controlerSaisie, messageErreurCompte, type ModeCompte } from "../../frontend/src/session/compte";
 import * as T from "../../frontend/src/textes/compte";
 import { Bouton, Carte, Ecran, Texte } from "../src/composants/base";
+import { Champ } from "../src/composants/Champ";
 import { useSession } from "../src/session/session";
 import { trousseau } from "../src/session/trousseau";
 import { CHAPO_CONNEXION, TITRE_CONNEXION } from "../src/textes/mobile";
 import { POLICE_TITRE, RAYONS, useCouleurs } from "../src/theme/couleurs";
-
-function Champ(props: { etiquette: string; valeur: string; surChangement: (v: string) => void; secret?: boolean; aide?: string; exemple?: string }) {
-  const c = useCouleurs();
-  return (
-    <View style={styles.champ}>
-      <Text style={[styles.etiquette, { color: c.encre }]}>{props.etiquette}</Text>
-      <TextInput
-        value={props.valeur}
-        onChangeText={props.surChangement}
-        secureTextEntry={props.secret}
-        placeholder={props.exemple}
-        placeholderTextColor={c.encreDouce}
-        autoCapitalize="none"
-        autoCorrect={false}
-        accessibilityLabel={props.etiquette}
-        style={[styles.saisie, { color: c.encre, borderColor: c.trait, backgroundColor: c.papier }]}
-      />
-      {props.aide && <Text style={{ color: c.encreDouce, fontSize: 14 }}>{props.aide}</Text>}
-    </View>
-  );
-}
 
 export default function Connexion() {
   const c = useCouleurs();
@@ -126,8 +106,5 @@ const styles = StyleSheet.create({
   titre: { fontSize: 30, fontFamily: POLICE_TITRE },
   onglets: { flexDirection: "row", borderRadius: RAYONS.petit, padding: 4 },
   onglet: { flex: 1, alignItems: "center", paddingVertical: 10, borderRadius: RAYONS.petit - 2 },
-  champ: { gap: 6 },
-  etiquette: { fontSize: 15, fontWeight: "700" },
-  saisie: { borderWidth: 1, borderRadius: RAYONS.petit, paddingHorizontal: 12, paddingVertical: 10, fontSize: 16 },
   avertissement: { borderRadius: RAYONS.petit, padding: 12 },
 });

@@ -5,6 +5,7 @@
  * Sans objectif : une invitation à en choisir un sur la carte. Jalon : objectif choisi (journal du 13/12/2026).
  */
 import { Link } from "react-router";
+import * as E from "../textes/exercice";
 
 interface ProprietesBandeauObjectif {
   /** Compétence choisie par l'apprenant, ou null si le tuteur choisit. */
@@ -19,24 +20,24 @@ export function BandeauObjectif({ objectif, nomCompetence, laisserLeTuteur }: Pr
   if (!objectif) {
     return (
       <div className="bandeau-objectif bandeau-objectif--tuteur">
-        <span className="bandeau-objectif__libelle">Le tuteur choisit pour vous</span>
-        <span className="note">Vous préférez travailler une compétence précise ?</span>
+        <span className="bandeau-objectif__libelle">{E.BANDEAU_TUTEUR}</span>
+        <span className="note">{E.BANDEAU_TUTEUR_NOTE}</span>
         <Link to="/progression" className="bandeau-objectif__lien">
-          Choisir sur la carte
+          {E.BANDEAU_CHOISIR}
         </Link>
       </div>
     );
   }
   return (
     <div className="bandeau-objectif">
-      <span className="bandeau-objectif__libelle">Votre objectif</span>
+      <span className="bandeau-objectif__libelle">{E.BANDEAU_OBJECTIF}</span>
       <span className="pastille">{objectif}</span>
       <strong>{nomCompetence(objectif)}</strong>
       <Link to="/progression" className="bandeau-objectif__lien">
-        Changer
+        {E.BANDEAU_CHANGER}
       </Link>
       <button type="button" className="lien" onClick={laisserLeTuteur}>
-        Laisser le tuteur choisir
+        {E.BOUTON_LAISSER_TUTEUR}
       </button>
     </div>
   );

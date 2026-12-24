@@ -3,33 +3,36 @@
  * pages/AccueilApprenant.tsx), mêmes appels et mêmes règles, partagés (frontend/src) : « Bienvenue » la première fois
  * (marque posée à l'inscription, mode d'emploi ouvert), « Bonjour » ou « Bonsoir » ensuite ; prochain défi (aperçu de
  * la recommandation : rien n'est enregistré), parcours, dernière réponse, conseil du jour.
- * Objectif : le web le garde dans le navigateur ; le téléphone n'en a pas, le tuteur choisit donc (objectif null).
- * L'exercice arrive à MOBILE-2 : à sa place, une note renvoie au site.
+ * MOBILE-2 (24/12/2026) : onglet « Accueil » ; l'objectif choisi sur la carte est pris en compte (trousseau) ;
+ * « Relever le défi » ouvre l'onglet Exercice, « Choisir sur la carte » l'onglet Progression ; relu au retour sur
+ * l'onglet. « Se déconnecter » passe dans Profil, comme sur le web.
  */
-import { Redirect } from "expo-router";
+import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
-import { conseilDuJour, salutation } from "../../frontend/src/accueil/accueil";
-import { lireApercuRecommandation, lireEtat, lireHistorique, lireReferentiel } from "../../frontend/src/api/tuteur";
-import { ilYa, pourcentage } from "../../frontend/src/format";
-import { useAppel } from "../../frontend/src/hooks/useAppel";
-import { motivation } from "../../frontend/src/justification/motivation";
-import { bienvenueAVoir, bienvenueVue } from "../../frontend/src/session/bienvenue";
-import * as A from "../../frontend/src/textes/accueil";
-import { CHAPO_BIENVENUE, ETAPES_BIENVENUE, TITRE_BIENVENUE, TITRE_ETAPES } from "../../frontend/src/textes/bienvenue";
-import { LIBELLES_VERDICT } from "../../frontend/src/textes/historique";
-import { Bouton, Carte, Chargement, Ecran, MessageErreur, Texte } from "../src/composants/base";
-import { useSession } from "../src/session/session";
-import { trousseau } from "../src/session/trousseau";
-import { BOUTON_SE_DECONNECTER, CHARGEMENT_ACCUEIL, CONSEILS_MOBILE, NOTE_EXERCICE_A_VENIR } from "../src/textes/mobile";
-import { POLICE_TITRE, RAYONS, useCouleurs } from "../src/theme/couleurs";
+import { conseilDuJour, salutation } from "../../../frontend/src/accueil/accueil";
+import { lireApercuRecommandation, lireEtat, lireHistorique, lireReferentiel } from "../../../frontend/src/api/tuteur";
+import { ilYa, pourcentage } from "../../../frontend/src/format";
+import { useAppel } from "../../../frontend/src/hooks/useAppel";
+import { motivation } from "../../../frontend/src/justification/motivation";
+import { bienvenueAVoir, bienvenueVue } from "../../../frontend/src/session/bienvenue";
+import * as A from "../../../frontend/src/textes/accueil";
+import { CHAPO_BIENVENUE, ETAPES_BIENVENUE, TITRE_BIENVENUE, TITRE_ETAPES } from "../../../frontend/src/textes/bienvenue";
+import { LIBELLES_VERDICT } from "../../../frontend/src/textes/historique";
+import { Bouton, Carte, Chargement, Ecran, Lien, MessageErreur, Texte } from "../../src/composants/base";
+import { useRelireAuRetour } from "../../src/outils/focus";
+import { useObjectifCourant } from "../../src/session/objectif";
+import { useSession } from "../../src/session/session";
+import { trousseau } from "../../src/session/trousseau";
+import { CHARGEMENT_ACCUEIL, CONSEILS_MOBILE } from "../../src/textes/mobile";
+import { POLICE_TITRE, RAYONS, useCouleurs } from "../../src/theme/couleurs";
 
-async function charger(apprenantId: string) {
+async function charger(apprenantId: string, objectif: string | null) {
   const [referentiel, etat, recommandation, historique] = await Promise.all([
     lireReferentiel(),
     lireEtat(apprenantId),
-    lireApercuRecommandation(apprenantId, null), // aperçu : rien n'est enregistré
+    lireApercuRecommandation(apprenantId, objectif), // aperçu : rien n'est enregistré
     lireHistorique(apprenantId),
   ]);
   return { referentiel, etat, recommandation, historique };
@@ -60,17 +63,18 @@ function ModeEmploi({ ouvertAuDepart }: { ouvertAuDepart: boolean }) {
 
 export default function Accueil() {
   const { session } = useSession();
-  if (!session) return <Redirect href="/connexion" />;
+  if (!session) return null; // la disposition des onglets renvoie déjà à la connexion
   return <AccueilConnecte apprenantId={session.pseudonyme} />;
 }
 
 function AccueilConnecte({ apprenantId }: { apprenantId: string }) {
   const c = useCouleurs();
-  const { fermer } = useSession();
+  const [objectif] = useObjectifCourant();
   // Lue une fois au montage, avant d'être effacée : la première visite le reste pendant tout l'affichage.
   const [premiere] = useState(() => bienvenueAVoir(trousseau, apprenantId));
   useEffect(() => bienvenueVue(trousseau, apprenantId), [apprenantId]);
-  const { chargement, donnees, erreur, relancer } = useAppel(() => charger(apprenantId), [apprenantId]);
+  const { chargement, donnees, erreur, relancer } = useAppel(() => charger(apprenantId, objectif), [apprenantId, objectif]);
+  useRelireAuRetour(relancer);
 
   const titre = premiere ? TITRE_BIENVENUE.replace("{p}", apprenantId) : salutation(apprenantId, new Date().getHours());
   const entete = (
@@ -80,10 +84,9 @@ function AccueilConnecte({ apprenantId }: { apprenantId: string }) {
       <Texte doux>{premiere ? CHAPO_BIENVENUE : A.CHAPO_RETOUR}</Texte>
     </View>
   );
-  const deconnexion = <Bouton titre={BOUTON_SE_DECONNECTER} surAppui={() => void fermer()} secondaire />;
 
   if (chargement && !donnees) return <Ecran>{entete}<Chargement texte={CHARGEMENT_ACCUEIL} /></Ecran>;
-  if (erreur || !donnees) return <Ecran>{entete}<MessageErreur message={erreur ?? "Réponse vide"} relancer={relancer} />{deconnexion}</Ecran>;
+  if (erreur || !donnees) return <Ecran>{entete}<MessageErreur message={erreur ?? "Réponse vide"} relancer={relancer} /></Ecran>;
 
   const { referentiel, etat, recommandation, historique } = donnees;
   const nom = (id: string) => referentiel.competences.find((k) => k.id === id)?.nom ?? id;
@@ -116,7 +119,9 @@ function AccueilConnecte({ apprenantId }: { apprenantId: string }) {
         ) : (
           <Texte>{recommandation.statut !== "ok" ? messageStatut[recommandation.statut] : A.DEFI_AUCUN}</Texte>
         )}
-        <Texte doux>{NOTE_EXERCICE_A_VENIR}</Texte>
+        {objectif && <Texte doux>{A.DEFI_OBJECTIF.replace("{o}", `${objectif} · ${nom(objectif)}`)}</Texte>}
+        {recommandation.statut === "ok" && <Bouton titre={A.BOUTON_RELEVER} surAppui={() => router.navigate("/exercice")} />}
+        <Bouton titre={A.BOUTON_CARTE} surAppui={() => router.navigate("/progression")} secondaire />
       </Carte>
 
       <Carte titre={A.TITRE_PARCOURS}>
@@ -142,6 +147,7 @@ function AccueilConnecte({ apprenantId }: { apprenantId: string }) {
             </View>
           </View>
         )}
+        <Lien titre={A.LIEN_CARTE} surAppui={() => router.navigate("/progression")} />
       </Carte>
 
       <Carte titre={A.TITRE_DERNIERE}>
@@ -154,6 +160,7 @@ function AccueilConnecte({ apprenantId }: { apprenantId: string }) {
         ) : (
           <Texte doux>{A.AUCUNE_REPONSE}</Texte>
         )}
+        {derniere && <Lien titre={A.LIEN_HISTORIQUE} surAppui={() => router.navigate("/profil")} />}
       </Carte>
 
       <Carte titre={A.TITRE_CONSEIL} accent={c.lavandePale}>
@@ -161,7 +168,6 @@ function AccueilConnecte({ apprenantId }: { apprenantId: string }) {
       </Carte>
 
       {!premiere && <ModeEmploi ouvertAuDepart={false} />}
-      {deconnexion}
     </Ecran>
   );
 }

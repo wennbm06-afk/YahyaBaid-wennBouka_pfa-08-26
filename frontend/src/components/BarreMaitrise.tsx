@@ -6,6 +6,7 @@
  * Jalons : construction de l'application, étape 4 (journal du 11/12/2026) ; B1 (16/12/2026).
  */
 import { pourcentage } from "../format";
+import * as T from "../textes/progression";
 
 interface ProprietesBarreMaitrise {
   /** Libellé de la compétence (ex. « C05 · Conditions »). */
@@ -22,13 +23,13 @@ interface ProprietesBarreMaitrise {
 
 /** Barre : remplie jusqu'à l'estimation, trait vertical au seuil, mention de la décision ou « non travaillée ». */
 export function BarreMaitrise({ libelle, valeur, seuil, observee, declaree }: ProprietesBarreMaitrise) {
-  const etat = !observee ? "non travaillée (valeur a priori)" : declaree ? "déclarée maîtrisée" : "en cours";
+  const etat = !observee ? T.BARRE_NON_TRAVAILLEE : declaree ? T.BARRE_DECLAREE : T.BARRE_EN_COURS;
   return (
     <div className="barre-maitrise">
       <div className="barre-maitrise__entete">
         <span>{libelle}</span>
         <span className={`barre-maitrise__etat${declaree ? " barre-maitrise__etat--ok" : ""}`}>
-          {pourcentage(valeur)} estimé · {etat}
+          {T.BARRE_VALEUR.replace("{v}", pourcentage(valeur)).replace("{e}", etat)}
         </span>
       </div>
       <div

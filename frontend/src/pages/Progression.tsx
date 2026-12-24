@@ -22,6 +22,7 @@ import { Chargement, MessageErreur } from "../components/Etat";
 import { JustificationChoisie } from "../components/JustificationChoisie";
 import { pourcentage } from "../format";
 import { useAppel } from "../hooks/useAppel";
+import * as T from "../textes/progression";
 
 /** Charge en parallèle le référentiel, l'état de l'apprenant et l'aperçu de la prochaine recommandation. */
 async function chargerProgression(apprenantId: string, objectif: string | null) {
@@ -58,7 +59,7 @@ export function Progression({ apprenantId, objectif, choisirObjectif }: Propriet
   // Compétence touchée sur la carte (null : aucune) ; la note sous la carte la suit (POURQUOI-1).
   const [selection, setSelection] = useState<string | null>(null);
 
-  if (chargement) return <Chargement texte="Ouverture de votre carnet…" />;
+  if (chargement) return <Chargement texte={T.CHARGEMENT_PROGRESSION} />;
   if (erreur || !donnees) return <MessageErreur message={erreur ?? "Réponse vide"} relancer={relancer} />;
 
   const { referentiel, etat, recommandation } = donnees;
@@ -82,26 +83,22 @@ export function Progression({ apprenantId, objectif, choisirObjectif }: Propriet
     <div className="progression">
       <section className="progression__tete">
         <div>
-          <p className="surtitre">Carnet de {apprenantId}</p>
-          <h2 className="titre-affiche">Votre progression</h2>
+          <p className="surtitre">{T.SURTITRE_PROGRESSION.replace("{p}", apprenantId)}</p>
+          <h2 className="titre-affiche">{T.TITRE_PROGRESSION}</h2>
         </div>
         <div className="chiffres">
-          <Chiffre valeur={`${maitrisees.length} / ${noyau.length}`} libelle="déclarées maîtrisées par le tuteur" />
-          <Chiffre valeur={`${travaillees.length}`} libelle="compétences travaillées" />
-          <Chiffre valeur={`${etat.historique.length}`} libelle="réponses soumises" />
-          <Chiffre valeur={etat.historique.length ? pourcentage(reussites / etat.historique.length) : "—"} libelle="réponses justes" />
+          <Chiffre valeur={`${maitrisees.length} / ${noyau.length}`} libelle={T.CHIFFRE_DECLAREES} />
+          <Chiffre valeur={`${travaillees.length}`} libelle={T.CHIFFRE_TRAVAILLEES} />
+          <Chiffre valeur={`${etat.historique.length}`} libelle={T.CHIFFRE_SOUMISES} />
+          <Chiffre valeur={etat.historique.length ? pourcentage(reussites / etat.historique.length) : "—"} libelle={T.CHIFFRE_JUSTES} />
         </div>
       </section>
 
       <BandeauObjectif objectif={objectif} nomCompetence={nomCompetence} laisserLeTuteur={() => choisirObjectif(null)} />
 
       <section className="carte">
-        <h3 className="carte__titre">Votre carte des compétences</h3>
-        <p className="note">
-          Chaque anneau se remplit avec la connaissance estimée (modèle BKT) ; le tuteur déclare une compétence maîtrisée quand
-          l'estimation atteint son seuil de décision ({pourcentage(referentiel.seuil_maitrise)}). C'est une estimation, pas une mesure.
-          Touchez une compétence pour voir sa fiche et, si vous le souhaitez, en faire votre objectif.
-        </p>
+        <h3 className="carte__titre">{T.TITRE_CARTE}</h3>
+        <p className="note">{T.NOTE_CARTE.replace("{s}", pourcentage(referentiel.seuil_maitrise))}</p>
         <CarteCompetences
           competences={noyau}
           maitrise={etat.maitrise}
@@ -129,8 +126,8 @@ export function Progression({ apprenantId, objectif, choisirObjectif }: Propriet
         />
 
         <section className="carte detail">
-          <h3 className="carte__titre">Détail par compétence</h3>
-          <p className="note">Pourcentage : connaissance estimée. Le trait vertical marque le seuil de décision du tuteur.</p>
+          <h3 className="carte__titre">{T.TITRE_DETAIL}</h3>
+          <p className="note">{T.NOTE_DETAIL}</p>
           {noyau.map((c) => (
             <BarreMaitrise
               key={c.id}

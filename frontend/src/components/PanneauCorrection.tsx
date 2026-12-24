@@ -6,10 +6,12 @@
  * la solution de référence, « Essayer mon code (non compté) » (POST /essais, rien n'est enregistré) et
  * « Valider sur un exercice similaire ». Le serveur fait respecter la règle (POST /interactions : 409).
  * Textes : textes/correction.ts.
+ * MOBILE-2 (24/12/2026) : messageEssai sorti dans correction/essai.ts (partagé avec le mobile).
  */
 import { useState } from "react";
 
 import { essayerCode, voirCorrection } from "../api/tuteur";
+import { messageEssai } from "../correction/essai";
 import {
   AUCUN_SIMILAIRE,
   BOUTON_ANNULER,
@@ -20,10 +22,6 @@ import {
   BOUTON_SUIVANT,
   BOUTON_VOIR_CORRECTION,
   CHARGEMENT_CORRECTION,
-  ESSAI_FAUX,
-  ESSAI_INCIDENT,
-  ESSAI_JUSTE,
-  ESSAI_TEMPS,
   TEXTE_CONFIRMATION,
   TEXTE_CORRECTION,
   TEXTE_DEJA_VUE,
@@ -45,13 +43,6 @@ interface ProprietesPanneauCorrection {
   surCorrection: (c: CorrectionPublique) => void;
   surSimilaire: (exerciceId: string) => void;
   surSuivant: () => void;
-}
-
-function messageEssai(r: ResultatEssai): string {
-  if (r.correct) return ESSAI_JUSTE;
-  if (r.verdict === "temps_depasse") return ESSAI_TEMPS;
-  if (r.correct === null) return ESSAI_INCIDENT;
-  return ESSAI_FAUX;
 }
 
 export function PanneauCorrection(p: ProprietesPanneauCorrection) {

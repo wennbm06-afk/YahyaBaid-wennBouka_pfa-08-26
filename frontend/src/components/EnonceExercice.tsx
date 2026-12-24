@@ -6,6 +6,7 @@
 import { BOUTON_REVOIR } from "../textes/cours";
 import type { ExercicePublic } from "../types/api";
 import { Difficulte } from "./Difficulte";
+import * as E from "../textes/exercice";
 
 interface Props {
   exercice: ExercicePublic;
@@ -22,10 +23,10 @@ export function EnonceExercice({ exercice, nomCompetence, revoirCours }: Props) 
         <Difficulte niveau={exercice.difficulte} />
       </div>
       <h2 className="defi__titre">{nomCompetence(exercice.competence)}</h2>
-      <p className="defi__identifiant">Exercice {exercice.id}</p>
+      <p className="defi__identifiant">{E.LIBELLE_EXERCICE.replace("{i}", exercice.id)}</p>
       <p className="enonce">{exercice.enonce}</p>
       {exercice.prerequis_mobilises.length > 0 && (
-        <p className="note">Mobilise aussi : {exercice.prerequis_mobilises.map((id) => `${id} · ${nomCompetence(id)}`).join(", ")}</p>
+        <p className="note">{E.PREFIXE_MOBILISE}{exercice.prerequis_mobilises.map((id) => `${id} · ${nomCompetence(id)}`).join(", ")}</p>
       )}
       <button type="button" className="secondaire defi__revoir" onClick={revoirCours}>
         {BOUTON_REVOIR}

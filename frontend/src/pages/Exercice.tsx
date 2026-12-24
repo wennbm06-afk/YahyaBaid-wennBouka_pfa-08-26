@@ -42,6 +42,7 @@ import { useAppel } from "../hooks/useAppel";
 import { useDeclarerExercice } from "../session/exerciceCourant";
 import type { CorrectionPublique, PrerequisPropose, ResultatInteraction } from "../types/api";
 import { chargerExercice, estJugee } from "./donneesExercice";
+import * as E from "../textes/exercice";
 
 interface ProprietesExercice {
   apprenantId: string;
@@ -82,7 +83,7 @@ export function Exercice({ apprenantId, objectif, choisirObjectif }: ProprietesE
   // Exercice dont le mini-cours a été vu ou passé : tant que ce n'est pas l'exercice affiché, le cours le précède.
   const [coursVuPour, setCoursVuPour] = useState<string | null>(null);
 
-  if (chargement) return <Chargement texte="Le tuteur choisit votre prochain défi…" />;
+  if (chargement) return <Chargement texte={E.CHARGEMENT_EXERCICE} />;
   if (erreur || !donnees) return <MessageErreur message={erreur ?? "Réponse vide"} relancer={relancer} />;
 
   const { recommandation, exercice, referentiel, etat, correctionsVues } = donnees;

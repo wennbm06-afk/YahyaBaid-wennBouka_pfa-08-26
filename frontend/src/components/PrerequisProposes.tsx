@@ -7,6 +7,7 @@
  */
 import { pourcentage } from "../format";
 import type { PrerequisPropose } from "../types/api";
+import * as E from "../textes/exercice";
 
 interface ProprietesPrerequisProposes {
   prerequis: PrerequisPropose[];
@@ -24,11 +25,8 @@ export function PrerequisProposes({ prerequis, objectif, nomCompetence, maitrise
   if (prerequis.length === 0) return null;
   return (
     <section className="carte prerequis-proposes">
-      <h3 className="carte__titre">Consolider d'abord ?</h3>
-      <p className="note">
-        {objectif} s'appuie sur ces bases, encore fragiles. Le tuteur vous les propose ; libre à vous d'y faire un
-        détour ou d'aller droit à l'objectif.
-      </p>
+      <h3 className="carte__titre">{E.TITRE_PREREQUIS}</h3>
+      <p className="note">{E.TEXTE_PREREQUIS.replace("{o}", objectif)}</p>
       <ul className="prerequis-proposes__liste">
         {prerequis.map((p) => (
           <li key={p.competence} className="prerequis-propose">
@@ -36,11 +34,11 @@ export function PrerequisProposes({ prerequis, objectif, nomCompetence, maitrise
             <span className="prerequis-propose__nom">
               {nomCompetence(p.competence)}
               <span className="note">
-                {pourcentage(maitrisesExactes[p.competence] ?? p.maitrise)} · {p.direct ? "prérequis direct" : "plus en amont"}
+                {pourcentage(maitrisesExactes[p.competence] ?? p.maitrise)} · {p.direct ? E.PREREQUIS_DIRECT : E.PREREQUIS_AMONT}
               </span>
             </span>
             <button type="button" className="secondaire" onClick={() => surDetour(p)}>
-              Faire cet exercice
+              {E.BOUTON_FAIRE_EXERCICE}
             </button>
           </li>
         ))}
