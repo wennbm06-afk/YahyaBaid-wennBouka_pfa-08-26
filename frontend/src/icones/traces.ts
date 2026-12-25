@@ -2,11 +2,12 @@
  * Tracés des pictogrammes (VITRINE-1, 23/12/2026 ; données sorties de components/IconeVitrine.tsx le 24/12/2026,
  * MOBILE-2, tracés inchangés) : données pures, dessinées par le web (IconeVitrine, SVG) et par l'application mobile
  * (react-native-svg). Grille de 24 × 24, trait de 1,8, extrémités arrondies, sans remplissage.
- * « accueil » et « profil » ajoutés pour la barre de navigation du mobile.
+ * « accueil » et « profil » ajoutés pour la barre de navigation du mobile ; « punaise » (tracé de la punaise de
+ * components/AssistantFlottant.tsx) pour l'assistant épinglé du mobile (ASSIST-2, 25/12/2026).
  */
 
 export type NomIcone =
-  | "cours" | "code" | "aide" | "carte" | "historique" | "lune" | "defi" | "etoile" | "conseil" | "accueil" | "profil";
+  | "cours" | "code" | "aide" | "carte" | "historique" | "lune" | "defi" | "etoile" | "conseil" | "accueil" | "profil" | "punaise";
 
 export interface Trace {
   chemins: readonly string[];
@@ -28,4 +29,5 @@ export const TRACES: Readonly<Record<NomIcone, Trace>> = {
   conseil: { chemins: ["M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"] },
   accueil: { chemins: ["M4 11 12 4l8 7M6 9.5V20h4.5v-5.5h3V20H18V9.5"] },
   profil: { chemins: ["M5 20c1.2-3.6 4-5.5 7-5.5s5.8 1.9 7 5.5"], cercles: [{ cx: 12, cy: 8, r: 3.6 }] },
+  punaise: { chemins: ["M9 3h6l-1 6 3 3H7l3-3zM12 12v9"] },
 };

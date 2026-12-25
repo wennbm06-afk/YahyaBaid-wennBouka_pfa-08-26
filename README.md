@@ -357,7 +357,7 @@ Variables et détails en tête du script.
 Tests de l'interface : `npm run tester` (Vitest) et `npm run verifier` (types), dans `frontend/`. Détails de
 l'interface : `frontend/README.md`. Parcours testés de bout en bout : `docs/test_parcours_apprenant.md`.
 **Sur téléphone (Expo Go)** : les mêmes écrans en onglets (Accueil, Exercice, Progression, Profil), l'assistant
-ouvert par-dessus, le bouton ☾ / ☀ dans la barre de titre. L'éditeur n'a pas de coloration syntaxique, mais une
+ouvert par-dessus ou épinglé en bas de l'écran, le bouton ☾ / ☀ dans la barre de titre. L'éditeur n'a pas de coloration syntaxique, mais une
 rangée de touches rapides (`⇥`, `:`, parenthèses, guillemets…) et l'indentation reprise après un retour à la ligne.
 
 ```bash

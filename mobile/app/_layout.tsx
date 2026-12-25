@@ -2,7 +2,8 @@
  * Disposition de l'application mobile (MOBILE-1, 24/12/2026) : session, marges du téléphone, barre de titre aux
  * couleurs du thème. Écrans (expo-router, un fichier par écran dans app/) : index (aiguillage), connexion, les
  * onglets (dossier « (onglets) » : accueil, exercice, carte, profil ; MOBILE-2 et MOBILE-3) et l'assistant, ouvert
- * par-dessus les onglets. L'objectif choisi et l'exercice ouvert sont partagés par les onglets (contextes).
+ * par-dessus les onglets, ou épinglé en bas des onglets (ASSIST-2). L'objectif choisi, l'exercice ouvert et l'état
+ * de l'assistant sont partagés (contextes).
  */
 import { Fraunces_600SemiBold, useFonts } from "@expo-google-fonts/fraunces";
 import { Stack } from "expo-router";
@@ -12,6 +13,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { FournisseurExercice } from "../../frontend/src/session/exerciceCourant";
 import { TITRE_AIDE } from "../../frontend/src/textes/aide";
 import { BoutonTheme } from "../src/composants/BoutonTheme";
+import { FournisseurAssistant } from "../src/session/assistant";
 import { FournisseurObjectif } from "../src/session/objectif";
 import { FournisseurSession } from "../src/session/session";
 import { TITRE_APPLICATION } from "../src/textes/mobile";
@@ -30,6 +32,7 @@ export default function Disposition() {
       <FournisseurSession>
         <FournisseurObjectif>
           <FournisseurExercice>
+          <FournisseurAssistant>
             <StatusBar style={theme === "sombre" ? "light" : "dark"} />
             <Stack
               screenOptions={{
@@ -44,6 +47,7 @@ export default function Disposition() {
               <Stack.Screen name="(onglets)" options={{ headerShown: false }} />
               <Stack.Screen name="assistant" options={{ title: TITRE_AIDE, presentation: "modal" }} />
             </Stack>
+          </FournisseurAssistant>
           </FournisseurExercice>
         </FournisseurObjectif>
       </FournisseurSession>

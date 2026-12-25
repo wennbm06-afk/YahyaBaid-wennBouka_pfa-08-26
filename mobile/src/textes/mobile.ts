@@ -38,10 +38,18 @@ export const LIMITE_HTTP =
  */
 export const CONSEILS_MOBILE: readonly string[] = [
   "Votre compte est le même sur le téléphone et sur le site : vos réponses et votre carte vous suivent.",
-  "Le thème de l'application suit celui de votre téléphone : passez-le en mode sombre le soir.",
+  "Le bouton ☾ de la barre de titre passe l'application en mode sombre ; sans choix, elle suit le thème du téléphone.",
+  "Dans l'assistant, « Épingler » le garde ouvert en bas de l'écran pendant que vous passez d'un onglet à l'autre.",
   "Dans Profil, « Appareils connectés » montre où votre compte est ouvert : ce téléphone y apparaît comme « Application mobile ».",
   "Au-dessus du clavier, la touche ⇥ indente votre code ; après une ligne qui finit par « : », la suivante s'indente toute seule.",
   "Le bouton Assistant, en haut de chaque écran, cherche la réponse dans le tutoriel officiel de Python et cite ses sources.",
   "Sur l'onglet Progression, touchez une compétence de la carte pour voir sa fiche et en faire votre objectif.",
   "Le mini-cours se rejoue à volonté : « Revoir le mini-cours », sous l'énoncé.",
 ];
+
+/**
+ * Assistant épinglé (ASSIST-2, 25/12/2026) : sur le téléphone, il reste ouvert en bas de l'écran, au-dessus des
+ * onglets. Les libellés des boutons sont ceux du web ; les explications du web parlent de la touche Échap.
+ */
+export const AIDE_EPINGLER_MOBILE = "Garder l'assistant ouvert en bas de l'écran, sur tous les onglets";
+export const AIDE_DETACHER_MOBILE = "L'assistant s'ouvrira par-dessus l'écran et se refermera quand vous revenez en arrière";

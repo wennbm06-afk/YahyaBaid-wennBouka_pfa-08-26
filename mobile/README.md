@@ -26,7 +26,9 @@ est gardé ; l'accueil, la carte et le profil sont relus à chaque retour.
 - **Éditeur** : pas de coloration syntaxique ; à la place, une rangée de touches rapides au-dessus du clavier (`⇥`
   pour indenter, `:`, parenthèses, crochets, guillemets…) et l'indentation reprise après un retour à la ligne (un
   niveau de plus après `:`). Réglages : `src/reglagesMobile.ts`.
-- **Assistant** : un écran ouvert par-dessus les onglets, au lieu du tiroir flottant (ni épingle ni raccourci clavier).
+- **Assistant** : un écran ouvert par-dessus les onglets, au lieu du tiroir flottant (pas de raccourci clavier).
+  « Épingler » le garde ouvert en bas de l'écran, au-dessus des onglets, d'un onglet à l'autre (pas de place pour
+  deux colonnes) ; « Détacher » le rouvre par-dessus, ✕ le ferme. Le choix est gardé sur le téléphone.
 - **Limite propre au téléphone**, affichée dans Profil : l'API est jointe en HTTP sur le Wi-Fi local (voir plus bas).
 
 ## Lancer
