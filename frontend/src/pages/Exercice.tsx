@@ -244,7 +244,7 @@ export function Exercice({ apprenantId, objectif, choisirObjectif }: ProprietesE
             />
           )}
           {resultat && estJugee(resultat) && resultat.correct && (
-            <CompetenceTerminee key={resultat.interaction_id} apprenantId={apprenantId} competence={exercice.competence} nomCompetence={nomCompetence} />
+            <CompetenceTerminee key={`terminee-${resultat.interaction_id}`} /* clé distincte de celle du résultat voisin */ apprenantId={apprenantId} competence={exercice.competence} nomCompetence={nomCompetence} />
           )}
         </div>
       </div>

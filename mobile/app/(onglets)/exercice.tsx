@@ -170,7 +170,7 @@ function Exercice({ apprenantId }: { apprenantId: string }) {
                             seuil={referentiel.seuil_maitrise} nomCompetence={nomCompetence(resultat.maitrise.competence_id)} />
       )}
       {resultat && estJugee(resultat) && resultat.correct && (
-        <CompetenceTerminee key={resultat.interaction_id} apprenantId={apprenantId} competence={exercice.competence} nomCompetence={nomCompetence} />
+        <CompetenceTerminee key={`terminee-${resultat.interaction_id}`} /* clé distincte de celle du résultat voisin */ apprenantId={apprenantId} competence={exercice.competence} nomCompetence={nomCompetence} />
       )}
       <PanneauCorrection key={exercice.id} apprenantId={apprenantId} exerciceId={exercice.id} code={code} correction={correction}
                          dejaVue={dejaVue} surCorrection={setCorrection} surSimilaire={allerSimilaire} surSuivant={exerciceSuivant} />
