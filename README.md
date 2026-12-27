@@ -4,7 +4,9 @@
 l'exercice suivant en expliquant pourquoi, et l'aide en citant le tutoriel officiel de Python.
 
 **EMSI Moulay Youssef · Projet de fin d'année 2026–2027**
-BAID Yahya · BOUKA WENN / encadrant : Pr. Mohammed MESTARI
+
+Réalisé par : BAID Yahya et BOUKA Wenn 
+encadrant : Pr. Mohammed MESTARI
 
 ![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/API-FastAPI-009688?logo=fastapi&logoColor=white)
