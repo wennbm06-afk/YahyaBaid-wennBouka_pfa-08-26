@@ -6,6 +6,8 @@ l'exercice suivant en expliquant pourquoi, et l'aide en citant le tutoriel offic
 **EMSI Moulay Youssef · Projet de fin d'année 2026–2027**
 
 Réalisé par : BAID Yahya et BOUKA Wenn 
+
+
 encadrant : Pr. Mohammed MESTARI
 
 ![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
