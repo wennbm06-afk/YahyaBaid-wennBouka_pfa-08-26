@@ -1,10 +1,15 @@
 % Mémoire de fin d'année : PFA 08, EMSI, 2026-2027.
-% Compilation : pdflatex rapport.tex (deux passages, pour le sommaire et les listes), ou tectonic rapport.tex.
+% Compilation : tectonic rapport.tex, xelatex ou pdflatex (deux passages, pour le sommaire et les listes).
 \documentclass[11pt,a4paper,openany]{report}
 
-\usepackage[T1]{fontenc}
-\usepackage[utf8]{inputenc}
-\usepackage{lmodern}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{lmodern}
+\else
+  \usepackage{fontspec}
+\fi
 \usepackage[french]{babel}
 \usepackage[a4paper,top=2.6cm,bottom=2.6cm,left=2.5cm,right=2.5cm,headheight=14pt]{geometry}
 \usepackage{graphicx}
@@ -15,6 +20,9 @@
 \usepackage{caption}
 \usepackage{subcaption}
 \usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric,shapes.multipart,arrows.meta,positioning,calc}
+\usepackage{pgf-umlsd}
 \usepackage{xcolor}
 \usepackage{amsmath,amssymb}
 \usepackage{enumitem}
@@ -480,6 +488,8 @@ Route & Rôle \\
 \bottomrule
 \end{tabularx}
 \end{table}
+
+\input{uml}
 
 \section{Stratégie de questionnement et contrôle des sources}
 

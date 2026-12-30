@@ -1,0 +1,252 @@
+% Diagrammes UML du démonstrateur (inclus par rapport.tex). Classes et appels relevés dans backend/src/pfa08.
+
+% Boîte de classe : \classe{nom}{x,y}{largeur}{titre}{attributs}{opérations}
+\tikzset{
+  boiteclasse/.style={rectangle split, rectangle split parts=3, draw=grisfonce, thick, fill=white,
+    rectangle split part fill={vertemsi!12, white, white}, anchor=north west, font=\footnotesize,
+    rectangle split part align={center, left, left}, inner sep=3pt},
+  compo/.style={{Diamond[fill=grisfonce, length=3mm, width=2mm]}-{Latex[length=2mm]}, thin, grisfonce},
+  agreg/.style={{Diamond[open, length=3mm, width=2mm]}-{Latex[length=2mm]}, thin, grisfonce},
+  asso/.style={-{Latex[length=2mm]}, thin, grisfonce},
+  dep/.style={-{Latex[length=2mm]}, dashed, thin, grisfonce},
+  real/.style={-{Triangle[open, length=3mm, width=2.6mm]}, dashed, thin, grisfonce},
+  mult/.style={font=\scriptsize, inner sep=1.5pt}}
+\newcommand{\classe}[6]{\node[boiteclasse, text width=#3] (#1) at (#2) {\textbf{#4}\nodepart{two}#5\nodepart{three}#6};}
+
+\section{Modélisation UML}\label{sec:uml}
+
+Les diagrammes de cette section décrivent le démonstrateur tel qu'il est codé. Les noms de classes et de méthodes sont ceux du dépôt (\path{backend/src/pfa08}). Seuls les éléments utiles à la compréhension sont montrés : les classes d'évaluation (simulations, campagnes S6 et S7) et les détails techniques (verrous, journalisation) sont omis.
+
+\subsection{Cas d'utilisation}
+L'application n'a qu'un acteur humain : l'apprenant (figure~\ref{fig:uml_cas}). Il n'existe pas d'espace enseignant. Le bac à sable qui exécute le code et le tutoriel officiel de Python sont des composants internes, et non des acteurs.
+
+\begin{figure}[H]
+\centering
+\scalebox{0.9}{%
+\begin{tikzpicture}[
+  cas/.style={ellipse, draw=vertemsi, thick, fill=vertemsi!6, minimum width=4.6cm, minimum height=0.95cm, align=center, font=\small, inner sep=1pt},
+  lien/.style={-, thin, grisfonce},
+  dep/.style={-{Latex[length=2mm]}, dashed, thin, grisfonce},
+  stereo/.style={font=\scriptsize\itshape, fill=white, inner sep=1pt}]
+  % acteur
+  \begin{scope}[shift={(-1.9,-4.6)}, thick, grisfonce]
+    \draw (0,0.95) circle (0.22);
+    \draw (0,0.73) -- (0,0.15);
+    \draw (-0.38,0.55) -- (0.38,0.55);
+    \draw (0,0.15) -- (-0.3,-0.35);
+    \draw (0,0.15) -- (0.3,-0.35);
+    \node[font=\small\bfseries] at (0,-0.65) {Apprenant};
+  \end{scope}
+  % système
+  \draw[rounded corners=6pt, thick, grisfonce] (0.9,0.6) rectangle (14.4,-10.1);
+  \node[anchor=north east, font=\small\bfseries, grisfonce] at (14.2,0.5) {Tuteur PFA 08 (web et mobile)};
+  % colonne gauche
+  \node[cas] (compte)  at (4.0,-0.6) {Créer un compte\\ou se connecter};
+  \node[cas] (session) at (4.0,-2.0) {Gérer ses appareils\\et son mot de passe};
+  \node[cas] (cours)   at (4.0,-3.4) {Suivre le mini-cours};
+  \node[cas] (exo)     at (4.0,-4.8) {Résoudre un exercice};
+  \node[cas] (aide)    at (4.0,-6.4) {Demander de l'aide\\(rappel, indice, explication)};
+  \node[cas] (prog)    at (4.0,-8.0) {Consulter sa progression};
+  \node[cas] (reco)    at (4.0,-9.3) {Recevoir l'exercice suivant\\et sa justification};
+  % colonne droite
+  \node[cas] (soum)    at (11.4,-3.4) {Soumettre son code};
+  \node[cas] (corr)    at (11.4,-4.8) {Être corrigé dans\\un processus isolé};
+  \node[cas] (voir)    at (11.4,-6.2) {Voir la correction};
+  \node[cas] (var)     at (11.4,-7.6) {Faire un exercice\\similaire (variante)};
+  \node[cas] (obj)     at (11.4,-9.0) {Choisir un objectif\\sur la carte};
+  % liens acteur
+  \foreach \c in {compte,session,cours,exo,aide,prog,reco} \draw[lien] (-1.5,-4.3) -- (\c.west);
+  % include / extend
+  \draw[dep] (exo.north east) -- node[stereo, above, sloped] {«include»} (soum.west);
+  \draw[dep] (soum.south) -- node[stereo, right] {«include»} (corr.north);
+  \draw[dep] (voir.west) -- node[stereo, below, sloped] {«extend»} (exo.south east);
+  \draw[dep] (voir.south) -- node[stereo, right] {«include»} (var.north);
+  \draw[dep] (obj.west) -- node[stereo, above, sloped] {«extend»} (prog.east);
+\end{tikzpicture}}
+\caption{Diagramme des cas d'utilisation}\label{fig:uml_cas}
+\end{figure}
+
+Voir la correction est une extension de la résolution : l'apprenant y recourt quand il est bloqué. Elle a une conséquence : l'exercice n'est plus compté, et la notion se valide sur un exercice similaire. Demander de l'aide ne change ni l'estimation ni la recommandation.
+
+\subsection{Parcours de l'apprenant}
+Le diagramme d'activité de la figure~\ref{fig:uml_activite} montre la logique pédagogique de l'application. Le tuteur propose un exercice, l'apprenant écrit son code, le serveur le corrige, puis l'estimation de la compétence est mise à jour. Le tuteur finit la compétence commencée avant d'en ouvrir une autre, sauf si l'apprenant choisit lui-même un objectif sur la carte.
+
+\begin{figure}[H]
+\centering
+\scalebox{0.9}{%
+\begin{tikzpicture}[node distance=0.55cm,
+  act/.style={rectangle, rounded corners=7pt, draw=vertemsi, thick, fill=vertemsi!6, align=center, font=\small, minimum width=4.4cm, minimum height=0.8cm},
+  dec/.style={diamond, aspect=2.2, draw=grisfonce, thick, fill=white, align=center, font=\small, inner sep=1pt},
+  fl/.style={-{Latex[length=2mm]}, thick, grisfonce},
+  lab/.style={font=\scriptsize, grisfonce}]
+  \node[circle, fill=grisfonce, minimum size=0.35cm] (debut) {};
+  \node[act, below=of debut] (choix) {Le tuteur choisit l'exercice\\et explique pourquoi};
+  \node[act, below=of choix] (cours) {Mini-cours de la notion\\(peut être passé)};
+  \node[act, below=of cours] (code) {L'apprenant écrit son code};
+  \node[act, below=of code] (corr) {Correction par les tests,\\dans un processus isolé};
+  \node[dec, below=of corr] (ok) {Réussi ?};
+  \node[act, below=1.0cm of ok] (maj) {Estimation BKT de la\\compétence mise à jour};
+  \node[dec, below=of maj] (fin) {Compétence\\terminée ?};
+  \node[act, right=1.6cm of ok] (bloque) {Réessayer ou\\demander de l'aide};
+  \node[act, right=1.6cm of maj] (var) {Voir la correction : exercice\\non compté, faire une variante};
+  \node[act, left=1.4cm of fin] (meme) {Exercice suivant de\\la même compétence};
+  \node[act, below=0.7cm of fin] (autre) {Compétence suivante\\(ou objectif choisi sur la carte)};
+  \draw[fl] (debut) -- (choix);
+  \draw[fl] (choix) -- (cours);
+  \draw[fl] (cours) -- (code);
+  \draw[fl] (code) -- (corr);
+  \draw[fl] (corr) -- (ok);
+  \draw[fl] (ok) -- node[lab, left, align=right] {l'estimation monte\\(réussi) ou baisse} (maj);
+  \draw[fl] (ok.east) -- node[lab, above] {non} (bloque.west);
+  \draw[fl] (bloque.north) |- ([yshift=1.5mm]code.east);
+  \draw[fl] (bloque.south) -- node[lab, right] {toujours bloqué} (var.north);
+  \draw[fl] (var.east) -- ++(0.5,0) |- ([yshift=-1.5mm]code.east);
+  \draw[fl] (maj) -- (fin);
+  \draw[fl] (fin.west) -- node[lab, above] {non} (meme.east);
+  \draw[fl] (fin.south) -- node[lab, right] {oui} (autre.north);
+  \draw[fl] (meme.north) |- ([yshift=1.5mm]choix.west);
+  \draw[fl] (autre.west) -- ++(-5.6,0) |- ([yshift=-1.5mm]choix.west);
+\end{tikzpicture}}
+\caption{Diagramme d'activité : parcours de l'apprenant}\label{fig:uml_activite}
+\end{figure}
+
+\subsection{Diagrammes de classes}
+Le backend est découpé en deux ensembles faiblement liés. Le premier ensemble suit et recommande (figure~\ref{fig:uml_classes_tuteur}). Le second aide, gère les comptes et montre les corrections (figure~\ref{fig:uml_classes_aide}). La classe \texttt{Tuteur} est la façade du premier : les routes de l'API l'appellent, et elle délègue au recommandeur et au stockage. Le stockage est une interface (\texttt{Protocol} en Python), avec deux réalisations : en mémoire, pour la démonstration et les tests, et sur PostgreSQL.
+
+\begin{figure}[H]
+\centering
+\scalebox{0.8}{%
+\begin{tikzpicture}
+  \classe{tut}{0,0}{6.4cm}{Tuteur}{parametres : ParametresBKT\\exercices, variantes : dict\\parcours\_actif : bool}{soumettre(apprenant, exercice, code, requete)\\recommander(apprenant, politique)\\recommander\_objectif(apprenant, objectif, \ldots)\\emettre\_recommandation(emission, \ldots)\\etat(apprenant)}
+  \classe{rec}{8.0,0}{5.4cm}{Recommandeur}{\mbox{}}{recommander(ctx, politique)\\choisir\_exercice(ctx, c) : Exercice\\preparation(ctx, c) : float\\diversite(ctx, c) : float}
+  \classe{ref}{14.6,0.3}{3.6cm}{Referentiel}{competences : dict\\arcs : list}{noyau() : set}
+  \classe{ctx}{14.6,-2.0}{3.6cm}{Contexte}{maitrise : dict\\historique : list\\mode\_graphe : str}{\mbox{}}
+  \classe{pbkt}{0,-5.4}{2.6cm}{ParametresBKT}{L0, T, G, S : float}{\mbox{}}
+  \classe{sto}{3.3,-5.4}{4.3cm}{«interface»\\Stockage}{\mbox{}}{traiter(\ldots, mise\_a\_jour)\\maitrises(apprenant) : dict\\historique(apprenant) : list\\enregistrer\_incident(\ldots)\\emettre(emission, \ldots)}
+  \classe{mem}{1.4,-10.0}{3.0cm}{StockageMemoire}{\mbox{}}{\mbox{}}
+  \classe{pg}{5.0,-10.0}{3.0cm}{StockagePostgres}{\mbox{}}{\mbox{}}
+  \classe{reco}{8.6,-4.6}{4.2cm}{Recommandation}{statut, politique : str\\score : float\\justification : dict}{\mbox{}}
+  \classe{exo}{14.6,-4.9}{3.6cm}{Exercice}{id, competence : str\\difficulte : int}{\mbox{}}
+  \draw[compo] (tut.east |- rec.north west) ++(0,-0.9) coordinate (a) -- (a -| rec.west) node[mult, above left] {1};
+  \draw[asso] (rec.east |- ref.west) -- (ref.west) node[mult, above left] {1};
+  \draw[dep] (rec.east |- ctx.west) -- (ctx.west) node[midway, above, font=\scriptsize] {lit};
+  \draw[asso] (pbkt.north |- tut.south) -- (pbkt.north) node[mult, above right] {1};
+  \draw[asso] (sto.north |- tut.south) -- (sto.north) node[mult, above right] {1};
+  \draw[real] (mem.north) -- (mem.north |- sto.south);
+  \draw[real] (pg.north) -- (pg.north |- sto.south);
+  \draw[dep] (reco.north |- rec.south) -- (reco.north) node[midway, right, font=\scriptsize] {produit};
+  \draw[agreg] (reco.east |- exo.west) -- (exo.west) node[mult, above left] {0..1};
+\end{tikzpicture}}
+\caption{Diagramme de classes : suivi et recommandation}\label{fig:uml_classes_tuteur}
+\end{figure}
+
+La recherche de l'assistant (figure~\ref{fig:uml_classes_aide}) est indépendante du suivi. \texttt{AssistantAide} ne connaît ni l'état de l'apprenant ni le \texttt{Tuteur} : c'est ce qui garantit qu'une question posée ne modifie aucune estimation. \texttt{IndexSens} ajoute la recherche par le sens (modèle E5) à l'index par mots (BM25). Les comptes et les corrections ont chacun leur service et leur dépôt.
+
+\begin{figure}[H]
+\centering
+\scalebox{0.8}{%
+\begin{tikzpicture}
+  \classe{ass}{0,0}{5.8cm}{AssistantAide}{seuil, seuil\_sens : float\\protegees : lignes de solution}{repondre(question, niveau) : ReponseInterne}
+  \classe{idx}{7.6,0}{4.4cm}{Index}{\mbox{}}{rechercher(question, nombre)\\idf(terme) : float}
+  \classe{sens}{13.8,0}{3.6cm}{IndexSens}{encodeur : EncodeurSens}{\mbox{}}
+  \classe{rep}{0,-3.6}{5.8cm}{ReponseInterne}{reponse : str\\citations : CitationInterne[*]\\abstention, refus\_garde\_fou : bool}{\mbox{}}
+  \classe{cor}{7.6,-3.6}{4.4cm}{Corpus}{document, version : str}{\mbox{}}
+  \classe{pas}{13.8,-3.6}{3.6cm}{Passage}{passage\_id : str\\titre, texte : str}{\mbox{}}
+  \classe{scpt}{0,-7.6}{6.2cm}{ServiceComptes}{\mbox{}}{inscrire(pseudonyme, mot\_de\_passe)\\connecter(pseudonyme, mot\_de\_passe)\\sessions(pseudonyme, jeton)\\changer\_mot\_de\_passe(\ldots)}
+  \classe{dcpt}{1.3,-11.8}{3.6cm}{«interface»\\DepotComptes}{\mbox{}}{\mbox{}}
+  \classe{scor}{9.2,-7.6}{6.0cm}{ServiceCorrections}{\mbox{}}{est\_vue(apprenant, exercice) : bool\\montrer(apprenant, exercice)\\similaire(apprenant, exercice)}
+  \classe{dcor}{10.4,-11.8}{3.6cm}{«interface»\\DepotCorrections}{\mbox{}}{\mbox{}}
+  \draw[compo] (ass.east |- idx.west) -- (idx.west) node[mult, above left] {1};
+  \draw[asso] (idx.east |- sens.west) -- (sens.west) node[mult, above left] {0..1};
+  \draw[asso] (ass.south east) -- (cor.north west) node[mult, above left] {1};
+  \draw[compo] (cor.east |- pas.west) -- (pas.west) node[mult, above left] {1..*};
+  \draw[dep] (rep.north |- ass.south) -- (rep.north) node[midway, right, font=\scriptsize] {produit};
+  \draw[asso] (dcpt.north |- scpt.south) -- (dcpt.north) node[mult, above right] {1};
+  \draw[asso] (dcor.north |- scor.south) -- (dcor.north) node[mult, above right] {1};
+\end{tikzpicture}}
+\caption{Diagramme de classes : assistant, comptes et corrections}\label{fig:uml_classes_aide}
+\end{figure}
+
+\subsection{Diagrammes de séquence}
+\paragraph{Soumettre une réponse.} La figure~\ref{fig:uml_seq_soumission} suit une soumission, de l'éditeur au résultat affiché. Trois points y sont visibles. D'abord, une requête renvoyée (même identifiant) ne compte pas deux fois. Ensuite, un incident technique n'entraîne aucune mise à jour de l'estimation. Enfin, la prédiction $p_t$ est calculée avant d'utiliser la réponse.
+
+\begin{figure}[H]
+\centering
+\scalebox{0.8}{%
+\begin{sequencediagram}
+  \newthread[white]{app}{:Apprenant}
+  \newinst[1.2]{ui}{:Interface}
+  \newinst[1.2]{api}{:API}
+  \newinst[1.0]{tut}{:Tuteur}
+  \newinst[1.0]{sab}{:Bac à sable}
+  \newinst[1.0]{sto}{:Stockage}
+  \begin{call}{app}{Soumettre}{ui}{verdict, estimation}
+    \begin{call}{ui}{POST /interactions}{api}{ResultatInteraction}
+      \begin{callself}{api}{vérifier session}{}\end{callself}
+      \begin{call}{api}{soumettre()}{tut}{enregistrement}
+        \begin{call}{tut}{interaction\_existante()}{sto}{aucune}\end{call}
+        \begin{call}{tut}{exécuter code + tests}{sab}{verdict}\end{call}
+        \begin{sdblock}{alt}{[verdict pédagogique]}
+          \begin{call}{tut}{traiter(mise à jour BKT)}{sto}{L$^+$, L$^-_{t+1}$}\end{call}
+        \end{sdblock}
+      \end{call}
+    \end{call}
+  \end{call}
+\end{sequencediagram}}
+\caption{Diagramme de séquence : soumission d'une réponse}\label{fig:uml_seq_soumission}
+\end{figure}
+
+En cas d'incident technique (machine surchargée, erreur du correcteur), le tuteur enregistre un incident au lieu d'appeler \texttt{traiter}. L'apprenant peut alors renvoyer la même soumission.
+
+\paragraph{Recevoir l'exercice suivant.} Après le verdict, l'interface demande la recommandation (figure~\ref{fig:uml_seq_reco}). L'identifiant d'émission, choisi par l'interface, fait qu'une demande renvoyée reçoit exactement la même réponse, sans nouveau calcul.
+
+\begin{figure}[H]
+\centering
+\scalebox{0.8}{%
+\begin{sequencediagram}
+  \newthread[white]{ui}{:Interface}
+  \newinst[1.6]{api}{:API}
+  \newinst[1.4]{tut}{:Tuteur}
+  \newinst[1.4]{sto}{:Stockage}
+  \newinst[1.4]{rec}{:Recommandeur}
+  \begin{call}{ui}{POST /recommandations}{api}{exercice, justification}
+    \begin{call}{api}{emettre\_recommandation()}{tut}{réponse}
+      \begin{call}{tut}{emettre(emission, calcul)}{sto}{réponse}
+        \begin{sdblock}{alt}{[émission inconnue]}
+          \begin{call}{sto}{calcul()}{tut}{réponse}
+            \begin{call}{tut}{maitrises(), historique()}{sto}{Contexte}\end{call}
+            \begin{call}{tut}{recommander(ctx, P2)}{rec}{Recommandation}\end{call}
+          \end{call}
+        \end{sdblock}
+      \end{call}
+    \end{call}
+  \end{call}
+\end{sequencediagram}}
+\caption{Diagramme de séquence : recommandation de l'exercice suivant}\label{fig:uml_seq_reco}
+\end{figure}
+
+\paragraph{Demander de l'aide.} La figure~\ref{fig:uml_seq_aide} montre que la route d'aide ne touche ni au \texttt{Tuteur} ni au stockage de l'état. La réponse est soit un extrait cité, soit une abstention. L'abstention a deux causes possibles : aucun passage ne couvre assez la question, ou le garde-fou a trouvé une ligne de solution.
+
+\begin{figure}[H]
+\centering
+\scalebox{0.8}{%
+\begin{sequencediagram}
+  \newthread[white]{app}{:Apprenant}
+  \newinst[1.4]{ui}{:Interface}
+  \newinst[1.4]{api}{:API}
+  \newinst[1.4]{ass}{:AssistantAide}
+  \newinst[1.4]{idx}{:Index}
+  \begin{call}{app}{Question, niveau}{ui}{réponse citée}
+    \begin{call}{ui}{POST /aide}{api}{ReponseAide}
+      \begin{call}{api}{repondre(question, niveau)}{ass}{ReponseInterne}
+        \begin{call}{ass}{rechercher()}{idx}{passages classés}\end{call}
+        \begin{sdblock}{alt}{[couverture et similarité suffisantes]}
+          \begin{callself}{ass}{extraire, tronquer}{}\end{callself}
+          \begin{callself}{ass}{garde-fou}{}\end{callself}
+        \end{sdblock}
+      \end{call}
+    \end{call}
+  \end{call}
+\end{sequencediagram}}
+\caption{Diagramme de séquence : demande d'aide à l'assistant}\label{fig:uml_seq_aide}
+\end{figure}

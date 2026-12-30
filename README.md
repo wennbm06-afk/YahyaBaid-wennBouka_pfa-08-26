@@ -515,7 +515,7 @@ notebooks/              notebook Colab de rejeu
 
 | Fichier | Contenu |
 | --- | --- |
-| `Soutenance/` | Livrables de fin de projet : rapport final (PDF, Word), présentation de 14 diapositives (PDF, PowerPoint), vidéo de démonstration muette et légendée (MP4) et son texte à dire, captures du démonstrateur web |
+| `Soutenance/` | Livrables de fin de projet : rapport final (LaTeX et PDF, avec diagrammes UML), présentation de 19 diapositives (PDF, PowerPoint, vidéo intégrée), vidéo de démonstration muette et légendée (MP4) et son texte à dire, captures du web et du mobile |
 | `docs/rapport_avancement_6.md`, `docs/rapport_avancement_7.md` | Rapports d'avancement n° 6 et 7 |
 | `docs/note_bkt.md` | Équations de BKT (convention avant / après réponse) et deux séquences calculées à la main |
 | `docs/architecture.md` | Modules, flux d'une interaction, schéma de données, contrats d'API |
