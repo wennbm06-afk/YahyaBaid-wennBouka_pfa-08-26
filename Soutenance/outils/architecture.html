@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Architecture</title>
+<style>
+  body { margin: 0; font-family: "Segoe UI", Calibri, sans-serif; background: #fff; }
+  #schema { width: 1200px; padding: 28px; box-sizing: border-box; }
+  .rangee { display: flex; gap: 22px; justify-content: center; }
+  .bloc { border: 2px solid #1e8c45; border-radius: 14px; padding: 14px 16px; background: #f2f8f4; text-align: center; }
+  .bloc h3 { margin: 0 0 6px; font-size: 19px; color: #145e2f; }
+  .bloc p { margin: 0; font-size: 14.5px; color: #333; line-height: 1.35; }
+  .client { width: 330px; }
+  .fleches { display: flex; justify-content: center; gap: 250px; margin: 6px 0; font-size: 14px; color: #555; }
+  .fleches span { display: flex; flex-direction: column; align-items: center; }
+  .fleches b { font-size: 26px; color: #1e8c45; line-height: 1; }
+  .backend { border: 2px dashed #888; border-radius: 18px; padding: 18px; background: #fafafa; }
+  .backend > .titre { text-align: center; font-weight: 700; font-size: 18px; margin-bottom: 12px; color: #333; }
+  .modules { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .module { border: 1.5px solid #9bc9aa; border-radius: 10px; padding: 10px; background: #fff; text-align: center; }
+  .module b { display: block; font-size: 15px; color: #145e2f; }
+  .module span { font-size: 13px; color: #444; }
+  .bas { display: flex; justify-content: center; gap: 40px; margin-top: 14px; align-items: center; }
+  .base { border: 2px solid #4169e1; border-radius: 50% / 18%; padding: 18px 26px; background: #eef2fd; text-align: center; width: 230px; }
+  .base b { color: #233d8a; font-size: 16px; } .base span { font-size: 13px; color: #333; display: block; }
+  .corpus { border: 2px solid #b8860b; border-radius: 12px; padding: 12px 18px; background: #fdf7e8; text-align: center; width: 280px; }
+  .corpus b { color: #7a5807; font-size: 16px; } .corpus span { font-size: 13px; color: #333; display: block; }
+</style></head>
+<body><div id="schema">
+  <div class="rangee">
+    <div class="bloc client"><h3>Interface web</h3><p>React · Vite · TypeScript<br>éditeur Monaco, carte, assistant</p></div>
+    <div class="bloc client"><h3>Application mobile</h3><p>Expo · React Native<br>textes et règles partagés avec le web</p></div>
+  </div>
+  <div class="fleches"><span><b>⇅</b>HTTP / JSON</span><span><b>⇅</b>HTTP / JSON (Wi-Fi local)</span></div>
+  <div class="backend">
+    <div class="titre">Backend Python · FastAPI (seul point d'accès : l'API)</div>
+    <div class="modules">
+      <div class="module"><b>api/</b><span>routes, contrats, accès, liste blanche</span></div>
+      <div class="module"><b>tuteur/</b><span>service, banque, variantes, objectif, parcours</span></div>
+      <div class="module"><b>knowledge_tracing/</b><span>BKT, DKT, références</span></div>
+      <div class="module"><b>recommendation/</b><span>politiques P0 · P1 · P2</span></div>
+      <div class="module"><b>tutoring/</b><span>corpus, recherche, réponse, garde-fous</span></div>
+      <div class="module"><b>comptes/</b><span>comptes, sessions (scrypt)</span></div>
+      <div class="module"><b>corrections/</b><span>correction vue, exercice similaire</span></div>
+      <div class="module"><b>domain_model/</b><span>graphe, bac à sable (processus isolé)</span></div>
+    </div>
+  </div>
+  <div class="bas">
+    <div class="base"><b>PostgreSQL</b><span>13 tables · états versionnés<br>(ou stockage en mémoire)</span></div>
+    <div class="corpus"><b>Tutoriel officiel de Python</b><span>132 passages · modèle E5 local</span></div>
+  </div>
+</div></body></html>
