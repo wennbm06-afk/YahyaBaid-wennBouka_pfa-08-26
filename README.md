@@ -23,6 +23,10 @@ encadrant : Pr. Mohammed MESTARI
 > l'apprenant sont des **estimations BKT**, pas une mesure de sa maîtrise. Chaque rapport sépare ce qui est
 > recalculable, ce qui demande un rejeu et ce qui reste une hypothèse.
 
+**Soutenance** · [Rapport final (PDF)](Soutenance/Rapport_final_PFA08.pdf) ·
+[Présentation (PDF)](Soutenance/Presentation_PFA08.pdf) · [Vidéo de démonstration](Soutenance/Demo_PFA08.webm) ·
+[Rapport d'avancement n° 7](docs/rapport_avancement_7.md) · tous les livrables dans [`Soutenance/`](Soutenance/)
+
 **Sommaire** · [Aperçu](#1-aperçu-en-images) · [Comment ça marche](#2-comment-ça-marche) ·
 [Le parcours de l'apprenant](#3-le-parcours-de-lapprenant) · [Comment le tuteur choisit](#4-comment-le-tuteur-choisit-lexercice-suivant) ·
 [Architecture](#5-architecture) · [Le domaine](#6-le-domaine--20-compétences-python) ·
@@ -495,6 +499,8 @@ mobile/                application mobile (Expo Go) : même API, code partagé a
   src/composants/       éditeur à touches rapides, carte SVG, exercice/, profil/, thème…
   src/session/          session et objectif gardés dans le trousseau chiffré du téléphone
 reports/                toutes les sorties chiffrées et les figures citées dans les rapports
+Soutenance/             rapport final, présentation, vidéo de démonstration et texte à dire, captures, logo ;
+  outils/               scripts qui produisent ces fichiers (voir Soutenance/README.md)
 docs/                   voir §13 ; docs/captures/ : captures d'écran datées
 data/splits/            manifestes de partition (versionnés) ; data/raw/ et data/processed/ ne le sont pas
 notebooks/              notebook Colab de rejeu
@@ -509,7 +515,8 @@ notebooks/              notebook Colab de rejeu
 
 | Fichier | Contenu |
 | --- | --- |
-| `Soutenance/` | Livrables de fin de projet : rapport final (PDF, Word), présentation (PDF, PowerPoint), vidéo de démonstration, captures |
+| `Soutenance/` | Livrables de fin de projet : rapport final (PDF, Word), présentation de 14 diapositives (PDF, PowerPoint), vidéo de démonstration muette et légendée (WebM) et son texte à dire, captures du démonstrateur web |
+| `docs/rapport_avancement_6.md`, `docs/rapport_avancement_7.md` | Rapports d'avancement n° 6 et 7 |
 | `docs/note_bkt.md` | Équations de BKT (convention avant / après réponse) et deux séquences calculées à la main |
 | `docs/architecture.md` | Modules, flux d'une interaction, schéma de données, contrats d'API |
 | `docs/protocole_s5.md`, `docs/protocole_s6.md`, `docs/protocole_s7.md` | Protocoles scellés avant les expériences |
@@ -544,6 +551,8 @@ notebooks/              notebook Colab de rejeu
 | `53a28fa` · `3cd74df` · `166802c` | S8 : comptes ; interface (Profil, assistant épinglable) ; mini-cours, correction, variantes, mode sombre |
 | `4f2078b` | S8 : RAG-9 bis (recherche par le sens gardée) et plan de la version mobile |
 | `371a580` → `b31fca7` | S8 : application mobile, MOBILE-1 à MOBILE-4, thème et assistant épinglable sur téléphone |
+| `d1becea` · `61c0f8c` | Bilan final du README ; campagne S7 (verdict nuisible) rétablie dans le bilan |
+| `406defc` · `048da5d` · `00ddf36` | Livrables de soutenance (`Soutenance/`) ; ajustement du rapport final ; rapport d'avancement n° 7 |
 
 ## Données
 
