@@ -4,15 +4,16 @@ Livrables de fin de projet. BAID Yahya et BOUKA Wenn, EMSI, année 2026–2027. 
 
 | Fichier | Contenu |
 |---|---|
-| `Rapport_final_PFA08.pdf` / `.docx` | Rapport final : contexte, notions, données, suivi des connaissances, recommandation, architecture, assistant, interfaces, tests, bilan |
+| `Rapport_PFA08_latex.pdf` | Rapport final en LaTeX, sur le plan proposé par l'encadrant (41 pages) |
+| `rapport_latex/` | Source LaTeX du rapport (`rapport.tex`), avec ses figures et captures ; se compile avec `tectonic rapport.tex` ou `pdflatex` (deux passes) |
 | `Presentation_PFA08.pdf` / `.pptx` | Présentation de soutenance en 14 diapositives, avec des notes pour l'orateur |
-| `Demo_PFA08.webm` | Démonstration vidéo du démonstrateur web, muette et légendée |
+| `Demo_PFA08.mp4` | Démonstration vidéo du démonstrateur web, muette et légendée |
 | `Script_demo.md` | Déroulé de la vidéo et texte à dire pendant la projection |
-| `captures/` | Captures d'écran utilisées dans le rapport et la présentation |
+| `captures/` | Captures d'écran utilisées dans le rapport et la présentation : `c*` pour le web, `m*` pour l'application mobile |
 | `figures/` | Logo de l'EMSI (site officiel emsi.ma) et schéma d'architecture |
 | `outils/` | Scripts qui produisent ces fichiers (voir plus bas) |
 
-Le PDF et le WebM s'ouvrent dans un navigateur (Chrome, Edge, Firefox). Le WebM se lit aussi dans VLC et dans le Lecteur multimédia de Windows.
+Le PDF s'ouvre dans un navigateur. La vidéo est un MP4 (H.264, 1280 × 800) : elle se lit partout, et s'insère dans PowerPoint.
 
 ## Comment ces fichiers ont été produits
 
@@ -20,12 +21,12 @@ Les captures et la vidéo ont été enregistrées sur le démonstrateur lancé e
 
 | Script | Rôle |
 |---|---|
-| `outils/captures.mjs` | Captures d'écran |
-| `outils/video.mjs` et `outils/assembler_video.py` | Vidéo : enregistrement des images, puis assemblage en WebM par ffmpeg |
-| `outils/rapport.js` et `outils/contenu_rapport.js` | Rapport, avec la bibliothèque `docx` |
+| `outils/captures.mjs` | Captures d'écran du web |
+| `outils/captures_mobile.mjs` | Captures de l'application mobile, rendue dans Chrome au format d'un téléphone (390 × 844) |
+| `outils/video.mjs`, `outils/assembler_mp4.py` | Vidéo : enregistrement des images, puis assemblage en MP4 par ffmpeg (`assembler_video.py` : même chose en WebM) |
 | `outils/presentation.js` | Présentation, avec `pptxgenjs` |
-| `outils/word_vers_pdf.ps1` et `outils/ppt_vers_pdf.ps1` | Conversion en PDF par Word et PowerPoint |
+| `outils/ppt_vers_pdf.ps1` | Conversion de la présentation en PDF par PowerPoint |
 
-Pour reconstruire, exécutez `npm install` dans `outils/`, puis `node rapport.js` et `node presentation.js`.
+Pour reconstruire, exécutez `npm install` dans `outils/`, puis `node presentation.js`. Le rapport se compile depuis `rapport_latex/`.
 
 Les chiffres cités viennent des rapports du dépôt (`reports/`) et du journal des décisions (`docs/journal_decisions.md`).

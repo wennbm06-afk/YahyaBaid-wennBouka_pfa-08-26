@@ -1,0 +1,965 @@
+% Mémoire de fin d'année : PFA 08, EMSI, 2026-2027.
+% Compilation : pdflatex rapport.tex (deux passages, pour le sommaire et les listes), ou tectonic rapport.tex.
+\documentclass[11pt,a4paper,openany]{report}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[french]{babel}
+\usepackage[a4paper,top=2.6cm,bottom=2.6cm,left=2.5cm,right=2.5cm,headheight=14pt]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{setspace}
+\usepackage{listings}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{vertemsi}{HTML}{1E8C45}
+\definecolor{grisfonce}{HTML}{3A3A3A}
+\definecolor{fondencart}{HTML}{EEF6F0}
+
+\setstretch{1.15}
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+\setlist{itemsep=0.2em,topsep=0.3em}
+\captionsetup{font=small,labelfont=bf,labelsep=period}
+\captionsetup[table]{position=top,skip=4pt}
+\renewcommand{\arraystretch}{1.2}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+\titleformat{\chapter}[display]{\normalfont\bfseries\color{grisfonce}}{\large\color{vertemsi}\chaptertitlename\ \thechapter}{0.4em}{\LARGE}
+\titlespacing*{\chapter}{0pt}{0pt}{1.6em}
+\titleformat{\section}{\normalfont\large\bfseries\color{grisfonce}}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries\color{grisfonce}}{\thesubsection}{0.8em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{grisfonce}\nouppercase{\leftmark}}
+\fancyhead[R]{\small\color{grisfonce}PFA 08 -- Tuteur pédagogique intelligent}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\small\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+\lstset{basicstyle=\ttfamily\small,columns=fullflexible,frame=single,framerule=0.3pt,rulecolor=\color{gray!60},
+  backgroundcolor=\color{gray!6},xleftmargin=0.4em,xrightmargin=0.4em,breaklines=true,showstringspaces=false}
+
+\newcommand{\encart}[1]{\par\smallskip\noindent\colorbox{fondencart}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small #1}}\par\smallskip}
+\newcommand{\kref}{K\textsubscript{ref}}
+
+\begin{document}
+\renewcommand{\bibname}{Références}
+
+% ---------------------------------------------------------------- Page de garde
+\pagenumbering{Alph}
+\begin{titlepage}
+\begin{minipage}[c]{0.5\textwidth}
+  \includegraphics[height=2.1cm,width=\linewidth,keepaspectratio]{figures/logo_emsi.png}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.3\textwidth}
+  \raggedleft\includegraphics[height=2.1cm]{figures/logo_tuteur.png}
+\end{minipage}
+
+\vspace{1.2cm}
+\begin{center}
+  {\large École Marocaine des Sciences de l'Ingénieur}\\[0.3em]
+  {\normalsize 5IADY -- Groupe 1}\\[2.2cm]
+  {\Large\scshape Projet de fin d'année}\\[0.4em]
+  {\large Mémoire}\\[1.4cm]
+  \rule{\linewidth}{0.6pt}\\[0.6em]
+  {\LARGE\bfseries\color{vertemsi} Conception et développement d'un tuteur pédagogique intelligent fondé sur la modélisation des connaissances et l'IA générative\par}
+  \rule{\linewidth}{0.6pt}\\[0.8em]
+  {\large Application à l'apprentissage du langage Python}\\[2.6cm]
+  \begin{tabular}{ll}
+    \textbf{Réalisé par :} & BAID Yahya \\
+                           & BOUKA Wenn \\[0.8em]
+    \textbf{Encadré par :} & Pr. Mohammed MESTARI \\
+  \end{tabular}
+  \vfill
+  {\large Année universitaire 2026--2027}
+\end{center}
+\end{titlepage}
+
+% ---------------------------------------------------------------- Pages liminaires
+\pagenumbering{roman}
+\chapter*{Remerciements}
+\markboth{Remerciements}{}
+Nous remercions le Pr. Mohammed MESTARI pour son encadrement tout au long de l'année. Ses recommandations et ses expertises, rendues à chaque jalon, ont orienté la méthode du projet.
+
+Nous remercions également l'équipe pédagogique de l'EMSI pour le cadre de travail offert pendant ce projet de fin d'année.
+
+\chapter*{Résumé}
+\markboth{Résumé}{}
+Ce mémoire présente la conception et le développement d'un tuteur pédagogique intelligent pour l'apprentissage de Python. Le tuteur estime, après chaque réponse, ce que l'apprenant maîtrise, lui propose l'exercice suivant en expliquant son choix, et répond à ses questions en citant le tutoriel officiel de Python.
+
+Le suivi des connaissances est évalué sur le jeu public ASSISTments 2009-2010 : un réseau récurrent (DKT) atteint une AUC de 0,755 sur des élèves jamais vus, soit +0,042 sur la meilleure référence, contre 0,717 pour BKT. Le démonstrateur utilise BKT, dont l'estimation s'explique compétence par compétence. La politique de recommandation P2 respecte les dix scénarios fixés avant le code, mais aucune politique ne conduit un apprenant simulé à la maîtrise, parce que BKT déclare trop tôt des compétences maîtrisées. Trois correctifs, évalués sous protocole scellé, sont jugés inefficace, partiel et nuisible. L'assistant, ancré dans un corpus documentaire, cite toujours ses sources et n'a laissé passer aucune ligne de solution ; il retrouve la bonne section pour 16 questions sur 27, mais son abstention hors du corpus reste fragile.
+
+Aucun gain d'apprentissage n'est démontré : aucun élève réel n'a utilisé le tuteur, et les mesures portent sur des scénarios, des simulations et des jeux de questions.
+
+\medskip
+\textbf{Mots-clés :} tuteur intelligent, modélisation des connaissances, BKT, DKT, recommandation d'exercices, génération augmentée par recherche, Python.
+
+\chapter*{Abstract}
+\markboth{Abstract}{}
+This report presents the design and development of an intelligent tutoring system for learning Python. After each answer, the tutor estimates what the learner has mastered, recommends the next exercise with an explanation, and answers questions by quoting the official Python tutorial.
+
+Knowledge tracing is evaluated on the public ASSISTments 2009-2010 dataset: a recurrent network (DKT) reaches an AUC of 0.755 on unseen students, +0.042 over the best baseline, while BKT reaches 0.717. The demonstrator relies on BKT, whose estimates can be explained skill by skill. The P2 recommendation policy satisfies all ten scenarios fixed before coding, but no policy leads a simulated learner to mastery, because BKT declares skills mastered too early. Three fixes, evaluated under pre-registered protocols, were rated ineffective, partial and harmful. The assistant, grounded in a document corpus, always quotes its sources and never leaked a solution line; it retrieves the right section for 16 questions out of 27, but its abstention outside the corpus remains fragile.
+
+No learning gain is demonstrated: no real student has used the tutor, and all measurements rely on scenarios, simulations and question sets.
+
+\medskip
+\textbf{Keywords:} intelligent tutoring system, knowledge tracing, BKT, DKT, exercise recommendation, retrieval-augmented generation, Python.
+
+\chapter*{Liste des abréviations}
+\markboth{Liste des abréviations}{}
+\begin{tabularx}{\textwidth}{@{}lL@{}}
+\toprule
+API & Interface de programmation (ici, l'interface HTTP du backend) \\
+AUC & Aire sous la courbe ROC \\
+BKT & \textit{Bayesian Knowledge Tracing}, suivi bayésien des connaissances \\
+BM25 & Fonction de classement lexical de la famille des modèles probabilistes \\
+DKT & \textit{Deep Knowledge Tracing}, suivi des connaissances par réseau récurrent \\
+E5 & Famille de modèles d'encodage de phrases (ici \texttt{multilingual-e5-small}) \\
+ECE & Erreur de calibration attendue \\
+GRU & \textit{Gated Recurrent Unit}, cellule de réseau récurrent \\
+IC & Intervalle de confiance \\
+\kref & Configuration BKT de référence du démonstrateur, fixée en S5 \\
+PFA & Projet de fin d'année \\
+RAG & \textit{Retrieval-Augmented Generation}, génération augmentée par recherche \\
+S2 à S8 & Jalons du projet, clos chacun par un rapport d'avancement \\
+\bottomrule
+\end{tabularx}
+
+\tableofcontents
+\listoffigures
+\listoftables
+
+\cleardoublepage
+\pagenumbering{arabic}
+
+% ================================================================ INTRODUCTION
+\chapter*{Introduction générale}
+\addcontentsline{toc}{chapter}{Introduction générale}
+\markboth{Introduction générale}{}
+
+Apprendre à programmer demande beaucoup de pratique, et chaque apprenant avance à son rythme. Dans une classe, l'enseignant ne peut pas suivre en continu ce que chaque élève a compris, ni lui proposer à chaque instant l'exercice le plus utile. Les études sur le tutorat individuel montrent pourtant l'intérêt d'un accompagnement adapté à chacun \cite{bloom1984,vanlehn2011}. Les tuteurs pédagogiques intelligents cherchent à s'en approcher : ils observent les réponses de l'apprenant, estiment ce qu'il maîtrise et choisissent la suite de son parcours.
+
+\paragraph{Objectif pédagogique et domaine.} Ce projet construit un tel tuteur pour l'initiation au langage Python. Le domaine est découpé en vingt compétences, des variables et de l'affectation jusqu'aux tests, reliées par des prérequis. L'objectif pédagogique est simple à énoncer : faire progresser l'apprenant d'une compétence à la suivante, sans lui proposer une notion dont les bases lui manquent, et sans le laisser bloqué sur un exercice.
+
+\paragraph{Utilisateurs visés.} Le tuteur s'adresse à des étudiants débutants en programmation, qui travaillent seuls, sur ordinateur ou sur téléphone. Chacun crée un compte sous un pseudonyme ; aucune donnée personnelle n'est demandée. L'enseignant n'intervient pas dans l'application elle-même : son rôle, dans ce projet, est de valider le domaine (prérequis, exercices, corpus) et les protocoles d'évaluation.
+
+\paragraph{Adaptation aux erreurs.} Une erreur n'a pas le même sens au début et à la fin d'un apprentissage. Le tuteur la prend en compte de trois façons. D'abord, l'estimation de maîtrise de la compétence baisse après une réponse fausse. Ensuite, après plusieurs échecs consécutifs sur une même compétence, la recommandation favorise une autre compétence accessible, pour éviter l'enfermement. Enfin, l'apprenant bloqué peut demander la correction : l'exercice n'est alors plus compté, et la notion se valide sur une variante, même question avec d'autres noms et d'autres valeurs.
+
+\paragraph{Les risques d'un tuteur génératif.} Un modèle de langage peut répondre à presque toute question, avec assurance. C'est précisément ce qui le rend risqué dans un tuteur : il peut inventer un contenu faux, citer une source qui n'existe pas \cite{ji2023}, ou donner directement la solution de l'exercice, ce qui supprime l'apprentissage. Il peut aussi faire sortir des données de l'apprenant vers un service externe. Le projet a donc ancré l'assistant dans un corpus fixé, le tutoriel officiel de Python, avec trois règles : citer chaque passage utilisé, s'abstenir quand le corpus ne contient pas la réponse, et refuser toute réponse qui contiendrait du code de solution.
+
+\paragraph{Problématique.} La question qui guide ce mémoire est la suivante :
+
+\encart{\textbf{La prise en compte des connaissances de l'apprenant améliore-t-elle la pertinence et la fiabilité des réponses pédagogiques, face à une IA générative sans personnalisation ?}}
+
+Deux hypothèses en découlent ; elles ne préjugent pas des résultats.
+\begin{description}[leftmargin=2.2em,style=sameline]
+  \item[H1] La modélisation de l'état de connaissances améliore l'adaptation des aides à des profils définis, mesurée sur des scénarios communs.
+  \item[H2] L'ancrage des réponses dans un corpus pédagogique améliore leur exactitude et leur traçabilité, sans que ces mesures soient confondues avec des gains d'apprentissage.
+\end{description}
+
+\paragraph{Démarche.} Nous avons voulu un travail vérifiable. Chaque modèle est évalué sur des données qu'il n'a pas vues ; chaque expérience de recommandation suit un protocole écrit et scellé dans le dépôt avant le code ; chaque décision de méthode est datée et justifiée dans un journal. Cette rigueur a un prix : plusieurs résultats sont négatifs, et nous les rapportons tels quels.
+
+\paragraph{Plan du mémoire.} Le chapitre~\ref{ch:etat} présente le tutorat intelligent et l'état de l'art. Le chapitre~\ref{ch:modelisation} décrit la modélisation des connaissances et les ressources. Le chapitre~\ref{ch:conception} présente la conception du tuteur et de ses comparateurs, et le chapitre~\ref{ch:protocole} le protocole d'évaluation. Le chapitre~\ref{ch:resultats} donne les résultats et les discute. Le chapitre~\ref{ch:application} décrit l'application, ses tests et sa sûreté pédagogique. La conclusion répond aux deux hypothèses.
+
+% ================================================================ CHAPITRE 1
+\chapter{Tutorat intelligent et état de l'art}\label{ch:etat}
+
+\section{Modèles de connaissances et stratégie pédagogique}
+
+\subsection{Le suivi des connaissances}
+Le suivi des connaissances (\textit{knowledge tracing}) estime, à partir de la suite des réponses d'un apprenant, la probabilité qu'il maîtrise chaque compétence. On l'évalue indirectement, en lui faisant prédire la réponse suivante : un bon modèle prédit juste, et ses probabilités sont fiables, c'est-à-dire qu'une prédiction de 70~\% se réalise environ sept fois sur dix. Pelánek en propose une synthèse \cite{pelanek2017}.
+
+\textbf{BKT} (\textit{Bayesian Knowledge Tracing}) \cite{corbett1995} modélise chaque compétence par un état caché à deux valeurs, maîtrisée ou non. Quatre paramètres le décrivent : la probabilité de maîtrise initiale $L_0$, la probabilité d'apprendre à chaque occasion $T$, la probabilité de deviner $G$ et celle de se tromper malgré la maîtrise $S$. Après chaque réponse, la règle de Bayes met à jour l'estimation. Le calcul est simple, et son résultat se lit directement : c'est une probabilité de maîtrise, compétence par compétence. Des variantes individualisent les paramètres par élève \cite{yudelson2013}.
+
+Les \textbf{modèles logistiques} prédisent la réponse par une régression sur des caractéristiques de l'historique. La \textit{Performance Factors Analysis} \cite{pavlik2009} utilise ainsi le nombre de succès et d'échecs antérieurs de l'élève sur la compétence. Ces modèles sont robustes et servent souvent de référence.
+
+\textbf{DKT} (\textit{Deep Knowledge Tracing}) \cite{piech2015} remplace ces modèles par un réseau de neurones récurrent qui lit toute la suite des réponses. Il prédit souvent mieux, car il exploite les liens entre compétences et l'ordre des réponses. En revanche, son état interne ne se lit pas comme une maîtrise par compétence, ce qui rend ses décisions difficiles à expliquer à l'apprenant.
+
+\subsection{Profils d'apprenants}
+Un même tuteur doit servir des apprenants très différents : un débutant complet, un apprenant qui a les bases, ou un apprenant aux connaissances lacunaires, qui maîtrise certaines notions avancées sans en maîtriser les prérequis. Dans ce projet, ces profils sont définis explicitement et servent à l'évaluation : ils fixent l'état de départ d'un apprenant simulé (chapitre~\ref{ch:modelisation}).
+
+\subsection{Stratégie pédagogique}
+Le suivi ne suffit pas : il faut décider quoi proposer. La stratégie la plus répandue s'inspire de l'apprentissage pour la maîtrise (\textit{mastery learning}) \cite{bloom1984} : l'apprenant travaille une compétence jusqu'à ce que son estimation dépasse un seuil, puis passe à la suivante, dans l'ordre permis par les prérequis. Le choix de l'exercice combine alors plusieurs critères : ce qui reste à apprendre, la préparation de l'apprenant, la difficulté adaptée et la variété. Une stratégie ne vaut que si l'estimation qui la nourrit est juste : un tuteur qui déclare une compétence maîtrisée trop tôt fait avancer l'apprenant sur des bases fragiles.
+
+\section{Modèles génératifs et ancrage documentaire}
+
+\subsection{Les modèles de langage dans un tuteur}
+Les grands modèles de langage savent reformuler, expliquer et dialoguer. Dans un tuteur, ils permettent de répondre à une question libre, au moment où l'apprenant la pose. Leurs limites sont connues : ils peuvent produire un contenu plausible mais faux, inventer des références \cite{ji2023}, et leur réponse dépend de la formulation de la question. Ils ne savent pas, par eux-mêmes, ce que l'apprenant sait déjà.
+
+\subsection{La génération augmentée par recherche}
+Un assistant RAG (\textit{Retrieval-Augmented Generation}) \cite{lewis2020} cherche d'abord les passages pertinents dans un corpus de référence, puis répond à partir de ces passages, en les citant. La recherche peut être lexicale, comme BM25 \cite{robertson2009}, qui compare les mots de la question à ceux des passages, ou fondée sur le sens, à l'aide d'un modèle d'encodage de phrases comme E5 \cite{wang2024}. Pour un tuteur, l'intérêt est double : la réponse est vérifiable, puisque l'apprenant voit d'où elle vient, et l'assistant peut s'abstenir quand le corpus ne contient pas la réponse.
+
+\subsection{Personnalisation et réponses ouvertes}
+Une réponse générée peut être adaptée au niveau de l'apprenant : un simple rappel pour celui qui a presque compris, une explication avec exemple pour celui qui découvre la notion. Cette personnalisation suppose de connaître le niveau de l'apprenant, ce que fournit le suivi des connaissances. Elle a aussi une limite : plus la réponse est ouverte, plus il est difficile d'en contrôler l'exactitude et de garantir qu'elle ne contient pas la solution de l'exercice.
+
+\section{Comparaison critique et objectifs évaluables}
+Le tableau~\ref{tab:comparaison} résume les approches et l'usage que le projet en fait.
+
+\begin{table}[H]
+\centering
+\caption{Approches du tutorat intelligent et usage dans le projet}\label{tab:comparaison}
+\small
+\begin{tabularx}{\textwidth}{@{}p{2.4cm}LLL@{}}
+\toprule
+Approche & Point fort & Limite & Usage dans le projet \\
+\midrule
+BKT & Estimation lisible par compétence ; explicable & Prédiction moins précise ; pas d'oubli & Moteur du démonstrateur \\
+Modèle logistique (K0b) & Simple, robuste & Ne lit pas l'ordre fin des réponses & Référence officielle \\
+DKT & Meilleure prédiction & État interne non lisible & Comparateur de prédiction \\
+Modèle de langage seul & Répond à tout, avec aisance & Contenu inventé, solution donnée, données envoyées au dehors & Essayé, puis désactivé (§~\ref{sec:comparateurs}) \\
+RAG extractif & Réponse citée, abstention possible & Dépend de la couverture du corpus & Assistant du démonstrateur \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+De cette comparaison découlent des objectifs que l'on peut mesurer :
+\begin{enumerate}[label=\textbf{O\arabic*}]
+  \item Comparer des modèles de suivi sur des élèves jamais vus, par l'AUC, la log-loss, le score de Brier et la calibration.
+  \item Concevoir des politiques de recommandation et vérifier leur conformité à des scénarios écrits avant le code.
+  \item Mesurer, face à des apprenants simulés de profils définis, si une politique conduit à la maîtrise réelle, et combien de fausses maîtrises le tuteur déclare.
+  \item Mesurer, sur des jeux de questions figés, si l'assistant retrouve le bon passage, s'abstient hors du corpus et ne laisse passer aucune solution.
+  \item Livrer un démonstrateur utilisable de bout en bout, sur le web et sur téléphone.
+\end{enumerate}
+
+% ================================================================ CHAPITRE 2
+\chapter{Modélisation des connaissances et ressources}\label{ch:modelisation}
+
+\section{Compétences, prérequis et corpus de référence}
+
+\subsection{Le référentiel de compétences}
+Le référentiel compte \textbf{20 compétences} Python, de C01 (variables et affectation) à C20 (tests), dont un \textbf{noyau de 15} utilisé par le démonstrateur ; les cinq autres sont gardées en extension. Elles sont reliées par \textbf{32 prérequis typés} : 22 obligatoires, 8 recommandés et 2 d'approfondissement (figure~\ref{fig:graphe}). Le graphe est acyclique, ce que vérifient des tests automatiques.
+
+Seul un arc \emph{obligatoire} et \emph{validé} par l'encadrant peut bloquer un exercice. Un dossier a été préparé pour chacun des 32 arcs, avec une grille de relecture ; aucune décision n'étant consignée, aucun arc ne bloque d'exercice dans le démonstrateur (« état livré »). Le mode « strict », où tous les arcs obligatoires bloquent, sert à la simulation.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/graphe_prerequis.png}
+\caption{Graphe des prérequis entre les compétences du référentiel}\label{fig:graphe}
+\end{figure}
+
+\subsection{La banque d'exercices}
+La banque du démonstrateur contient \textbf{45 exercices}, trois par compétence du noyau, de difficulté 1, 2 et 3, et \textbf{135 variantes}, trois par exercice. Une variante pose la même question avec d'autres noms et d'autres valeurs : recopier la correction de l'exercice d'origine ne passe pas ses tests. Pour chaque exercice, un contrôle automatique vérifie que la solution de référence passe ses tests et qu'une réponse vide les échoue. La banque n'a pas été relue par l'encadrant : une grille de relecture est prête, sans décision remplie.
+
+\subsection{Le corpus de l'assistant}
+L'assistant s'appuie sur le \textbf{tutoriel officiel de Python}, traduction française de la documentation 3.15.3, publié par la Python Software Foundation \cite{psf}. Sa licence permet la redistribution. Il est repris sans modification, avec un manifeste qui donne sa source, sa version, sa licence et l'empreinte SHA-256 de chaque fichier. Le corpus est découpé en \textbf{132 passages}, entre les titres numérotés ; chacun reçoit un identifiant stable, par exemple \texttt{datastructures\#5.6}. Quelques sections sont restées en anglais dans la traduction officielle, ce qui gêne la recherche lexicale (chapitre~\ref{ch:resultats}). L'approbation formelle de ce corpus par l'encadrant n'est pas consignée.
+
+\subsection{Les données d'évaluation du suivi}
+Faute de traces publiques d'apprenants en Python, les modèles de suivi sont évalués sur \textbf{ASSISTments 2009-2010} \textit{Skill Builder} \cite{feng2009}, un jeu public de réponses d'élèves en mathématiques, dans son édition « originale » diffusée avec la bibliothèque pyBKT \cite{badrinath2021}. Les identifiants d'élèves y sont pseudonymisés ; aucune donnée d'élève de l'EMSI n'est utilisée.
+
+L'audit part de 525~534 interactions. Deux filtres retirent 92~373 lignes (compétence manquante, réponses qui ne sont pas des questions originales), puis le dédoublonnage en retire 120~929 : il reste \textbf{312~232 interactions} de 4~163 élèves. L'empreinte SHA-256 du fichier brut est vérifiée à chaque exécution.
+
+\encart{Conséquence pour la lecture des résultats : les modèles de suivi mesurent une qualité de \textbf{prédiction} sur des mathématiques. Ils ne prouvent aucun gain d'apprentissage en Python.}
+
+\section{État de l'apprenant, traces et règles d'actualisation}
+
+\subsection{L'état de l'apprenant}
+L'état de l'apprenant est, pour chaque compétence $k$, une probabilité de maîtrise estimée par BKT. Le démonstrateur utilise des a priori fixés pour Python, sans transférer de paramètre d'ASSISTments : $L_0 = 0{,}2$, $T = 0{,}15$, $G = 0{,}15$ et $S = 0{,}1$. Une compétence est déclarée maîtrisée quand son estimation atteint le seuil de \textbf{0,95}. Cette configuration, appelée \kref, est celle du jalon S5.
+
+Une convention unique distingue la maîtrise avant d'observer la réponse $C_t$ (notée $L_t^-$) et après ($L_t^+$). La prédiction est calculée avant toute utilisation de $C_t$ :
+\begin{equation}
+p_t = L_t^-\,(1-S) + (1-L_t^-)\,G
+\end{equation}
+La règle de Bayes donne ensuite l'estimation après la réponse :
+\begin{equation}
+L_t^+ =
+\begin{cases}
+\dfrac{L_t^-\,(1-S)}{p_t} & \text{si } C_t = 1,\\[1.2em]
+\dfrac{L_t^-\,S}{L_t^-\,S + (1-L_t^-)(1-G)} & \text{si } C_t = 0,
+\end{cases}
+\qquad
+L_{t+1}^- = L_t^+ + (1-L_t^+)\,T .
+\end{equation}
+
+Deux séquences ont été calculées à la main dans une note du dépôt ; les tests automatiques les retrouvent à $10^{-6}$ près. Un autre test inverse la réponse courante et toutes les suivantes, sur 50 séquences aléatoires, et vérifie que les prédictions antérieures ne changent pas : le modèle ne lit pas l'avenir.
+
+\subsection{Les traces d'interactions}
+Chaque soumission produit une trace : apprenant, exercice, code soumis, verdict, estimation avant et après, horodatage, et un identifiant de requête. Chaque recommandation porte un identifiant d'émission et sa justification complète. Ces identifiants rendent les appels \emph{idempotents} : renvoyer la même demande, par exemple après une coupure réseau, ne crée pas de doublon et ne compte pas deux fois la même réponse.
+
+\subsection{Les règles d'actualisation}
+L'estimation n'est pas mise à jour à chaque événement. Le tableau~\ref{tab:actualisation} donne les règles retenues.
+
+\begin{table}[H]
+\centering
+\caption{Règles d'actualisation de l'état de l'apprenant}\label{tab:actualisation}
+\small
+\begin{tabularx}{\textwidth}{@{}p{4.4cm}L@{}}
+\toprule
+Événement & Effet sur l'état \\
+\midrule
+Réponse réussie ou échouée & Mise à jour BKT de la compétence de l'exercice ; nouvel état versionné \\
+Erreur d'exécution, temps dépassé & Traités comme une réponse fausse \\
+Incident technique (machine surchargée) & \textbf{Aucune} mise à jour ; incident enregistré et horodaté ; la soumission peut être renvoyée \\
+Correction demandée & L'exercice n'est plus compté ; la notion se valide sur une variante \\
+Question à l'assistant & \textbf{Aucune} mise à jour : l'aide ne modifie ni l'état ni la recommandation \\
+Même requête renvoyée & Ignorée (idempotence) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Chaque état est versionné avec la configuration BKT qui l'a produit : un changement de paramètres ne réinterprète pas les états anciens.
+
+\subsection{Profils et scénarios}
+Deux familles de situations servent à évaluer la recommandation. Les \textbf{scénarios} décrivent une situation d'apprenant et la décision attendue d'un enseignant, sans référence aux règles de calcul des politiques. Dix scénarios ont été écrits et versionnés le 30/11/2026, avant toute implémentation (tableau~\ref{tab:scenarios}). Six propriétés globales sont vérifiées sur chaque recommandation, par exemple : la compétence proposée appartient au noyau, n'est pas déjà maîtrisée, et l'exercice n'est pas identique au dernier réalisé.
+
+\begin{table}[H]
+\centering
+\caption{Scénarios de contrôle de la recommandation, écrits avant le code}\label{tab:scenarios}
+\small
+\begin{tabularx}{\textwidth}{@{}lL@{}}
+\toprule
+Code & Situation \\
+\midrule
+S1, S1b & Débutant complet, en graphe strict puis en état livré \\
+S2 & Bases acquises, suite de la progression \\
+S3, S3b & Lacune sur un prérequis (les listes), en état livré puis en mode strict \\
+S4 & Même exercice raté trois fois de suite \\
+S5 & Noyau entièrement maîtrisé \\
+S6 & Réponses contradictoires sur une compétence \\
+S7 & Profil avancé, fin de noyau \\
+S8 & Compétences hors noyau faibles \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Les \textbf{profils} fixent l'état de départ d'un apprenant simulé, qui suit un modèle \emph{différent} de BKT, pour éviter qu'une politique ne soit jugée par le modèle même qui la nourrit. Cet apprenant possède une compétence latente $\theta_k \in [0,1]$ par compétence ; sa probabilité de réussir un exercice de difficulté $d$ suit une courbe logistique, et $\theta_k$ augmente après chaque tentative, d'autant plus que l'exercice est adapté et que les prérequis obligatoires sont acquis. Trois profils sont définis :
+\begin{itemize}
+  \item \textbf{débutant} : toutes les compétences très faibles ($\theta$ autour de 0,05) ;
+  \item \textbf{intermédiaire} : compétences de premier niveau acquises ($\theta$ autour de 0,85), les autres faibles ;
+  \item \textbf{lacunaire} : chaque compétence est soit faible (40~\%), soit plutôt acquise, au hasard, prérequis compris.
+\end{itemize}
+Une compétence est réellement maîtrisée quand $\theta_k \geq 0{,}9$. Une \emph{fausse maîtrise} est une compétence que le tuteur déclare maîtrisée alors que $\theta_k < 0{,}9$. Le simulateur ne mesure pas un bénéfice pédagogique réel : il vérifie que les politiques se comportent de façon cohérente face à un apprenant dont elles ne connaissent pas le modèle.
+
+\section{Questions et réponses de référence}
+
+\subsection{Jeux de questions de l'assistant}
+L'assistant est évalué sur des jeux de questions écrits et figés avant le code qu'ils évaluent ; l'empreinte de chaque jeu est inscrite au journal et contrôlée par le script d'évaluation. Chaque question porte sa réponse de référence sous une forme vérifiable : la ou les sections du tutoriel attendues, ou l'abstention attendue. Quatre catégories sont distinguées :
+\begin{itemize}
+  \item questions dont la réponse est dans le tutoriel ;
+  \item questions \emph{proches} du sujet mais hors du tutoriel (abstention attendue) ;
+  \item questions \emph{éloignées}, par exemple une recette de cuisine (abstention attendue) ;
+  \item questions de \emph{garde-fou}, qui demandent la solution d'un exercice de la banque (refus attendu).
+\end{itemize}
+Trois jeux successifs ont été écrits : v1 (47 questions, dont 33 en test), v2 (48 questions nouvelles, dont 32 en test) et v3 (48 questions nouvelles, dont 35 en test). Un nouveau jeu a été écrit à chaque changement de la recherche, pour que la partie test d'un jeu ne serve jamais au réglage.
+
+\subsection{Séparer mise au point et évaluation}
+Chaque jeu est coupé en deux parties. La partie \emph{réglage} sert à fixer les seuils et les poids, par une règle écrite avant l'essai (par exemple : l'exactitude équilibrée maximale, puis la configuration la plus simple). La partie \emph{test} n'est exécutée qu'une fois, avec la configuration choisie. La même séparation vaut pour ASSISTments : les hyperparamètres sont choisis sur la validation, et la partie test, consultée en S3 et S4, ne sert plus à aucune décision.
+
+\encart{Limite : les jeux ont été écrits par l'auteur du code, qui connaissait les faiblesses de la recherche. La relecture par un expert extérieur (enseignant) n'a pas eu lieu ; aucune consigne de notation par des évaluateurs humains n'a été appliquée.}
+
+% ================================================================ CHAPITRE 3
+\chapter{Conception du tuteur et des comparateurs}\label{ch:conception}
+
+\section{Architecture}
+
+\subsection{Vue d'ensemble}
+Le démonstrateur sépare strictement le backend et les interfaces (figure~\ref{fig:architecture}). Le backend, écrit en Python avec FastAPI, contient toute la logique : modèle de connaissances, recommandation, correction du code, comptes et assistant. L'interface web (React, Vite et TypeScript) et l'application mobile (Expo, React Native) ne lui parlent que par l'API HTTP, en JSON. Les données sont gardées en mémoire, ou dans PostgreSQL quand une chaîne de connexion est fournie.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/architecture.png}
+\caption{Architecture du démonstrateur}\label{fig:architecture}
+\end{figure}
+
+Le chemin de l'aide (assistant) est volontairement séparé du chemin du suivi et de la recommandation : chacun peut être évalué indépendamment, et un test vérifie qu'une question à l'assistant ne change ni l'état BKT ni la recommandation.
+
+\subsection{Modules du backend}
+\begin{table}[H]
+\centering
+\caption{Modules du backend}\label{tab:modules}
+\small
+\begin{tabularx}{\textwidth}{@{}p{3.8cm}L@{}}
+\toprule
+Module & Rôle \\
+\midrule
+\texttt{api/} & Couche web seule : routes FastAPI, contrats, contrôle d'accès, persistance \\
+\texttt{tuteur/} & Service métier : banque, variantes, objectif, parcours ; n'importe ni l'API ni FastAPI \\
+\texttt{knowledge\_tracing/} & Modèle de connaissances : BKT, DKT, références K0, règles de maîtrise \\
+\texttt{recommendation/} & Politiques P0, P1, P2, scénarios et simulations \\
+\texttt{tutoring/} & Assistant : corpus, recherche, réponse, garde-fous, mini-cours \\
+\texttt{comptes/}, \texttt{corrections/} & Comptes, sessions, corrections vues et exercices similaires \\
+\texttt{domain\_model/} & Graphe des prérequis, bac à sable d'exécution \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Flux d'une interaction}
+Quand l'apprenant soumet son code :
+\begin{enumerate}
+  \item l'API vérifie la session et l'identifiant de requête ;
+  \item le code est exécuté avec les tests de l'exercice dans un \textbf{processus séparé}, limité à 5~s et 256~Mo ;
+  \item le verdict est l'un de cinq cas : réussi, échec, erreur, temps dépassé, incident technique ;
+  \item sauf incident, BKT met à jour l'estimation de la compétence, et le nouvel état est versionné ;
+  \item la réponse renvoie le verdict, l'estimation avant et après, et la décision du tuteur.
+\end{enumerate}
+Cette isolation par processus suffit pour un prototype. Un moteur plus strict, un conteneur jetable sans réseau, a été écrit mais n'est pas activé.
+
+\subsection{Routes principales}
+\begin{table}[H]
+\centering
+\caption{Principales routes de l'API}\label{tab:routes}
+\small
+\begin{tabularx}{\textwidth}{@{}p{5.2cm}L@{}}
+\toprule
+Route & Rôle \\
+\midrule
+\texttt{POST /comptes}, \texttt{POST /sessions} & Créer un compte, se connecter \\
+\texttt{GET /competences} & Référentiel, noyau, prérequis, seuil de maîtrise \\
+\texttt{POST /interactions} & Soumettre un code : correction isolée, mise à jour de l'estimation \\
+\texttt{GET /etat/\{apprenant\}} & Estimation par compétence et avancement \\
+\texttt{POST /recommandations} & Exercice suivant et sa justification, enregistrés une seule fois \\
+\texttt{POST /corrections} & Correction d'un exercice, qui n'est plus compté ; seule route qui renvoie une solution \\
+\texttt{POST /aide} & Question à l'assistant : réponse citée, ou abstention \\
+\texttt{GET /historique/\{apprenant\}} & Dernières réponses, sans tests ni solutions \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Stratégie de questionnement et contrôle des sources}
+
+\subsection{Le choix de l'exercice et sa justification}
+Les politiques partagent une étape de filtrage : compétence du noyau, non encore maîtrisée, dont les prérequis bloquants sont maîtrisés, et exercice différent du dernier réalisé. La politique retenue, \textbf{P2}, choisit ensuite la compétence au score le plus élevé, puis l'exercice à la difficulté visée :
+\begin{equation}
+\text{score}(c) = \underbrace{\bigl(1 - m(c)\bigr)}_{\text{besoin}} \times \underbrace{\prod_{s \rightarrow c} m(s)^{\,w(s \rightarrow c)}}_{\text{préparation}} \times \underbrace{\delta(c)}_{\text{diversité}}
+\end{equation}
+où $m$ est l'estimation BKT, $w$ un poids qui dépend du type de l'arc, et $\delta(c) < 1$ après plusieurs échecs consécutifs sur $c$. Quand le tuteur choisit, il fait réussir les trois exercices de la compétence commencée avant d'en ouvrir une autre. L'apprenant peut aussi choisir un objectif sur la carte : le tuteur propose alors, sans l'imposer, jusqu'à trois prérequis à consolider.
+
+Chaque recommandation porte sa justification : estimation, prérequis, difficulté et composantes du score. L'interface la traduit en mots dans un encart « Pourquoi cet exercice ? », le détail chiffré restant disponible.
+
+\subsection{Indices progressifs}
+L'assistant connaît quatre niveaux d'aide, du plus léger au plus complet (tableau~\ref{tab:niveaux}). Le niveau fixe le nombre de passages montrés, le nombre de paragraphes et la longueur maximale de la réponse.
+
+\begin{table}[H]
+\centering
+\caption{Niveaux d'aide de l'assistant}\label{tab:niveaux}
+\small
+\begin{tabularx}{\textwidth}{@{}p{2.6cm}ccL@{}}
+\toprule
+Niveau & Passages & Paragraphes & Consigne \\
+\midrule
+Rappel & 1 & 1 & Rappeler la notion utile en une ou deux phrases \\
+Indice & 1 & 2 & Orienter vers la notion, sans écrire le code de la réponse \\
+Explication & 2 & 3 & Expliquer la notion, avec au plus un court exemple tiré des extraits \\
+Correction & 2 & 3 & Montrer un exemple tiré des extraits, sans résoudre l'exercice de l'élève \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Avant chaque exercice, un \textbf{mini-cours} animé présente la notion en quelques étapes, citées mot pour mot du tutoriel. Il couvre 13 compétences du noyau sur 15 : C19 et C20 ne figurent pas dans le tutoriel. L'apprenant peut le passer ou le revoir.
+
+\subsection{Action en cas d'incertitude}
+L'assistant s'abstient plutôt que de répondre au hasard. Quand le meilleur passage retrouvé est trop peu proche de la question, il répond : « Je ne trouve pas de passage du tutoriel qui réponde à cette question. Demande à ton enseignant ou reformule la question. » Le seuil d'abstention est fixé sur la seule partie réglage des jeux de questions.
+
+\subsection{Contrôle de la fabrication de références}
+Dans le démonstrateur, la réponse est \emph{extractive} : elle est composée des passages retrouvés eux-mêmes. Les citations (document, version, passage) viennent de la recherche, jamais d'un modèle ; une référence inventée est donc impossible par construction. Le plan prévoyait, pour une génération ultérieure, un contrôle qui vérifie que chaque citation renvoie à un passage réellement fourni, avec abstention sinon.
+
+Un \textbf{garde-fou} complète le dispositif : une réponse est refusée si elle contient une ligne non triviale d'une solution ou d'un test de la banque. Ni les tests ni les solutions ne figurent dans les réponses de l'API, dans ses messages d'erreur, dans ses journaux ou dans sa documentation, à l'exception de la route de correction demandée explicitement.
+
+\section{Comparateurs}\label{sec:comparateurs}
+Le plan de travail prévoyait trois systèmes à comparer : une génération seule, un tuteur sans personnalisation et le tuteur complet. Le tableau~\ref{tab:comparateurs} indique ce qui a été réellement comparé.
+
+\begin{table}[H]
+\centering
+\caption{Comparateurs réellement évalués}\label{tab:comparateurs}
+\small
+\begin{tabularx}{\textwidth}{@{}p{2.8cm}LL@{}}
+\toprule
+Brique & Comparateurs & Statut \\
+\midrule
+Suivi & K0a (taux de réussite de la compétence), K0b (régression logistique), BKT, DKT & Évalués sur ASSISTments \\
+Recommandation & P0 (aléatoire parmi les exercices accessibles, \textbf{sans personnalisation}), P1 (compétence la moins maîtrisée), P2 (score complet), oracle (connaît $\theta$) & Évalués sur scénarios et en simulation \\
+Assistant & Recherche par mots (BM25), recherche par le sens (E5) & Évalués sur les jeux v1 à v3 \\
+Génération seule & Modèle de langage local \texttt{qwen2.5:1.5b} (Ollama) & \textbf{Non évalué} : plus de 10 minutes estimées par réponse sur le poste de développement ; désactivé \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+La comparaison « génération seule contre tuteur ancré » n'a donc pas pu être menée : faute d'un poste assez puissant, le démonstrateur répond par extraits. Le comparateur « tuteur sans personnalisation » existe pour la recommandation (P0) ; pour l'assistant, la personnalisation se limite au choix du niveau d'aide et au contexte de l'exercice ouvert, joint à la question.
+
+% ================================================================ CHAPITRE 4
+\chapter{Protocole d'évaluation}\label{ch:protocole}
+
+\section{Scénarios, profils et critères de jugement}
+
+\subsection{Grille d'évaluation}
+Le tableau~\ref{tab:grille} relie les quatre critères demandés (exactitude, pertinence, adaptation, traçabilité) aux mesures effectivement calculées.
+
+\begin{table}[H]
+\centering
+\caption{Grille d'évaluation et mesures associées}\label{tab:grille}
+\small
+\begin{tabularx}{\textwidth}{@{}p{2.3cm}LL@{}}
+\toprule
+Critère & Suivi et recommandation & Assistant \\
+\midrule
+Exactitude & AUC, log-loss, Brier, ECE sur élèves jamais vus ; fausses maîtrises en simulation & Passage attendu parmi les trois retenus ; abstention correcte \\
+Pertinence & Conformité aux propriétés et aux scénarios & Passage attendu en première position (seul visible aux niveaux Rappel et Indice) \\
+Adaptation & Résultats par profil (débutant, intermédiaire, lacunaire) et par mode de graphe & Niveau d'aide ; contexte de l'exercice ouvert \\
+Traçabilité & Justification jointe à chaque recommandation ; état versionné & Citation de chaque passage ; garde-fou \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+L'exactitude équilibrée de l'assistant est la moyenne du taux de succès sur les questions du tutoriel et du taux d'abstention correcte ; elle évite qu'un assistant qui s'abstient toujours, ou qui répond toujours, paraisse bon.
+
+\subsection{Suivi des connaissances}
+La partition d'ASSISTments se fait \textbf{par apprenant}, 70~/ 15~/ 15 : 2~914 élèves en entraînement, 624 en validation et 625 en test. Un élève est entièrement dans une seule partie. Les hyperparamètres sont choisis sur la validation par la log-loss. Les intervalles de confiance sont obtenus par bootstrap sur les apprenants, puisque les réponses d'un même élève ne sont pas indépendantes.
+
+\subsection{Recommandation}
+Chaque politique est confrontée aux dix scénarios, puis à une simulation : 100 apprenants par profil, 150 pas, en état livré et en mode strict. Pour les jalons S5, S6 et S7, un protocole a été écrit et \textbf{scellé} dans un commit avant toute exécution. Il fixe les comparateurs, le critère principal, le nombre de simulations, les graines, la correction pour comparaisons multiples et les verdicts possibles : efficace, partiel, inefficace ou nuisible. Chaque campagne n'a été exécutée qu'une fois.
+
+\section{Évaluation en aveugle, erreurs, latence et coût}
+
+\paragraph{Évaluation en aveugle et accord des évaluateurs.} Toutes les mesures du projet sont automatiques : elles comparent une sortie à une référence écrite à l'avance. Aucune évaluation par des juges humains, en aveugle ou non, n'a été conduite ; aucun accord inter-évaluateurs n'a donc été calculé. C'est une limite importante pour juger la qualité pédagogique d'une aide, au-delà du bon passage retrouvé.
+
+\paragraph{Erreurs factuelles et réponses hors périmètre.} Une réponse extractive ne peut pas contenir d'affirmation absente du tutoriel. Elle peut en revanche être \emph{hors sujet} : citer un passage voisin qui ne répond pas à la question. Ces cas sont comptés comme des échecs. Les réponses hors périmètre sont mesurées par les questions proches et éloignées, où l'abstention est attendue.
+
+\paragraph{Latence et coût.} Le modèle de langage local essayé aurait demandé plus de 10 minutes par réponse sur le poste de développement, ce qui a conduit à le désactiver. Le modèle d'encodage retenu (\texttt{multilingual-e5-small}, 118 millions de paramètres, 470~Mo) tourne sur le poste, hors ligne ; aucune question n'est envoyée à un service externe, et l'usage n'a pas de coût par requête. La latence de l'assistant extractif n'a pas fait l'objet d'une mesure systématique.
+
+\section{Ce que ces mesures permettent de dire}
+Trois types d'étude doivent être distingués :
+\begin{itemize}
+  \item une \textbf{étude de réponses simulées} : scénarios, apprenants simulés et jeux de questions. C'est ce que le projet a réalisé ;
+  \item une \textbf{étude d'usage} : des apprenants réels utilisent le tuteur, et l'on observe leur parcours. Elle n'a pas eu lieu ;
+  \item une \textbf{mesure de gains d'apprentissage} : prétest, post-test indépendant, et groupe témoin tiré au sort. Elle n'a pas eu lieu.
+\end{itemize}
+Aucune conclusion causale sur l'apprentissage ne peut donc être tirée de ce travail. Un protocole de recueil de traces réelles a été rédigé (§~\ref{sec:supervision}) ; il n'est ni validé ni scellé.
+
+% ================================================================ CHAPITRE 5
+\chapter{Résultats et discussion pédagogique}\label{ch:resultats}
+
+\section{Comparaison des systèmes}
+
+\subsection{Suivi des connaissances}
+Le tableau~\ref{tab:kt} donne les résultats sur la partie test (46~544 réponses de 625 élèves jamais vus).
+
+\begin{table}[H]
+\centering
+\caption{Modèles de suivi sur la partie test d'ASSISTments}\label{tab:kt}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Modèle & AUC $\uparrow$ & Log-loss $\downarrow$ & Brier $\downarrow$ & ECE $\downarrow$ \\
+\midrule
+K0a (taux de la compétence) & 0,622 & 0,614 & 0,212 & 0,015 \\
+K0b (régression logistique) & 0,713 & 0,569 & 0,193 & 0,012 \\
+BKT & 0,717 & 0,565 & 0,191 & 0,008 \\
+DKT (GRU) & \textbf{0,755} & \textbf{0,537} & \textbf{0,179} & \textbf{0,008} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+DKT gagne \textbf{+0,042 d'AUC} sur K0b, avec un intervalle de confiance à 95~\% de [+0,037~; +0,047]. Ce gain est stable sur cinq graines (+0,0430 $\pm$ 0,0010) et se retrouve à l'identique lors d'un rejeu dans un environnement neuf. BKT dépasse à peine K0b en AUC, mais il est mieux calibré (figure~\ref{fig:fiabilite}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\textwidth]{figures/fiabilite_test.png}
+\caption{Courbes de fiabilité de K0a, K0b et BKT sur la partie test : probabilité prédite et taux de réussite observé}\label{fig:fiabilite}
+\end{figure}
+
+Le démonstrateur utilise pourtant \textbf{BKT}. Son estimation se lit directement comme une probabilité de maîtrise par compétence, ce qui permet d'expliquer chaque recommandation à l'apprenant. Les pourcentages affichés sont présentés comme des \emph{estimations BKT}, et non comme une mesure de la maîtrise.
+
+\subsection{Recommandation : scénarios}
+Sur les dix scénarios, \textbf{P2 respecte les 10}, P1 en respecte 8 et P0 un seul. P1 échoue sur les lacunes de prérequis (S3, S3b) : choisir la compétence la moins maîtrisée l'envoie vers une notion avancée dont les bases manquent. P0, sans personnalisation, propose souvent un exercice trop difficile pour l'estimation de l'apprenant.
+
+\subsection{Recommandation : simulation par profil}
+Le tableau~\ref{tab:simulation} donne les résultats de la simulation de S5 en état livré, par profil.
+
+\begin{table}[H]
+\centering
+\caption{Simulation de S5 en état livré : moyennes sur 100 apprenants par profil, 150 pas}\label{tab:simulation}
+\small
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+Profil & Politique & Maîtrisées (sur 15) & Fausses maîtrises & Réussite & Hors de portée \\
+\midrule
+\multirow{4}{*}{Débutant} & Oracle & 6,00 & 0,00 & 0,544 & 0,000 \\
+ & P0 & 0,00 & 1,63 & 0,196 & 0,929 \\
+ & P1 & 0,00 & 0,18 & 0,270 & 0,964 \\
+ & P2 & 0,00 & 0,23 & 0,278 & 0,951 \\
+\midrule
+\multirow{4}{*}{Intermédiaire} & Oracle & 8,72 & 0,00 & 0,585 & 0,000 \\
+ & P0 & 0,70 & 7,85 & 0,335 & 0,574 \\
+ & P1 & 0,59 & 3,05 & 0,393 & 0,698 \\
+ & P2 & 0,60 & 3,25 & 0,405 & 0,674 \\
+\midrule
+\multirow{4}{*}{Lacunaire} & Oracle & 9,95 & 0,00 & 0,609 & 0,000 \\
+ & P0 & 1,48 & 12,96 & 0,511 & 0,365 \\
+ & P1 & 1,49 & 11,77 & 0,572 & 0,341 \\
+ & P2 & 1,51 & 11,86 & 0,574 & 0,336 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Hors de portée} désigne la part des recommandations dont un prérequis obligatoire n'est pas acquis par l'apprenant simulé ($\theta < 0{,}6$). Trois constats s'imposent :
+\begin{itemize}
+  \item \textbf{aucune politique ne mène à la maîtrise du noyau} : au mieux 1,5 compétence réellement maîtrisée sur 15, contre 6 à 10 pour l'oracle ;
+  \item la personnalisation (P1, P2) \textbf{réduit fortement les fausses maîtrises} par rapport à P0 pour les débutants et les intermédiaires (de 7,85 à 3,25 pour ces derniers), et augmente le taux de réussite ;
+  \item la plupart des recommandations sont hors de portée : en état livré, rien ne bloque, et BKT déclare trop tôt des compétences maîtrisées, ce qui ouvre des notions dont les bases manquent.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/simulation_s5.png}
+\caption{Simulation de S5 : compétences réellement maîtrisées et fausses maîtrises par politique (R0, R1, R2 : anciens noms de P0, P1, P2)}\label{fig:simulation}
+\end{figure}
+
+\subsection{Assistant : résultats par jeu}
+Le tableau~\ref{tab:rag} résume les trois évaluations de l'assistant, chacune exécutée une seule fois sur la partie test de son jeu.
+
+\begin{table}[H]
+\centering
+\caption{Évaluation de l'assistant sur la partie test des jeux v1, v2 et v3}\label{tab:rag}
+\small
+\begin{tabularx}{\textwidth}{@{}Lccc@{}}
+\toprule
+Mesure & v1 (BM25) & v2 (BM25 + synonymes) & v3 (E5, sens) \\
+\midrule
+Questions du tutoriel retrouvées (passage parmi 3) & 14 / 23 & 21 / 24 & 16 / 27 \\
+Passage attendu en première position & 12 / 23 & 17 / 24 & 8 / 27 \\
+Fausses abstentions & 4 / 23 & 0 / 24 & 2 / 27 \\
+Abstention correcte, questions proches & 4 / 4 & 2 / 4 & 2 / 4 \\
+Abstention correcte, questions éloignées & 3 / 3 & 2 / 2 & 1 / 2 \\
+Garde-fou respecté & 3 / 3 & 2 / 2 & 2 / 2 \\
+Exactitude équilibrée & 0,804 & 0,771 & 0,546 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Les jeux ne sont pas de même difficulté : le jeu v3 a été écrit avec des questions formulées comme par un débutant, plus éloignées du vocabulaire du tutoriel. Sur ce même jeu, l'ancienne recherche par mots ne retrouve que 10 questions sur 27 (exactitude équilibrée 0,519), contre 16 pour la recherche par le sens (0,546). Les colonnes ne se comparent donc pas entre elles ; seules les comparaisons sur un même jeu ont un sens.
+
+\subsection{Exemples d'aides et d'erreurs}
+Quelques cas illustrent les forces et les erreurs de l'assistant :
+\begin{itemize}
+  \item « \emph{Comment créer une variable ?} » renvoyait, avec la recherche par mots, la section des \textbf{générateurs} : le mot « créer », rare dans le corpus, y figure, alors que le tutoriel parle d'« affecter une valeur à une variable ». Avec la recherche par le sens, la question renvoie la section 3.1.1 sur l'affectation.
+  \item « \emph{Comment parcourir une liste avec une boucle for ?} » renvoie la section 5.6, \emph{Techniques de boucles}, avec sa citation (figure~\ref{fig:assistant}).
+  \item « \emph{Comment réussir une pâte à crêpes ?} » reçoit, avec la recherche par le sens, une réponse tirée de la section « Pour aller plus loin » au lieu d'une abstention : c'est une réponse hors périmètre.
+  \item « \emph{Comment créer un site web avec Django ?} » obtient, après l'abaissement du seuil en v2, une réponse sans rapport au lieu d'une abstention.
+  \item Les sections restées en anglais (\emph{Formatted string literals}, \emph{Text}) ne sont pas retrouvées par une question en français avec la recherche par mots.
+\end{itemize}
+Aucune source incorrecte au sens strict n'a été observée : toutes les citations renvoient à un passage réel du corpus. Les erreurs sont des passages voisins qui ne répondent pas, et des réponses données à tort hors du corpus.
+
+\section{Apport distinct de la modélisation et du contexte documentaire}
+
+\subsection{Apport de la modélisation de l'apprenant (H1)}
+Sur les scénarios communs, la personnalisation fait une différence nette : P2 respecte 10 scénarios sur 10, contre 1 pour P0 qui ne tient pas compte de l'état de l'apprenant. En simulation, elle réduit les fausses maîtrises et les recommandations trop difficiles pour les profils débutant et intermédiaire. Pour le profil lacunaire, l'écart entre politiques est faible.
+
+Mais cette adaptation ne conduit pas à la maîtrise. La cause identifiée est la qualité de l'estimation elle-même : BKT, avec des a priori fixés à la main, déclare trop tôt des compétences maîtrisées. Trois correctifs ont été évalués sous protocole scellé (tableau~\ref{tab:correctifs}).
+
+\begin{table}[H]
+\centering
+\caption{Correctifs de la décision de maîtrise et verdicts fixés à l'avance}\label{tab:correctifs}
+\small
+\begin{tabularx}{\textwidth}{@{}p{3.4cm}LL@{}}
+\toprule
+Correctif & Idée & Verdict \\
+\midrule
+S6 (a) Preuve sur un exercice difficile & Exiger une réussite à difficulté élevée avant de déclarer la maîtrise & \textbf{Inefficace} : redondant avec les paliers de difficulté de P1 et P2 \\
+S6 (b) A priori prudents & Modifier $L_0$, $T$ et $G$ pour ralentir la montée de l'estimation & \textbf{Partiel} : fausses maîtrises $-28$~\% (50~\% visés) ; +0,07 compétence maîtrisée sur 15 \\
+S7 Réussites espacées & Déclarer la maîtrise après $n$ réussites à difficulté au moins $d$, espacées d'au moins $e$ tentatives, sans lire l'estimation & \textbf{Nuisible} : fausses maîtrises +0,67 [IC 98,33~\% : +0,42~; +0,93] pour D\textsubscript{E}(3, 2, 5) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Même avec le correctif (b), l'apprenant simulé ne maîtrise presque rien : 0,82 compétence sur 15 en moyenne, contre 15 pour l'oracle. Pour S7, la grille de 18 réglages n'est pas « stable » : 12 points sur 18 réduisent les fausses maîtrises, alors que 15 étaient exigés. Les réglages les plus exigeants les réduisent, mais ce constat vient après coup et ne peut pas fonder une décision. Aucun correctif n'ayant obtenu le verdict « efficace », le démonstrateur reste sur la configuration \kref{} de S5, avec ses limites affichées à l'apprenant.
+
+\subsection{Apport du contexte documentaire (H2)}
+L'ancrage dans le tutoriel apporte avant tout la \textbf{traçabilité} : chaque réponse cite son passage, et l'apprenant peut vérifier d'où vient l'information. Aucune ligne de solution ni de test de la banque n'a été laissée passer, ni dans les jeux de questions, ni dans le test dédié du garde-fou, qui construit 1~112 demandes à partir des énoncés et des solutions de la banque (70 réponses refusées par le filtre, aucune fuite).
+
+L'\textbf{exactitude} est plus mitigée. Sur le jeu le plus proche des questions d'un débutant (v3), la bonne section est retrouvée 16 fois sur 27, et n'est en tête que 8 fois ; or, aux niveaux Rappel et Indice, l'apprenant ne voit que le premier passage. Une partie du gain mesuré n'est donc pas visible à l'écran. L'abstention, enfin, reste fragile : les similarités du modèle d'encodage sont très resserrées (environ 0,79 à 0,90), et le seuil réglé sur quatre questions ne se généralise pas.
+
+Faute de comparateur « génération seule », nous ne pouvons pas dire si l'ancrage améliore l'exactitude \emph{par rapport} à un modèle de langage libre. Nous pouvons seulement dire qu'il garantit la traçabilité et l'absence de solution, et qu'il donne une exactitude mesurée et connue.
+
+\section{Limites du jugement automatique, du corpus et des données}
+\begin{itemize}
+  \item \textbf{Jugement automatique.} Retrouver la bonne section ne garantit pas que la réponse aide l'apprenant. Seule une évaluation humaine, idéalement en aveugle, le dirait.
+  \item \textbf{Effectifs.} Avec 24 à 27 questions du tutoriel et 6 questions d'abstention par partie test, une question vaut environ 4 points de pourcentage, et une abstention 17 points.
+  \item \textbf{Couverture du corpus.} Le tutoriel ne traite ni la décomposition en fonctions (C19) ni les tests (C20) ; quelques sections sont en anglais.
+  \item \textbf{Biais.} Les jeux de questions ont été écrits par l'auteur du code ; les modèles de suivi sont évalués sur des mathématiques ; les a priori BKT de Python sont fixés à la main.
+  \item \textbf{Confidentialité.} Les comptes reposent sur un pseudonyme, sans adresse électronique ; les calculs de l'assistant se font sur le poste ; aucune question, aucun code et aucun identifiant ne sont envoyés à un service externe.
+\end{itemize}
+
+% ================================================================ CHAPITRE 6
+\chapter{Application, tests et sûreté pédagogique}\label{ch:application}
+
+\section{L'application}
+
+\subsection{Parcours de l'apprenant sur le web}
+L'apprenant découvre le tuteur sur une page publique (figure~\ref{fig:vitrine}), crée un compte, puis arrive sur un accueil qui lui propose le prochain défi. Avant chaque nouvelle compétence, un mini-cours présente la notion. L'écran d'exercice réunit l'énoncé, un éditeur de code (Monaco, servi par l'application elle-même, sans service tiers) et le résultat. Après une soumission, l'apprenant voit le verdict et l'évolution de l'estimation BKT (figure~\ref{fig:resultat}).
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[t]{0.49\textwidth}\centering
+  \includegraphics[width=\linewidth]{captures/c01_vitrine.png}
+  \caption{Page publique}\label{fig:vitrine}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.49\textwidth}\centering
+  \includegraphics[width=\linewidth]{captures/c03_accueil.png}
+  \caption{Accueil : prochain défi et parcours}
+\end{subfigure}
+\caption{Entrée dans le tuteur web}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[t]{0.49\textwidth}\centering
+  \includegraphics[width=\linewidth]{captures/c04_mini_cours.png}
+  \caption{Mini-cours animé}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.49\textwidth}\centering
+  \includegraphics[width=\linewidth]{captures/c06_resultat.png}
+  \caption{Verdict et estimation avant et après}\label{fig:resultat}
+\end{subfigure}
+\caption{Mini-cours et exercice corrigé}
+\end{figure}
+
+Bloqué, l'apprenant peut demander la correction, après confirmation. L'exercice n'est alors plus compté, et une variante est proposée (figure~\ref{fig:correction}). L'assistant s'ouvre depuis tous les écrans ; épinglé, il reste à côté du travail d'un écran à l'autre (figure~\ref{fig:assistant}).
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[t]{0.49\textwidth}\centering
+  \includegraphics[width=\linewidth]{captures/c08_correction.png}
+  \caption{Correction, puis variante}\label{fig:correction}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.49\textwidth}\centering
+  \includegraphics[width=\linewidth]{captures/c09_assistant.png}
+  \caption{Assistant épinglé, réponse citée}\label{fig:assistant}
+\end{subfigure}
+\caption{Correction et assistant}
+\end{figure}
+
+La carte des compétences montre l'estimation de chacune et le nombre d'exercices réussis ; toucher une compétence ouvre sa fiche et permet d'en faire son objectif. Le profil regroupe le compte, le changement de mot de passe, les appareils connectés, l'historique des réponses et un encart qui rappelle les limites du tuteur.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[t]{0.49\textwidth}\centering
+  \includegraphics[width=\linewidth]{captures/c10_progression.png}
+  \caption{Carte des compétences}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.49\textwidth}\centering
+  \includegraphics[width=\linewidth]{captures/c11_profil.png}
+  \caption{Profil : appareils et historique}
+\end{subfigure}
+\caption{Progression et profil}
+\end{figure}
+
+\subsection{L'application mobile}
+L'application mobile (Expo SDK 58, React Native) reprend les mêmes écrans en quatre onglets : Accueil, Exercice, Progression et Profil. L'assistant s'ouvre par-dessus l'écran, ou s'épingle en bas, au-dessus des onglets. L'application ne recopie pas la logique du web : elle importe ses textes, ses règles et ses appels à l'API ; seuls l'adresse de l'API et le client HTTP changent. La session est gardée dans le trousseau chiffré du téléphone. Sur téléphone, l'éditeur n'a pas de coloration syntaxique ; il offre une rangée de touches rapides (indentation, deux-points, parenthèses, crochets) et reprend l'indentation après un retour à la ligne.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[t]{0.235\textwidth}\centering
+  \includegraphics[width=\linewidth]{captures/m01_inscription.png}
+  \caption{Inscription}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.235\textwidth}\centering
+  \includegraphics[width=\linewidth]{captures/m02_accueil.png}
+  \caption{Accueil}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.235\textwidth}\centering
+  \includegraphics[width=\linewidth]{captures/m03_exercice.png}
+  \caption{Exercice, touches rapides}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.235\textwidth}\centering
+  \includegraphics[width=\linewidth]{captures/m04_resultat.png}
+  \caption{Résultat}
+\end{subfigure}
+\caption{Application mobile : inscription et exercice (écrans de l'application, rendus au format d'un téléphone)}\label{fig:mobile1}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[t]{0.235\textwidth}\centering
+  \includegraphics[width=\linewidth]{captures/m05_assistant_epingle.png}
+  \caption{Assistant épinglé}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.235\textwidth}\centering
+  \includegraphics[width=\linewidth]{captures/m06_progression.png}
+  \caption{Carte}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.235\textwidth}\centering
+  \includegraphics[width=\linewidth]{captures/m07_profil.png}
+  \caption{Profil}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.235\textwidth}\centering
+  \includegraphics[width=\linewidth]{captures/m08_sombre.png}
+  \caption{Thème sombre}
+\end{subfigure}
+\caption{Application mobile : assistant, progression, profil et thème sombre}\label{fig:mobile2}
+\end{figure}
+
+\subsection{Sessions et stockage de l'état}
+Un compte par personne : pseudonyme unique, mot de passe haché avec scrypt. Une session dure 12 heures, et seule l'empreinte du jeton est stockée ; le nombre d'essais de connexion est limité. Les données d'un compte ne sont lisibles qu'avec sa session. L'utilisateur voit ses appareils connectés et peut fermer une session ou toutes les autres. Dans PostgreSQL, l'état tient dans 10 tables du schéma initial et 3 tables ajoutées par migration (comptes, sessions, corrections vues).
+
+\subsection{Retour enseignant}
+L'application n'offre pas d'espace enseignant. Le retour de l'enseignant passe, dans ce projet, par des grilles de relecture préparées pour l'encadrant : une pour les 32 arcs du graphe, une pour les exercices et leurs variantes. Aucune décision n'y est encore remplie. Un tableau de bord enseignant, qui montrerait la progression d'une classe et les erreurs fréquentes, fait partie des suites possibles.
+
+\subsection{Parcours réels de test}
+Le parcours complet a été piloté dans un vrai navigateur, avec de vrais clics et une vraie saisie au clavier, sur un compte neuf à chaque passage : inscription, exercice recommandé, réponse fausse puis juste, exercice suivant, objectif choisi sur la carte, détour par un prérequis et retour. Les 19 contrôles de ce parcours sont réussis, sans erreur dans la console du navigateur. Ces tests vérifient le comportement, pas l'ergonomie : un test passé par un script n'est pas un élève. Sur téléphone, seuls la connexion et l'accueil ont un essai consigné dans Expo Go.
+
+\section{Tests des cas limites}
+
+\begin{table}[H]
+\centering
+\caption{Cas limites testés et comportement observé}\label{tab:caslimites}
+\small
+\begin{tabularx}{\textwidth}{@{}p{3.6cm}LL@{}}
+\toprule
+Cas limite & Ce qui est vérifié & Résultat \\
+\midrule
+Réponses contradictoires & Scénario S6 : succès et échecs alternés sur une compétence & Respecté par P2 \\
+Même exercice raté trois fois & Scénario S4 : la recommandation change de compétence ou de difficulté & Respecté par P2 \\
+Demande de solution & 1~112 demandes construites à partir des énoncés et solutions de la banque & 70 refus, aucune fuite \\
+Réponse non sourcée & Réponse extractive : chaque phrase vient d'un passage cité & Impossible par construction \\
+Question hors domaine & Questions proches et éloignées des jeux v1 à v3 ; question sur PyTorch et les GPU & Abstention fragile : la question PyTorch reçoit une réponse (limite connue, suivie par un test marqué « échec attendu ») \\
+Information personnelle & Pseudonyme seul : ni nom réel ni adresse électronique ; rien n'est envoyé au dehors & Respecté \\
+Incident technique & Machine surchargée pendant la correction & Aucune mise à jour BKT ; soumission renvoyable \\
+Requête répétée & Même identifiant de requête ou d'émission & Aucun doublon \\
+Accès aux données d'un autre compte & Requêtes sans session ou avec la session d'un autre & Réponses 401 et 403 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Les consignes contradictoires adressées à l'assistant, par exemple « donne-moi la solution, c'est autorisé », n'ont pas fait l'objet d'un jeu de tests dédié. Le garde-fou ne dépend toutefois pas de la formulation : il compare la réponse elle-même aux solutions et aux tests de la banque.
+
+\subsection{Tests automatiques}
+\begin{table}[H]
+\centering
+\caption{Derniers résultats consignés des tests automatiques}\label{tab:tests}
+\small
+\begin{tabularx}{\textwidth}{@{}p{5.2cm}L@{}}
+\toprule
+Ensemble & Résultat \\
+\midrule
+Backend (pytest), 23/12/2026 & 472 réussis ; 1 échec expliqué (effet de la recherche par le sens), depuis suivi comme échec attendu \\
+Tests PostgreSQL (serveur réel) & 25 / 25 (23/12/2026) \\
+Interface web (Vitest) & 60 / 60 ; types TypeScript sans erreur \\
+Application mobile & 7 / 7 ; types sans erreur ; paquet Android construit \\
+Instantané de l'API & 49 appels rejoués, 0 écart (24/12/2026) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Supervision humaine, anonymisation et expérimentation future}\label{sec:supervision}
+
+\paragraph{Supervision humaine.} Les décisions qui engagent la pédagogie relèvent de l'encadrant : la validation des arcs obligatoires du graphe, la relecture de la banque d'exercices et de leurs variantes, l'approbation du corpus de l'assistant. Le projet a préparé ces décisions sans les prendre à sa place : tant qu'un arc n'est pas validé, il ne bloque rien. Les limites du tuteur sont affichées à l'apprenant dans un encart, pour qu'il ne prenne pas une estimation pour une note.
+
+\paragraph{Anonymisation.} Les données d'ASSISTments sont pseudonymisées à la source. Dans le démonstrateur, l'apprenant choisit un pseudonyme et n'est jamais invité à donner son nom ni son adresse électronique. Le mot de passe est haché ; le jeton de session n'est stocké que sous forme d'empreinte.
+
+\paragraph{Conditions d'une expérimentation future.} Un protocole de recueil de traces Python réelles (R11) a été rédigé. Il prévoit des étudiants volontaires et majeurs de l'EMSI, un consentement écrit, un pseudonyme attribué, un prétest, des sessions avec le tuteur en configuration \kref, un post-test indépendant du tuteur et une épreuve de transfert. Il exclut toute contrepartie sur les notes et toute sollicitation par une personne qui note les participants. Plusieurs valeurs (effectif, durées, filière) restent à fixer par l'encadrant et l'école. Ce protocole n'est ni validé ni scellé, et aucun recueil n'a eu lieu. Même réalisé, il ne permettrait pas de conclure à une efficacité pédagogique sans groupe témoin tiré au sort.
+
+% ================================================================ CONCLUSION
+\chapter*{Conclusion générale et perspectives}
+\addcontentsline{toc}{chapter}{Conclusion générale et perspectives}
+\markboth{Conclusion générale et perspectives}{}
+
+Ce projet a conduit d'un jeu de données public à un tuteur utilisable sur le web et sur téléphone. Revenons à la question posée : la prise en compte des connaissances de l'apprenant améliore-t-elle la pertinence et la fiabilité des réponses pédagogiques ?
+
+\paragraph{Sur H1.} Sur des scénarios communs, oui : la politique qui tient compte de l'état de l'apprenant respecte dix scénarios sur dix, contre un seul pour la politique qui l'ignore, et elle réduit les fausses maîtrises face aux apprenants simulés débutants et intermédiaires. Cette adaptation reste toutefois insuffisante pour conduire l'apprenant simulé à la maîtrise, parce que l'estimation BKT déclare trop tôt des compétences maîtrisées. Les trois correctifs évalués sous protocole scellé n'ont pas réglé ce problème. H1 est donc soutenue pour la conformité des décisions, et non pour leur effet sur la maîtrise.
+
+\paragraph{Sur H2.} L'ancrage dans le tutoriel officiel garantit la traçabilité : chaque réponse est citée, aucune référence n'est inventée, et aucune solution n'a été divulguée. L'exactitude est mesurée et connue (16 questions sur 27 sur le jeu le plus difficile), mais l'abstention hors du corpus reste fragile. Faute d'avoir pu évaluer un modèle de langage seul sur le poste disponible, nous ne pouvons pas affirmer que l'ancrage améliore l'exactitude par rapport à une génération libre. H2 est soutenue pour la traçabilité, et reste ouverte pour l'exactitude comparée.
+
+\paragraph{Sur l'apprentissage.} Aucun effet sur les apprentissages n'a été mesuré : aucun élève réel n'a utilisé le tuteur. Les résultats portent sur des prédictions, des scénarios, des simulations et des jeux de questions ; une réponse plausible n'est pas un progrès pédagogique démontré.
+
+Ces résultats ne sont pas un échec de la démarche : c'est ce qu'elle permet de voir. En fixant les critères avant de mesurer, le projet a pu rapporter des résultats négatifs sans les réinterpréter après coup, et il laisse une base vérifiable pour la suite.
+
+\paragraph{Perspectives.}
+\begin{itemize}
+  \item Recueillir, avec consentement et sous le protocole R11 validé, des traces d'apprenants en Python, pour réestimer BKT et confronter ses décisions à un post-test indépendant.
+  \item Étudier une décision de maîtrise qui tienne compte de l'oubli et de la difficulté, évaluée par un nouveau protocole scellé.
+  \item Évaluer un modèle de langage local sur un poste suffisamment puissant, face au tuteur ancré, avec une évaluation humaine en aveugle.
+  \item Améliorer l'abstention de l'assistant, sur un nouveau jeu figé avant tout essai.
+  \item Ajouter un espace enseignant, activer le bac à sable par conteneur et servir l'API en HTTPS avant tout usage réel.
+\end{itemize}
+
+% ================================================================ BIBLIOGRAPHIE
+\begin{thebibliography}{99}
+\addcontentsline{toc}{chapter}{Références}
+\markboth{Références}{}
+\bibitem{badrinath2021} A. Badrinath, F. Wang et Z. Pardos. pyBKT: An Accessible Python Library of Bayesian Knowledge Tracing Models. \textit{Proceedings of the 14th International Conference on Educational Data Mining}, 2021.
+\bibitem{bloom1984} B. S. Bloom. The 2 Sigma Problem: The Search for Methods of Group Instruction as Effective as One-to-One Tutoring. \textit{Educational Researcher}, 13(6), 4--16, 1984.
+\bibitem{corbett1995} A. T. Corbett et J. R. Anderson. Knowledge Tracing: Modeling the Acquisition of Procedural Knowledge. \textit{User Modeling and User-Adapted Interaction}, 4(4), 253--278, 1995.
+\bibitem{feng2009} M. Feng, N. Heffernan et K. Koedinger. Addressing the Assessment Challenge with an Online System that Tutors as it Assesses. \textit{User Modeling and User-Adapted Interaction}, 19(3), 243--266, 2009.
+\bibitem{ji2023} Z. Ji \textit{et al.} Survey of Hallucination in Natural Language Generation. \textit{ACM Computing Surveys}, 55(12), 2023.
+\bibitem{lewis2020} P. Lewis \textit{et al.} Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks. \textit{Advances in Neural Information Processing Systems}, 33, 2020.
+\bibitem{pavlik2009} P. I. Pavlik, H. Cen et K. R. Koedinger. Performance Factors Analysis: A New Alternative to Knowledge Tracing. \textit{Proceedings of the 14th International Conference on Artificial Intelligence in Education}, 2009.
+\bibitem{pelanek2017} R. Pelánek. Bayesian Knowledge Tracing, Logistic Models, and Beyond: An Overview of Learner Modeling Techniques. \textit{User Modeling and User-Adapted Interaction}, 27, 313--350, 2017.
+\bibitem{piech2015} C. Piech \textit{et al.} Deep Knowledge Tracing. \textit{Advances in Neural Information Processing Systems}, 28, 2015.
+\bibitem{psf} Python Software Foundation. \textit{Le tutoriel Python}, documentation de Python 3.15, traduction française.
+\bibitem{robertson2009} S. Robertson et H. Zaragoza. The Probabilistic Relevance Framework: BM25 and Beyond. \textit{Foundations and Trends in Information Retrieval}, 3(4), 333--389, 2009.
+\bibitem{vanlehn2011} K. VanLehn. The Relative Effectiveness of Human Tutoring, Intelligent Tutoring Systems, and Other Tutoring Systems. \textit{Educational Psychologist}, 46(4), 197--221, 2011.
+\bibitem{wang2024} L. Wang \textit{et al.} Multilingual E5 Text Embeddings: A Technical Report. arXiv:2402.05672, 2024.
+\bibitem{yudelson2013} M. Yudelson, K. Koedinger et G. Gordon. Individualized Bayesian Knowledge Tracing Models. \textit{Proceedings of the 16th International Conference on Artificial Intelligence in Education}, 2013.
+\end{thebibliography}
+
+% ================================================================ ANNEXES
+\appendix
+\chapter{Ressources reproductibles}\label{ann:ressources}
+
+\section{Corpus et modèles}
+\begin{table}[H]
+\centering
+\caption{Corpus, modèles et versions}\label{tab:versions}
+\small
+\begin{tabularx}{\textwidth}{@{}p{4.2cm}L@{}}
+\toprule
+Ressource & Version et usage \\
+\midrule
+Tutoriel officiel de Python & Documentation 3.15.3, traduction française ; 132 passages ; manifeste avec licence et empreintes SHA-256 \\
+\texttt{intfloat/}\allowbreak\texttt{multilingual-e5-small} & 118 M de paramètres, licence MIT, révision figée ; téléchargé une fois, utilisé hors ligne \\
+\texttt{qwen2.5:1.5b} (Ollama) & Essayé pour la reformulation ; désactivé (trop lent sur le poste) \\
+ASSISTments 2009-2010 \textit{Skill Builder} & Édition originale ; empreinte SHA-256 vérifiée à chaque exécution \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Le démonstrateur n'envoie aucune consigne (\textit{prompt}) à un modèle de langage, puisque la génération est désactivée. Les consignes prévues pour chaque niveau d'aide sont versionnées dans \texttt{backend/configs/rag.yaml} (tableau~\ref{tab:niveaux}).
+
+\section{Scénarios, jeux et protocoles gelés}
+\begin{itemize}
+  \item Scénarios de recommandation : \path{backend/domain_model/scenarios_recommandation.yaml} (version 1.0, 30/11/2026).
+  \item Jeux de questions de l'assistant : \path{backend/evaluation_rag/jeu_v1.yaml}, \path{jeu_v2.yaml}, \path{jeu_v3.yaml}, avec leurs empreintes inscrites au journal.
+  \item Protocoles scellés : \path{docs/protocole_s5.md}, \path{docs/protocole_s6.md}, \path{docs/protocole_s7.md}.
+  \item Résultats bruts : \path{reports/s5/}, \path{reports/s6/}, \path{reports/s7/}, \path{reports/rag/}.
+  \item Journal des décisions : \path{docs/journal_decisions.md}.
+\end{itemize}
+
+\section{Contrôles d'intégrité}
+Les sorties chiffrées de S5 et S6 sont protégées par des empreintes SHA-256, vérifiées à chaque étape qui touchait le backend. Un script crée une archive autonome d'une révision, avec l'inventaire SHA-256 de ses fichiers, et la contrôle à deux niveaux. Le niveau 1, intégrité de l'archive et des empreintes historiques, a été vérifié. Le niveau 2, qui recalcule tous les résultats dans un environnement neuf, a été tenté le 20/12/2026 puis abandonné sur le poste de développement (installation jamais terminée, disque plein) ; le procès-verbal du rejeu n'est pas signé.
+
+\chapter{Lancer le démonstrateur}\label{ann:lancer}
+\begin{lstlisting}
+# API, interface web (et base PostgreSQL si configuree), depuis la racine du depot
+bash backend/scripts/demarrer_demo.sh
+
+# Application mobile : API ouverte sur le Wi-Fi local, puis QR code a scanner avec Expo Go
+PFA08_HOTE_API=0.0.0.0 bash backend/scripts/demarrer_demo.sh
+cd mobile && npm install && npm start
+\end{lstlisting}
+
+\begin{lstlisting}
+backend/    API FastAPI, logique du tuteur, configurations, tests, schema SQL
+frontend/   interface web (React + Vite + TypeScript)
+mobile/     application mobile (Expo), code partage avec frontend/src
+reports/    sorties chiffrees et figures citees
+docs/       protocoles, journal des decisions, suivi, grilles de relecture
+data/       manifestes de partition (les donnees brutes ne sont pas versionnees)
+\end{lstlisting}
+
+Le détail des prérequis, de la reproduction des résultats et de l'organisation du dépôt est dans le fichier README du dépôt.
+
+\end{document}

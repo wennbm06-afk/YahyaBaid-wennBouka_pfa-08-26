@@ -1,6 +1,6 @@
 # Démonstration vidéo : déroulé et texte à dire
 
-La vidéo `Demo_PFA08.webm` est muette. Une légende en bas de l'écran décrit chaque étape. Elle dure 4 min 26 ; les étapes se suivent dans l'ordre ci-dessous. Le texte ci-dessous peut être lu pendant la projection, ou enregistré en voix off.
+La vidéo `Demo_PFA08.mp4` est muette. Une légende en bas de l'écran décrit chaque étape. Elle dure 4 min 26 ; les étapes se suivent dans l'ordre ci-dessous. Le texte ci-dessous peut être lu pendant la projection, ou enregistré en voix off.
 
 | Étape | À l'écran | À dire |
 |---|---|---|

@@ -23,8 +23,8 @@ encadrant : Pr. Mohammed MESTARI
 > l'apprenant sont des **estimations BKT**, pas une mesure de sa maîtrise. Chaque rapport sépare ce qui est
 > recalculable, ce qui demande un rejeu et ce qui reste une hypothèse.
 
-**Soutenance** · [Rapport final (PDF)](Soutenance/Rapport_final_PFA08.pdf) ·
-[Présentation (PDF)](Soutenance/Presentation_PFA08.pdf) · [Vidéo de démonstration](Soutenance/Demo_PFA08.webm) ·
+**Soutenance** · [Rapport final (PDF)](Soutenance/Rapport_PFA08_latex.pdf) · [source LaTeX](Soutenance/rapport_latex/rapport.tex) ·
+[Présentation (PDF)](Soutenance/Presentation_PFA08.pdf) · [Vidéo de démonstration](Soutenance/Demo_PFA08.mp4) ·
 [Rapport d'avancement n° 7](docs/rapport_avancement_7.md) · tous les livrables dans [`Soutenance/`](Soutenance/)
 
 **Sommaire** · [Aperçu](#1-aperçu-en-images) · [Comment ça marche](#2-comment-ça-marche) ·
@@ -515,7 +515,7 @@ notebooks/              notebook Colab de rejeu
 
 | Fichier | Contenu |
 | --- | --- |
-| `Soutenance/` | Livrables de fin de projet : rapport final (PDF, Word), présentation de 14 diapositives (PDF, PowerPoint), vidéo de démonstration muette et légendée (WebM) et son texte à dire, captures du démonstrateur web |
+| `Soutenance/` | Livrables de fin de projet : rapport final (PDF, Word), présentation de 14 diapositives (PDF, PowerPoint), vidéo de démonstration muette et légendée (MP4) et son texte à dire, captures du démonstrateur web |
 | `docs/rapport_avancement_6.md`, `docs/rapport_avancement_7.md` | Rapports d'avancement n° 6 et 7 |
 | `docs/note_bkt.md` | Équations de BKT (convention avant / après réponse) et deux séquences calculées à la main |
 | `docs/architecture.md` | Modules, flux d'une interaction, schéma de données, contrats d'API |
