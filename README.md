@@ -26,7 +26,7 @@ encadrant : Pr. Mohammed MESTARI
 **Sommaire** · [Aperçu](#1-aperçu-en-images) · [Comment ça marche](#2-comment-ça-marche) ·
 [Le parcours de l'apprenant](#3-le-parcours-de-lapprenant) · [Comment le tuteur choisit](#4-comment-le-tuteur-choisit-lexercice-suivant) ·
 [Architecture](#5-architecture) · [Le domaine](#6-le-domaine--20-compétences-python) ·
-[Résultats](#7-résultats-de-recherche) · [Avancement](#8-où-en-est-le-projet) · [Démarrer](#9-démarrer-en-5-minutes) ·
+[Résultats](#7-résultats-de-recherche) · [Bilan](#8-bilan-du-projet) · [Démarrer](#9-démarrer-en-5-minutes) ·
 [Démonstrateur](#10-lancer-le-démonstrateur) · [Reproduire](#11-reproduire-tous-les-résultats) ·
 [Organisation](#12-organisation-du-dépôt) · [Documents](#13-documents-de-référence)
 
@@ -203,7 +203,7 @@ flowchart TB
 - **Le web et le mobile ne parlent au backend que par l'API**, la même pour les deux. Le mobile reprend les textes,
   les règles et les appels de `frontend/src` sans les recopier (Metro ne remplace que `config.ts` et `api/client.ts`).
 - **Le frontend ne parle au backend que par l'API.** Il ne reçoit jamais les tests ni les solutions des exercices,
-  sauf par `POST /corrections` (bouton « Voir la correction », écart à valider par l'encadrant).
+  sauf par `POST /corrections` (bouton « Voir la correction », écart à la règle sans validation de l'encadrant consignée).
 - **Le code de l'apprenant est exécuté à part** : processus séparé, limites de temps (5 s) et de mémoire (256 Mo).
   C'est suffisant pour un prototype ; un moteur « conteneur » (Docker jetable, sans réseau) est prêt mais pas activé.
 - **Stockage** en mémoire par défaut, ou PostgreSQL (`PFA08_DSN`) : 10 tables dans `backend/sql/schema.sql` et 3
@@ -216,12 +216,14 @@ flowchart TB
 
 Le référentiel compte **20 compétences** (`C01` variables … `C20` tests), dont un **noyau de 15** utilisé par le
 démonstrateur, reliées par **32 prérequis typés** : obligatoire, recommandée, approfondissement. Seul un arc
-obligatoire **validé par l'encadrant** peut bloquer un exercice ; aucun ne l'est encore.
+obligatoire **validé par l'encadrant** peut bloquer un exercice ; aucune validation n'est consignée dans le dépôt,
+donc aucun arc ne bloque d'exercice.
 
 ![Graphe de prérequis](reports/figures/graphe_prerequis.png)
 
 La banque du démonstrateur contient **45 exercices** (3 par compétence du noyau) et **135 variantes** (3 par
-exercice), tous à relire par l'encadrant (`docs/grille_relecture_exercices_v1.csv`).
+exercice) ; la grille de relecture de l'encadrant (`docs/grille_relecture_exercices_v1.csv`) n'a pas de décision
+remplie.
 
 ## 7. Résultats de recherche
 
@@ -251,9 +253,10 @@ démonstrateur reste donc sur la configuration de S5 (K_ref).
 **Assistant RAG.** Évalué sur un jeu de questions figé avant le code, partie test exécutée une seule fois :
 temps 1 (recherche par mots), succès 14/23, abstention correcte 7/7, garde-fou 3/3 ; recherche par le sens
 (RAG-9, jeu v3), section trouvée 16/27 (contre 10/27 avant), mais abstention lointaine 1/2 (contre 2/2).
-L'activation de RAG-9 attend encore la décision du binôme.
+Le binôme a gardé la recherche par le sens (RAG-9 bis, 24/12) ; l'abstention sur une question hors du tutoriel
+reste une limite connue.
 
-## 8. Où en est le projet
+## 8. Bilan du projet
 
 ```mermaid
 timeline
@@ -264,8 +267,7 @@ timeline
     S5 : Recommandation et PostgreSQL
     S6 : Correctifs du suivi
     S7 : Démonstrateur web
-    S8 : Intégrité, RAG, interface
-    S9-S12 : Campagne S7, traces Python, intégration
+    S8 : Intégrité, RAG, interface web et mobile
 ```
 
 | Semaine | Jalon | Résultat principal | Preuves dans le dépôt |
@@ -275,14 +277,28 @@ timeline
 | S4 | DKT | AUC test 0,755, soit +0,042 sur K0b [IC 95 % +0,037 ; +0,047] ; stable sur 5 graines (+0,0430 ± 0,0010) ; rejeu à l'identique dans un environnement neuf | `reports/resultats_s4.json`, `reports/dkt/`, `reports/rejeu/` |
 | S5 | Recommandation | P2 respecte 10 scénarios sur 10, P1 8, P0 1 (R2, R1, R0 dans le rapport n° 5) ; **mais face à un apprenant simulé, aucune politique ne mène à la maîtrise** (BKT surestime la maîtrise) ; PostgreSQL branché | `reports/s5/`, `docs/protocole_s5.md` |
 | S6 | Correctifs du suivi | Protocole scellé avant les correctifs ; évaluation unique : (a) preuve sur un exercice difficile **inefficace** (redondante avec les paliers de difficulté de P1 et P2, diagnostic post hoc) ; (b) a priori prudents (L0, T et G modifiés, plus large que la « transition plus faible » annoncée au rapport n° 5) **partiel** : fausses maîtrises −28 % (50 % visés), compétences maîtrisées +0,07 sur 15 ; l'apprenant simulé ne maîtrise toujours presque rien (0,82 sur 15 ; oracle 15) | `reports/s6/`, `docs/protocole_s6.md` |
-| S7 | Démonstrateur | Python passé sous `backend/`, API découpée (routes / service métier), interface apprenant React + TypeScript, banque v1 (39 exercices, 3 par compétence du noyau, **à valider**), mode objectif ; expertise S7 : validation partielle, sous condition de clore E1 à E4 | `backend/`, `frontend/`, `docs/captures/` |
-| S8 | Intégrité, RAG, interface | E3 et E4 clos ; E1 et E2 encore ouverts (rejeu de niveau 2 et PV non signé). Corrections : limites affichées (B1), incidents sans mise à jour BKT (B2), états versionnés et recommandations idempotentes (B3), correctif (a) en garde-fou configurable (B4) ; bac à sable conteneur prêt, non activé (E8). RAG-0 à RAG-9 (blocage levé par le binôme le 20/12). Interface : comptes, Profil, assistant épinglable, mini-cours, correction et variantes, raison en mots, mode sombre, parcours par compétence ; application mobile Expo Go, MOBILE-0 à MOBILE-4 (fonctions demandées par le binôme, **à valider par l'encadrant** ; essai sur téléphone : connexion et accueil seulement pour l'instant) | `docs/suivi_s8.md`, `docs/journal_decisions.md`, `reports/rag/` |
-| S9 → S12 | Campagne unique du protocole S7 (après clôture de E1 à E4), traces Python (R11), intégration | à venir | — |
+| S7 | Démonstrateur | Python passé sous `backend/`, API découpée (routes / service métier), interface apprenant React + TypeScript, banque v1 (39 exercices, 3 par compétence du noyau, **non relue par l'encadrant**), mode objectif ; expertise S7 : validation partielle, sous condition de clore E1 à E4 | `backend/`, `frontend/`, `docs/captures/` |
+| S8 | Intégrité, RAG, interface web et mobile | E3 et E4 clos ; E1 et E2 restés ouverts (rejeu de niveau 2 et PV non signé). Corrections : limites affichées (B1), incidents sans mise à jour BKT (B2), états versionnés et recommandations idempotentes (B3), correctif (a) en garde-fou configurable (B4) ; bac à sable conteneur prêt, non activé (E8). RAG-0 à RAG-9 bis (blocage levé par le binôme le 20/12 ; recherche par le sens gardée). Interface : comptes, Profil, assistant épinglable, mini-cours, correction et variantes, raison en mots, mode sombre, parcours par compétence ; application mobile Expo Go, MOBILE-0 à MOBILE-4, thème et assistant épinglable sur téléphone (fonctions demandées par le binôme, **sans validation de l'encadrant consignée** ; essai sur téléphone consigné : connexion et accueil) | `docs/suivi_s8.md`, `docs/journal_decisions.md`, `reports/rag/` |
 
 Le résultat négatif de S5 est assumé : le protocole était scellé avant l'expérience, et les correctifs ont été
 évalués en S6 sur des scénarios nouveaux. Le résultat de S6 l'est aussi : la surestimation par BKT n'explique pas à
 elle seule l'échec en simulation. Le démonstrateur reste sur la configuration de S5, aucun correctif n'ayant obtenu
 le verdict « efficace » fixé à l'avance.
+
+**Ce qui n'a pas été fait dans le cadre du PFA.** Ces points restent ouverts ; le dépôt ne contient aucun résultat
+à leur sujet, et aucun chiffre ne doit leur être attribué.
+
+- **Campagne du protocole S7** : protocole et jeu d'évaluation scellés (`docs/protocole_s7.md`,
+  `backend/configs/evaluation_s7.yaml`), campagne non lancée ; elle supposait E1 à E4 clos.
+- **E1 et E2** : rejeu de niveau 2 non fait ; procès-verbal du rejeu (`docs/pv_rejeu.md`) non signé.
+- **Traces d'apprenants en Python (R11)** : aucune ; les modèles restent évalués sur ASSISTments (mathématiques),
+  et aucun gain d'apprentissage n'est démontré.
+- **Validations de l'encadrant** : arcs obligatoires du graphe, banque d'exercices et variantes, route
+  `POST /corrections`, reprise du tutoriel Python : aucune n'est consignée.
+- **Bac à sable conteneur (E8)** : écrit, non activé ; le démonstrateur exécute le code avec une isolation par
+  processus.
+- **Application mobile** : seuls la connexion et l'accueil ont un essai consigné sur un téléphone ; l'API y est
+  jointe en HTTP sur le Wi-Fi local (mot de passe et jeton en clair).
 
 ## 9. Démarrer en 5 minutes
 
@@ -387,7 +403,7 @@ confiance. Détails : `mobile/README.md` ; plan : `docs/plan_mobile.md`. Tests d
 | `GET /exercices?competence=C05`, `GET /exercices/{id}` | Énoncé et difficulté, **jamais** les tests ni la solution (variantes comprises) |
 | `POST /aide` | Aide citée tirée du tutoriel officiel de Python, ou abstention ; ne change pas la progression |
 | `GET /cours/C05` | Mini-cours de la compétence, cité mot pour mot du tutoriel (vide pour C19 et C20) |
-| `POST /corrections`, `GET /corrections/{id}` | Correction d'un exercice et exercices déjà corrigés ; l'exercice n'est plus compté, un exercice similaire est proposé (variante d'abord). Seule route qui renvoie une solution (écart à valider par l'encadrant) |
+| `POST /corrections`, `GET /corrections/{id}` | Correction d'un exercice et exercices déjà corrigés ; l'exercice n'est plus compté, un exercice similaire est proposé (variante d'abord). Seule route qui renvoie une solution (écart sans validation de l'encadrant consignée) |
 | `POST /essais` | Exécute un code dans le bac à sable sans rien enregistrer |
 | `POST /comptes`, `POST /sessions` | Inscription (pseudonyme unique) et connexion ; renvoient un jeton de session |
 | `POST /sessions/deconnexion`, `GET /moi`, `POST /moi/mot-de-passe`, `POST /moi/deconnexion-partout` | Déconnexion, profil, mot de passe, fermeture de toutes les sessions |
@@ -495,8 +511,8 @@ notebooks/              notebook Colab de rejeu
 | `docs/plan_bac_a_sable_e8.md` | Renforcement du bac à sable (moteur conteneur) |
 | `docs/rejeu.md`, `docs/pv_rejeu.md` | Rejouer la chaîne, valeurs attendues, procès-verbal |
 | `docs/journal_decisions.md` | Chaque décision de méthode, datée, avec sa justification et sa preuve |
-| `docs/suivi_s8.md` | Suivi des étapes de S8 et de ce qui attend une validation |
-| `docs/grille_relecture_*.csv` | Grilles de relecture du graphe et des exercices, à remplir par l'encadrant |
+| `docs/suivi_s8.md` | Suivi des étapes de S8 et de ce qui est resté sans validation |
+| `docs/grille_relecture_*.csv` | Grilles de relecture du graphe et des exercices, préparées pour l'encadrant (sans décision remplie) |
 
 **Règles de méthode suivies.**
 
@@ -520,6 +536,8 @@ notebooks/              notebook Colab de rejeu
 | `8632cdd` · `ad8fef2` · `f7a5f95` · `d196394` | S8 : protocole S7 scellé ; incidents (B2) ; états versionnés (B3) ; correctif (a) testé (B4) |
 | `3d8ed45` → `c48406f` | S8 : RAG-0 (plan) à RAG-9 (recherche par le sens) |
 | `53a28fa` · `3cd74df` · `166802c` | S8 : comptes ; interface (Profil, assistant épinglable) ; mini-cours, correction, variantes, mode sombre |
+| `4f2078b` | S8 : RAG-9 bis (recherche par le sens gardée) et plan de la version mobile |
+| `371a580` → `b31fca7` | S8 : application mobile, MOBILE-1 à MOBILE-4, thème et assistant épinglable sur téléphone |
 
 ## Données
 
@@ -527,4 +545,4 @@ ASSISTments 2009-2010 Skill Builder, édition « originale » (Feng, Heffernan e
 téléchargée depuis le dépôt public `CAHLR/pyBKT-examples`. Les identifiants d'élèves sont ceux,
 pseudonymisés, du jeu public ; aucune donnée d'élève de l'EMSI n'est présente dans ce dépôt. Le corpus de
 l'assistant est le tutoriel officiel de Python 3.15.3 en français, repris sans modification avec sa provenance et
-sa licence (`backend/corpus/tutoriel_python_fr/`, approbation de l'encadrant en attente).
+sa licence (`backend/corpus/tutoriel_python_fr/`, sans approbation de l'encadrant consignée).
