@@ -229,20 +229,22 @@ nouvelleSection("Démonstrateur");
 
 // 11. Mobile
 {
-  const s = diapo("CONTENU", "Sur téléphone, avec Expo", "L'application mobile réutilise les textes, les règles et les appels du web sans les recopier. Elle reste un prototype : HTTP en clair sur le Wi-Fi local.");
-  const onglets = [["Accueil", "prochain défi, parcours"], ["Exercice", "mini-cours, éditeur à touches rapides"], ["Progression", "carte SVG, fiche, objectif"], ["Profil", "compte, appareils, historique"]];
-  onglets.forEach(([t, d], i) => {
-    const x = 0.6 + i * 3.05;
-    carte(s, x, 1.55, 2.85, 2.2);
-    texte(s, t, { x: x + 0.25, y: 1.8, w: 2.4, h: 0.5, fontSize: 20, bold: true, color: H.accent1 });
-    texte(s, d, { x: x + 0.25, y: 2.35, w: 2.4, h: 1.2, fontSize: 15 });
+  const s = diapo("CONTENU", "Sur téléphone, avec Expo", "L'application mobile (Expo, React Native) réutilise les textes, les règles et les appels du web sans les recopier : seuls l'adresse de l'API et le client HTTP changent. Quatre onglets : Accueil, Exercice, Progression, Profil ; l'assistant peut rester épinglé d'un onglet à l'autre. Les captures sont les écrans de l'application rendus au format d'un téléphone. Elle reste un prototype : HTTP en clair sur le Wi-Fi local.");
+  const ecrans = [["m02_accueil.png", "Accueil : prochain défi"], ["m03_exercice.png", "Exercice : touches rapides"], ["m06_progression.png", "Progression : estimations"], ["m05_assistant_epingle.png", "Assistant épinglé"]];
+  ecrans.forEach(([f, l], i) => {
+    const x = 0.6 + i * 2.2;
+    carte(s, x, 1.35, 2.05, 4.85);
+    const h = image(s, CAP(f), x + 0.075, 1.45, 1.9);
+    texte(s, l, { x, y: 1.6 + h, w: 2.05, h: 0.45, fontSize: 12, align: "center", color: H.accent6 });
   });
-  const pts = ["Code partagé avec le web : seuls l'adresse de l'API et le client HTTP changent",
+  const pts = ["Code partagé avec le web",
     "Session dans le trousseau chiffré du téléphone ; thème clair ou sombre",
-    "Assistant par-dessus l'écran, ou épinglé en bas, d'un onglet à l'autre",
-    "Limite : API jointe en HTTP sur le Wi-Fi local, à réserver à un réseau de confiance"];
+    "Éditeur avec touches rapides : indentation, deux-points, parenthèses",
+    "7 / 7 tests réussis, types sans erreur, paquet Android construit",
+    "Limite : API en HTTP sur le réseau local, à réserver à un réseau de confiance"];
   s.addText(pts.map((p, i) => ({ text: p, options: { bullet: true, breakLine: i < pts.length - 1 } })),
-    { isTextBox: true, x: 0.6, y: 4.1, w: 12.1, h: 2.6, fontSize: 17, color: H.dk1, paraSpaceAfter: 8, valign: "top" });
+    { isTextBox: true, x: 9.55, y: 1.45, w: 3.2, h: 5.0, fontSize: 15, color: H.dk1, paraSpaceAfter: 10, valign: "top" });
+  texte(s, "Écrans de l'application, rendus au format d'un téléphone", { x: 0.6, y: 6.35, w: 8.6, h: 0.4, fontSize: 12, italic: true, color: H.accent6 });
 }
 
 // 12. Tests

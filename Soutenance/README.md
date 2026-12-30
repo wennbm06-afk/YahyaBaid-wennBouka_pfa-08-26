@@ -4,7 +4,7 @@ Livrables de fin de projet. BAID Yahya et BOUKA Wenn, EMSI, année 2026–2027. 
 
 | Fichier | Contenu |
 |---|---|
-| `Rapport_PFA08_latex.pdf` | Rapport final en LaTeX, sur le plan proposé par l'encadrant (41 pages) |
+| `Rapport_PFA08_latex.pdf` | Rapport final en LaTeX, sur le plan proposé par l'encadrant (44 pages) |
 | `rapport_latex/` | Source LaTeX du rapport (`rapport.tex`), avec ses figures et captures ; se compile avec `tectonic rapport.tex` ou `pdflatex` (deux passes) |
 | `Presentation_PFA08.pdf` / `.pptx` | Présentation de soutenance en 14 diapositives, avec des notes pour l'orateur |
 | `Demo_PFA08.mp4` | Démonstration vidéo du démonstrateur web, muette et légendée |

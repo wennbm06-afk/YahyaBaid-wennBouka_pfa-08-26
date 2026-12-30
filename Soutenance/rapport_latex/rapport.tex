@@ -244,6 +244,30 @@ De cette comparaison découlent des objectifs que l'on peut mesurer :
 \subsection{Le référentiel de compétences}
 Le référentiel compte \textbf{20 compétences} Python, de C01 (variables et affectation) à C20 (tests), dont un \textbf{noyau de 15} utilisé par le démonstrateur ; les cinq autres sont gardées en extension. Elles sont reliées par \textbf{32 prérequis typés} : 22 obligatoires, 8 recommandés et 2 d'approfondissement (figure~\ref{fig:graphe}). Le graphe est acyclique, ce que vérifient des tests automatiques.
 
+Les compétences sont rangées en quatre niveaux (tableau~\ref{tab:competences}). Le niveau donne un ordre indicatif de progression ; ce sont les arcs du graphe, et non le niveau, qui décident des prérequis. Les cinq compétences hors noyau (tuples, portée des variables, récursivité, compréhensions de listes, fichiers) ont été écartées pour garder une banque relisible en un semestre ; elles restent dans le graphe pour une extension.
+
+\begin{table}[H]
+\centering
+\caption{Référentiel des 20 compétences (N : appartient au noyau du démonstrateur)}\label{tab:competences}
+\small
+\begin{tabular}{@{}llcc@{\hspace{1.2cm}}llcc@{}}
+\toprule
+Code & Compétence & Niv. & N & Code & Compétence & Niv. & N \\
+\midrule
+C01 & Variables et affectation & 1 & \checkmark & C11 & Dictionnaires & 3 & \checkmark \\
+C02 & Types de base & 1 & \checkmark & C12 & Fonctions : définition, appel & 3 & \checkmark \\
+C03 & Expressions et opérateurs & 1 & \checkmark & C13 & Paramètres, valeurs par défaut & 3 & \checkmark \\
+C04 & Entrées / sorties & 1 & \checkmark & C14 & Portée des variables & 3 & \\
+C05 & Structures conditionnelles & 2 & \checkmark & C15 & Récursivité élémentaire & 4 & \\
+C06 & Boucle \texttt{while} & 2 & \checkmark & C16 & Erreurs (\texttt{try} / \texttt{except}) & 3 & \checkmark \\
+C07 & Boucle \texttt{for} et \texttt{range} & 2 & \checkmark & C17 & Compréhensions de listes & 4 & \\
+C08 & Chaînes de caractères & 2 & \checkmark & C18 & Fichiers texte & 4 & \\
+C09 & Listes & 2 & \checkmark & C19 & Décomposition de problèmes & 4 & \checkmark \\
+C10 & Tuples & 3 & & C20 & Tests simples (\texttt{assert}) & 4 & \checkmark \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 Seul un arc \emph{obligatoire} et \emph{validé} par l'encadrant peut bloquer un exercice. Un dossier a été préparé pour chacun des 32 arcs, avec une grille de relecture ; aucune décision n'étant consignée, aucun arc ne bloque d'exercice dans le démonstrateur (« état livré »). Le mode « strict », où tous les arcs obligatoires bloquent, sert à la simulation.
 
 \begin{figure}[H]
@@ -262,6 +286,25 @@ L'assistant s'appuie sur le \textbf{tutoriel officiel de Python}, traduction fra
 Faute de traces publiques d'apprenants en Python, les modèles de suivi sont évalués sur \textbf{ASSISTments 2009-2010} \textit{Skill Builder} \cite{feng2009}, un jeu public de réponses d'élèves en mathématiques, dans son édition « originale » diffusée avec la bibliothèque pyBKT \cite{badrinath2021}. Les identifiants d'élèves y sont pseudonymisés ; aucune donnée d'élève de l'EMSI n'est utilisée.
 
 L'audit part de 525~534 interactions. Deux filtres retirent 92~373 lignes (compétence manquante, réponses qui ne sont pas des questions originales), puis le dédoublonnage en retire 120~929 : il reste \textbf{312~232 interactions} de 4~163 élèves. L'empreinte SHA-256 du fichier brut est vérifiée à chaque exécution.
+
+Les séquences sont très inégales : un élève compte en médiane 22 réponses (quartiles 9 et 65), mais le plus actif en compte 1~219 ; pour un couple élève--compétence, la médiane tombe à 5 réponses. Une même question peut relever de plusieurs compétences : 44~974 commandes sont dans ce cas, et chaque ligne (commande $\times$ compétence) compte pour une observation.
+
+La partition se fait \textbf{par élève}, avec une graine fixée (42) : un élève appartient à une seule partie, ce qui est contrôlé automatiquement. Les modèles sont ainsi jugés sur des élèves qu'ils n'ont jamais vus (tableau~\ref{tab:partition}).
+
+\begin{table}[H]
+\centering
+\caption{Partition d'ASSISTments par élève}\label{tab:partition}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Partie & Élèves & Interactions & Taux de réussite \\
+\midrule
+Entraînement & 2~914 & 220~996 & 0,654 \\
+Validation & 624 & 44~692 & 0,643 \\
+Test & 625 & 46~544 & 0,668 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \encart{Conséquence pour la lecture des résultats : les modèles de suivi mesurent une qualité de \textbf{prédiction} sur des mathématiques. Ils ne prouvent aucun gain d'apprentissage en Python.}
 
@@ -314,7 +357,16 @@ Même requête renvoyée & Ignorée (idempotence) \\
 Chaque état est versionné avec la configuration BKT qui l'a produit : un changement de paramètres ne réinterprète pas les états anciens.
 
 \subsection{Profils et scénarios}
-Deux familles de situations servent à évaluer la recommandation. Les \textbf{scénarios} décrivent une situation d'apprenant et la décision attendue d'un enseignant, sans référence aux règles de calcul des politiques. Dix scénarios ont été écrits et versionnés le 30/11/2026, avant toute implémentation (tableau~\ref{tab:scenarios}). Six propriétés globales sont vérifiées sur chaque recommandation, par exemple : la compétence proposée appartient au noyau, n'est pas déjà maîtrisée, et l'exercice n'est pas identique au dernier réalisé.
+Deux familles de situations servent à évaluer la recommandation. Les \textbf{scénarios} décrivent une situation d'apprenant et la décision attendue d'un enseignant, sans référence aux règles de calcul des politiques. Dix scénarios ont été écrits et versionnés le 30/11/2026, avant toute implémentation (tableau~\ref{tab:scenarios}). Six propriétés globales, écrites en même temps que les scénarios, sont vérifiées sur \emph{chaque} recommandation de chaque scénario :
+\begin{enumerate}[label=P\arabic*.]
+  \item la compétence proposée appartient au noyau de 15 compétences ;
+  \item elle n'est pas déjà maîtrisée, sauf si le parcours est terminé ;
+  \item en mode strict, tous ses prérequis obligatoires sont maîtrisés ;
+  \item l'exercice proposé n'est pas identique au dernier exercice réalisé ;
+  \item si l'estimation de la compétence est inférieure à 0,5, la difficulté est au plus 2 ;
+  \item la recommandation est accompagnée d'une justification : estimation, prérequis, difficulté.
+\end{enumerate}
+Ces propriétés portent le même nom que les politiques P0, P1 et P2 du chapitre suivant, mais n'ont rien à voir avec elles : P1 à P6 désignent ici des contrôles.
 
 \begin{table}[H]
 \centering
@@ -565,6 +617,49 @@ DKT (GRU) & \textbf{0,755} & \textbf{0,537} & \textbf{0,179} & \textbf{0,008} \\
 
 DKT gagne \textbf{+0,042 d'AUC} sur K0b, avec un intervalle de confiance à 95~\% de [+0,037~; +0,047]. Ce gain est stable sur cinq graines (+0,0430 $\pm$ 0,0010) et se retrouve à l'identique lors d'un rejeu dans un environnement neuf. BKT dépasse à peine K0b en AUC, mais il est mieux calibré (figure~\ref{fig:fiabilite}).
 
+\paragraph{Choix des réglages.} Tous les réglages ont été choisis sur la validation, d'après la log-loss, avant la consultation du test. Pour K0b, la force de régularisation ($C = 0{,}1$, 1 ou 10) ne change presque rien (AUC de validation 0,728 dans les trois cas) ; $C = 1$ a été retenu. Pour BKT, ajusté séparément sur chacune des 110 compétences d'ASSISTments, le plafond des paramètres $G$ et $S$ a été fixé à 0,5 plutôt qu'à 0,3 (AUC de validation 0,732 contre 0,730). Pour DKT, six combinaisons ont été essayées (tableau~\ref{tab:grille_dkt}) ; l'écart entre la meilleure et la moins bonne reste faible (0,004 d'AUC), ce qui indique que le résultat ne dépend pas d'un réglage chanceux. Le modèle retenu compte 149~487 paramètres.
+
+\begin{table}[H]
+\centering
+\caption{Grille de réglage de DKT sur la validation (arrêt sur la meilleure log-loss)}\label{tab:grille_dkt}
+\small
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+Taille de l'état caché & Pas d'apprentissage & Époques & AUC & Log-loss & \\
+\midrule
+32 & 0,001 & 20 & 0,767 & 0,539 & \\
+32 & 0,003 & 20 & 0,770 & 0,535 & \\
+64 & 0,001 & 20 & 0,771 & 0,535 & \\
+64 & 0,003 & 12 & 0,771 & 0,535 & \\
+128 & 0,001 & 15 & 0,770 & 0,535 & \\
+128 & 0,003 & 11 & \textbf{0,772} & \textbf{0,533} & retenu \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Précision des écarts.} Les intervalles sont obtenus par \emph{bootstrap} sur les élèves : 2~000 tirages avec remise, les mêmes tirages servant à tous les modèles pour que les écarts soient appariés. L'avantage de BKT sur K0b est faible mais net ($+0{,}004$ d'AUC, IC 95~\% [$+0{,}0003$~; $+0{,}0077$], favorable dans 98,6~\% des tirages). Celui de DKT sur BKT est dix fois plus grand ($+0{,}038$, IC [$+0{,}033$~; $+0{,}043$]).
+
+\paragraph{Selon la longueur de l'historique.} Le tableau~\ref{tab:tranches} découpe le test selon le rang de la réponse pour le couple élève--compétence. L'avantage de DKT est maximal à la \textbf{première} réponse sur une compétence (+0,119 d'AUC sur K0b) : faute d'historique propre à la compétence, DKT s'appuie sur les autres réponses de l'élève, ce que ni K0b ni BKT ne font. L'écart se réduit ensuite, et au-delà de 20 réponses il n'est plus significatif.
+
+\begin{table}[H]
+\centering
+\caption{AUC sur le test selon le rang de la réponse pour le couple élève--compétence}\label{tab:tranches}
+\small
+\begin{tabular}{@{}lrcccc@{}}
+\toprule
+Rang & Lignes & K0b & BKT & DKT & DKT $-$ K0b [IC 95~\%] \\
+\midrule
+1 & 6~307 & 0,636 & 0,668 & 0,755 & +0,119 [+0,100~; +0,138] \\
+2 à 5 & 16~130 & 0,707 & 0,714 & 0,747 & +0,040 [+0,033~; +0,048] \\
+6 à 10 & 10~446 & 0,733 & 0,727 & 0,758 & +0,025 [+0,018~; +0,034] \\
+11 à 20 & 8~364 & 0,720 & 0,719 & 0,751 & +0,032 [+0,022~; +0,043] \\
+plus de 20 & 5~297 & 0,732 & 0,722 & 0,746 & +0,014 [$-$0,002~; +0,031] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Contrôles de sensibilité.} Deux contrôles ont été faits après coup, sans changer le critère principal. Restreint aux 31~479 lignes dont la question ne relève que d'une compétence, l'avantage de DKT tient (+0,040 sur K0b, IC [+0,034~; +0,046]), mais celui de BKT n'est plus significatif (+0,004, IC [$-$0,001~; +0,008]). Calculée élève par élève, sur les 529 élèves dont l'AUC est définie, l'AUC de DKT dépasse celle de K0b pour 69,2~\% d'entre eux. Ces contrôles confirment le classement, sans en faire un résultat sur des apprenants en Python.
+
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.78\textwidth]{figures/fiabilite_test.png}
@@ -612,10 +707,38 @@ Profil & Politique & Maîtrisées (sur 15) & Fausses maîtrises & Réussite & Ho
   \item la plupart des recommandations sont hors de portée : en état livré, rien ne bloque, et BKT déclare trop tôt des compétences maîtrisées, ce qui ouvre des notions dont les bases manquent.
 \end{itemize}
 
+
+\paragraph{Mode strict.} La même simulation a été conduite en mode strict, où tous les prérequis obligatoires bloquent (tableau~\ref{tab:strict}). Le blocage fait bien baisser les recommandations hors de portée : pour le profil intermédiaire, de 0,698 à 0,206 avec P1. Mais les fausses maîtrises augmentent nettement (de 3,05 à 11,09 pour la même politique), et le nombre de compétences réellement maîtrisées ne bouge pas. Le blocage ne corrige donc pas le problème de fond, qui se situe dans l'estimation et non dans le choix de la compétence.
+
+\begin{table}[H]
+\centering
+\caption{Simulation de S5 en mode strict : moyennes sur 100 apprenants par profil, 150 pas}\label{tab:strict}
+\small
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+Profil & Politique & Maîtrisées (sur 15) & Fausses maîtrises & Réussite & Hors de portée \\
+\midrule
+\multirow{3}{*}{Débutant} & P0 & 0,00 & 5,86 & 0,284 & 0,706 \\
+ & P1 & 0,00 & 6,81 & 0,399 & 0,457 \\
+ & P2 & 0,00 & 6,42 & 0,392 & 0,482 \\
+\midrule
+\multirow{3}{*}{Intermédiaire} & P0 & 0,70 & 10,77 & 0,387 & 0,386 \\
+ & P1 & 0,73 & 11,09 & 0,497 & 0,206 \\
+ & P2 & 0,76 & 11,01 & 0,495 & 0,219 \\
+\midrule
+\multirow{3}{*}{Lacunaire} & P0 & 1,51 & 12,97 & 0,534 & 0,238 \\
+ & P1 & 1,52 & 13,16 & 0,601 & 0,127 \\
+ & P2 & 1,50 & 12,77 & 0,593 & 0,184 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Horizon plus long (analyse exploratoire).} L'horizon de 150 pas avait été fixé avant l'expérience. Après lecture des résultats, il a paru trop court, car l'oracle lui-même n'achève pas le noyau. Une analyse à 400 pas a donc été ajoutée ; elle est \emph{exploratoire}, puisqu'elle a été décidée après avoir vu les données. À 400 pas, l'oracle maîtrise les 15 compétences pour tous les profils, en 230 à 350 pas (médiane). Les trois politiques restent sous 1,6 compétence réellement maîtrisée, et leurs fausses maîtrises montent à 10 à 14 sur 15 (figure~\ref{fig:simulation}). Pour le profil lacunaire, le tuteur ne propose plus rien pendant environ deux tiers des pas (0,67 avec P2) : en état livré, rien ne bloquant, cela signifie que le tuteur tient pour maîtrisées des compétences qui ne le sont pas. Allonger la durée n'améliore donc pas le résultat ; ce constat rejoint celui qui a motivé les correctifs de la décision de maîtrise étudiés en S6 et S7.
+
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.95\textwidth]{figures/simulation_s5.png}
-\caption{Simulation de S5 : compétences réellement maîtrisées et fausses maîtrises par politique (R0, R1, R2 : anciens noms de P0, P1, P2)}\label{fig:simulation}
+\caption{Simulation exploratoire de S5 à 400 pas, état livré : compétences réellement maîtrisées et fausses maîtrises par politique (R0, R1, R2 : anciens noms de P0, P1, P2)}\label{fig:simulation}
 \end{figure}
 
 \subsection{Assistant : résultats par jeu}
@@ -804,9 +927,6 @@ L'application mobile (Expo SDK 58, React Native) reprend les mêmes écrans en q
 
 \subsection{Sessions et stockage de l'état}
 Un compte par personne : pseudonyme unique, mot de passe haché avec scrypt. Une session dure 12 heures, et seule l'empreinte du jeton est stockée ; le nombre d'essais de connexion est limité. Les données d'un compte ne sont lisibles qu'avec sa session. L'utilisateur voit ses appareils connectés et peut fermer une session ou toutes les autres. Dans PostgreSQL, l'état tient dans 10 tables du schéma initial et 3 tables ajoutées par migration (comptes, sessions, corrections vues).
-
-\subsection{Retour enseignant}
-L'application n'offre pas d'espace enseignant. Le retour de l'enseignant passe, dans ce projet, par des grilles de relecture préparées pour l'encadrant : une pour les 32 arcs du graphe, une pour les exercices et leurs variantes. Aucune décision n'y est encore remplie. Un tableau de bord enseignant, qui montrerait la progression d'une classe et les erreurs fréquentes, fait partie des suites possibles.
 
 \subsection{Parcours réels de test}
 Le parcours complet a été piloté dans un vrai navigateur, avec de vrais clics et une vraie saisie au clavier, sur un compte neuf à chaque passage : inscription, exercice recommandé, réponse fausse puis juste, exercice suivant, objectif choisi sur la carte, détour par un prérequis et retour. Les 19 contrôles de ce parcours sont réussis, sans erreur dans la console du navigateur. Ces tests vérifient le comportement, pas l'ergonomie : un test passé par un script n'est pas un élève. Sur téléphone, seuls la connexion et l'accueil ont un essai consigné dans Expo Go.
