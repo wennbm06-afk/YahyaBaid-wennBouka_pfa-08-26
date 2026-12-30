@@ -1,34 +1,43 @@
 # Démonstration vidéo : déroulé et texte à dire
 
-La vidéo `Demo_PFA08.mp4` est muette. Une légende en bas de l'écran décrit chaque étape. Elle dure 4 min 26 ; les étapes se suivent dans l'ordre ci-dessous. Le texte ci-dessous peut être lu pendant la projection, ou enregistré en voix off.
+La vidéo `Demo_PFA08.mp4` est muette et dure 4 min 26. Une légende en bas de l'écran décrit chaque étape. Elle est intégrée à la diapositive 7 de la présentation (« Démonstration ») : elle se lance d'un clic sur l'image. On la commente en direct avec le texte ci-dessous, qui suit le même ordre que les diapositives 8 à 11 (arriver, faire l'exercice, être bloqué, voir sa progression).
+
+## Avant de lancer
+
+« On va vous montrer l'application comme la voit un élève qui découvre le tuteur. Gardez en tête la boucle de la diapositive précédente : le tuteur propose un exercice, l'élève écrit son code, on le corrige, et son niveau estimé est mis à jour. »
+
+## Pendant la vidéo
 
 | Étape | À l'écran | À dire |
 |---|---|---|
-| 1 | Page publique | « Voici le tuteur tel que le découvre un nouvel apprenant : la page publique présente le principe avant toute inscription. » |
-| 2 | Création du compte | « L'inscription ne demande qu'un pseudonyme et un mot de passe. Aucune donnée personnelle n'est collectée. » |
-| 3 | Accueil | « L'accueil propose le prochain défi et situe l'apprenant dans le parcours. » |
-| 4 | Mini-cours | « Chaque nouvelle compétence commence par un mini-cours de quelques écrans, tiré du tutoriel officiel de Python. » |
-| 5 | Exercice, saisie du code | « L'exercice est choisi par la politique P2 ; le bandeau explique pourquoi. L'apprenant écrit sa solution dans l'éditeur. » |
-| 6 | Résultat | « Le code s'exécute côté serveur, dans un processus isolé, puis il est comparé aux tests. On voit le verdict et l'estimation BKT de la compétence, avant et après la réponse. » |
-| 7 | Réponse fausse | « Avec une réponse fausse, le tuteur répond « Pas encore », invite à relire l’énoncé, et l’estimation BKT baisse. La solution n’est pas donnée. » |
-| 8 | Correction | « La correction n'est montrée qu'après confirmation. Elle est suivie d'une variante pour s'exercer à nouveau. » |
-| 9 | Assistant épinglé | « L'assistant répond à une question libre à partir du tutoriel officiel, et il cite toujours les passages qu'il utilise. » |
-| 10 | Carte des compétences | « La carte montre l'estimation de chaque compétence et les prérequis. L'apprenant peut aussi y choisir son objectif. » |
-| 11 | Profil | « Le profil liste les appareils connectés et l'historique des réponses. » |
-| 12 | Thème sombre | « Enfin, le thème sombre, conservé d'une visite à l'autre. » |
+| 1 | Page publique | « C'est la page qu'on voit avant de s'inscrire : elle explique en quelques lignes comment marche le tuteur. » |
+| 2 | Création du compte | « Pour s'inscrire, il suffit d'un pseudonyme et d'un mot de passe. On ne demande ni nom ni adresse e-mail. » |
+| 3 | Accueil | « L'accueil propose directement le prochain défi. L'élève n'a pas à chercher quoi faire. » |
+| 4 | Mini-cours | « Avant une nouvelle notion, il y a un petit cours de quelques écrans, repris du tutoriel officiel de Python. On peut le passer. » |
+| 5 | Exercice, saisie du code | « Voici l'exercice choisi par le tuteur. Le bandeau « Pourquoi cet exercice ? » explique son choix. L'élève écrit sa solution dans l'éditeur. » |
+| 6 | Résultat | « Le code est exécuté sur le serveur, dans un processus isolé, puis comparé aux tests. On voit le verdict, et comment l'estimation BKT de la compétence a bougé : avant et après la réponse. » |
+| 7 | Réponse fausse | « Avec une réponse fausse, le tuteur répond « Pas encore » et invite à relire l'énoncé. L'estimation BKT baisse, et la solution n'est pas donnée. » |
+| 8 | Correction | « Si l'élève est vraiment bloqué, il peut voir la correction, après confirmation. Mais l'exercice ne compte plus : il doit réussir un exercice similaire pour valider la notion. » |
+| 9 | Assistant épinglé | « L'assistant répond à une question libre avec un extrait du tutoriel officiel, et il cite toujours la section. Il ne donne jamais la solution de l'exercice. » |
+| 10 | Carte des compétences | « La carte montre l'estimation de chaque compétence et les liens entre elles. L'élève peut aussi y choisir lui-même un objectif. » |
+| 11 | Profil | « Dans le profil, on retrouve l'historique des réponses et les appareils connectés au compte. » |
+| 12 | Thème sombre | « Et pour finir, le thème sombre, qui est gardé d'une visite à l'autre. » |
+
+## Après la vidéo
+
+« Ce qu'il faut retenir : l'élève ne choisit pas ses exercices au hasard, chaque réponse change son niveau estimé, et quand il bloque, on l'aide sans lui donner la réponse. On va maintenant voir comment le tuteur prend ces décisions. »
 
 ## Formulations à garder
 
-- Dites « estimation BKT », et non « maîtrise ».
+- Dites « estimation BKT » ou « niveau estimé », et non « maîtrise ».
 - Dites « isolation par processus », et non « bac à sable sécurisé ».
+- Un test passé par un script n'est pas un élève : ne dites pas que le tuteur fait progresser les élèves, aucun vrai élève ne l'a encore utilisé.
 
-## Partie téléphone (à filmer vous-mêmes)
+## Partie téléphone
 
-L'application mobile (Expo Go) ne peut pas être filmée depuis ce poste. Si vous voulez l'ajouter, utilisez l'enregistreur d'écran du téléphone et montrez :
+La vidéo ne montre que le web. L'application mobile est présentée par des captures sur la diapositive 14. Si vous voulez la montrer en vidéo, enregistrez l'écran de votre téléphone (Expo Go) pendant une trentaine de secondes, en montrant :
 
 1. la connexion ;
 2. un exercice avec les touches rapides ;
 3. l'assistant épinglé en bas de l'écran ;
 4. le changement de thème.
-
-Une trentaine de secondes suffisent.
