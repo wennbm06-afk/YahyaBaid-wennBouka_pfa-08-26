@@ -1,10 +1,10 @@
 # Démonstration vidéo : déroulé et texte à dire
 
-La vidéo `Demo_PFA08.mp4` est muette et dure 4 min 26. Une légende en bas de l'écran décrit chaque étape. Elle est intégrée à la diapositive 7 de la présentation (« Démonstration ») : elle se lance d'un clic sur l'image. On la commente en direct avec le texte ci-dessous, qui suit le même ordre que les diapositives 8 à 11 (arriver, faire l'exercice, être bloqué, voir sa progression).
+La vidéo `Demo_PFA08.mp4` est muette et dure 4 min 26. Une légende en bas de l'écran décrit chaque étape. Elle est intégrée à l'avant-dernière diapositive de la présentation (diapositive 18, « Démonstration »), juste avant « Merci de votre attention » : elle se lance d'un clic sur l'image. On la commente en direct avec le texte ci-dessous ; elle reprend dans l'ordre le parcours présenté sur les diapositives 7 à 10 (arriver, faire l'exercice, être bloqué, voir sa progression).
 
 ## Avant de lancer
 
-« On va vous montrer l'application comme la voit un élève qui découvre le tuteur. Gardez en tête la boucle de la diapositive précédente : le tuteur propose un exercice, l'élève écrit son code, on le corrige, et son niveau estimé est mis à jour. »
+« Pour finir, on vous montre l'application en vrai, comme la voit un élève qui découvre le tuteur. C'est le parcours qu'on a présenté au début : le tuteur propose un exercice, l'élève écrit son code, on le corrige, et son niveau estimé est mis à jour. »
 
 ## Pendant la vidéo
 
@@ -25,7 +25,7 @@ La vidéo `Demo_PFA08.mp4` est muette et dure 4 min 26. Une légende en bas de l
 
 ## Après la vidéo
 
-« Ce qu'il faut retenir : l'élève ne choisit pas ses exercices au hasard, chaque réponse change son niveau estimé, et quand il bloque, on l'aide sans lui donner la réponse. On va maintenant voir comment le tuteur prend ces décisions. »
+« Ce qu'il faut retenir : l'élève ne choisit pas ses exercices au hasard, chaque réponse change son niveau estimé, et quand il bloque, on l'aide sans lui donner la réponse. Merci de votre attention, on est prêts pour vos questions. »
 
 ## Formulations à garder
 
@@ -35,7 +35,7 @@ La vidéo `Demo_PFA08.mp4` est muette et dure 4 min 26. Une légende en bas de l
 
 ## Partie téléphone
 
-La vidéo ne montre que le web. L'application mobile est présentée par des captures sur la diapositive 14. Si vous voulez la montrer en vidéo, enregistrez l'écran de votre téléphone (Expo Go) pendant une trentaine de secondes, en montrant :
+La vidéo ne montre que le web. L'application mobile est présentée par des captures sur la diapositive 13. Si vous voulez la montrer en vidéo, enregistrez l'écran de votre téléphone (Expo Go) pendant une trentaine de secondes, en montrant :
 
 1. la connexion ;
 2. un exercice avec les touches rapides ;

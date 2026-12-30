@@ -105,8 +105,8 @@ nouvelleSection("Introduction");
 
 // 2. Plan
 {
-  const s = diapo("Plan", "On commence par le problème, ensuite on montre l'application du point de vue de l'élève, puis ce qu'il y a derrière, et on finit par ce qu'on a mesuré et ses limites.");
-  const plan = ["Contexte et problématique", "L'application vue par l'apprenant", "Comment le tuteur décide", "L'assistant et l'application mobile", "Architecture", "Résultats et limites", "Conclusion"];
+  const s = diapo("Plan", "On commence par le problème, ensuite on montre l'application du point de vue de l'élève, puis ce qu'il y a derrière, on présente ce qu'on a mesuré et ses limites, et on termine par une démonstration en vidéo.");
+  const plan = ["Contexte et problématique", "L'application vue par l'apprenant", "Comment le tuteur décide", "L'assistant et l'application mobile", "Architecture", "Résultats et limites", "Conclusion", "Démonstration"];
   s.addText(plan.map((p, i) => ({ text: p, options: { bullet: { type: "number" }, breakLine: i < plan.length - 1 } })),
     { isTextBox: true, x: 1.2, y: 1.5, w: 8, h: 5, fontSize: 22, color: H.dk1, paraSpaceAfter: 14, valign: "top" });
 }
@@ -155,16 +155,6 @@ nouvelleSection("L'application");
   image(s, FIG("parcours_apprenant.png"), 0.6, 1.25, 7.6, 5.55, false);
   puces(s, ["Le tuteur choisit l'exercice et dit pourquoi", "Le code est corrigé par des tests, sur le serveur", "Chaque réponse fait monter ou baisser le niveau estimé", "On finit une compétence avant de passer à la suivante, sauf si l'élève choisit un objectif"],
     { x: 8.7, y: 1.6, w: 4.1, h: 5.0, fontSize: 16 });
-}
-
-// 7. Démonstration (vidéo)
-{
-  const s = diapo("Démonstration", "On lance la vidéo : environ quatre minutes et demie, sans son, avec des légendes. On la commente en direct.");
-  if (fs.existsSync(VIDEO)) {
-    s.addMedia({ type: "video", path: VIDEO, cover: "data:image/png;base64," + fs.readFileSync(CAP("c03_accueil.png")).toString("base64"), x: 1.9, y: 1.3, w: 9.5, h: 5.28 });
-  } else {
-    image(s, CAP("c03_accueil.png"), 1.9, 1.3, 9.5, 5.3);
-  }
 }
 
 // 8. Parcours (1)
@@ -304,7 +294,17 @@ nouvelleSection("Conclusion");
     { x: 6.9, y: 2.0, w: 5.8, h: 4.6, fontSize: 17 });
 }
 
-// 19. Merci
+// 19. Démonstration (vidéo), en fin de présentation
+{
+  const s = diapo("Démonstration", "Pour finir, on vous montre le tuteur en vidéo : environ quatre minutes et demie, sans son, avec des légendes. On la commente en direct, en reprenant le parcours qu'on vient de présenter.");
+  if (fs.existsSync(VIDEO)) {
+    s.addMedia({ type: "video", path: VIDEO, cover: "data:image/png;base64," + fs.readFileSync(CAP("c03_accueil.png")).toString("base64"), x: 1.9, y: 1.3, w: 9.5, h: 5.28 });
+  } else {
+    image(s, CAP("c03_accueil.png"), 1.9, 1.3, 9.5, 5.3);
+  }
+}
+
+// 20. Merci
 {
   n += 1;
   const s = pres.addSlide({ masterName: "TITRE", sectionTitle: section });
