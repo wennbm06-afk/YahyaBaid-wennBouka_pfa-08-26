@@ -250,6 +250,12 @@ Les correctifs de S6, évalués une seule fois selon un protocole scellé à l'a
 exercice difficile **inefficace** ; (b) a priori prudents **partiel** (fausses maîtrises −28 %, 50 % visés). Le
 démonstrateur reste donc sur la configuration de S5 (K_ref).
 
+**Une autre règle de maîtrise : verdict « nuisible ».** Le protocole S7, scellé le 16/12, comparait à la décision
+BKT (seuil 0,95) une règle sans estimation : n réussites à difficulté ≥ d, espacées d'au moins e tentatives. La
+campagne a été exécutée une seule fois, le 18/12 (révision `58c24bf`). Pour la règle principale D_E(3, 2, 5), les
+fausses maîtrises augmentent : ΔFM +0,67 [IC 98,33 % : +0,42 ; +0,93] ; la grille de 18 réglages n'est pas
+« stable » (12 points sur 18, 15 exigés). Le démonstrateur reste sur K_ref (`reports/s7/`).
+
 **Assistant RAG.** Évalué sur un jeu de questions figé avant le code, partie test exécutée une seule fois :
 temps 1 (recherche par mots), succès 14/23, abstention correcte 7/7, garde-fou 3/3 ; recherche par le sens
 (RAG-9, jeu v3), section trouvée 16/27 (contre 10/27 avant), mais abstention lointaine 1/2 (contre 2/2).
@@ -278,7 +284,7 @@ timeline
 | S5 | Recommandation | P2 respecte 10 scénarios sur 10, P1 8, P0 1 (R2, R1, R0 dans le rapport n° 5) ; **mais face à un apprenant simulé, aucune politique ne mène à la maîtrise** (BKT surestime la maîtrise) ; PostgreSQL branché | `reports/s5/`, `docs/protocole_s5.md` |
 | S6 | Correctifs du suivi | Protocole scellé avant les correctifs ; évaluation unique : (a) preuve sur un exercice difficile **inefficace** (redondante avec les paliers de difficulté de P1 et P2, diagnostic post hoc) ; (b) a priori prudents (L0, T et G modifiés, plus large que la « transition plus faible » annoncée au rapport n° 5) **partiel** : fausses maîtrises −28 % (50 % visés), compétences maîtrisées +0,07 sur 15 ; l'apprenant simulé ne maîtrise toujours presque rien (0,82 sur 15 ; oracle 15) | `reports/s6/`, `docs/protocole_s6.md` |
 | S7 | Démonstrateur | Python passé sous `backend/`, API découpée (routes / service métier), interface apprenant React + TypeScript, banque v1 (39 exercices, 3 par compétence du noyau, **non relue par l'encadrant**), mode objectif ; expertise S7 : validation partielle, sous condition de clore E1 à E4 | `backend/`, `frontend/`, `docs/captures/` |
-| S8 | Intégrité, RAG, interface web et mobile | E3 et E4 clos ; E1 et E2 restés ouverts (rejeu de niveau 2 et PV non signé). Corrections : limites affichées (B1), incidents sans mise à jour BKT (B2), états versionnés et recommandations idempotentes (B3), correctif (a) en garde-fou configurable (B4) ; bac à sable conteneur prêt, non activé (E8). RAG-0 à RAG-9 bis (blocage levé par le binôme le 20/12 ; recherche par le sens gardée). Interface : comptes, Profil, assistant épinglable, mini-cours, correction et variantes, raison en mots, mode sombre, parcours par compétence ; application mobile Expo Go, MOBILE-0 à MOBILE-4, thème et assistant épinglable sur téléphone (fonctions demandées par le binôme, **sans validation de l'encadrant consignée** ; essai sur téléphone consigné : connexion et accueil) | `docs/suivi_s8.md`, `docs/journal_decisions.md`, `reports/rag/` |
+| S8 | Intégrité, RAG, interface web et mobile | E3 et E4 clos ; E1 et E2 restés ouverts (rejeu de niveau 2 et PV non signé). Corrections : limites affichées (B1), incidents sans mise à jour BKT (B2), états versionnés et recommandations idempotentes (B3), correctif (a) en garde-fou configurable (B4) ; bac à sable conteneur prêt, non activé (E8). Campagne unique du protocole S7 (C1, 18/12) : règle de maîtrise espacée **nuisible** (fausses maîtrises +0,67), démonstrateur inchangé. RAG-0 à RAG-9 bis (blocage levé par le binôme le 20/12 ; recherche par le sens gardée). Interface : comptes, Profil, assistant épinglable, mini-cours, correction et variantes, raison en mots, mode sombre, parcours par compétence ; application mobile Expo Go, MOBILE-0 à MOBILE-4, thème et assistant épinglable sur téléphone (fonctions demandées par le binôme, **sans validation de l'encadrant consignée** ; essai sur téléphone consigné : connexion et accueil) | `docs/suivi_s8.md`, `docs/journal_decisions.md`, `reports/s7/`, `reports/rag/` |
 
 Le résultat négatif de S5 est assumé : le protocole était scellé avant l'expérience, et les correctifs ont été
 évalués en S6 sur des scénarios nouveaux. Le résultat de S6 l'est aussi : la surestimation par BKT n'explique pas à
@@ -288,9 +294,8 @@ le verdict « efficace » fixé à l'avance.
 **Ce qui n'a pas été fait dans le cadre du PFA.** Ces points restent ouverts ; le dépôt ne contient aucun résultat
 à leur sujet, et aucun chiffre ne doit leur être attribué.
 
-- **Campagne du protocole S7** : protocole et jeu d'évaluation scellés (`docs/protocole_s7.md`,
-  `backend/configs/evaluation_s7.yaml`), campagne non lancée ; elle supposait E1 à E4 clos.
-- **E1 et E2** : rejeu de niveau 2 non fait ; procès-verbal du rejeu (`docs/pv_rejeu.md`) non signé.
+- **E1 et E2** : rejeu de niveau 2 tenté le 20/12 puis abandonné sur ce poste (installation jamais terminée,
+  disque plein), aucun résultat ; procès-verbal du rejeu (`docs/pv_rejeu.md`) non signé.
 - **Traces d'apprenants en Python (R11)** : aucune ; les modèles restent évalués sur ASSISTments (mathématiques),
   et aucun gain d'apprentissage n'est démontré.
 - **Validations de l'encadrant** : arcs obligatoires du graphe, banque d'exercices et variantes, route
@@ -504,6 +509,7 @@ notebooks/              notebook Colab de rejeu
 
 | Fichier | Contenu |
 | --- | --- |
+| `Soutenance/` | Livrables de fin de projet : rapport final (PDF, Word), présentation (PDF, PowerPoint), vidéo de démonstration, captures |
 | `docs/note_bkt.md` | Équations de BKT (convention avant / après réponse) et deux séquences calculées à la main |
 | `docs/architecture.md` | Modules, flux d'une interaction, schéma de données, contrats d'API |
 | `docs/protocole_s5.md`, `docs/protocole_s6.md`, `docs/protocole_s7.md` | Protocoles scellés avant les expériences |
